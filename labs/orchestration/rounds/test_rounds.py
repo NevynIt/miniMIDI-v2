@@ -103,6 +103,8 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(sum(x["bench"] == "offline" for x in rows), 71)
         for x in rows:
             task = plan[ids[x["id"]]]
+            self.assertEqual(x["ledger_id"], ids[x["id"]])
+            self.assertEqual(x["reservation"], x["bench"].split()[0])
             self.assertTrue(task.title.startswith(x["id"] + " — "))
             self.assertEqual((task.owner, task.size), (x["owner"], x["size"]))
             self.assertEqual(task.needs, [ids[k] for k in x["requires"]])

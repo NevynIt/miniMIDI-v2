@@ -1,14 +1,14 @@
 # miniMIDI v2 — Modular firmware research plan
 
-**Proposed coordination brief · English · 27 December 2026**  
+**Registered coordination brief · English · 27 December 2026**
 **Scope:** 57 development units / 90 logical capabilities, plus isolated architecture, HAL, timing and integration checks.  
-**Status:** planning only. No round is claimed, started, completed or registered in the live queue by this document.
+**Status** [Queue and evidence through R203](../orchestration/rounds/FIRMWARE.md) · [Primary briefs](../orchestration/rounds/PLAN.md). Registered as R204–R284. Schedule offline work continuously after checking the required artifacts. Hardware needs separate authorization. Publish a verified hosted demo as each provider becomes usable.
 
 ## 1. Strategy
 
 The aim is not to build a second Crossing or a miniature final firmware in every lab. The aim is to create independently testable, reusable providers and establish the limits of their contracts before the final firmware teams assemble them. Use the existing labs/owners and give each experiment a narrow question, a durable code/test handoff and an explicit finish condition. Reuse earlier work when it satisfies the **current** contract; adapt it only where necessary. A successful old test is not a new timing qualification.
 
-| Track | Proposed rounds | Purpose |
+| Track | Registered rounds | Purpose |
 |---|---:|---|
 | Processing | 24 | All Processing units, independent PB/RR fixtures |
 | Interaction | 11 | All surface/console modules against fake devices and action providers |
@@ -33,7 +33,7 @@ The 57 primary IDs follow the [current binary plan](https://github.com/NevynIt/m
 
 ## 2. Coordination and finish rules
 
-This is a **proposal**, not a change to the live experiment ledger. IDs `FW-*` are stable design-plan identifiers, not valid `Rnnn` claims. At source commit `3a51b72`, the ordered plan includes R01–R185 (R32 is intentionally last). The live ignored `.runs.jsonl` and current bench/owner assignments were not inspected. The coordinator must reconcile with the actual current checkout before assigning new R IDs or merging with existing unfinished rounds. Do not renumber completed rounds, alter active claims, register new servers or change firmware as part of this planning brief. Only Jill starts/resumes work, per [queue guidance](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/labs/orchestration/rounds/README.md) and [agent guidance](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/labs/AGENTS.md). Use one owner per authorized round and the actual current parallelism/bench reservations. Owners here are **suggested existing lab domains**, not new session assignments. P85 Wrap already has rounds and a folder; confirm its active routing with the coordinator. Parked compiler/parser sources are reuse references, not a request to reactivate their servers.
+Use FW identifiers for design references and the paired R identifiers for claims. Retain the existing owner and bench rules.
 
 **Requires** = a specifically necessary earlier handoff for this experiment, not every eventual product dependency. A lab may develop against a documented contract double for other dependencies. If a necessary upstream experiment closes with a negative result, do not interpret ledger `done` as interface qualification: hold the consumer, narrow it to an explicitly compatible substitute, or ask Jill to approve a revised contract. **Helpful** = optional new results that can improve the work in either order. **Reuse leads** = prior experiments or source areas to inspect; they are not claims of successful completion and do not require all those rounds to run again. The underlying [package plan](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md) remains the source for essential/optimal runtime dependencies; these are experiment-order dependencies.
 
@@ -91,13 +91,15 @@ This overview deliberately omits many independent paths. The detailed table and 
 
 ## 4. All 81 round briefs
 
-Use the exact source unit links for scope. The proposed round acceptance is deliberately narrower than a final product release; when a unit contains multiple algorithms, test the representative common contract and explicit selected variants, record any unsupported subfeatures. Hardware-specific variants can receive later isolated rounds. Sizes S/M/L are relative effort, not time estimates.
+Use the exact source unit links for scope. The round acceptance is deliberately narrower than a final product release; when a unit contains multiple algorithms, test the representative common contract and explicit selected variants, record any unsupported subfeatures. Hardware-specific variants can receive later isolated rounds. Sizes S/M/L are relative effort, not time estimates.
 
 ### FW-T05 — Freeze the minimal experiment contract and deterministic test runner
 
 <a id="fw-t05"></a>
 
-**Target:** [T05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t05) · **Owner suggestion:** `probe-hub` · **Size:** M · **Resource:** offline · **Wave:** 0
+**Ledger** R204 · offline
+
+**Target:** [T05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t05) · **Owner:** `probe-hub` · **Size:** M · **Resource:** offline · **Wave:** 0
 
 **Requires:** None  
 **Helpful:** None  
@@ -107,13 +109,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** A dummy PB, RR and callable entry build independently on native PC; synthetic clock, event window and negative fixture reproduce; consumers can import headers without the full player.
 
-**Reuse leads (inspect first):** R26 signal inspection; R159 target parity; R178 serialized player API; architecture timing chapter.
+**Reuse leads (inspect first):** R26 signal inspection; R159 target parity; R178 serialized player API; architecture timing chapter · R185 parity traces.
 
 ### FW-E01 — Start a minimal bootstrap without a musical engine
 
 <a id="fw-e01"></a>
 
-**Target:** [E01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e01) · **Owner suggestion:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 1
+**Ledger** R205 · offline
+
+**Target:** [E01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e01) · **Owner:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 1
 
 **Requires:** [FW-T05](#fw-t05)  
 **Helpful:** [FW-T01](#fw-t01)  
@@ -123,13 +127,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Cold/unconfigured/invalid-plan cases reach explicit recoverable state; no SD-dependent bootstrap circularity; demonstrate no full player dependency.
 
-**Reuse leads (inspect first):** R23, R40, R44, R184; existing bootstrap notes.
+**Reuse leads (inspect first):** R23, R40, R44, R184; existing bootstrap notes · R186 recovery path.
 
 ### FW-E02-CLOCK — Prove the absolute audio-frame/block clock
 
 <a id="fw-e02-clock"></a>
 
-**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `sequencer` · **Size:** S · **Resource:** offline · **Wave:** 1
+**Ledger** R206 · offline
+
+**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `sequencer` · **Size:** S · **Resource:** offline · **Wave:** 1
 
 **Requires:** [FW-T05](#fw-t05)  
 **Helpful:** None  
@@ -139,13 +145,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Exactly 32 frames per tick, stable epoch, wrap/long-run and independent tempo cases; no wall-clock sleeps in tests.
 
-**Reuse leads (inspect first):** audio-buffers ADR 0006/0011; R160.
+**Reuse leads (inspect first):** audio-buffers ADR 0006/0011; R160 · R192 frame partition replay.
 
 ### FW-E02-MEM — Prove arena, circular windows and publication semantics
 
 <a id="fw-e02-mem"></a>
 
-**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `audio-buffers` · **Size:** M · **Resource:** offline · **Wave:** 1
+**Ledger** R207 · offline
+
+**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `audio-buffers` · **Size:** M · **Resource:** offline · **Wave:** 1
 
 **Requires:** [FW-T05](#fw-t05)  
 **Helpful:** None  
@@ -161,7 +169,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-e08"></a>
 
-**Target:** [E08](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e08) · **Owner suggestion:** `dsp-vm` · **Size:** S · **Resource:** offline · **Wave:** 1
+**Ledger** R208 · offline
+
+**Target:** [E08](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e08) · **Owner:** `dsp-vm` · **Size:** S · **Resource:** offline · **Wave:** 1
 
 **Requires:** [FW-T05](#fw-t05)  
 **Helpful:** None  
@@ -177,7 +187,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-hal-comm"></a>
 
-**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner suggestion:** `usb-descriptors` · **Size:** M · **Resource:** offline · **Wave:** 1
+**Ledger** R209 · offline
+
+**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner:** `usb-descriptors` · **Size:** M · **Resource:** offline · **Wave:** 1
 
 **Requires:** [FW-T05](#fw-t05)  
 **Helpful:** None  
@@ -193,7 +205,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-hal-control"></a>
 
-**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner suggestion:** `probe-hub` · **Size:** M · **Resource:** offline · **Wave:** 1
+**Ledger** R210 · offline
+
+**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner:** `probe-hub` · **Size:** M · **Resource:** offline · **Wave:** 1
 
 **Requires:** [FW-T05](#fw-t05)  
 **Helpful:** None  
@@ -203,13 +217,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Relative and absolute reports, edges, release/disconnect, ordering and calibrated-value metadata preserved; no musical mapping in HAL.
 
-**Reuse leads (inspect first):** R162 HAT model; HID requirement; button/encoder briefs.
+**Reuse leads (inspect first):** R162 HAT model; HID requirement; button/encoder briefs · R186 HAT controls.
 
 ### FW-HAL-PIXEL — Unify pixel surfaces without musical feedback logic
 
 <a id="fw-hal-pixel"></a>
 
-**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner suggestion:** `apc-emulator` · **Size:** M · **Resource:** offline · **Wave:** 1
+**Ledger** R211 · offline
+
+**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner:** `apc-emulator` · **Size:** M · **Resource:** offline · **Wave:** 1
 
 **Requires:** [FW-T05](#fw-t05)  
 **Helpful:** None  
@@ -225,7 +241,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-t01"></a>
 
-**Target:** [T01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t01) · **Owner suggestion:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 1
+**Ledger** R212 · offline
+
+**Target:** [T01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t01) · **Owner:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 1
 
 **Requires:** [FW-T05](#fw-t05)  
 **Helpful:** None  
@@ -241,7 +259,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-t02"></a>
 
-**Target:** [T02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t02) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 1
+**Ledger** R213 · offline
+
+**Target:** [T02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t02) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 1
 
 **Requires:** [FW-T05](#fw-t05)  
 **Helpful:** [FW-E08](#fw-e08)  
@@ -257,7 +277,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-e02"></a>
 
-**Target:** [E02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e02) · **Owner suggestion:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R214 · offline
+
+**Target:** [E02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e02) · **Owner:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E02-CLOCK](#fw-e02-clock)  
 **Helpful:** [FW-E02-ASYNC](#fw-e02-async), [FW-E07](#fw-e07)  
@@ -267,13 +289,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** All active PB jobs once per 32 frames; one bounded RR turn/core/block; returning PB overrun defers RR without cursor loss; true deadline miss distinct; no same-instance concurrent dispatch.
 
-**Reuse leads (inspect first):** R16/R17 job fixtures; R164/R178 runners; timing contract.
+**Reuse leads (inspect first):** R16/R17 job fixtures; R164/R178 runners; timing contract · R185 event trace.
 
 ### FW-E02-ASYNC — Prove bounded request/completion and ownership
 
 <a id="fw-e02-async"></a>
 
-**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R215 · offline
+
+**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem)  
 **Helpful:** [FW-E02-CLOCK](#fw-e02-clock)  
@@ -289,7 +313,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-e03"></a>
 
-**Target:** [E03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e03) · **Owner suggestion:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R216 · offline
+
+**Target:** [E03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e03) · **Owner:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E01](#fw-e01), [FW-HAL-CONTROL](#fw-hal-control), [FW-HAL-PIXEL](#fw-hal-pixel)  
 **Helpful:** [FW-E07](#fw-e07), [FW-E09](#fw-e09)  
@@ -305,7 +331,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-e04"></a>
 
-**Target:** [E04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e04) · **Owner suggestion:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R217 · offline
+
+**Target:** [E04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e04) · **Owner:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-T05](#fw-t05), [FW-HAL-COMM](#fw-hal-comm)  
 **Helpful:** [FW-E01](#fw-e01), [FW-E07](#fw-e07)  
@@ -321,7 +349,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-e07"></a>
 
-**Target:** [E07](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e07) · **Owner suggestion:** `probe-hub` · **Size:** S · **Resource:** offline · **Wave:** 2
+**Ledger** R218 · offline
+
+**Target:** [E07](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e07) · **Owner:** `probe-hub` · **Size:** S · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-T05](#fw-t05), [FW-HAL-COMM](#fw-hal-comm)  
 **Helpful:** [FW-E02](#fw-e02)  
@@ -337,7 +367,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-hal-audio"></a>
 
-**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner suggestion:** `audio-buffers` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R219 · offline
+
+**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner:** `audio-buffers` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E02-CLOCK](#fw-e02-clock)  
 **Helpful:** None  
@@ -353,7 +385,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-i03"></a>
 
-**Target:** [I03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i03) · **Owner suggestion:** `apc-emulator` · **Size:** S · **Resource:** offline · **Wave:** 2
+**Ledger** R220 · offline
+
+**Target:** [I03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i03) · **Owner:** `apc-emulator` · **Size:** S · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-HAL-CONTROL](#fw-hal-control)  
 **Helpful:** [FW-L01](#fw-l01), [FW-L02](#fw-l02), [FW-L03](#fw-l03), [FW-HAL-PIXEL](#fw-hal-pixel)  
@@ -363,13 +397,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Tap/hold/encoder/modifier traces correct, bounded work per turn, no hardware registers or full UI required.
 
-**Reuse leads (inspect first):** R162, panel surface and buttons briefs.
+**Reuse leads (inspect first):** R162, panel surface and buttons briefs · R186 button fixtures.
 
 ### FW-I04 — Project musical state to light surfaces
 
 <a id="fw-i04"></a>
 
-**Target:** [I04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i04) · **Owner suggestion:** `apc-emulator` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R221 · offline
+
+**Target:** [I04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i04) · **Owner:** `apc-emulator` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-HAL-PIXEL](#fw-hal-pixel), [FW-HAL-COMM](#fw-hal-comm)  
 **Helpful:** [FW-I01](#fw-i01), [FW-I02](#fw-i02), [FW-P03](#fw-p03), [FW-L03](#fw-l03)  
@@ -385,7 +421,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-i08"></a>
 
-**Target:** [I08](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i08) · **Owner suggestion:** `probe-hub` · **Size:** S · **Resource:** offline · **Wave:** 2
+**Ledger** R222 · offline
+
+**Target:** [I08](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i08) · **Owner:** `probe-hub` · **Size:** S · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-HAL-PIXEL](#fw-hal-pixel)  
 **Helpful:** [FW-E07](#fw-e07), [FW-L03](#fw-l03), [FW-I03](#fw-i03), [FW-E03](#fw-e03)  
@@ -401,7 +439,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-l01"></a>
 
-**Target:** [L01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l01) · **Owner suggestion:** `patchbay` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R223 · offline
+
+**Target:** [L01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l01) · **Owner:** `patchbay` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E02-CLOCK](#fw-e02-clock)  
 **Helpful:** [FW-E02](#fw-e02), [FW-E04](#fw-e04), [FW-P01](#fw-p01), [FW-P03](#fw-p03)  
@@ -417,7 +457,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-l02"></a>
 
-**Target:** [L02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l02) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R224 · offline
+
+**Target:** [L02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l02) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem)  
 **Helpful:** [FW-E08](#fw-e08), [FW-P04](#fw-p04)  
@@ -433,7 +475,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p01"></a>
 
-**Target:** [P01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p01) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R225 · offline
+
+**Target:** [P01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p01) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-HAL-COMM](#fw-hal-comm)  
 **Helpful:** [FW-L01](#fw-l01), [FW-L02](#fw-l02)  
@@ -449,7 +493,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p03"></a>
 
-**Target:** [P03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p03) · **Owner suggestion:** `patchbay` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R226 · offline
+
+**Target:** [P03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p03) · **Owner:** `patchbay` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E08](#fw-e08)  
 **Helpful:** [FW-L01](#fw-l01), [FW-L02](#fw-l02), [FW-HAL-AUDIO](#fw-hal-audio)  
@@ -459,13 +505,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Known tones, saturation, mute vs processing, wet/dry and maximum channel count; no graph editing in mixer.
 
-**Reuse leads (inspect first):** R158, Crossing footprint, R97.
+**Reuse leads (inspect first):** R158, Crossing footprint, R97 · R196 mixer uncertainty.
 
 ### FW-P04 — Process modulation using the same buffer ABI
 
 <a id="fw-p04"></a>
 
-**Target:** [P04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p04) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R227 · offline
+
+**Target:** [P04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p04) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E08](#fw-e08)  
 **Helpful:** [FW-L02](#fw-l02), [FW-P05](#fw-p05), [FW-P01](#fw-p01)  
@@ -475,13 +523,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Known phase and rate, deterministic control and audio-rate output, bounded parameters and reset; optional MIDI mapping tested with stub.
 
-**Reuse leads (inspect first):** R05, R128, R159.
+**Reuse leads (inspect first):** R05, R128, R159 · R195 feedback loop checks.
 
 ### FW-P05 — Map musical transport onto the absolute block clock
 
 <a id="fw-p05"></a>
 
-**Target:** [P05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p05) · **Owner suggestion:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R228 · offline
+
+**Target:** [P05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p05) · **Owner:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-CLOCK](#fw-e02-clock)  
 **Helpful:** [FW-HAL-COMM](#fw-hal-comm), [FW-E06](#fw-e06), [FW-L03](#fw-l03)  
@@ -491,13 +541,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Exact frame/tick reference, clock loss and jump semantics; independent audio timeline preserved; max input events declared.
 
-**Reuse leads (inspect first):** R03, R47, R160; shared product behavior.
+**Reuse leads (inspect first):** R03, R47, R160; shared product behavior · R192 transport replay.
 
 ### FW-P08 — Build the independent reference synth
 
 <a id="fw-p08"></a>
 
-**Target:** [P08](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p08) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R229 · offline
+
+**Target:** [P08](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p08) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E08](#fw-e08)  
 **Helpful:** [FW-T02](#fw-t02), [FW-T02-AUDIT](#fw-t02-audit), [FW-L02](#fw-l02)  
@@ -507,13 +559,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** 32 samples/call, note/release, maximum voices/events and boundary vectors; no rack/storage/UI; report code/state and compile target fixture.
 
-**Reuse leads (inspect first):** R16, R17, R132, R159; synth-engine.
+**Reuse leads (inspect first):** R16, R17, R132, R159; synth-engine · R194 native/WASM patch renders.
 
 ### FW-P17 — Prove PCM conversion and resampling primitives
 
 <a id="fw-p17"></a>
 
-**Target:** [P17](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p17) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R230 · offline
+
+**Target:** [P17](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p17) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E08](#fw-e08), [FW-E02-MEM](#fw-e02-mem)  
 **Helpful:** [FW-HAL-AUDIO](#fw-hal-audio)  
@@ -523,13 +577,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Golden format, phase, pitch/rate and edge tests; max source frames per 32 output frames; no source file dependency.
 
-**Reuse leads (inspect first):** R12, R14 sampler, R161.
+**Reuse leads (inspect first):** R12, R14 sampler, R161 · R202 PCM fixture checks.
 
 ### FW-P18 — Separate PB metering from bounded analysis work
 
 <a id="fw-p18"></a>
 
-**Target:** [P18](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p18) · **Owner suggestion:** `probe-hub` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R231 · offline
+
+**Target:** [P18](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p18) · **Owner:** `probe-hub` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E08](#fw-e08)  
 **Helpful:** [FW-E07](#fw-e07), [FW-P03](#fw-p03), [FW-HAL-PIXEL](#fw-hal-pixel)  
@@ -545,7 +601,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p21"></a>
 
-**Target:** [P21](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p21) · **Owner suggestion:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R232 · offline
+
+**Target:** [P21](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p21) · **Owner:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E02-CLOCK](#fw-e02-clock)  
 **Helpful:** [FW-P24](#fw-p24), [FW-P03](#fw-p03), [FW-L08](#fw-l08), [FW-P05](#fw-p05)  
@@ -561,7 +619,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p22"></a>
 
-**Target:** [P22](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p22) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R233 · offline
+
+**Target:** [P22](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p22) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-HAL-CONTROL](#fw-hal-control), [FW-HAL-COMM](#fw-hal-comm), [FW-E02-MEM](#fw-e02-mem)  
 **Helpful:** [FW-P01](#fw-p01), [FW-P05](#fw-p05)  
@@ -577,7 +637,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-t02-link"></a>
 
-**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
+**Ledger** R234 · offline
+
+**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 2
 
 **Requires:** [FW-T02](#fw-t02)  
 **Helpful:** [FW-E02-MEM](#fw-e02-mem), [FW-T01](#fw-t01)  
@@ -593,7 +655,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-q06"></a>
 
-**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `probe-hub` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 2
+**Ledger** R235 · bench
+
+**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `probe-hub` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 2
 
 **Requires:** [FW-HAL-CONTROL](#fw-hal-control), [FW-HAL-PIXEL](#fw-hal-pixel)  
 **Helpful:** [FW-I03](#fw-i03), [FW-I07](#fw-i07), [FW-I08](#fw-i08), [FW-E03](#fw-e03)  
@@ -603,13 +667,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Known input gestures and pixel frames match virtual fixture; record electrical/pin conflicts and refresh/IRQ cost; no claim for unfitted variants.
 
-**Reuse leads (inspect first):** R162 wiring, R95 peripheral map, UI boards.
+**Reuse leads (inspect first):** R162 wiring, R95 peripheral map, UI boards · R186 display checks.
 
 ### FW-E02-LOAD — Load and initialize a prepared image
 
 <a id="fw-e02-load"></a>
 
-**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R236 · offline
+
+**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-T02-LINK](#fw-t02-link)  
 **Helpful:** [FW-E01](#fw-e01), [FW-E02](#fw-e02)  
@@ -625,7 +691,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-e06"></a>
 
-**Target:** [E06](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e06) · **Owner suggestion:** `audio-buffers` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R237 · offline
+
+**Target:** [E06](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e06) · **Owner:** `audio-buffers` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E02-CLOCK](#fw-e02-clock), [FW-HAL-AUDIO](#fw-hal-audio)  
 **Helpful:** [FW-E04](#fw-e04), [FW-E07](#fw-e07)  
@@ -635,13 +703,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Correct local receive windows and future lead under injected skew/late data; no remote pointer or mandatory global barrier; timed MIDI/values/audio traces.
 
-**Reuse leads (inspect first):** R02, R21, R109, R120, R122, R143.
+**Reuse leads (inspect first):** R02, R21, R109, R120, R122, R143 · R185 simulated transport only.
 
 ### FW-HAL-STORAGE — Validate an asynchronous storage and transfer HAL
 
 <a id="fw-hal-storage"></a>
 
-**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner suggestion:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R238 · offline
+
+**Target:** [HAL contract](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/06-hal-device-families.md) · **Owner:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E02-ASYNC](#fw-e02-async)  
 **Helpful:** [FW-E02-MEM](#fw-e02-mem)  
@@ -651,13 +721,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Exact bytes and ranges, READY separate from requested, bounded submit/step, errors, write drain and simulated removal; no storage wait in PB.
 
-**Reuse leads (inspect first):** R103, R138, R140, R161.
+**Reuse leads (inspect first):** R103, R138, R140, R161 · R187 source retention.
 
 ### FW-I05 — Map normalized HID to musical controls
 
 <a id="fw-i05"></a>
 
-**Target:** [I05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i05) · **Owner suggestion:** `apc-emulator` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R239 · offline
+
+**Target:** [I05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i05) · **Owner:** `apc-emulator` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-HAL-CONTROL](#fw-hal-control), [FW-L02](#fw-l02)  
 **Helpful:** [FW-P04](#fw-p04), [FW-I09](#fw-i09)  
@@ -673,7 +745,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-l03"></a>
 
-**Target:** [L03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l03) · **Owner suggestion:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R240 · offline
+
+**Target:** [L03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l03) · **Owner:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-T05](#fw-t05), [FW-E02-ASYNC](#fw-e02-async)  
 **Helpful:** [FW-L01](#fw-l01), [FW-L02](#fw-l02)  
@@ -689,7 +763,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-l07"></a>
 
-**Target:** [L07](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l07) · **Owner suggestion:** `mmedia` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R241 · offline
+
+**Target:** [L07](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l07) · **Owner:** `mmedia` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-T05](#fw-t05), [FW-P17](#fw-p17)  
 **Helpful:** [FW-L06](#fw-l06), [FW-L04](#fw-l04)  
@@ -699,13 +775,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Golden and malformed files, explicit unsupported format reporting; incremental steps or offline-only parser; no PB parsing.
 
-**Reuse leads (inspect first):** R12, R134, R161, R179; mMedia.
+**Reuse leads (inspect first):** R12, R134, R161, R179; mMedia · R187–190 byte preservation, R202 WAV imports.
 
 ### FW-P02 — Generate timed MIDI independently of a song
 
 <a id="fw-p02"></a>
 
-**Target:** [P02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p02) · **Owner suggestion:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R242 · offline
+
+**Target:** [P02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p02) · **Owner:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E02-CLOCK](#fw-e02-clock), [FW-P05](#fw-p05)  
 **Helpful:** [FW-P01](#fw-p01), [FW-L02](#fw-l02)  
@@ -721,7 +799,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p06"></a>
 
-**Target:** [P06](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p06) · **Owner suggestion:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R243 · offline
+
+**Target:** [P06](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p06) · **Owner:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-P05](#fw-p05)  
 **Helpful:** [FW-L04](#fw-l04), [FW-P24](#fw-p24), [FW-P12](#fw-p12)  
@@ -731,13 +811,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Golden looping/jump/scene/action traces, maximum events/block; no file parse or edit on PB; explicit invalid/empty window behavior.
 
-**Reuse leads (inspect first):** R04, R47, R160; jump/stop agreement.
+**Reuse leads (inspect first):** R04, R47, R160; jump/stop agreement · R192 chains and reverse.
 
 ### FW-P07 — Capture retrospective MIDI history independently
 
 <a id="fw-p07"></a>
 
-**Target:** [P07](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p07) · **Owner suggestion:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R244 · offline
+
+**Target:** [P07](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p07) · **Owner:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-P05](#fw-p05)  
 **Helpful:** [FW-L04](#fw-l04), [FW-L08](#fw-l08)  
@@ -747,13 +829,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Wrap, variable bars, held state, capture/replay; bounded PB writes and extraction outside playback.
 
-**Reuse leads (inspect first):** R92, R160.
+**Reuse leads (inspect first):** R92, R160 · R185 overdub replay.
 
 ### FW-P09 — Build the native FM voice as an independent provider
 
 <a id="fw-p09"></a>
 
-**Target:** [P09](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p09) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R245 · offline
+
+**Target:** [P09](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p09) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E08](#fw-e08), [FW-P08](#fw-p08)  
 **Helpful:** [FW-T02-AUDIT](#fw-t02-audit), [FW-P04](#fw-p04), [FW-L05](#fw-l05)  
@@ -769,7 +853,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p10"></a>
 
-**Target:** [P10](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p10) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R246 · offline
+
+**Target:** [P10](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p10) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E08](#fw-e08), [FW-P08](#fw-p08)  
 **Helpful:** [FW-P04](#fw-p04), [FW-L05](#fw-l05)  
@@ -785,7 +871,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p11"></a>
 
-**Target:** [P11](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p11) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R247 · offline
+
+**Target:** [P11](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p11) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-P17](#fw-p17), [FW-E02-MEM](#fw-e02-mem), [FW-E08](#fw-e08)  
 **Helpful:** [FW-P24](#fw-p24), [FW-L05](#fw-l05), [FW-L07](#fw-l07), [FW-P13](#fw-p13)  
@@ -795,13 +883,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Root/pitch/layers/loops/releases and missing-ready range; no FS or prefetch dependency for preloaded mode; streaming remains separate.
 
-**Reuse leads (inspect first):** R12, R14, R132, R159, R161.
+**Reuse leads (inspect first):** R12, R14, R132, R159, R161 · R193 stream comparison, R200 same-track replacement.
 
 ### FW-P12 — Build one bounded drum/kit processor
 
 <a id="fw-p12"></a>
 
-**Target:** [P12](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p12) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R248 · offline
+
+**Target:** [P12](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p12) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-P08](#fw-p08), [FW-P17](#fw-p17)  
 **Helpful:** [FW-P11](#fw-p11), [FW-L05](#fw-l05), [FW-P06](#fw-p06)  
@@ -811,13 +901,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Choke, trim, note mapping, repeatable seeds and max simultaneous hits; memory-backed kit, no storage/UI.
 
-**Reuse leads (inspect first):** Crossing R159/R178; R128 drums.
+**Reuse leads (inspect first):** Crossing R159/R178; R128 drums · R175 drum balance, R200 choke regressions.
 
 ### FW-P13 — Share voices and layers through an explicit provider interface
 
 <a id="fw-p13"></a>
 
-**Target:** [P13](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p13) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R249 · offline
+
+**Target:** [P13](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p13) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-P08](#fw-p08), [FW-E02-MEM](#fw-e02-mem)  
 **Helpful:** [FW-P09](#fw-p09), [FW-P11](#fw-p11), [FW-P12](#fw-p12), [FW-P03](#fw-p03), [FW-L05](#fw-l05)  
@@ -833,7 +925,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p14"></a>
 
-**Target:** [P14](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p14) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R250 · offline
+
+**Target:** [P14](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p14) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E02-MEM](#fw-e02-mem), [FW-E08](#fw-e08), [FW-P17](#fw-p17)  
 **Helpful:** [FW-P04](#fw-p04), [FW-L02](#fw-l02)  
@@ -849,7 +943,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p16"></a>
 
-**Target:** [P16](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p16) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R251 · offline
+
+**Target:** [P16](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p16) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-E08](#fw-e08), [FW-P04](#fw-p04)  
 **Helpful:** [FW-P03](#fw-p03), [FW-L02](#fw-l02)  
@@ -865,7 +961,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-t02-audit"></a>
 
-**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `dsp-vm` · **Size:** L · **Resource:** offline · **Wave:** 3
+**Ledger** R252 · offline
+
+**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `dsp-vm` · **Size:** L · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-T02-LINK](#fw-t02-link)  
 **Helpful:** [FW-E08](#fw-e08)  
@@ -881,7 +979,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-t03"></a>
 
-**Target:** [T03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t03) · **Owner suggestion:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 3
+**Ledger** R253 · offline
+
+**Target:** [T03](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t03) · **Owner:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 3
 
 **Requires:** [FW-T01](#fw-t01), [FW-T02-LINK](#fw-t02-link)  
 **Helpful:** [FW-E04](#fw-e04), [FW-E02-MEM](#fw-e02-mem)  
@@ -897,7 +997,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-e05"></a>
 
-**Target:** [E05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e05) · **Owner suggestion:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R254 · offline
+
+**Target:** [E05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e05) · **Owner:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-E02-LOAD](#fw-e02-load), [FW-E04](#fw-e04), [FW-E01](#fw-e01)  
 **Helpful:** [FW-E06](#fw-e06), [FW-E09](#fw-e09)  
@@ -913,7 +1015,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-e09"></a>
 
-**Target:** [E09](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e09) · **Owner suggestion:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R255 · offline
+
+**Target:** [E09](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#e09) · **Owner:** `stack-boot` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-E02-LOAD](#fw-e02-load), [FW-E02](#fw-e02)  
 **Helpful:** [FW-E01](#fw-e01), [FW-L06](#fw-l06), [FW-L05](#fw-l05), [FW-E03](#fw-e03)  
@@ -929,7 +1033,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-i01"></a>
 
-**Target:** [I01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i01) · **Owner suggestion:** `apc-emulator` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R256 · offline
+
+**Target:** [I01](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i01) · **Owner:** `apc-emulator` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-HAL-COMM](#fw-hal-comm), [FW-L03](#fw-l03)  
 **Helpful:** [FW-L01](#fw-l01), [FW-L02](#fw-l02), [FW-P06](#fw-p06), [FW-I04](#fw-i04), [FW-E04](#fw-e04)  
@@ -939,13 +1045,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Separate key/panel cables, 40 pads/knobs/modifiers, bounded dispatch, applied feedback; no direct synth call; physical device optional.
 
-**Reuse leads (inspect first):** R09, R20, R157.
+**Reuse leads (inspect first):** R09, R20, R157 · R195, R203 simulated control feedback.
 
 ### FW-I02 — Port P85 Wrap to the same action/buffer contracts
 
 <a id="fw-i02"></a>
 
-**Target:** [I02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i02) · **Owner suggestion:** `p85-wrap` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R257 · offline
+
+**Target:** [I02](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i02) · **Owner:** `p85-wrap` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-HAL-COMM](#fw-hal-comm), [FW-L03](#fw-l03)  
 **Helpful:** [FW-P01](#fw-p01), [FW-P02](#fw-p02), [FW-P06](#fw-p06), [FW-P12](#fw-p12), [FW-I04](#fw-i04), [FW-L05](#fw-l05)  
@@ -955,13 +1063,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** 25–88 key traces, playable middle, split and pedal commands, preset/arp/drum actions; scoped releases and preserved intended behavior.
 
-**Reuse leads (inspect first):** R152–R156, P85 Wrap brief and original chart.
+**Reuse leads (inspect first):** R152–R156, P85 Wrap brief and original chart · R185 surface evidence limits.
 
 ### FW-I06 — Expose one applied session to remote/local views
 
 <a id="fw-i06"></a>
 
-**Target:** [I06](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i06) · **Owner suggestion:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R258 · offline
+
+**Target:** [I06](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i06) · **Owner:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-L03](#fw-l03), [FW-HAL-COMM](#fw-hal-comm)  
 **Helpful:** [FW-P23](#fw-p23), [FW-L05](#fw-l05), [FW-L08](#fw-l08), [FW-T04](#fw-t04)  
@@ -971,13 +1081,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Independent navigation, same applied state and ordered intents, reconnect no replay, bounded polling; transport can be stubbed.
 
-**Reuse leads (inspect first):** R10/R11, R167, R178, R182.
+**Reuse leads (inspect first):** R10/R11, R167, R178, R182 · R172–176 lifecycle, R182, R185 two seats.
 
 ### FW-I07 — Use the LCD HAT as a portable interaction surface
 
 <a id="fw-i07"></a>
 
-**Target:** [I07](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i07) · **Owner suggestion:** `probe-hub` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R259 · offline
+
+**Target:** [I07](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i07) · **Owner:** `probe-hub` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-HAL-CONTROL](#fw-hal-control), [FW-HAL-PIXEL](#fw-hal-pixel), [FW-L03](#fw-l03)  
 **Helpful:** [FW-I03](#fw-i03), [FW-P06](#fw-p06), [FW-L04](#fw-l04), [FW-L05](#fw-l05)  
@@ -987,13 +1099,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** 240x240 golden frames, navigation/step gestures and action feedback; no SPI/GPIO in module; hardware adapter separate.
 
-**Reuse leads (inspect first):** R162, HAT wiring and model.
+**Reuse leads (inspect first):** R162, HAT wiring and model · R186 LCD software model.
 
 ### FW-I09 — Learn and replay bounded control mappings/macros
 
 <a id="fw-i09"></a>
 
-**Target:** [I09](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i09) · **Owner suggestion:** `lua-runtime` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R260 · offline
+
+**Target:** [I09](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i09) · **Owner:** `lua-runtime` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-L02](#fw-l02), [FW-L03](#fw-l03), [FW-HAL-CONTROL](#fw-hal-control)  
 **Helpful:** [FW-L08](#fw-l08), [FW-I11](#fw-i11), [FW-P04](#fw-p04)  
@@ -1009,7 +1123,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-i11"></a>
 
-**Target:** [I11](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i11) · **Owner suggestion:** `lua-runtime` · **Size:** L · **Resource:** offline · **Wave:** 4
+**Ledger** R261 · offline
+
+**Target:** [I11](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i11) · **Owner:** `lua-runtime` · **Size:** L · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-HAL-COMM](#fw-hal-comm), [FW-E02-ASYNC](#fw-e02-async), [FW-L03](#fw-l03)  
 **Helpful:** [FW-L01](#fw-l01), [FW-L02](#fw-l02), [FW-L06](#fw-l06), [FW-E07](#fw-e07), [FW-T02-AUDIT](#fw-t02-audit)  
@@ -1019,13 +1135,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Infinite loop/large allocation/slow native call handled by bounded step or rejected outside performance; BUSY and completion; interpreter unload leaves prepared music running; if no defensible bound report offline-only.
 
-**Reuse leads (inspect first):** R07, R43, R118, R129; Crossing size report.
+**Reuse leads (inspect first):** R07, R43, R118, R129; Crossing size report · R185 per-target comparison.
 
 ### FW-L04 — Edit and prepare sequencer data without blocking playback
 
 <a id="fw-l04"></a>
 
-**Target:** [L04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l04) · **Owner suggestion:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R262 · offline
+
+**Target:** [L04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l04) · **Owner:** `sequencer` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-P06](#fw-p06), [FW-E02-ASYNC](#fw-e02-async)  
 **Helpful:** [FW-P07](#fw-p07), [FW-L06](#fw-l06), [FW-L07](#fw-l07), [FW-P24](#fw-p24)  
@@ -1035,13 +1153,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Edit revision while player reads old valid window; sorted events and explicit cue semantics; bounded callable/continuation; record/export exact event data.
 
-**Reuse leads (inspect first):** R04, R92, R160; shared score contracts.
+**Reuse leads (inspect first):** R04, R92, R160; shared score contracts · R192 sequence profiles.
 
 ### FW-L05 — Select prepared assets and instruments by stable identity
 
 <a id="fw-l05"></a>
 
-**Target:** [L05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l05) · **Owner suggestion:** `mmedia` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R263 · offline
+
+**Target:** [L05](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l05) · **Owner:** `mmedia` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-T05](#fw-t05), [FW-L07](#fw-l07)  
 **Helpful:** [FW-L06](#fw-l06), [FW-P24](#fw-p24), [FW-P11](#fw-p11), [FW-E09](#fw-e09)  
@@ -1051,13 +1171,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Candidate vs active selection, missing asset, generation and readiness; bounded requests and no dependency on full instrument rack.
 
-**Reuse leads (inspect first):** R132, R134, R136, R161, R179.
+**Reuse leads (inspect first):** R132, R134, R136, R161, R179 · R197 recovery, R202 asset hashes.
 
 ### FW-L06 — Prove portable VFS/object handles
 
 <a id="fw-l06"></a>
 
-**Target:** [L06](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l06) · **Owner suggestion:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R264 · offline
+
+**Target:** [L06](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l06) · **Owner:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-HAL-STORAGE](#fw-hal-storage)  
 **Helpful:** [FW-E07](#fw-e07)  
@@ -1073,7 +1195,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p15"></a>
 
-**Target:** [P15](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p15) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R265 · offline
+
+**Target:** [P15](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p15) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-E08](#fw-e08), [FW-P14](#fw-p14)  
 **Helpful:** [FW-P03](#fw-p03), [FW-L01](#fw-l01), [FW-L02](#fw-l02)  
@@ -1083,13 +1207,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Impulse/decay, retained tails, bounded work and memory; shared return independent of graph editor.
 
-**Reuse leads (inspect first):** R159 and effect scope.
+**Reuse leads (inspect first):** R159 and effect scope · R196 impulse and bypass checks.
 
 ### FW-P19 — Qualify optional VM/MSP execution, not a mandatory interpreter
 
 <a id="fw-p19"></a>
 
-**Target:** [P19](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p19) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R266 · offline
+
+**Target:** [P19](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p19) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-T02-AUDIT](#fw-t02-audit), [FW-E08](#fw-e08)  
 **Helpful:** [FW-P01](#fw-p01), [FW-P20](#fw-p20)  
@@ -1105,7 +1231,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p20"></a>
 
-**Target:** [P20](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p20) · **Owner suggestion:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R267 · offline
+
+**Target:** [P20](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p20) · **Owner:** `dsp-vm` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-T02-LINK](#fw-t02-link), [FW-T02-AUDIT](#fw-t02-audit), [FW-E02-MEM](#fw-e02-mem)  
 **Helpful:** [FW-E02-LOAD](#fw-e02-load), [FW-P01](#fw-p01), [FW-P04](#fw-p04)  
@@ -1121,7 +1249,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p23"></a>
 
-**Target:** [P23](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p23) · **Owner suggestion:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R268 · offline
+
+**Target:** [P23](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p23) · **Owner:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-L03](#fw-l03), [FW-HAL-COMM](#fw-hal-comm)  
 **Helpful:** [FW-E04](#fw-e04), [FW-E07](#fw-e07), [FW-L08](#fw-l08)  
@@ -1137,7 +1267,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-p24"></a>
 
-**Target:** [P24](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p24) · **Owner suggestion:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R269 · offline
+
+**Target:** [P24](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#p24) · **Owner:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-E02-ASYNC](#fw-e02-async), [FW-HAL-STORAGE](#fw-hal-storage)  
 **Helpful:** [FW-L06](#fw-l06), [FW-E02](#fw-e02)  
@@ -1153,7 +1285,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-t03-time"></a>
 
-**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 4
+**Ledger** R270 · offline
+
+**Target:** [Foundation split](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 4
 
 **Requires:** [FW-T03](#fw-t03), [FW-T02-AUDIT](#fw-t02-audit), [FW-E02](#fw-e02)  
 **Helpful:** [FW-Q01](#fw-q01), [FW-Q02](#fw-q02), [FW-P24](#fw-p24)  
@@ -1169,7 +1303,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-q01"></a>
 
-**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `probe-hub` · **Size:** M · **Resource:** rp2350 (conditional) · **Wave:** 4
+**Ledger** R271 · rp2350
+
+**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `probe-hub` · **Size:** M · **Resource:** rp2350 (conditional) · **Wave:** 4
 
 **Requires:** [FW-T02-AUDIT](#fw-t02-audit)  
 **Helpful:** [FW-E08](#fw-e08), [FW-E07](#fw-e07)  
@@ -1185,7 +1321,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-i10"></a>
 
-**Target:** [I10](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i10) · **Owner suggestion:** `mmedia` · **Size:** M · **Resource:** offline · **Wave:** 5
+**Ledger** R272 · offline
+
+**Target:** [I10](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#i10) · **Owner:** `mmedia` · **Size:** M · **Resource:** offline · **Wave:** 5
 
 **Requires:** [FW-L05](#fw-l05), [FW-L03](#fw-l03)  
 **Helpful:** [FW-P11](#fw-p11), [FW-L07](#fw-l07), [FW-L08](#fw-l08), [FW-I08](#fw-i08), [FW-I06](#fw-i06)  
@@ -1195,13 +1333,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Search/page/candidate selection, missing asset, cancel and applied state; audition with compatible stub or P11; bounded target UI step.
 
-**Reuse leads (inspect first):** R134, R136, R179; mMedia.
+**Reuse leads (inspect first):** R134, R136, R179; mMedia · R201–203 format labels and import errors.
 
 ### FW-L08 — Persist project state and take references transactionally
 
 <a id="fw-l08"></a>
 
-**Target:** [L08](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l08) · **Owner suggestion:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 5
+**Ledger** R273 · offline
+
+**Target:** [L08](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#l08) · **Owner:** `object-store` · **Size:** M · **Resource:** offline · **Wave:** 5
 
 **Requires:** [FW-L06](#fw-l06), [FW-L03](#fw-l03)  
 **Helpful:** [FW-L04](#fw-l04), [FW-L05](#fw-l05), [FW-P21](#fw-p21), [FW-P24](#fw-p24), [FW-E09](#fw-e09)  
@@ -1211,13 +1351,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Round-trip snapshots/asset refs, incomplete writes and prior committed take recovery, no blocking caller; restore prepared state separately.
 
-**Reuse leads (inspect first):** R161, R179, R182; common project formats.
+**Reuse leads (inspect first):** R161, R179, R182; common project formats · R176 restore, R187 lossless trees, R197 loss previews.
 
 ### FW-T04 — Demonstrate the browser Workbench with one editable prepared graph
 
 <a id="fw-t04"></a>
 
-**Target:** [T04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t04) · **Owner suggestion:** `virtual-rig` · **Size:** L · **Resource:** offline · **Wave:** 5
+**Ledger** R274 · offline
+
+**Target:** [T04](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md#t04) · **Owner:** `virtual-rig` · **Size:** L · **Resource:** offline · **Wave:** 5
 
 **Requires:** [FW-T03-TIME](#fw-t03-time), [FW-E02-LOAD](#fw-e02-load), [FW-T01](#fw-t01)  
 **Helpful:** [FW-P08](#fw-p08), [FW-HAL-COMM](#fw-hal-comm), [FW-HAL-AUDIO](#fw-hal-audio)  
@@ -1227,13 +1369,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Edit one route and per-core budget, reject invalid plan, export reproducible image/plan; run offline, compare native/WASM fixture; label emulator and timing evidence correctly.
 
-**Reuse leads (inspect first):** R21, R164, R178, R181; architecture explorer.
+**Reuse leads (inspect first):** R21, R164, R178, R181; architecture explorer · R185 replay, R199–203 local file controls.
 
 ### FW-Q02 — Measure SRAM-bank, other-core, IRQ and DMA interference
 
 <a id="fw-q02"></a>
 
-**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `audio-buffers` · **Size:** M · **Resource:** rp2350 (conditional) · **Wave:** 5
+**Ledger** R275 · rp2350
+
+**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `audio-buffers` · **Size:** M · **Resource:** rp2350 (conditional) · **Wave:** 5
 
 **Requires:** [FW-Q01](#fw-q01), [FW-E02-MEM](#fw-e02-mem)  
 **Helpful:** [FW-E02](#fw-e02), [FW-E07](#fw-e07)  
@@ -1249,7 +1393,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-q03"></a>
 
-**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `usb-descriptors` · **Size:** M · **Resource:** rp2350 (conditional) · **Wave:** 5
+**Ledger** R276 · rp2350
+
+**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `usb-descriptors` · **Size:** M · **Resource:** rp2350 (conditional) · **Wave:** 5
 
 **Requires:** [FW-HAL-COMM](#fw-hal-comm), [FW-Q01](#fw-q01)  
 **Helpful:** [FW-HAL-AUDIO](#fw-hal-audio), [FW-Q02](#fw-q02), [FW-E07](#fw-e07)  
@@ -1265,7 +1411,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-q04"></a>
 
-**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `usb-descriptors` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 5
+**Ledger** R277 · bench
+
+**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `usb-descriptors` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 5
 
 **Requires:** [FW-HAL-COMM](#fw-hal-comm), [FW-HAL-AUDIO](#fw-hal-audio), [FW-Q01](#fw-q01)  
 **Helpful:** [FW-Q02](#fw-q02), [FW-Q03](#fw-q03)  
@@ -1275,13 +1423,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Actual fitted role/CC/VBUS verified; enumeration/reconnect, bulk stalls, MIDI ordering and optional duplex audio timing; document tested combinations only.
 
-**Reuse leads (inspect first):** R102, R112, R184 offline candidate.
+**Reuse leads (inspect first):** R102, R112, R184 offline candidate · R177, R184, R185 simulated hub.
 
 ### FW-Q05 — Qualify one physical audio endpoint and its deadlines
 
 <a id="fw-q05"></a>
 
-**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `audio-buffers` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 5
+**Ledger** R278 · bench
+
+**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `audio-buffers` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 5
 
 **Requires:** [FW-HAL-AUDIO](#fw-hal-audio), [FW-Q01](#fw-q01)  
 **Helpful:** [FW-Q02](#fw-q02), [FW-E06](#fw-e06)  
@@ -1297,7 +1447,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-q07"></a>
 
-**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `object-store` · **Size:** M · **Resource:** pizero or assigned rp2350 (conditional) · **Wave:** 5
+**Ledger** R279 · pizero
+
+**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `object-store` · **Size:** M · **Resource:** pizero or assigned rp2350 (conditional) · **Wave:** 5
 
 **Requires:** [FW-P24](#fw-p24), [FW-HAL-STORAGE](#fw-hal-storage)  
 **Helpful:** [FW-Q02](#fw-q02), [FW-L06](#fw-l06)  
@@ -1307,13 +1459,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Report service latency distribution/max, simultaneous read/write and stalls, buffer lead and underrun outcomes; no PSRAM hardware claim if absent; compare synthetic stall fixture.
 
-**Reuse leads (inspect first):** R138, R140, R103, R161.
+**Reuse leads (inspect first):** R138, R140, R103, R161 · R179, R185 stall gaps.
 
 ### FW-Q08 — Qualify physical TDM buffer exchange across two nodes
 
 <a id="fw-q08"></a>
 
-**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `audio-buffers` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 5
+**Ledger** R280 · bench
+
+**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `audio-buffers` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 5
 
 **Requires:** [FW-E06](#fw-e06), [FW-Q01](#fw-q01)  
 **Helpful:** [FW-Q02](#fw-q02), [FW-Q05](#fw-q05)  
@@ -1329,7 +1483,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-q09"></a>
 
-**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner suggestion:** `stack-boot` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 5
+**Ledger** R281 · bench
+
+**Target:** [Physical qualification](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md) · **Owner:** `stack-boot` · **Size:** M · **Resource:** bench (conditional) · **Wave:** 5
 
 **Requires:** [FW-E05](#fw-e05), [FW-E02-LOAD](#fw-e02-load), [FW-E01](#fw-e01)  
 **Helpful:** [FW-Q08](#fw-q08), [FW-Q02](#fw-q02)  
@@ -1345,7 +1501,9 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 <a id="fw-g01"></a>
 
-**Target:** [Integration gate](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md) · **Owner suggestion:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 6
+**Ledger** R282 · offline
+
+**Target:** [Integration gate](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md) · **Owner:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 6
 
 **Requires:** [FW-E02](#fw-e02), [FW-E02-LOAD](#fw-e02-load), [FW-E09](#fw-e09), [FW-T04](#fw-t04), [FW-P08](#fw-p08), [FW-L01](#fw-l01), [FW-I03](#fw-i03), [FW-P24](#fw-p24), [FW-HAL-COMM](#fw-hal-comm), [FW-HAL-AUDIO](#fw-hal-audio), [FW-HAL-CONTROL](#fw-hal-control), [FW-HAL-PIXEL](#fw-hal-pixel), [FW-HAL-STORAGE](#fw-hal-storage)  
 **Helpful:** [FW-L02](#fw-l02), [FW-E07](#fw-e07)  
@@ -1355,13 +1513,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** End-to-end deterministic 32-frame output and block-boundary patch, one RR prefetch step and bounded callable; synthetic overrun defers RR; swap prepared plan; all five HAL contracts used; independently reusable packages unchanged.
 
-**Reuse leads (inspect first):** R21, R164, R178; current architecture.
+**Reuse leads (inspect first):** R21, R164, R178; current architecture · R185 reference replay, R200 sampler regression.
 
 ### FW-G02 — Validate the same contract across simulated independent nodes
 
 <a id="fw-g02"></a>
 
-**Target:** [Integration gate](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md) · **Owner suggestion:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 7
+**Ledger** R283 · offline
+
+**Target:** [Integration gate](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md) · **Owner:** `virtual-rig` · **Size:** M · **Resource:** offline · **Wave:** 7
 
 **Requires:** [FW-G01](#fw-g01), [FW-E06](#fw-e06), [FW-E05](#fw-e05), [FW-P01](#fw-p01), [FW-P03](#fw-p03)  
 **Helpful:** [FW-Q08](#fw-q08), [FW-Q09](#fw-q09), [FW-P06](#fw-p06)  
@@ -1371,13 +1531,15 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Compare local and remote digital traces at declared lead; one affected worker reload; no cross-processor pointer, no global barrier; no full product/UI required.
 
-**Reuse leads (inspect first):** R21, R143, R123, R126.
+**Reuse leads (inspect first):** R21, R143, R123, R126 · R185 simulated hub only.
 
 ### FW-G03 — Qualify one selected physical reference schedule with concurrent HAL work
 
 <a id="fw-g03"></a>
 
-**Target:** [Integration gate](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md) · **Owner suggestion:** `probe-hub` · **Size:** M · **Resource:** rp2350 (conditional) · **Wave:** 7
+**Ledger** R284 · rp2350
+
+**Target:** [Integration gate](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md) · **Owner:** `probe-hub` · **Size:** M · **Resource:** rp2350 (conditional) · **Wave:** 7
 
 **Requires:** [FW-G01](#fw-g01), [FW-Q01](#fw-q01), [FW-Q02](#fw-q02), [FW-Q03](#fw-q03)  
 **Helpful:** [FW-Q04](#fw-q04), [FW-Q05](#fw-q05), [FW-Q07](#fw-q07), [FW-Q08](#fw-q08), [FW-Q09](#fw-q09)  
@@ -1387,11 +1549,11 @@ Use the exact source unit links for scope. The proposed round acceptance is deli
 
 **Acceptance / finish:** Measure worst declared voice/event load, PB and RR/IRQ/service interference, forced returning overrun and fault trace; strict admission only with justified upper bounds, otherwise unqualified; no claim of universal firmware timing.
 
-**Reuse leads (inspect first):** R16, R33, R122, R159; timing contract.
+**Reuse leads (inspect first):** R16, R33, R122, R159; timing contract · R185 timing gaps.
 
-## 5. Converting the proposal into the actual queue
+## 5. Execution
 
-After Jill approves the plan or a subset, the coordinator reads live status/history, checks the current PLAN.md and actual prerequisites/owners, allocates new `Rnnn` IDs, translates the `FW-*` edges to actual R IDs, and inserts the approved briefs before the reserved R32 final trial, preserving earlier IDs. Existing work that already produces an equivalent current-contract handoff can replace a proposed round with an explicit evidence link. Use the existing header `## Rnnn | owner | S/M/L | title`, `Requires Rnnn ...` and optional single `Helpful Rnnn ...` line. Use the actual ledger resource convention (offline, bench, rp2350, pizero, etc.) and verify the parser. Regenerate MAP.md via the primary `rounds.py map` and run queue tests. Do not automatically start any round or alter `.runs.jsonl`. The JSON alongside this document contains the proposed graph for coordinator review. The HTML explorer only simulates acceptable handoffs; it is not connected to the live ledger.
+[Queue and evidence through R203](../orchestration/rounds/FIRMWARE.md) · [Primary briefs](../orchestration/rounds/PLAN.md). Registered as R204–R284. Schedule offline work continuously after checking the required artifacts. Hardware needs separate authorization. Publish a verified hosted demo as each provider becomes usable.
 
 ## 6. Source register and verification scope
 
@@ -1409,4 +1571,4 @@ After Jill approves the plan or a subset, the coordinator reads live status/hist
 - [Bench reservation and handback](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/labs/environment/BENCH.md)
 - [Shared musical behavior](https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/docs/one-minimidi.md)
 
-**Plan verification:** 57 unique primary unit IDs; 81 unique proposal IDs; all required/helpful references resolve; dependency graph acyclic; no offline round requires a physical round. Package counts match the pinned catalogue; its 90 logical capabilities are retained. The plan does not demonstrate that every prior lab was completed, that every variant is implemented, or that hardware is available. The final firmware, binary ABI and validated timing profiles remain to be developed.
+**Plan verification:** 57 unique primary unit IDs; 81 unique design IDs; all required/helpful references resolve; dependency graph acyclic; no offline round requires a physical round. Package counts match the pinned catalogue; its 90 logical capabilities are retained. The plan does not demonstrate that every prior lab was completed, that every variant is implemented, or that hardware is available. The final firmware, binary ABI and validated timing profiles remain to be developed.
