@@ -1,0 +1,718 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D04 · Callable libraries · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:60rem;padding:1rem clamp(1rem,5vw,3rem) 4rem;background:#0c1620;color:#d4e2eb;font:17px/1.6 system-ui;overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #345064;padding-bottom:1rem}header a:first-child{font-weight:800;text-decoration:none}svg{vertical-align:middle;margin-right:.5rem}a,summary,b,code{color:#86ebd2}a:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #ffc777}h1,h2{color:#fff;line-height:1.13;letter-spacing:-.035em}h1{font-size:clamp(2rem,6vw,3.8rem);max-width:19ch;margin:.4em 0}h2{margin-top:2rem}small{display:block;color:#ffce85;margin-top:2rem;font-weight:650}nav a{padding:.55rem .85rem;background:#86ebd2;color:#092127;border-radius:.4rem;font-weight:700;text-decoration:none}
+figure{margin:1.6rem 0}section{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;text-align:center;font:600 clamp(.85rem,3vw,1.2rem)/2.5 monospace;margin:.45rem 0}span{background:#203649;border-radius:.25rem}i{font-style:normal;color:#a6bac9}strong{background:#ffcf83;color:#102334;border-radius:.25rem}em{font-style:normal;outline:2px solid #86ebd2;border-radius:.25rem}figcaption{font-size:.92rem;color:#c0d3e2}pre{background:#06101a;border-left:3px solid #4f978e;color:#e5f3fd;padding:1rem;overflow:auto;font:14px/1.55 monospace;tab-size:4}summary{cursor:pointer;padding:1rem 0;font-weight:700}details{border-top:1px solid #345064;margin-top:1rem}p{max-width:76ch}li{margin:1em 0}
+#player{background:#122535;padding:clamp(.8rem,3vw,1.6rem);border:1px solid #375469;border-radius:1rem;margin:1.6rem 0}
+#player p{font-size:.95rem;color:#c5d6e3}.line{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.controls{justify-content:flex-start;margin-bottom:1.3rem}button{border:1px solid #67889c;border-radius:.5rem;padding:.55rem .8rem;font:bold 1rem system-ui;min-height:44px;background:#1a3447;color:white;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}#play,button[aria-pressed=true]{color:#102334;background:#ffd089;border-color:transparent}
+input{accent-color:#70e8cf}button:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:3px}
+#level{width:100%;margin:0;height:40px}.edit{display:flex;align-items:center;gap:.5rem;margin-bottom:1.1rem;cursor:pointer;min-height:44px}.edit input{flex:none;width:20px;height:20px}
+.strip{display:grid;grid-template-columns:repeat(16,1fr);gap:clamp(2px,.55vw,6px);margin:.4rem 0 1rem}
+.strip div{height:2.2rem;background:#081926;border-radius:4px}.strip div:nth-child(4n+1){border-top:3px solid #859eae}
+#dry{--tone:#ffd089}#wet{--tone:#86ebd2}.strip .note{background:color-mix(in srgb,var(--tone) 35%,#102334)}
+.strip .active{outline:2px solid var(--tone);outline-offset:-2px}.strip .active.note{background:var(--tone)}
+#now,#amount{color:#ffd089}#then{color:#86ebd2}output{font-variant-numeric:tabular-nums}
+#player .line:first-child{font-size:.94rem}#state{color:#ffce85}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs"><svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI</a><a href="../">All contracts</a></header>
+<main><small>D04 · CALLABLE LIBRARIES</small>
+<h1>Hear a drum fill miss its cutoff</h1>
+<p>Approved C++17 contract · Host tested · Hardware timing unqualified</p><article id="player" aria-label="Listen to sample readiness">
+<div class="line"><b>Kick &amp; rim · 125 BPM</b><output id="state" role="status">Stopped</output></div>
+<p>Listen for four bright rim hits between the kicks. Deliver the rim late and only the kick survives. Compare dry playback with the half-level route.</p>
+<div class="line controls">
+<button id="play">▶ Play</button><button id="stop" disabled>■ Stop</button>
+<button id="mute" aria-pressed="false">Mute</button>
+</div>
+<div class="line"><label for="level">Output level</label><output id="amount" for="level"></output></div>
+<input type="range" min="1" max="4" value="4" id="level">
+<label class="edit"><input type="checkbox" id="edit" checked> Deliver rim before cutoff</label>
+<div class="line"><b>1 · Kick</b><output id="now"></output></div><div class="strip" id="dry" aria-hidden="true"></div>
+<div class="line"><b>2 · Rim</b><output id="then"></output></div><div class="strip" id="wet" aria-hidden="true"></div>
+<p>Each cell is one sixteenth note. Filled cells mark sound, dark cells mark rests. Both rows follow the same playhead.</p>
+<a download href="listen.cpp">↓ listen.cpp</a> · <a href="CHECKS.md">Build and playback checks</a>
+</article>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const play=$('play'), stop=$('stop'), mute=$('mute'), level=$('level'), edit=$('edit');
+const bytes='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RQ0BIABBwPkAakEAOwEAIAMgAi8BKDsBACAAQcL5AGpBADsBACAEIAIvASo7AQAgAEHE+QBqQQA7AQAgASACLwEsOwEAIABBxvkAakEAOwEAIABBxpkMaiACLwEuOwEAIABByPkAakEAOwEAIABByJkMaiACLwEwOwEAIABByvkAakEAOwEAIABBypkMaiACLwEyOwEAIABBzPkAakEAOwEAIABBzJkMaiACLwE0OwEAIABBzvkAakEAOwEAIABBzpkMaiACLwE2OwEAIABB0PkAakEAOwEAIABB0JkMaiACLwE4OwEAIABB0vkAakEAOwEAIABB0pkMaiACLwE6OwEAIABB1PkAakEAOwEAIABB1JkMaiACLwE8OwEAIABB1vkAakEAOwEAIABB1pkMaiACLwE+OwEAIABB2PkAakEAOwEAIABB2JkMaiACLwFAOwEAIABB2vkAakEAOwEAIABB2pkMaiACLwFCOwEAIABB3PkAakEAOwEAIABB3JkMaiACLwFEOwEAIABB3vkAakEAOwEAIABB3pkMaiACLwFGOwEAIABB4PkAakEAOwEAIABB4JkMaiACLwFIOwEAIABB4vkAakEAOwEAIABB4pkMaiACLwFKOwEAIABB5PkAakEAOwEAIABB5JkMaiACLwFMOwEAIABB5vkAakEAOwEAIABB5pkMaiACLwFOOwEAIABB6PkAakEAOwEAIABB6JkMaiACLwFQOwEAIABB6vkAakEAOwEAIABB6pkMaiACLwFSOwEAIABB7PkAakEAOwEAIABB7JkMaiACLwFUOwEAIABB7vkAakEAOwEAIABB7pkMaiACLwFWOwEAIABB8PkAakEAOwEAIABB8JkMaiACLwFYOwEAIABB8vkAakEAOwEAIABB8pkMaiACLwFaOwEAIABB9PkAakEAOwEAIABB9JkMaiACLwFcOwEAIABB9vkAakEAOwEAIABB9pkMaiACLwFeOwEAIABB+PkAakEAOwEAIABB+JkMaiACLwFgOwEAIABB+vkAakEAOwEAIABB+pkMaiACLwFiOwEAIABB/PkAakEAOwEAIABB/JkMaiACLwFkOwEAIABB/vkAakEAOwEAIAIvAWYMAgtBACEEDAMLIABBwPkAaiACLwEoOwEAIANBADsBACAAQcL5AGogAi8BKjsBACAEQQA7AQAgAEHE+QBqIAIvASw7AQAgAUEAOwEAIABBxvkAaiACLwEuOwEAIABBxpkMakEAOwEAIABByPkAaiACLwEwOwEAIABByJkMakEAOwEAIABByvkAaiACLwEyOwEAIABBypkMakEAOwEAIABBzPkAaiACLwE0OwEAIABBzJkMakEAOwEAIABBzvkAaiACLwE2OwEAIABBzpkMakEAOwEAIABB0PkAaiACLwE4OwEAIABB0JkMakEAOwEAIABB0vkAaiACLwE6OwEAIABB0pkMakEAOwEAIABB1PkAaiACLwE8OwEAIABB1JkMakEAOwEAIABB1vkAaiACLwE+OwEAIABB1pkMakEAOwEAIABB2PkAaiACLwFAOwEAIABB2JkMakEAOwEAIABB2vkAaiACLwFCOwEAIABB2pkMakEAOwEAIABB3PkAaiACLwFEOwEAIABB3JkMakEAOwEAIABB3vkAaiACLwFGOwEAIABB3pkMakEAOwEAIABB4PkAaiACLwFIOwEAIABB4JkMakEAOwEAIABB4vkAaiACLwFKOwEAIABB4pkMakEAOwEAIABB5PkAaiACLwFMOwEAIABB5JkMakEAOwEAIABB5vkAaiACLwFOOwEAIABB5pkMakEAOwEAIABB6PkAaiACLwFQOwEAIABB6JkMakEAOwEAIABB6vkAaiACLwFSOwEAIABB6pkMakEAOwEAIABB7PkAaiACLwFUOwEAIABB7JkMakEAOwEAIABB7vkAaiACLwFWOwEAIABB7pkMakEAOwEAIABB8PkAaiACLwFYOwEAIABB8JkMakEAOwEAIABB8vkAaiACLwFaOwEAIABB8pkMakEAOwEAIABB9PkAaiACLwFcOwEAIABB9JkMakEAOwEAIABB9vkAaiACLwFeOwEAIABB9pkMakEAOwEAIABB+PkAaiACLwFgOwEAIABB+JkMakEAOwEAIABB+vkAaiACLwFiOwEAIABB+pkMakEAOwEAIABB/PkAaiACLwFkOwEAIABB/JkMakEAOwEAIABB/vkAaiACLwFmOwEAQQALIQEgAEH+mQxqIAE7AQAgGELgzwVUIQAgGEIgfCEYIAANAAtBwPkAIQQLIAJBwANqJAAgBAsGACAAJAALBAAjAAsLfgEAQYIIC3fOB04POhZIHEIh9CQ8JwAoPCf0JEIhSBw6Fk4PzgcAADL4svDG6bjjvt4M28TYANjE2Azbvt6448bpsvAy+AIAAAADAAAAAgAAAAMAAAADAAAAAQAAAAMAAAABAAAAAwAAAAEAAAABAAAAAQAAAAMAAAABAAAAAQ==';
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)))).exports;
+wasm._initialize();
+const rate=48000, step=5760, frames=step*16;
+let ctx, master, voice, epoch, animation, muted=false;
+const strips=[$('dry'),$('wet')];
+for(const row of strips) for(let i=0;i<16;i++) row.append(document.createElement('div'));
+function render(){
+  const ptr=wasm.render(+level.value,+edit.checked);
+  if(!ptr) throw Error('Job failed');
+  const pcm=new Int16Array(wasm.memory.buffer,ptr,2*frames);
+  const mix=new Float32Array(frames);
+  for(let i=0;i<frames;i++) mix[i]=(pcm[i]+pcm[i+frames])/32768;
+  for(let i=0;i<16;i++){
+
+    strips.forEach((row,r)=>row.children[i].classList.toggle("note",pcm.subarray(r*frames+i*step,r*frames+(i+1)*step).some(x=>x!==0)));
+  }
+  $('amount').textContent=['','25% · trim','50% · trim','75% · trim','100% · dry'][level.value];
+  return mix;
+}
+let samples=render();
+function position(){
+  const current=voice?Math.floor(Math.max(0,ctx.currentTime-epoch)*rate/step)%16:-1;
+  const echo=current;
+  [current,echo].forEach((pos,r)=>{
+    for(let i=0;i<16;i++) strips[r].children[i].classList.toggle('active',i===pos);
+    $(r?'then':'now').textContent=pos<0?'—':(pos+1)+' / 16';
+  });
+  if(voice) animation=requestAnimationFrame(position);
+}
+function fadeOut(){
+  const t=ctx.currentTime;
+  voice.gain.gain.cancelAndHoldAtTime(t);
+  voice.gain.gain.linearRampToValueAtTime(0,t+.008);
+  voice.source.stop(t+.009);
+  voice=null;
+}
+function start(){
+  const buffer=ctx.createBuffer(1,frames,rate);
+  buffer.copyToChannel(samples,0);
+  const source=ctx.createBufferSource(), gain=ctx.createGain();
+  source.buffer=buffer;
+  source.loop=true;
+  source.connect(gain).connect(master);
+  if(voice) fadeOut();
+  else epoch=ctx.currentTime;
+  const t=ctx.currentTime;
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(1,t+.008);
+  source.start(t,(t-epoch)%buffer.duration);
+  voice={source,gain};
+  cancelAnimationFrame(animation);
+  position();
+}
+function update(){
+  samples=render();
+  if(voice) start();
+}
+level.oninput=edit.onchange=update;
+mute.onclick=()=>{
+  muted=!muted;
+  mute.setAttribute('aria-pressed',String(muted));
+  mute.textContent=muted?'Unmute':'Mute';
+  if(master) master.gain.setTargetAtTime(muted?0:.32,ctx.currentTime,.004);
+  if(voice) $('state').textContent=muted?'Muted':'Playing';
+};
+play.onclick=async()=>{
+  play.disabled=true;
+  try{
+    if(!ctx){
+      ctx=new AudioContext();
+      master=ctx.createGain();
+      master.connect(ctx.destination);
+    }
+    await ctx.resume();
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.value=muted?0:.32;
+    start();
+    stop.disabled=false;
+    $('state').textContent=muted?'Muted':'Playing';
+  }catch(error){
+    $('state').textContent='Audio unavailable';
+    play.disabled=false;
+  }
+};
+stop.onclick=()=>{
+  fadeOut();
+  cancelAnimationFrame(animation);
+  position();
+  $('state').textContent='Stopped';
+  stop.disabled=true;
+  play.disabled=false;
+};
+position();
+})();
+</script>
+<nav><a download href="contract.hpp">↓ D04 header</a><a download href="examples.cpp">↓ examples.cpp</a><a download="contract.hpp" href="../D01/contract.hpp">↓ D01 dependency</a><a download="contract.hpp" href="../D02/contract.hpp">↓ D02 dependency</a><a download="contract.hpp" href="../D03/contract.hpp">↓ D03 dependency</a></nav>
+<p>Keep the four headers in separate folders. <a href="../D01/">Read D01</a> · <a href="../D02/">Read D02</a> · <a href="../D03/">Read D03</a> · <a href="#build">Build the player</a></p><p>The rim replaces the kick at frame 2. A stale release leaves the rim playing. An empty sample cuts it at frame 4. A later kick meets a missed sample at frame 8. Change the output cable while the first block plays and hear the second block through a half-level trim.</p><pre tabindex="0">owner turn   submit → start → external work → finish or fail → poll
+preparation  lookup + atHit → pinned clip plan
+block        D02 hits → D03 Sampler ┬→ dry ───────────┐
+                                    └→ Gain(trim) ───┴→ selected path → pack
+control      request(1) ────────────── next boundary → wet</pre><p><a href="contract.hpp">Header</a> · <a href="examples.cpp">Executable</a> · <a href="DECISIONS.md">Decisions</a> · <a href="CHECKS.md">Checks and playback build</a></p><h2>Run</h2><p>Keep all three dependency headers in the following directories under the same contracts root. The D04 header includes D03, D03 includes D02 and D02 includes D01. The console client also uses standard C++ headers. From D04/v1 run</p><pre tabindex="0">c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+</pre><ul><li><a href="../D03/contract.hpp">D03/final</a> 0620a6f305562ab0af654d2689dea2aded1c5a2c</li><li><a href="../D02/contract.hpp">D02/final</a> 29dfd601b3bfb0fe36403539b1da50f6165921b1</li><li><a href="../D01/contract.hpp">D01/final</a> 1849d20afadfa6b5a44754b4488567036c44d024</li></ul><p>Debian GCC 12.2.0 on x86-64 returned zero</p><pre tabindex="0">Tracks dry 16384 wet 8192 off -4096 absent 0 late 0 busy 1
+Rhythm dry 16384 wet 8192 off -4096 absent 0 late 0 busy 1
+refused hidden 1 retired 0
+queue 56 ticket 16 clip 16 packed 96
+</pre><h2>From a knob to a block</h2><p>This standalone boundary check exits zero. Save beside the header and compile with the same flags as the full client.</p><pre tabindex="0">#include &quot;contract.hpp&quot;
+using namespace minimidi::calls;
+int main() {
+    Trim trim;
+    Routes&lt;2&gt; routes;
+    if (trim.set(16384)!=Status::ok) return 1;
+    if (routes.request(1)!=Status::accepted || routes.current()!=0) return 2;
+    return routes.boundary()==1 &amp;&amp; trim.get()==16384 ? 0 : 3;
+}
+</pre><p>Use minimidi::calls. Construct Trim and Routes&lt;2&gt; once per owner. Validate both complete graph alternatives offline and pin them in index order. Plan 0 is dry. One selector can switch a whole stereo pair and its schedule together. The dry plan runs only Sampler. The wet plan adds stateless Gain. Never skip an effect with persistent tails without a separate state policy.</p><ul><li>Set 16384 for 0.5 in signed Q1.15. A negative value or 32768 fails without mutation. Read once before the Gain call. A same-owner read sees a successful set immediately. To coordinate multiple writers, order their actions before this snapshot. No implicit CC, recording or UI notification.</li><li>Request plan 1 during block 0. The return is accepted, current still says 0 and a competing request returns busy. An invalid index never enters the queue. An unchanged choice with no pending edit returns ok. The engine calls boundary once at the start of block 1 before resolving ports. Use the returned index for all readers. Serialize across cores via a coherent snapshot. Cable edits add no fades, cleanup messages or replay.</li><li>Pack the selected D01 Pcm into separate Packed24 storage. The caller supplies exactly 32 mono samples. The converter emits 96 little-endian bytes by zeroing the low byte and retaining both signed sample bytes. Thus +8192 becomes 00 00 20 and −4096 becomes 00 00 F0 in hex. No resampling, gain change or allocation. The destination is a wire staging object. Reserve two D01 cells if arena-backed, with private padding.</li></ul><h2>A result that arrives later</h2><p>Loads&lt;2&gt; names Queue&lt;Byte, Clip, 2&gt;. Keys are local prepared indices. Check the original selection against the prepared Kit count before narrowing to Byte. For example, 256 would silently become 0. Bind the exact immutable catalog generation to that queue session. A Clip describes pinned mono PCM16 storage in frames. lookup checks an index against a D03 Kit in constant work. Zero length means a declared absence. An undeclared key is invalid here, even though D03 playback can intentionally silence an out-of-bank key. Resolve stable identities, hashes and dependencies before this step.</p><p>1. Supply separate live Ticket storage per outstanding request. submit copies one descriptor and returns accepted. A queued, active or unread terminal slot consumes capacity. busy leaves inputs and ticket unchanged. Keep existing obligations, retry only on a later eligible turn if still useful. Never spin. exhausted refuses serial wrap. Drain and start a fresh session with no old tickets.
+2. On the owner, reserve downstream space and start one FIFO request. idle changes nothing. Hand off the copied descriptor and echoed ticket. In the example the loader is simulated by looking up the rim first. The worker never calls into Queue. If launch fails with no access outstanding, fail the active ticket.
+3. Return a completion to the same owner after worker access ends. Validate actual range, resource identity and device outcome before finish. Device errors use fail. Completions may reorder. Publish bytes before metadata through synchronized handoffs in both directions. Account for cache maintenance and DMA visibility. A timeout alone cannot release anything. Stop admission, drain or abort externally, confirm retirement and consume each result before destroying or reusing storage.
+4. On a later turn poll once. pending preserves the output. ok copies the reply and frees the slot. failed frees the slot without data. Foreign, consumed or out-of-phase tickets return stale. Only echo issued tickets. A copied pointer does not extend an asset&#x27;s lifetime. Retain the data until all jobs, history and transfers retire. Store no transient D01 pointer in a deferred descriptor.
+5. For a scheduled sample, use atHit once at the plan cutoff instead of poll. Pass a fresh candidate clip. Every error, even stale, clears that destination. A malformed terminal reply is consumed as invalid. Pending translates into late. The ticket stays live for subsequent drain. A late result never replays the missed note. For both Circuit profiles the rim is ready, slot 2 is intentionally absent and slot 3 missed staging. The owner pins a fresh immutable kit before prepare. No asynchronous write can change the running kit. A full pool rejects the new request without issuing a ticket. Keep the kit and PCM pinned through D03 stop and every remaining reader and transfer.</p><h2>Shutdown and launch refusal</h2><p>Outside PB, stop admission. A queued ticket cannot be failed directly. Call start in FIFO order and fail each unlaunched item. For active work wait outside the live path for confirmed quiescence. Drain terminal results with poll. With N queued items, N starts cost N² slot checks, plus N indexed failures and N consumptions. An extra idle probe costs N more checks. Retire the session before 32-bit serial exhaustion, about 33.1 days at 1500 accepted submissions per second.</p><p>The final example reserves a D01 receive in a future slot. The launch is refused before any worker touches it. After fail and poll the slot is still hidden. The owner calls complete with the transfer ticket and false, then advances and checks all 32 samples for silence. If submit itself refuses after a reservation, release that unlaunched reservation too. Transfer completion and queue consumption are separate obligations.</p><h2>Cost to the caller</h2><p>Direct functions execute inside the calling PB or RR job. Scalar get/set, request, boundary, lookup, finish, fail and poll take constant work for the chosen record types. submit checks up to N slots, start checks N. The template accepts small trivial assignable value records. Include descriptor copies, initialization and alignment in planning. N is compile-time capacity, independent of MIDI window size. Zero capacity fails compilation. An accepted request has no implied completion deadline.</p><p>Per profile the client resolves one boundary and runs Sampler on each of two blocks. Only block 1 reads trim, runs Gain and calls pack. Reserve the wet maximum for either plan. A continuously transmitting configuration budgets two packs over two blocks. Inside Sampler charge a single pass over six events, up to six one-lane choke checks and 32 sample visits. Inside Gain charge 32 fixed scales including rounding and saturation. Add 32 packing iterations, 64 input bytes and 96 output bytes for conversion. Budget D02 construction separately if it runs live. The second render uses the same prepared events deliberately. No queue work occurs inside the frame loop.</p><p>For a service turn with one submission, one start and one completed hit, add at most four slot inspections for the two searches at N=2, indexed finish and atHit including its poll, copied records and external handoffs. Charge the real worker and any IRQ separately. To admit, multiply each exclusive linked bound by its maximum call count, include every transitive helper exactly once per invocation and add interference and scheduler margins. At 48 kHz all PB work shares 666.67 microseconds per block. No measured worst-case guarantee follows from these counts.</p><h2>Optional native import</h2><p>Direct C++ calls need no export. For a shared trim provider define MINIMIDI_EXPORT_TRIM_V1 before including contract.hpp in exactly one provider translation unit. A C host with stdint.h can declare</p><pre tabindex="0">uint32_t minimidi_trim_set_v1(void *context, int32_t q15);
+</pre><p>Pass a constructed, aligned Trim supplied by the matching provider. Zero means applied, 5 means invalid argument or null context. Bind symbol version, target ABI, context schema, code and lifetime offline. Wrong non-null pointers are outside this trusted interface. No C++ layouts cross by value. Choose direct linkage for hot paths. Freeze other native exports per actual import under D10. D04 supplies no dynamic registry or transport ABI.</p><h2>Listen to the cutoff</h2><p>The <a href="listen.cpp">listening client</a> uses longer synthetic drum sounds so each hit is audible. The 125 BPM loop places eight kicks and four rim hits on separate sixteenths. The rim slot comes from a one-request load queue. With on-time delivery disabled, atHit supplies silence. Finishing and draining the ticket later leaves the pinned kit unchanged. The kick keeps playing.</p><p>At 100% the route selects dry. Lower levels select a D03 fixed gain with D04 Trim at the block boundary. The C++ client renders 2880 blocks into two PCM16 planes at 48 kHz. JavaScript combines them at 0.32 master gain and loops a Web Audio buffer. Changes rebuild the plan and crossfade over 8 ms at the same bar position. Highlights follow the audio clock. Mute keeps time and Stop resets position. The HTML embeds WASM and JavaScript for offline listening.</p><p>The client simulates completion order. No production service, live file loading, graph solver, general parameter bank, script execution or hardware qualification.
+</p><details><summary>contract.hpp</summary><a download href="contract.hpp">Download contract.hpp</a><pre tabindex="0" id="contract.hpp">#pragma once
+#include &quot;../../D03/final/contract.hpp&quot;
+
+namespace minimidi::calls {
+using processing::Clip;
+
+// ok is complete. accepted transfers a request. busy takes nothing.
+// No exceptions, allocation, waits or implicit scheduler entries.
+// Serialize each mutable object on its owner, including all reads.
+enum class Status : std::uint32_t {
+    ok, accepted, busy, pending, idle, invalid, stale, failed, exhausted, absent, late
+};
+
+// Local unipolar Q1.15 trim. Sample once for a whole Gain block.
+// Cross-owner control arrives as an ordered action before that snapshot.
+class Trim {
+    processing::Sample value=0;
+public:
+    processing::Sample get() const noexcept { return value; }
+    [[nodiscard]] Status set(std::int32_t q15) noexcept {
+        if (q15&lt;0 || q15&gt;32767) return Status::invalid;
+        value=processing::Sample(q15);
+        return Status::ok;
+    }
+};
+
+// Optional native export. Resolve per target and schema, pass a live Trim.
+// No other operation pays for an import slot.
+// Define MINIMIDI_EXPORT_TRIM_V1 before inclusion in one provider TU.
+extern &quot;C&quot; std::uint32_t minimidi_trim_set_v1(void*,std::int32_t) noexcept;
+#ifdef MINIMIDI_EXPORT_TRIM_V1
+extern &quot;C&quot; std::uint32_t minimidi_trim_set_v1(void* context,std::int32_t q15) noexcept {
+    return std::uint32_t(context ? static_cast&lt;Trim*&gt;(context)-&gt;set(q15) : Status::invalid);
+}
+#endif
+
+// Exactly one D01 mono block to signed little-endian 24-bit PCM.
+// Separate, nonoverlapping objects. Keep all 16 significant bits.
+struct Packed24 { Byte bytes[32*3]; };
+inline void pack(const Pcm&amp; source, Packed24&amp; dest) noexcept {
+    Byte* p=dest.bytes;
+    for (auto sample:source.sample) {
+        const auto word=std::uint16_t(sample);
+        *p++=0;
+        *p++=Byte(word);
+        *p++=Byte(word&gt;&gt;8);
+    }
+}
+
+// One index selects a complete, already admitted wiring plan. Start at 0.
+// Request during a tick. Engine calls boundary once before the next tick&#x27;s
+// readers. No MIDI injection, ramp, validation of graphs or note tracking.
+template&lt;unsigned Choices&gt;
+class Routes {
+    static_assert(Choices&gt;0 &amp;&amp; Choices&lt;=256);
+    Byte selected=0, next=0;
+    bool waiting=false;
+public:
+    Byte current() const noexcept { return selected; }
+    [[nodiscard]] Status request(unsigned choice) noexcept {
+        if (choice&gt;=Choices) return Status::invalid;
+        if (waiting) return Status::busy;
+        if (choice==selected) return Status::ok;
+        next=Byte(choice);
+        waiting=true;
+        return Status::accepted;
+    }
+    Byte boundary() noexcept {
+        if (waiting) { selected=next; waiting=false; }
+        return selected;
+    }
+};
+
+// Stable index in a prepared, pinned D03 bank. No file or name search.
+// An explicit zero-length entry is musical silence. Invalid leaves out alone.
+[[nodiscard]] inline Status lookup(const processing::Kit&amp; bank,unsigned key,Clip&amp; out) noexcept {
+    if (!bank.clips || bank.count&gt;128 || key&gt;=bank.count) return Status::invalid;
+    const auto c=bank.clips[key];
+    if (c.frames &amp;&amp; !c.data) return Status::invalid;
+    out=c;
+    return c.frames ? Status::ok : Status::absent;
+}
+
+// Small fixed descriptor pool. Single serialized owner ONLY. A worker gets
+// a copied request and ticket via a separate synchronized handoff. It never
+// touches this object. Caller pins any referenced resources until quiescent
+// completion and consumption. No ticket may survive its queue lifetime.
+// Use small value records, never copy payload ranges through this API.
+template&lt;class Request,class Reply,unsigned N&gt;
+class Queue {
+    static_assert(N&gt;0 &amp;&amp; N&lt;=65535);
+    template&lt;class T&gt; static constexpr bool record=std::is_trivial_v&lt;T&gt; &amp;&amp;
+        std::is_copy_assignable_v&lt;T&gt;;
+    static_assert(record&lt;Request&gt; &amp;&amp; record&lt;Reply&gt;);
+    enum class Phase : Byte { free, queued, active, ready, error };
+    struct Slot {
+        Reply output;
+        std::uint32_t sequence;
+        Request input;
+        Phase phase;
+    };
+    Slot slots[N]{};
+    std::uint32_t serial=0;
+public:
+    Queue()=default;
+    Queue(const Queue&amp;)=delete;
+    Queue&amp; operator=(const Queue&amp;)=delete;
+    class Ticket {
+        friend class Queue;
+        const Queue* owner=nullptr;
+        std::uint32_t sequence=0;
+        std::uint16_t index=0;
+    };
+
+    // Use distinct ticket storage for each live request. Acceptance writes
+    // out even if it held your only handle to an earlier result.
+    // At most N probes. On refusal neither ticket nor queue changes.
+    [[nodiscard]] Status submit(const Request&amp; request,Ticket&amp; out) noexcept {
+        if (serial==UINT32_MAX) return Status::exhausted;
+        for (unsigned i=0;i&lt;N;++i) {
+            auto&amp; s=slots[i];
+            if (s.phase!=Phase::free) continue;
+            s.input=request;
+            s.sequence=++serial;
+            s.phase=Phase::queued;
+            out.owner=this;
+            out.sequence=serial;
+            out.index=std::uint16_t(i);
+            return Status::accepted;
+        }
+        return Status::busy;
+    }
+
+    // One FIFO dispatch. Reserve downstream capacity first. Separate output
+    // storage for each live ticket. Idle leaves outputs untouched.
+    // Shutdown outside PB: stop admission, start queued items in FIFO
+    // order and fail each without launching. Do not fail a queued ticket.
+    [[nodiscard]] Status start(Request&amp; request,Ticket&amp; echo) noexcept {
+        unsigned first=N;
+        for (unsigned i=0;i&lt;N;++i)
+            if (slots[i].phase==Phase::queued &amp;&amp;
+                (first==N || slots[i].sequence&lt;slots[first].sequence)) first=i;
+        if (first==N) return Status::idle;
+        auto&amp; s=slots[first];
+        s.phase=Phase::active;
+        request=s.input;
+        echo.owner=this;
+        echo.sequence=s.sequence;
+        echo.index=std::uint16_t(first);
+        return Status::ok;
+    }
+
+    // Only after confirmed retirement of worker access and visibility of
+    // the bytes. Failure also requires quiescence. Out-of-order is fine.
+    // After launch refusal fail the active ticket. Drain all terminal
+    // tickets via poll. Separately complete any D01 transfer, even on
+    // failure. Freeing a queue slot cannot release that reservation.
+    [[nodiscard]] Status finish(Ticket ticket,const Reply&amp; reply) noexcept {
+        Slot* s=find(ticket);
+        if (!s || s-&gt;phase!=Phase::active) return Status::stale;
+        s-&gt;output=reply;
+        s-&gt;phase=Phase::ready;
+        return Status::ok;
+    }
+    [[nodiscard]] Status fail(Ticket ticket) noexcept {
+        Slot* s=find(ticket);
+        if (!s || s-&gt;phase!=Phase::active) return Status::stale;
+        s-&gt;phase=Phase::error;
+        return Status::ok;
+    }
+
+    // Later owner turn. ok copies the result. failed returns no data.
+    // Either consumes the ticket. All other results leave outputs untouched.
+    [[nodiscard]] Status poll(Ticket ticket,Reply&amp; out) noexcept {
+        Slot* s=find(ticket);
+        if (!s) return Status::stale;
+        if (s-&gt;phase==Phase::queued || s-&gt;phase==Phase::active) return Status::pending;
+        const bool ready=s-&gt;phase==Phase::ready;
+        if (ready) out=s-&gt;output;
+        s-&gt;phase=Phase::free;
+        return ready ? Status::ok : Status::failed;
+    }
+private:
+    Slot* find(Ticket t) noexcept {
+        if (t.owner!=this) return nullptr;
+        auto&amp; s=slots[t.index];
+        return s.phase!=Phase::free &amp;&amp; s.sequence==t.sequence ? &amp;s : nullptr;
+    }
+};
+
+// A load key is a local Kit index in one immutable catalog generation.
+// Resolve stable identities and validate the original wide key against
+// bank.count before narrowing to Byte. Keep PCM pinned through D03 stop
+// and the last use by every reader and transfer, even after consumption.
+template&lt;unsigned N&gt;
+using Loads=Queue&lt;Byte,Clip,N&gt;;
+
+// Use a fresh candidate. Unlike poll, atHit clears out on every error,
+// including stale. Malformed terminal replies are consumed as invalid.
+// One decision at the prepared hit boundary. Never replay a missed hit.
+// Pending work stays pinned. Drain it later via poll. Only a separate
+// future hit may use that result. Prepare a fresh Kit before D03 playback.
+template&lt;unsigned N&gt;
+[[nodiscard]] Status atHit(Loads&lt;N&gt;&amp; loads,typename Loads&lt;N&gt;::Ticket ticket,
+                           Clip&amp; out) noexcept {
+    const auto status=loads.poll(ticket,out);
+    if (status==Status::ok &amp;&amp; (!out.frames || out.data))
+        return out.frames ? Status::ok : Status::absent;
+    out={};
+    if (status==Status::pending) return Status::late;
+    return status==Status::ok ? Status::invalid : status;
+}
+}
+</pre></details><details><summary>examples.cpp</summary><a download href="examples.cpp">Download examples.cpp</a><pre tabindex="0" id="examples.cpp">#define MINIMIDI_EXPORT_TRIM_V1
+#include &quot;contract.hpp&quot;
+#include &lt;cstdio&gt;
+#include &lt;initializer_list&gt;
+
+using namespace minimidi;
+using namespace minimidi::calls;
+using namespace minimidi::processing;
+#define CHECK(test) do { if (!(test)) { std::printf(&quot;failure line %d\n&quot;,__LINE__); return 1; } } while(false)
+
+int main() {
+    // A knob controls the wet path. No new MIDI gesture or scheduled job.
+    Trim trim;
+    CHECK(trim.get()==0 &amp;&amp; trim.set(16384)==Status::ok);
+    CHECK(trim.set(-1)==Status::invalid &amp;&amp; trim.set(32768)==Status::invalid);
+    CHECK(trim.get()==16384);
+    CHECK(minimidi_trim_set_v1(nullptr,0)==std::uint32_t(Status::invalid));
+    CHECK(minimidi_trim_set_v1(&amp;trim,16384)==0 &amp;&amp; trim.get()==16384);
+
+    // Offline synthetic library. Two short transients and one empty slot.
+    static constexpr Sample kick[]={8192,4096,-4096,-2048,1024,512,256,128};
+    static constexpr Sample rim[]={16384,-8192,4096,-2048};
+    static constexpr Clip clips[]={{kick,8,0},{rim,4,0},{}};
+    constexpr Kit library{clips,3,1};
+    // All three literal keys fit this pinned generation. Never truncate
+    // a wider selection to Byte first (256 would alias the kick).
+    static_assert(library.count==3);
+    Clip first{}, empty{};
+    CHECK(lookup(library,0,first)==Status::ok);
+    CHECK(lookup(library,256,first)==Status::invalid &amp;&amp; first.data==kick);
+    CHECK(lookup(library,3,first)==Status::invalid &amp;&amp; first.data==kick);
+    CHECK(lookup(library,2,empty)==Status::absent &amp;&amp; !empty.frames);
+
+    // Tracks and Rhythm use distinct prepared ports with the same API.
+    for (Byte port:{Byte(2),Byte(3)}) {
+        Routes&lt;2&gt; routes;
+        CHECK(routes.request(2)==Status::invalid &amp;&amp; routes.request(0)==Status::ok);
+        Loads&lt;2&gt; loads, other;
+        Loads&lt;2&gt;::Ticket a,b,x,y,extra;
+        Byte key=99;
+        CHECK(loads.start(key,x)==Status::idle &amp;&amp; key==99);
+        CHECK(loads.submit(0,a)==Status::accepted);
+        CHECK(loads.submit(1,b)==Status::accepted);
+        const auto pressure=loads.submit(2,extra);
+        CHECK(pressure==Status::busy);
+        CHECK(other.poll(a,first)==Status::stale &amp;&amp; first.data==kick);
+        CHECK(loads.finish(a,first)==Status::stale);
+        CHECK(loads.start(key,x)==Status::ok &amp;&amp; key==0);
+        CHECK(loads.start(key,y)==Status::ok &amp;&amp; key==1);
+
+        // A simulated external loader finishes the rim first.
+        Clip reply{}, ready{}, missed{};
+        CHECK(lookup(library,key,reply)==Status::ok);
+        CHECK(loads.finish(y,reply)==Status::ok &amp;&amp; loads.fail(y)==Status::stale);
+        CHECK(loads.submit(2,extra)==Status::busy); // unread result
+        CHECK(atHit(loads,b,ready)==Status::ok &amp;&amp; ready.data==rim);
+        CHECK(atHit(loads,a,missed)==Status::late &amp;&amp; !missed.data);
+        CHECK(loads.poll(a,ready)==Status::pending &amp;&amp; ready.data==rim);
+        Clip rejected=ready; // separate scratch, deliberately prefilled
+        CHECK(atHit(loads,b,rejected)==Status::stale &amp;&amp; !rejected.data &amp;&amp; !rejected.frames);
+
+        // Pin an immutable snapshot before the first block. The late hit
+        // and the intentional gap both replace the previous head with silence.
+        const Clip plan[]={first,ready,empty,missed};
+        Job&lt;Sampler&lt;1&gt;&gt; drum;
+        Job&lt;Gain&lt;&gt;&gt; gain;
+        CHECK(drum.prepare({plan,4,port})==Result::ok &amp;&amp; gain.prepare({})==Result::ok);
+        MidiWindow hits{};
+        CHECK(hits.append(port,{0x90,0,96})==Delivery::ok);
+        CHECK(hits.append(port,{0x90,1,96},2)==Delivery::ok);
+        CHECK(hits.append(port,{0x80,0,0},3)==Delivery::ok); // stale off
+        CHECK(hits.append(port,{0x90,2,96},4)==Delivery::ok);
+        CHECK(hits.append(port,{0x90,0,96},6)==Delivery::ok);
+        CHECK(hits.append(port,{0x90,3,96},8)==Delivery::ok);
+        Pcm dry{}, wet{};
+        const Pcm* paths[]={&amp;dry,&amp;wet};
+        const auto dryPath=routes.boundary();
+        CHECK(dryPath==0);
+        CHECK(drum.pb(0,{&amp;hits,&amp;dry})==Result::ok);
+        // Dry is the only consumer this block. Gain is stateless.
+        CHECK(routes.request(1)==Status::accepted &amp;&amp; routes.request(0)==Status::busy);
+        const Sample dryRim=paths[dryPath]-&gt;sample[2];
+        CHECK(routes.current()==dryPath &amp;&amp; dryRim==16384);
+        CHECK(dry.sample[3]==-8192 &amp;&amp; dry.sample[4]==0 &amp;&amp; dry.sample[6]==8192 &amp;&amp; !dry.sample[8]);
+
+        // A late completion can be drained but cannot change the plan.
+        CHECK(loads.finish(x,first)==Status::ok);
+        Clip drained{};
+        CHECK(loads.poll(a,drained)==Status::ok &amp;&amp; drained.data==kick);
+        CHECK(loads.submit(2,extra)==Status::accepted);
+        CHECK(loads.finish(x,first)==Status::stale &amp;&amp; loads.poll(a,drained)==Status::stale);
+        CHECK(loads.start(key,x)==Status::ok &amp;&amp; key==2 &amp;&amp; loads.fail(x)==Status::ok);
+        CHECK(loads.poll(extra,drained)==Status::failed &amp;&amp; drained.data==kick);
+
+        // An invalid terminal descriptor consumes its slot without exposing PCM.
+        CHECK(loads.submit(0,extra)==Status::accepted);
+        CHECK(loads.start(key,x)==Status::ok &amp;&amp; loads.finish(x,{nullptr,1,0})==Status::ok);
+        Clip invalid=first;
+        CHECK(atHit(loads,extra,invalid)==Status::invalid &amp;&amp; !invalid.data &amp;&amp; !invalid.frames);
+        CHECK(loads.poll(extra,drained)==Status::stale);
+
+        const auto path=routes.boundary();
+        CHECK(path==1 &amp;&amp; drum.pb(1,{&amp;hits,&amp;dry})==Result::ok);
+        CHECK(gain.pb(1,{&amp;dry,&amp;wet,trim.get()})==Result::ok);
+        const auto&amp; bus=*paths[path];
+        CHECK(bus.sample[2]==8192 &amp;&amp; bus.sample[3]==-4096 &amp;&amp; !bus.sample[8]);
+        Packed24 wire{};
+        pack(bus,wire);
+        CHECK(!wire.bytes[6] &amp;&amp; !wire.bytes[7] &amp;&amp; wire.bytes[8]==32);
+        CHECK(!wire.bytes[9] &amp;&amp; !wire.bytes[10] &amp;&amp; wire.bytes[11]==240);
+        std::printf(&quot;%s dry %d wet %d off %d absent %d late %d busy %d\n&quot;,
+            port==2?&quot;Tracks&quot;:&quot;Rhythm&quot;,dryRim,bus.sample[2],bus.sample[3],
+            bus.sample[4],bus.sample[8],pressure==Status::busy);
+        drum.stop();
+        gain.stop();
+    }
+    // A receive reserves a future block. Simulate a refused launch with
+    // no worker access. Queue retirement alone cannot publish this block.
+    using Audio=Track&lt;Pcm,4,1&gt;;
+    using Receive=Audio::Transfer&lt;Pcm&gt;;
+    using Transfers=Queue&lt;Receive,unsigned,1&gt;;
+    alignas(64) Pcm cells[4]{};
+    Audio audio;
+    CHECK(audio.prepare(cells));
+    auto* future=audio.edit(1);
+    CHECK(future);
+    future-&gt;sample[2]=8192;
+    auto reservation=audio.receive(1);
+    CHECK(reservation.data);
+    Transfers transfers;
+    Transfers::Ticket owner,echo;
+    CHECK(transfers.submit(reservation,owner)==Status::accepted);
+    CHECK(transfers.fail(owner)==Status::stale); // still queued
+    Receive dispatch{};
+    CHECK(transfers.start(dispatch,echo)==Status::ok &amp;&amp; dispatch.data==reservation.data);
+    CHECK(transfers.fail(echo)==Status::ok);
+    unsigned bytes=96;
+    CHECK(transfers.poll(owner,bytes)==Status::failed &amp;&amp; bytes==96);
+    const bool hidden=audio.read(1)==nullptr;
+    CHECK(hidden &amp;&amp; audio.complete(dispatch.ticket,false));
+    CHECK(audio.advance(1));
+    const auto* retired=audio.read();
+    CHECK(retired);
+    for (auto sample:retired-&gt;sample) CHECK(sample==0);
+    std::printf(&quot;refused hidden %d retired %d\n&quot;,hidden,retired-&gt;sample[2]);
+    std::printf(&quot;queue %zu ticket %zu clip %zu packed %zu\n&quot;,
+        sizeof(Loads&lt;2&gt;),sizeof(Loads&lt;2&gt;::Ticket),sizeof(Clip),sizeof(Packed24));
+}
+</pre></details><details><summary>listen.cpp</summary><a download href="listen.cpp">Download listen.cpp</a><pre tabindex="0" id="listen.cpp">#include &quot;contract.hpp&quot;
+using namespace minimidi;
+using namespace minimidi::calls;
+using namespace minimidi::processing;
+
+namespace {
+constexpr unsigned step=5760, frames=16*step;
+Sample output[2*frames];
+// Synthetic one-shots prepared outside playback. One turn is 65536.
+Sample kick[4800], rim[2400];
+void prepareSounds() {
+    constexpr Sample sine[]={
+        0,1998,3918,5690,7240,8514,9460,10044,
+        10240,10044,9460,8514,7240,5690,3918,1998,
+        0,-1998,-3918,-5690,-7240,-8514,-9460,-10044,
+        -10240,-10044,-9460,-8514,-7240,-5690,-3918,-1998};
+    Count phase=0;
+    for (int i=0;i&lt;4800;++i) {
+        kick[i]=Sample(sine[phase&gt;&gt;11]*(4800-i)/4800);
+        phase=Count(phase+82+(i&lt;800 ? (800-i)/4 : 0));
+    }
+    for (int i=0;i&lt;2400;++i)
+        rim[i]=Sample((sine[(i*3)%32]+sine[(i*2)%32])*(2400-i)/4800);
+}
+}
+
+// Level 4 selects dry. Levels 1..3 select a Q1.15 trim.
+// Rebuild a fresh plan per edit. Only this offline consumer owns output.
+extern &quot;C&quot; Sample* render(unsigned level,unsigned onTime) {
+    if (!level || level&gt;4 || onTime&gt;1) return nullptr;
+    prepareSounds();
+    const Clip source[]={{kick,4800,0},{rim,2400,0}};
+    const Kit bank{source,2,1};
+    Loads&lt;1&gt; loads;
+    Loads&lt;1&gt;::Ticket owner,echo;
+    Byte index{};
+    Clip reply{},plan[2]{};
+    if (lookup(bank,0,plan[0])!=Status::ok ||
+        loads.submit(1,owner)!=Status::accepted ||
+        loads.start(index,echo)!=Status::ok ||
+        lookup(bank,index,reply)!=Status::ok) return nullptr;
+    if (onTime &amp;&amp; loads.finish(echo,reply)!=Status::ok) return nullptr;
+    if (atHit(loads,owner,plan[1])!=(onTime?Status::ok:Status::late)) return nullptr;
+    if (!onTime) {
+        Clip drained{};
+        if (loads.finish(echo,reply)!=Status::ok ||
+            loads.poll(owner,drained)!=Status::ok) return nullptr;
+    }
+
+    Routes&lt;2&gt; routes;
+    Trim trim;
+    Job&lt;Sampler&lt;1&gt;&gt; drums;
+    Job&lt;Gain&lt;&gt;&gt; gain;
+    if (level&lt;4 &amp;&amp; (trim.set(level*8192)!=Status::ok ||
+                    routes.request(1)!=Status::accepted)) return nullptr;
+    if (drums.prepare({plan,2,1})!=Result::ok || gain.prepare({})!=Result::ok)
+        return nullptr;
+    for (unsigned frame=0;frame&lt;frames;frame+=32) {
+        const auto wet=routes.boundary();
+        const unsigned tick=frame/step;
+        const Byte key=Byte(tick%2);
+        // Even steps carry the pulse. Four offbeats answer on the rim.
+        MidiWindow hits{};
+        if (frame%step==0 &amp;&amp; (!key || tick==3 || tick==7 || tick==9 || tick==15))
+            if (hits.append(1,{0x90,key,96})!=Delivery::ok) return nullptr;
+        Pcm block{};
+        if (drums.pb(frame/32,{&amp;hits,&amp;block})!=Result::ok) return nullptr;
+        if (wet &amp;&amp; gain.pb(frame/32,{&amp;block,&amp;block,trim.get()})!=Result::ok)
+            return nullptr;
+        for (unsigned i=0;i&lt;32;++i) {
+            output[frame+i]=key?0:block.sample[i];
+            output[frames+frame+i]=key?block.sample[i]:0;
+        }
+    }
+    drums.stop();
+    gain.stop();
+    return output;
+}
+</pre></details><details><summary>README.md</summary><a download href="README.md">Download README.md</a><pre tabindex="0" id="README.md"># D04 · Switch a drum fill from dry to half level
+
+The rim replaces the kick at frame 2. A stale release leaves the rim playing. An empty sample cuts it at frame 4. A later kick meets a missed sample at frame 8. Change the output cable while the first block plays and hear the second block through a half-level trim.
+
+    owner turn   submit → start → external work → finish or fail → poll
+    preparation  lookup + atHit → pinned clip plan
+    block        D02 hits → D03 Sampler ┬→ dry ───────────┐
+                                        └→ Gain(trim) ───┴→ selected path → pack
+    control      request(1) ────────────── next boundary → wet
+
+[Header](contract.hpp) · [Executable](examples.cpp) · [Decisions](DECISIONS.md) · [Checks and playback build](CHECKS.md)
+
+## Run
+
+Keep all three dependency headers in the following directories under the same contracts root. The D04 header includes D03, D03 includes D02 and D02 includes D01. The console client also uses standard C++ headers. From D04/v1 run
+
+```sh
+c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+```
+
+* [D03/final](../../D03/final/contract.hpp) 0620a6f305562ab0af654d2689dea2aded1c5a2c
+* [D02/final](../../D02/final/contract.hpp) 29dfd601b3bfb0fe36403539b1da50f6165921b1
+* [D01/final](../../D01/final/contract.hpp) 1849d20afadfa6b5a44754b4488567036c44d024
+
+Debian GCC 12.2.0 on x86-64 returned zero
+
+```text
+Tracks dry 16384 wet 8192 off -4096 absent 0 late 0 busy 1
+Rhythm dry 16384 wet 8192 off -4096 absent 0 late 0 busy 1
+refused hidden 1 retired 0
+queue 56 ticket 16 clip 16 packed 96
+```
+
+## From a knob to a block
+
+This standalone boundary check exits zero. Save beside the header and compile with the same flags as the full client.
+
+```cpp
+#include &quot;contract.hpp&quot;
+using namespace minimidi::calls;
+int main() {
+    Trim trim;
+    Routes&lt;2&gt; routes;
+    if (trim.set(16384)!=Status::ok) return 1;
+    if (routes.request(1)!=Status::accepted || routes.current()!=0) return 2;
+    return routes.boundary()==1 &amp;&amp; trim.get()==16384 ? 0 : 3;
+}
+```
+
+Use minimidi::calls. Construct Trim and Routes&lt;2&gt; once per owner. Validate both complete graph alternatives offline and pin them in index order. Plan 0 is dry. One selector can switch a whole stereo pair and its schedule together. The dry plan runs only Sampler. The wet plan adds stateless Gain. Never skip an effect with persistent tails without a separate state policy.
+
+* Set 16384 for 0.5 in signed Q1.15. A negative value or 32768 fails without mutation. Read once before the Gain call. A same-owner read sees a successful set immediately. To coordinate multiple writers, order their actions before this snapshot. No implicit CC, recording or UI notification.
+* Request plan 1 during block 0. The return is accepted, current still says 0 and a competing request returns busy. An invalid index never enters the queue. An unchanged choice with no pending edit returns ok. The engine calls boundary once at the start of block 1 before resolving ports. Use the returned index for all readers. Serialize across cores via a coherent snapshot. Cable edits add no fades, cleanup messages or replay.
+* Pack the selected D01 Pcm into separate Packed24 storage. The caller supplies exactly 32 mono samples. The converter emits 96 little-endian bytes by zeroing the low byte and retaining both signed sample bytes. Thus +8192 becomes 00 00 20 and −4096 becomes 00 00 F0 in hex. No resampling, gain change or allocation. The destination is a wire staging object. Reserve two D01 cells if arena-backed, with private padding.
+
+## A result that arrives later
+
+Loads&lt;2&gt; names Queue&lt;Byte, Clip, 2&gt;. Keys are local prepared indices. Check the original selection against the prepared Kit count before narrowing to Byte. For example, 256 would silently become 0. Bind the exact immutable catalog generation to that queue session. A Clip describes pinned mono PCM16 storage in frames. lookup checks an index against a D03 Kit in constant work. Zero length means a declared absence. An undeclared key is invalid here, even though D03 playback can intentionally silence an out-of-bank key. Resolve stable identities, hashes and dependencies before this step.
+
+1. Supply separate live Ticket storage per outstanding request. submit copies one descriptor and returns accepted. A queued, active or unread terminal slot consumes capacity. busy leaves inputs and ticket unchanged. Keep existing obligations, retry only on a later eligible turn if still useful. Never spin. exhausted refuses serial wrap. Drain and start a fresh session with no old tickets.
+2. On the owner, reserve downstream space and start one FIFO request. idle changes nothing. Hand off the copied descriptor and echoed ticket. In the example the loader is simulated by looking up the rim first. The worker never calls into Queue. If launch fails with no access outstanding, fail the active ticket.
+3. Return a completion to the same owner after worker access ends. Validate actual range, resource identity and device outcome before finish. Device errors use fail. Completions may reorder. Publish bytes before metadata through synchronized handoffs in both directions. Account for cache maintenance and DMA visibility. A timeout alone cannot release anything. Stop admission, drain or abort externally, confirm retirement and consume each result before destroying or reusing storage.
+4. On a later turn poll once. pending preserves the output. ok copies the reply and frees the slot. failed frees the slot without data. Foreign, consumed or out-of-phase tickets return stale. Only echo issued tickets. A copied pointer does not extend an asset&#x27;s lifetime. Retain the data until all jobs, history and transfers retire. Store no transient D01 pointer in a deferred descriptor.
+5. For a scheduled sample, use atHit once at the plan cutoff instead of poll. Pass a fresh candidate clip. Every error, even stale, clears that destination. A malformed terminal reply is consumed as invalid. Pending translates into late. The ticket stays live for subsequent drain. A late result never replays the missed note. For both Circuit profiles the rim is ready, slot 2 is intentionally absent and slot 3 missed staging. The owner pins a fresh immutable kit before prepare. No asynchronous write can change the running kit. A full pool rejects the new request without issuing a ticket. Keep the kit and PCM pinned through D03 stop and every remaining reader and transfer.
+
+## Shutdown and launch refusal
+
+Outside PB, stop admission. A queued ticket cannot be failed directly. Call start in FIFO order and fail each unlaunched item. For active work wait outside the live path for confirmed quiescence. Drain terminal results with poll. With N queued items, N starts cost N² slot checks, plus N indexed failures and N consumptions. An extra idle probe costs N more checks. Retire the session before 32-bit serial exhaustion, about 33.1 days at 1500 accepted submissions per second.
+
+The final example reserves a D01 receive in a future slot. The launch is refused before any worker touches it. After fail and poll the slot is still hidden. The owner calls complete with the transfer ticket and false, then advances and checks all 32 samples for silence. If submit itself refuses after a reservation, release that unlaunched reservation too. Transfer completion and queue consumption are separate obligations.
+
+## Cost to the caller
+
+Direct functions execute inside the calling PB or RR job. Scalar get/set, request, boundary, lookup, finish, fail and poll take constant work for the chosen record types. submit checks up to N slots, start checks N. The template accepts small trivial assignable value records. Include descriptor copies, initialization and alignment in planning. N is compile-time capacity, independent of MIDI window size. Zero capacity fails compilation. An accepted request has no implied completion deadline.
+
+Per profile the client resolves one boundary and runs Sampler on each of two blocks. Only block 1 reads trim, runs Gain and calls pack. Reserve the wet maximum for either plan. A continuously transmitting configuration budgets two packs over two blocks. Inside Sampler charge a single pass over six events, up to six one-lane choke checks and 32 sample visits. Inside Gain charge 32 fixed scales including rounding and saturation. Add 32 packing iterations, 64 input bytes and 96 output bytes for conversion. Budget D02 construction separately if it runs live. The second render uses the same prepared events deliberately. No queue work occurs inside the frame loop.
+
+For a service turn with one submission, one start and one completed hit, add at most four slot inspections for the two searches at N=2, indexed finish and atHit including its poll, copied records and external handoffs. Charge the real worker and any IRQ separately. To admit, multiply each exclusive linked bound by its maximum call count, include every transitive helper exactly once per invocation and add interference and scheduler margins. At 48 kHz all PB work shares 666.67 microseconds per block. No measured worst-case guarantee follows from these counts.
+
+## Optional native import
+
+Direct C++ calls need no export. For a shared trim provider define MINIMIDI_EXPORT_TRIM_V1 before including contract.hpp in exactly one provider translation unit. A C host with stdint.h can declare
+
+```c
+uint32_t minimidi_trim_set_v1(void *context, int32_t q15);
+```
+
+Pass a constructed, aligned Trim supplied by the matching provider. Zero means applied, 5 means invalid argument or null context. Bind symbol version, target ABI, context schema, code and lifetime offline. Wrong non-null pointers are outside this trusted interface. No C++ layouts cross by value. Choose direct linkage for hot paths. Freeze other native exports per actual import under D10. D04 supplies no dynamic registry or transport ABI.
+
+## Listen to the cutoff
+
+The [listening client](listen.cpp) uses longer synthetic drum sounds so each hit is audible. The 125 BPM loop places eight kicks and four rim hits on separate sixteenths. The rim slot comes from a one-request load queue. With on-time delivery disabled, atHit supplies silence. Finishing and draining the ticket later leaves the pinned kit unchanged. The kick keeps playing.
+
+At 100% the route selects dry. Lower levels select a D03 fixed gain with D04 Trim at the block boundary. The C++ client renders 2880 blocks into two PCM16 planes at 48 kHz. JavaScript combines them at 0.32 master gain and loops a Web Audio buffer. Changes rebuild the plan and crossfade over 8 ms at the same bar position. Highlights follow the audio clock. Mute keeps time and Stop resets position. The HTML embeds WASM and JavaScript for offline listening.
+
+The client simulates completion order. No production service, live file loading, graph solver, general parameter bank, script execution or hardware qualification.
+</pre></details><details><summary>DECISIONS.md</summary><a download href="DECISIONS.md">Download DECISIONS.md</a><ul><li>Draft 485e0c0fcf4e5dc0ccc188689c5f4d724c990eac records the inventory, sources and alternatives in D04/v1/analysis.md. D03 and D01 final are direct predecessors. D03 brings D02. README.md pins all three headers.</li><li>Planner 851476cea7b3db58be65424875685a74e123b7ae and runtime 54de7a891d93d1d661805bcdb9ba493cda96cc49 approved with suggestions about lifetime, recovery, storage and hot calls.</li><li>Refinement 412304002da6ad085e61a57fb3d810debc75ef25 retained signatures, clarified shutdown and reduced copies. Rebuild consumers together for the changed private layout.</li><li>Planner 4df69d9da726b2c007b96b6120affe74e8842375 and runtime b82df2ac4448c2bcec59fcb163df3fdf8e225c43 approved that revision. Final contract.hpp and examples.cpp match it byte for byte. The listening client is separate.</li></ul><h2>Where the work runs</h2><p>A direct scalar call costs the caller one bounded operation. The optional native entry only affects selected imports. A single prepared route index can switch several channels together. Validate plans offline, order writers before snapshot and keep remote revisions outside the local API. Dry skips a stateless gain. Effects with tails require a continuity policy.</p><p>The owner scans a small pool for free space and FIFO order. Completion is indexed and can reorder. This saves auxiliary index queues. Price each capacity and record layout separately. Grouping reply and sequence ahead of request and phase reduced two load slots from 72 to 56 bytes on desktop and 44 to 36 on Arm. Two owner tickets and two echoes bring the Arm subtotal to 84 bytes before candidates, transport and assets.</p><p>Poll preserves output on failure. Direct polling into a fresh atHit candidate saves a successful temporary copy. Errors clear the candidate, including stale tickets. A missed hit stays silent after the later drain. Retain the immutable generation until all voices and transfers retire. Ongoing prefetch needs a service owner and a measured delivery budget. No PB callback or scheduler slot is implied by a callable.
+</p></details><details id="build"><summary>CHECKS.md</summary><a download href="CHECKS.md">Download CHECKS.md</a><p><a href="https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D04/">Hosted D04</a> · reviewed revision 412304002da6ad085e61a57fb3d810debc75ef25</p><p>Keep the four contract.hpp files in D01/final, D02/final, D03/final and D04/final under one contracts directory. See README.md for exact pins. Put both C++ clients beside the D04 header and run from D04/final.</p><pre tabindex="0">c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+em++ -std=c++17 -Wall -Wextra -Werror -O2 examples.cpp -sENVIRONMENT=node -o demo.js
+node demo.js
+em++ -std=c++17 -Wall -Wextra -Werror -O3 listen.cpp --no-entry -sSTANDALONE_WASM -sEXPORTED_FUNCTIONS=_render -o listen.wasm
+</pre><p>Replace the quoted const bytes payload in index.html with the single-line base64 encoding of listen.wasm to rebuild the embedded player. The script initializes the standalone module and passes level 1–4 and a readiness flag to render. A null result signals failure. Success returns two consecutive 92160-sample planes.</p><h2>Native results</h2><pre tabindex="0">Tracks dry 16384 wet 8192 off -4096 absent 0 late 0 busy 1
+Rhythm dry 16384 wet 8192 off -4096 absent 0 late 0 busy 1
+refused hidden 1 retired 0
+queue 56 ticket 16 clip 16 packed 96
+</pre><p>GCC 12.2.0 on x86-64 returned zero, also with -O2 -fsanitize=undefined -fno-sanitize-recover=all. The standalone boundary excerpt exited zero. Emscripten 3.1.64 and Node 22.24.0 matched the console trace except for the last line, queue 36 ticket 12 clip 8 packed 96. Both pinned pass-two clients ran successfully against v2 with strict C++17 warnings. The planner observed 2400, 1800 and a silent frame 31. Runtime observed 9000, 7000 and a silent frame 7.</p><p>Arm GCC 12.2.1 object checks used</p><pre tabindex="0">for cpu in cortex-m0plus cortex-m33
+do
+  arm-none-eabi-g++ -std=c++17 -mcpu=$cpu -mthumb -Os -fno-exceptions -fno-rtti -Wall -Wextra -Werror -c examples.cpp -o &quot;$cpu.o&quot;
+  arm-none-eabi-nm -u &quot;$cpu.o&quot;
+done
+</pre><p>Both reference memset and printf, M0+ also memcpy. Audit linked helper costs separately from printing. Keep playback code, stack, active clips and data in internal SRAM.</p><h2>Limits</h2><p>Repeat cutoff and failed launch checks across desktop, WASM, Pi, mobile and both MCU families. V04 and V07 must establish service cadence, concurrent handoffs, DMA safety and timing. V08 still needs repeated and missing R200 flips, sustained lane B, independent Tracks polyphony, choke, automation and compensated remote timing. The two profiles here use synthetic fixtures.</p><h2>SHA-256</h2><pre tabindex="0">a0fcab1f5e0c655292a0c578edd23d585d52c4cac93eab057e61c53d95ad7401  contract.hpp
+23aabf796d14d4621e5a9192f32e9b9616b5e8c87e514605cdea28b3e9777aeb  examples.cpp
+e43653e28feac59dda3b15f18e1c5dbd385f9ddc2973fc4fb05da77aa63dcab5  listen.wasm
+</pre><h2>Browser and publication</h2><p>Chromium 134.0.6998.35 tested the offline file with networking disabled and the existing static route on port 8103 at 320, 390 and 1280 CSS pixels. No audio context started before Play. An analyser on the master output measured a peak of 0.09872 dry and about 0.02468 at quarter gain with the late rim. Both indicators advanced together. The late plan showed eight kick steps and no rim steps. Mute and Stop each settled to zero. Unmute and restart restored audio. Stop cleared position. This measures the browser graph before any physical speaker.</p><p>The embedded WASM returned positive dry peaks of 10112 and 9739 for kick and rim. All four levels matched the fixed rounding rule sample by sample. Late delivery zeroed the rim plane and preserved the kick. Invalid levels and flag returned null.</p><p>Checked the Labs return link, all source panels expanded without page overflow, exact embedded C++ sources and README, and relative downloads of four headers and two clients. The seven served public files matched local bytes. The handoff stays outside the static site.
+</p></details><footer><small>Reviewed revision 412304002da6ad085e61a57fb3d810debc75ef25</small></footer></main></html>

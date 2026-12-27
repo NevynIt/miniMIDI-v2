@@ -289,6 +289,226 @@ flowchart LR
     R282["R282 · virtual-rig"]
     R283["R283 · virtual-rig"]
     R284["R284 · probe-hub"]
+    R285["R285 · contract-architect"]
+    R286["R286 · planner-reviewer"]
+    R287["R287 · runtime-reviewer"]
+    R288["R288 · contract-architect"]
+    R289["R289 · planner-reviewer"]
+    R290["R290 · runtime-reviewer"]
+    R291["R291 · contract-architect"]
+    R292["R292 · contract-architect"]
+    R293["R293 · planner-reviewer"]
+    R294["R294 · runtime-reviewer"]
+    R295["R295 · contract-architect"]
+    R296["R296 · planner-reviewer"]
+    R297["R297 · runtime-reviewer"]
+    R298["R298 · contract-architect"]
+    R299["R299 · contract-architect"]
+    R300["R300 · planner-reviewer"]
+    R301["R301 · runtime-reviewer"]
+    R302["R302 · contract-architect"]
+    R303["R303 · planner-reviewer"]
+    R304["R304 · runtime-reviewer"]
+    R305["R305 · contract-architect"]
+    R306["R306 · contract-architect"]
+    R307["R307 · planner-reviewer"]
+    R308["R308 · runtime-reviewer"]
+    R309["R309 · contract-architect"]
+    R310["R310 · planner-reviewer"]
+    R311["R311 · runtime-reviewer"]
+    R312["R312 · contract-architect"]
+    R313["R313 · contract-architect"]
+    R314["R314 · planner-reviewer"]
+    R315["R315 · runtime-reviewer"]
+    R316["R316 · contract-architect"]
+    R317["R317 · planner-reviewer"]
+    R318["R318 · runtime-reviewer"]
+    R319["R319 · contract-architect"]
+    R320["R320 · contract-architect"]
+    R321["R321 · planner-reviewer"]
+    R322["R322 · runtime-reviewer"]
+    R323["R323 · contract-architect"]
+    R324["R324 · planner-reviewer"]
+    R325["R325 · runtime-reviewer"]
+    R326["R326 · contract-architect"]
+    R327["R327 · contract-architect"]
+    R328["R328 · planner-reviewer"]
+    R329["R329 · runtime-reviewer"]
+    R330["R330 · contract-architect"]
+    R331["R331 · planner-reviewer"]
+    R332["R332 · runtime-reviewer"]
+    R333["R333 · contract-architect"]
+    R334["R334 · contract-architect"]
+    R335["R335 · planner-reviewer"]
+    R336["R336 · runtime-reviewer"]
+    R337["R337 · contract-architect"]
+    R338["R338 · planner-reviewer"]
+    R339["R339 · runtime-reviewer"]
+    R340["R340 · contract-architect"]
+    R341["R341 · contract-architect"]
+    R342["R342 · planner-reviewer"]
+    R343["R343 · runtime-reviewer"]
+    R344["R344 · contract-architect"]
+    R345["R345 · planner-reviewer"]
+    R346["R346 · runtime-reviewer"]
+    R347["R347 · contract-architect"]
+    R348["R348 · contract-architect"]
+    R349["R349 · planner-reviewer"]
+    R350["R350 · runtime-reviewer"]
+    R351["R351 · contract-architect"]
+    R352["R352 · planner-reviewer"]
+    R353["R353 · runtime-reviewer"]
+    R354["R354 · contract-architect"]
+    R355["R355 · contract-architect"]
+    R356["R356 · planner-reviewer"]
+    R357["R357 · runtime-reviewer"]
+    R358["R358 · contract-architect"]
+    R359["R359 · planner-reviewer"]
+    R360["R360 · runtime-reviewer"]
+    R361["R361 · contract-architect"]
+    R362["R362 · contract-architect"]
+    R363["R363 · planner-reviewer"]
+    R364["R364 · runtime-reviewer"]
+    R365["R365 · contract-architect"]
+    R366["R366 · planner-reviewer"]
+    R367["R367 · runtime-reviewer"]
+    R368["R368 · contract-architect"]
+    R369["R369 · audio-buffers"]
+    R370["R370 · dsp-vm"]
+    R371["R371 · sequencer"]
+    R372["R372 · object-store"]
+    R373["R373 · object-store"]
+    R374["R374 · lua-runtime"]
+    R375["R375 · audio-buffers"]
+    R376["R376 · virtual-rig"]
+    R377["R377 · contract-architect"]
+    R378["R378 · planner-reviewer"]
+    R379["R379 · runtime-reviewer"]
+    R380["R380 · contract-architect"]
+    R381["R381 · planner-reviewer"]
+    R382["R382 · runtime-reviewer"]
+    R383["R383 · contract-architect"]
+    R469["R469 · contract-architect"]
+    R384["R384 · contract-architect"]
+    R385["R385 · planner-reviewer"]
+    R386["R386 · runtime-reviewer"]
+    R387["R387 · contract-architect"]
+    R388["R388 · planner-reviewer"]
+    R389["R389 · runtime-reviewer"]
+    R390["R390 · contract-architect"]
+    R391["R391 · contract-architect"]
+    R392["R392 · planner-reviewer"]
+    R393["R393 · runtime-reviewer"]
+    R394["R394 · contract-architect"]
+    R395["R395 · planner-reviewer"]
+    R396["R396 · runtime-reviewer"]
+    R397["R397 · contract-architect"]
+    R398["R398 · contract-architect"]
+    R399["R399 · planner-reviewer"]
+    R400["R400 · runtime-reviewer"]
+    R401["R401 · contract-architect"]
+    R402["R402 · planner-reviewer"]
+    R403["R403 · runtime-reviewer"]
+    R404["R404 · contract-architect"]
+    R405["R405 · contract-architect"]
+    R406["R406 · planner-reviewer"]
+    R407["R407 · runtime-reviewer"]
+    R408["R408 · contract-architect"]
+    R409["R409 · planner-reviewer"]
+    R410["R410 · runtime-reviewer"]
+    R411["R411 · contract-architect"]
+    R412["R412 · contract-architect"]
+    R413["R413 · planner-reviewer"]
+    R414["R414 · runtime-reviewer"]
+    R415["R415 · contract-architect"]
+    R416["R416 · planner-reviewer"]
+    R417["R417 · runtime-reviewer"]
+    R418["R418 · contract-architect"]
+    R419["R419 · contract-architect"]
+    R420["R420 · planner-reviewer"]
+    R421["R421 · runtime-reviewer"]
+    R422["R422 · contract-architect"]
+    R423["R423 · planner-reviewer"]
+    R424["R424 · runtime-reviewer"]
+    R425["R425 · contract-architect"]
+    R426["R426 · contract-architect"]
+    R427["R427 · planner-reviewer"]
+    R428["R428 · runtime-reviewer"]
+    R429["R429 · contract-architect"]
+    R430["R430 · planner-reviewer"]
+    R431["R431 · runtime-reviewer"]
+    R432["R432 · contract-architect"]
+    R433["R433 · contract-architect"]
+    R434["R434 · planner-reviewer"]
+    R435["R435 · runtime-reviewer"]
+    R436["R436 · contract-architect"]
+    R437["R437 · planner-reviewer"]
+    R438["R438 · runtime-reviewer"]
+    R439["R439 · contract-architect"]
+    R440["R440 · contract-architect"]
+    R441["R441 · planner-reviewer"]
+    R442["R442 · runtime-reviewer"]
+    R443["R443 · contract-architect"]
+    R444["R444 · planner-reviewer"]
+    R445["R445 · runtime-reviewer"]
+    R446["R446 · contract-architect"]
+    R447["R447 · contract-architect"]
+    R448["R448 · planner-reviewer"]
+    R449["R449 · runtime-reviewer"]
+    R450["R450 · contract-architect"]
+    R451["R451 · planner-reviewer"]
+    R452["R452 · runtime-reviewer"]
+    R453["R453 · contract-architect"]
+    R454["R454 · contract-architect"]
+    R455["R455 · planner-reviewer"]
+    R456["R456 · runtime-reviewer"]
+    R457["R457 · contract-architect"]
+    R458["R458 · planner-reviewer"]
+    R459["R459 · runtime-reviewer"]
+    R460["R460 · contract-architect"]
+    R461["R461 · audio-buffers"]
+    R462["R462 · dsp-vm"]
+    R463["R463 · sequencer"]
+    R464["R464 · object-store"]
+    R465["R465 · object-store"]
+    R466["R466 · lua-runtime"]
+    R467["R467 · audio-buffers"]
+    R468["R468 · virtual-rig"]
+    R470["R470 · contract-architect"]
+    R471["R471 · contract-architect"]
+    R472["R472 · planner-reviewer"]
+    R473["R473 · runtime-reviewer"]
+    R474["R474 · consumer-engineer"]
+    R475["R475 · contract-architect"]
+    R476["R476 · planner-reviewer"]
+    R477["R477 · runtime-reviewer"]
+    R478["R478 · consumer-engineer"]
+    R479["R479 · contract-architect"]
+    R480["R480 · contract-architect"]
+    R481["R481 · planner-reviewer"]
+    R482["R482 · runtime-reviewer"]
+    R483["R483 · consumer-engineer"]
+    R484["R484 · contract-architect"]
+    R485["R485 · planner-reviewer"]
+    R486["R486 · runtime-reviewer"]
+    R487["R487 · consumer-engineer"]
+    R488["R488 · contract-architect"]
+    R489["R489 · consumer-engineer"]
+    R490["R490 · consumer-engineer"]
+    R491["R491 · consumer-engineer"]
+    R492["R492 · consumer-engineer"]
+    R493["R493 · consumer-engineer"]
+    R494["R494 · consumer-engineer"]
+    R495["R495 · consumer-engineer"]
+    R496["R496 · consumer-engineer"]
+    R497["R497 · consumer-engineer"]
+    R498["R498 · consumer-engineer"]
+    R499["R499 · consumer-engineer"]
+    R500["R500 · consumer-engineer"]
+    R501["R501 · consumer-engineer"]
+    R502["R502 · consumer-engineer"]
+    R503["R503 · consumer-engineer"]
+    R504["R504 · consumer-engineer"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -822,6 +1042,434 @@ flowchart LR
     R271 --> R284
     R275 --> R284
     R276 --> R284
+    R285 --> R286
+    R285 --> R287
+    R286 --> R288
+    R287 --> R288
+    R288 --> R289
+    R288 --> R290
+    R289 --> R291
+    R290 --> R291
+    R291 --> R292
+    R292 --> R293
+    R292 --> R294
+    R293 --> R295
+    R294 --> R295
+    R295 --> R296
+    R295 --> R297
+    R296 --> R298
+    R297 --> R298
+    R298 --> R299
+    R291 --> R299
+    R299 --> R300
+    R299 --> R301
+    R300 --> R302
+    R301 --> R302
+    R302 --> R303
+    R302 --> R304
+    R303 --> R305
+    R304 --> R305
+    R305 --> R306
+    R291 --> R306
+    R306 --> R307
+    R306 --> R308
+    R307 --> R309
+    R308 --> R309
+    R309 --> R310
+    R309 --> R311
+    R310 --> R312
+    R311 --> R312
+    R312 --> R313
+    R291 --> R313
+    R313 --> R314
+    R313 --> R315
+    R314 --> R316
+    R315 --> R316
+    R316 --> R317
+    R316 --> R318
+    R317 --> R319
+    R318 --> R319
+    R319 --> R320
+    R305 --> R320
+    R312 --> R320
+    R320 --> R321
+    R320 --> R322
+    R321 --> R323
+    R322 --> R323
+    R323 --> R324
+    R323 --> R325
+    R324 --> R326
+    R325 --> R326
+    R326 --> R327
+    R319 --> R327
+    R327 --> R328
+    R327 --> R329
+    R328 --> R330
+    R329 --> R330
+    R330 --> R331
+    R330 --> R332
+    R331 --> R333
+    R332 --> R333
+    R333 --> R334
+    R298 --> R334
+    R312 --> R334
+    R326 --> R334
+    R334 --> R335
+    R334 --> R336
+    R335 --> R337
+    R336 --> R337
+    R337 --> R338
+    R337 --> R339
+    R338 --> R340
+    R339 --> R340
+    R340 --> R341
+    R312 --> R341
+    R319 --> R341
+    R326 --> R341
+    R341 --> R342
+    R341 --> R343
+    R342 --> R344
+    R343 --> R344
+    R344 --> R345
+    R344 --> R346
+    R345 --> R347
+    R346 --> R347
+    R347 --> R348
+    R305 --> R348
+    R312 --> R348
+    R326 --> R348
+    R348 --> R349
+    R348 --> R350
+    R349 --> R351
+    R350 --> R351
+    R351 --> R352
+    R351 --> R353
+    R352 --> R354
+    R353 --> R354
+    R354 --> R355
+    R326 --> R355
+    R333 --> R355
+    R340 --> R355
+    R355 --> R356
+    R355 --> R357
+    R356 --> R358
+    R357 --> R358
+    R358 --> R359
+    R358 --> R360
+    R359 --> R361
+    R360 --> R361
+    R361 --> R362
+    R319 --> R362
+    R326 --> R362
+    R354 --> R362
+    R362 --> R363
+    R362 --> R364
+    R363 --> R365
+    R364 --> R365
+    R365 --> R366
+    R365 --> R367
+    R366 --> R368
+    R367 --> R368
+    R368 --> R369
+    R291 --> R369
+    R326 --> R369
+    R368 --> R370
+    R298 --> R370
+    R305 --> R370
+    R354 --> R370
+    R368 --> R371
+    R291 --> R371
+    R298 --> R371
+    R305 --> R371
+    R369 --> R371
+    R370 --> R371
+    R368 --> R372
+    R291 --> R372
+    R312 --> R372
+    R319 --> R372
+    R333 --> R372
+    R369 --> R372
+    R368 --> R373
+    R319 --> R373
+    R333 --> R373
+    R372 --> R373
+    R368 --> R374
+    R312 --> R374
+    R326 --> R374
+    R340 --> R374
+    R347 --> R374
+    R368 --> R375
+    R291 --> R375
+    R319 --> R375
+    R326 --> R375
+    R333 --> R375
+    R361 --> R375
+    R369 --> R375
+    R372 --> R375
+    R368 --> R376
+    R291 --> R376
+    R298 --> R376
+    R305 --> R376
+    R312 --> R376
+    R319 --> R376
+    R326 --> R376
+    R333 --> R376
+    R340 --> R376
+    R354 --> R376
+    R361 --> R376
+    R369 --> R376
+    R370 --> R376
+    R371 --> R376
+    R372 --> R376
+    R377 --> R378
+    R377 --> R379
+    R378 --> R380
+    R379 --> R380
+    R380 --> R381
+    R380 --> R382
+    R381 --> R383
+    R382 --> R383
+    R383 --> R469
+    R383 --> R384
+    R469 --> R384
+    R384 --> R385
+    R384 --> R386
+    R385 --> R387
+    R386 --> R387
+    R387 --> R388
+    R387 --> R389
+    R388 --> R390
+    R389 --> R390
+    R390 --> R391
+    R383 --> R391
+    R391 --> R392
+    R391 --> R393
+    R392 --> R394
+    R393 --> R394
+    R394 --> R395
+    R394 --> R396
+    R395 --> R397
+    R396 --> R397
+    R397 --> R398
+    R383 --> R398
+    R398 --> R399
+    R398 --> R400
+    R399 --> R401
+    R400 --> R401
+    R401 --> R402
+    R401 --> R403
+    R402 --> R404
+    R403 --> R404
+    R488 --> R405
+    R383 --> R405
+    R405 --> R406
+    R405 --> R407
+    R406 --> R408
+    R407 --> R408
+    R489 --> R408
+    R408 --> R409
+    R408 --> R410
+    R409 --> R411
+    R410 --> R411
+    R490 --> R411
+    R411 --> R412
+    R479 --> R412
+    R488 --> R412
+    R412 --> R413
+    R412 --> R414
+    R413 --> R415
+    R414 --> R415
+    R491 --> R415
+    R415 --> R416
+    R415 --> R417
+    R416 --> R418
+    R417 --> R418
+    R492 --> R418
+    R418 --> R419
+    R411 --> R419
+    R419 --> R420
+    R419 --> R421
+    R420 --> R422
+    R421 --> R422
+    R493 --> R422
+    R422 --> R423
+    R422 --> R424
+    R423 --> R425
+    R424 --> R425
+    R494 --> R425
+    R425 --> R426
+    R390 --> R426
+    R488 --> R426
+    R418 --> R426
+    R426 --> R427
+    R426 --> R428
+    R427 --> R429
+    R428 --> R429
+    R495 --> R429
+    R429 --> R430
+    R429 --> R431
+    R430 --> R432
+    R431 --> R432
+    R496 --> R432
+    R432 --> R433
+    R488 --> R433
+    R411 --> R433
+    R418 --> R433
+    R433 --> R434
+    R433 --> R435
+    R434 --> R436
+    R435 --> R436
+    R497 --> R436
+    R436 --> R437
+    R436 --> R438
+    R437 --> R439
+    R438 --> R439
+    R498 --> R439
+    R439 --> R440
+    R479 --> R440
+    R488 --> R440
+    R418 --> R440
+    R440 --> R441
+    R440 --> R442
+    R441 --> R443
+    R442 --> R443
+    R499 --> R443
+    R443 --> R444
+    R443 --> R445
+    R444 --> R446
+    R445 --> R446
+    R500 --> R446
+    R446 --> R447
+    R418 --> R447
+    R425 --> R447
+    R432 --> R447
+    R447 --> R448
+    R447 --> R449
+    R448 --> R450
+    R449 --> R450
+    R501 --> R450
+    R450 --> R451
+    R450 --> R452
+    R451 --> R453
+    R452 --> R453
+    R502 --> R453
+    R453 --> R454
+    R411 --> R454
+    R418 --> R454
+    R446 --> R454
+    R454 --> R455
+    R454 --> R456
+    R455 --> R457
+    R456 --> R457
+    R503 --> R457
+    R457 --> R458
+    R457 --> R459
+    R458 --> R460
+    R459 --> R460
+    R504 --> R460
+    R460 --> R461
+    R383 --> R461
+    R418 --> R461
+    R460 --> R462
+    R390 --> R462
+    R479 --> R462
+    R446 --> R462
+    R460 --> R463
+    R383 --> R463
+    R390 --> R463
+    R479 --> R463
+    R461 --> R463
+    R462 --> R463
+    R460 --> R464
+    R383 --> R464
+    R488 --> R464
+    R411 --> R464
+    R425 --> R464
+    R461 --> R464
+    R460 --> R465
+    R411 --> R465
+    R425 --> R465
+    R464 --> R465
+    R460 --> R466
+    R488 --> R466
+    R418 --> R466
+    R432 --> R466
+    R439 --> R466
+    R460 --> R467
+    R383 --> R467
+    R411 --> R467
+    R418 --> R467
+    R425 --> R467
+    R453 --> R467
+    R461 --> R467
+    R464 --> R467
+    R460 --> R468
+    R383 --> R468
+    R390 --> R468
+    R479 --> R468
+    R488 --> R468
+    R411 --> R468
+    R418 --> R468
+    R425 --> R468
+    R432 --> R468
+    R446 --> R468
+    R453 --> R468
+    R461 --> R468
+    R462 --> R468
+    R463 --> R468
+    R464 --> R468
+    R383 --> R470
+    R390 --> R470
+    R397 --> R470
+    R404 --> R470
+    R390 --> R471
+    R383 --> R471
+    R470 --> R471
+    R397 --> R471
+    R471 --> R472
+    R471 --> R473
+    R471 --> R474
+    R472 --> R475
+    R473 --> R475
+    R474 --> R475
+    R475 --> R476
+    R475 --> R477
+    R475 --> R478
+    R476 --> R479
+    R477 --> R479
+    R478 --> R479
+    R479 --> R480
+    R383 --> R480
+    R470 --> R480
+    R404 --> R480
+    R480 --> R481
+    R480 --> R482
+    R480 --> R483
+    R481 --> R484
+    R482 --> R484
+    R483 --> R484
+    R484 --> R485
+    R484 --> R486
+    R484 --> R487
+    R485 --> R488
+    R486 --> R488
+    R487 --> R488
+    R405 --> R489
+    R408 --> R490
+    R412 --> R491
+    R415 --> R492
+    R419 --> R493
+    R422 --> R494
+    R426 --> R495
+    R429 --> R496
+    R433 --> R497
+    R436 --> R498
+    R440 --> R499
+    R443 --> R500
+    R447 --> R501
+    R450 --> R502
+    R454 --> R503
+    R457 --> R504
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -1213,4 +1861,224 @@ flowchart LR
 | R282 FW-G01 — Validate one representative local performance slice, not the complete firmware | R214 R236 R255 R274 R229 R223 R220 R269 R209 R219 R210 R211 R238 | R224 R218 | R283 R284 | — |
 | R283 FW-G02 — Validate the same contract across simulated independent nodes | R282 R237 R254 R225 R226 | R280 R281 R243 | — | — |
 | R284 FW-G03 — Qualify one selected physical reference schedule with concurrent HAL work | R282 R271 R275 R276 | R277 R278 R279 R280 R281 | — | — |
+| R285 CD-D01-draft — Draft and research: Shared Memory & Circular Buffers | — | — | R286 R287 | — |
+| R286 CD-D01-planner-1 — Planner review 1: Shared Memory & Circular Buffers | R285 | — | R288 | — |
+| R287 CD-D01-runtime-1 — Runtime review 1: Shared Memory & Circular Buffers | R285 | — | R288 | — |
+| R288 CD-D01-refine — Refine after both first reviews: Shared Memory & Circular Buffers | R286 R287 | — | R289 R290 | — |
+| R289 CD-D01-planner-2 — Planner review 2: Shared Memory & Circular Buffers | R288 | — | R291 | — |
+| R290 CD-D01-runtime-2 — Runtime review 2: Shared Memory & Circular Buffers | R288 | — | R291 | — |
+| R291 CD-D01-final — Finalize and publish: Shared Memory & Circular Buffers | R289 R290 | — | R292 R299 R306 R313 R369 R371 R372 R375 R376 | — |
+| R292 CD-D02-draft — Draft and research: MIDI Events & Communication Streams | R291 | — | R293 R294 | — |
+| R293 CD-D02-planner-1 — Planner review 1: MIDI Events & Communication Streams | R292 | — | R295 | — |
+| R294 CD-D02-runtime-1 — Runtime review 1: MIDI Events & Communication Streams | R292 | — | R295 | — |
+| R295 CD-D02-refine — Refine after both first reviews: MIDI Events & Communication Streams | R293 R294 | — | R296 R297 | — |
+| R296 CD-D02-planner-2 — Planner review 2: MIDI Events & Communication Streams | R295 | — | R298 | — |
+| R297 CD-D02-runtime-2 — Runtime review 2: MIDI Events & Communication Streams | R295 | — | R298 | — |
+| R298 CD-D02-final — Finalize and publish: MIDI Events & Communication Streams | R296 R297 | — | R299 R334 R370 R371 R376 | — |
+| R299 CD-D03-draft — Draft and research: Processing ABI, Instances & Voices | R298 R291 | — | R300 R301 | — |
+| R300 CD-D03-planner-1 — Planner review 1: Processing ABI, Instances & Voices | R299 | — | R302 | — |
+| R301 CD-D03-runtime-1 — Runtime review 1: Processing ABI, Instances & Voices | R299 | — | R302 | — |
+| R302 CD-D03-refine — Refine after both first reviews: Processing ABI, Instances & Voices | R300 R301 | — | R303 R304 | — |
+| R303 CD-D03-planner-2 — Planner review 2: Processing ABI, Instances & Voices | R302 | — | R305 | — |
+| R304 CD-D03-runtime-2 — Runtime review 2: Processing ABI, Instances & Voices | R302 | — | R305 | — |
+| R305 CD-D03-final — Finalize and publish: Processing ABI, Instances & Voices | R303 R304 | — | R306 R320 R348 R370 R371 R376 | — |
+| R306 CD-D04-draft — Draft and research: Callable Libraries | R305 R291 | — | R307 R308 | — |
+| R307 CD-D04-planner-1 — Planner review 1: Callable Libraries | R306 | — | R309 | — |
+| R308 CD-D04-runtime-1 — Runtime review 1: Callable Libraries | R306 | — | R309 | — |
+| R309 CD-D04-refine — Refine after both first reviews: Callable Libraries | R307 R308 | — | R310 R311 | — |
+| R310 CD-D04-planner-2 — Planner review 2: Callable Libraries | R309 | — | R312 | — |
+| R311 CD-D04-runtime-2 — Runtime review 2: Callable Libraries | R309 | — | R312 | — |
+| R312 CD-D04-final — Finalize and publish: Callable Libraries | R310 R311 | — | R313 R320 R334 R341 R348 R372 R374 R376 | — |
+| R313 CD-D05-draft — Draft and research: HAL, DMA & Asynchronous Operations | R312 R291 | — | R314 R315 | — |
+| R314 CD-D05-planner-1 — Planner review 1: HAL, DMA & Asynchronous Operations | R313 | — | R316 | — |
+| R315 CD-D05-runtime-1 — Runtime review 1: HAL, DMA & Asynchronous Operations | R313 | — | R316 | — |
+| R316 CD-D05-refine — Refine after both first reviews: HAL, DMA & Asynchronous Operations | R314 R315 | — | R317 R318 | — |
+| R317 CD-D05-planner-2 — Planner review 2: HAL, DMA & Asynchronous Operations | R316 | — | R319 | — |
+| R318 CD-D05-runtime-2 — Runtime review 2: HAL, DMA & Asynchronous Operations | R316 | — | R319 | — |
+| R319 CD-D05-final — Finalize and publish: HAL, DMA & Asynchronous Operations | R317 R318 | — | R320 R327 R341 R362 R372 R373 R375 R376 | — |
+| R320 CD-D06-draft — Draft and research: Scheduler, Core Allocation & Timing | R319 R305 R312 | — | R321 R322 | — |
+| R321 CD-D06-planner-1 — Planner review 1: Scheduler, Core Allocation & Timing | R320 | — | R323 | — |
+| R322 CD-D06-runtime-1 — Runtime review 1: Scheduler, Core Allocation & Timing | R320 | — | R323 | — |
+| R323 CD-D06-refine — Refine after both first reviews: Scheduler, Core Allocation & Timing | R321 R322 | — | R324 R325 | — |
+| R324 CD-D06-planner-2 — Planner review 2: Scheduler, Core Allocation & Timing | R323 | — | R326 | — |
+| R325 CD-D06-runtime-2 — Runtime review 2: Scheduler, Core Allocation & Timing | R323 | — | R326 | — |
+| R326 CD-D06-final — Finalize and publish: Scheduler, Core Allocation & Timing | R324 R325 | — | R327 R334 R341 R348 R355 R362 R369 R374 R375 R376 | — |
+| R327 CD-D07-draft — Draft and research: Streaming & Storage | R326 R319 | — | R328 R329 | — |
+| R328 CD-D07-planner-1 — Planner review 1: Streaming & Storage | R327 | — | R330 | — |
+| R329 CD-D07-runtime-1 — Runtime review 1: Streaming & Storage | R327 | — | R330 | — |
+| R330 CD-D07-refine — Refine after both first reviews: Streaming & Storage | R328 R329 | — | R331 R332 | — |
+| R331 CD-D07-planner-2 — Planner review 2: Streaming & Storage | R330 | — | R333 | — |
+| R332 CD-D07-runtime-2 — Runtime review 2: Streaming & Storage | R330 | — | R333 | — |
+| R333 CD-D07-final — Finalize and publish: Streaming & Storage | R331 R332 | — | R334 R355 R372 R373 R375 R376 | — |
+| R334 CD-D08-draft — Draft and research: Interaction & Shared State | R333 R298 R312 R326 | — | R335 R336 | — |
+| R335 CD-D08-planner-1 — Planner review 1: Interaction & Shared State | R334 | — | R337 | — |
+| R336 CD-D08-runtime-1 — Runtime review 1: Interaction & Shared State | R334 | — | R337 | — |
+| R337 CD-D08-refine — Refine after both first reviews: Interaction & Shared State | R335 R336 | — | R338 R339 | — |
+| R338 CD-D08-planner-2 — Planner review 2: Interaction & Shared State | R337 | — | R340 | — |
+| R339 CD-D08-runtime-2 — Runtime review 2: Interaction & Shared State | R337 | — | R340 | — |
+| R340 CD-D08-final — Finalize and publish: Interaction & Shared State | R338 R339 | — | R341 R355 R374 R376 | — |
+| R341 CD-D09-draft — Draft and research: Preemptible Lua Runtime | R340 R312 R319 R326 | — | R342 R343 | — |
+| R342 CD-D09-planner-1 — Planner review 1: Preemptible Lua Runtime | R341 | — | R344 | — |
+| R343 CD-D09-runtime-1 — Runtime review 1: Preemptible Lua Runtime | R341 | — | R344 | — |
+| R344 CD-D09-refine — Refine after both first reviews: Preemptible Lua Runtime | R342 R343 | — | R345 R346 | — |
+| R345 CD-D09-planner-2 — Planner review 2: Preemptible Lua Runtime | R344 | — | R347 | — |
+| R346 CD-D09-runtime-2 — Runtime review 2: Preemptible Lua Runtime | R344 | — | R347 | — |
+| R347 CD-D09-final — Finalize and publish: Preemptible Lua Runtime | R345 R346 | — | R348 R374 | — |
+| R348 CD-D10-draft — Draft and research: Native Linking & Module Packaging | R347 R305 R312 R326 | — | R349 R350 | — |
+| R349 CD-D10-planner-1 — Planner review 1: Native Linking & Module Packaging | R348 | — | R351 | — |
+| R350 CD-D10-runtime-1 — Runtime review 1: Native Linking & Module Packaging | R348 | — | R351 | — |
+| R351 CD-D10-refine — Refine after both first reviews: Native Linking & Module Packaging | R349 R350 | — | R352 R353 | — |
+| R352 CD-D10-planner-2 — Planner review 2: Native Linking & Module Packaging | R351 | — | R354 | — |
+| R353 CD-D10-runtime-2 — Runtime review 2: Native Linking & Module Packaging | R351 | — | R354 | — |
+| R354 CD-D10-final — Finalize and publish: Native Linking & Module Packaging | R352 R353 | — | R355 R362 R370 R376 | — |
+| R355 CD-D11-draft — Draft and research: Browser Configuration & Validation | R354 R326 R333 R340 | — | R356 R357 | — |
+| R356 CD-D11-planner-1 — Planner review 1: Browser Configuration & Validation | R355 | — | R358 | — |
+| R357 CD-D11-runtime-1 — Runtime review 1: Browser Configuration & Validation | R355 | — | R358 | — |
+| R358 CD-D11-refine — Refine after both first reviews: Browser Configuration & Validation | R356 R357 | — | R359 R360 | — |
+| R359 CD-D11-planner-2 — Planner review 2: Browser Configuration & Validation | R358 | — | R361 | — |
+| R360 CD-D11-runtime-2 — Runtime review 2: Browser Configuration & Validation | R358 | — | R361 | — |
+| R361 CD-D11-final — Finalize and publish: Browser Configuration & Validation | R359 R360 | — | R362 R375 R376 | — |
+| R362 CD-D12-draft — Draft and research: Distributed Processing & Deployment | R361 R319 R326 R354 | — | R363 R364 | — |
+| R363 CD-D12-planner-1 — Planner review 1: Distributed Processing & Deployment | R362 | — | R365 | — |
+| R364 CD-D12-runtime-1 — Runtime review 1: Distributed Processing & Deployment | R362 | — | R365 | — |
+| R365 CD-D12-refine — Refine after both first reviews: Distributed Processing & Deployment | R363 R364 | — | R366 R367 | — |
+| R366 CD-D12-planner-2 — Planner review 2: Distributed Processing & Deployment | R365 | — | R368 | — |
+| R367 CD-D12-runtime-2 — Runtime review 2: Distributed Processing & Deployment | R365 | — | R368 | — |
+| R368 CD-D12-final — Finalize and publish: Distributed Processing & Deployment | R366 R367 | — | R369 R370 R371 R372 R373 R374 R375 R376 | — |
+| R369 CD-V01 — Direct shared windows without mandatory leases | R368 R291 R326 | — | R371 R372 R375 R376 | — |
+| R370 CD-V02 — One native voice kernel, multiple contexts | R368 R298 R305 R354 | — | R371 R376 | — |
+| R371 CD-V03 — One MIDI window across the processing chain | R368 R291 R298 R305 R369 R370 | — | R376 | — |
+| R372 CD-V04 — Whole-range asynchronous DMA streaming | R368 R291 R312 R319 R333 R369 | — | R373 R375 R376 | — |
+| R373 CD-V05 — SD SPI versus native SD 4-bit | R368 R319 R333 R372 | — | — | R376 |
+| R374 CD-V06 — Suspend and resume Lua only | R368 R312 R326 R340 R347 | — | — | R376 |
+| R375 CD-V07 — Two-core scheduling and SRAM/DMA placement | R368 R291 R319 R326 R333 R361 R369 R372 | — | — | R376 |
+| R376 CD-V08 — Minimal composition using finalized contracts | R368 R291 R298 R305 R312 R319 R326 R333 R340 R354 R361 R369 R370 R371 R372 | R373 R374 R375 | — | — |
+| R377 API-D01-draft — Draft and research: Shared Memory & Circular Buffers | — | — | R378 R379 | — |
+| R378 API-D01-planner-1 — Planner review 1: Shared Memory & Circular Buffers | R377 | — | R380 | — |
+| R379 API-D01-runtime-1 — Runtime review 1: Shared Memory & Circular Buffers | R377 | — | R380 | — |
+| R380 API-D01-refine — Refine after both first reviews: Shared Memory & Circular Buffers | R378 R379 | — | R381 R382 | — |
+| R381 API-D01-planner-2 — Planner review 2: Shared Memory & Circular Buffers | R380 | — | R383 | — |
+| R382 API-D01-runtime-2 — Runtime review 2: Shared Memory & Circular Buffers | R380 | — | R383 | — |
+| R383 API-D01-final — Finalize and publish: Shared Memory & Circular Buffers | R381 R382 | — | R469 R384 R391 R398 R405 R461 R463 R464 R467 R468 R470 R471 R480 | — |
+| R469 API-D01-listen — Playable publication for Shared Memory & Circular Buffers | R383 | — | R384 | — |
+| R384 API-D02-draft — Draft and research: MIDI Events & Communication Streams | R383 R469 | — | R385 R386 | — |
+| R385 API-D02-planner-1 — Planner review 1: MIDI Events & Communication Streams | R384 | — | R387 | — |
+| R386 API-D02-runtime-1 — Runtime review 1: MIDI Events & Communication Streams | R384 | — | R387 | — |
+| R387 API-D02-refine — Refine after both first reviews: MIDI Events & Communication Streams | R385 R386 | — | R388 R389 | — |
+| R388 API-D02-planner-2 — Planner review 2: MIDI Events & Communication Streams | R387 | — | R390 | — |
+| R389 API-D02-runtime-2 — Runtime review 2: MIDI Events & Communication Streams | R387 | — | R390 | — |
+| R390 API-D02-final — Finalize and publish: MIDI Events & Communication Streams | R388 R389 | — | R391 R426 R462 R463 R468 R470 R471 | — |
+| R391 API-D03-draft — Draft and research: Processing ABI, Instances & Voices | R390 R383 | — | R392 R393 | — |
+| R392 API-D03-planner-1 — Planner review 1: Processing ABI, Instances & Voices | R391 | — | R394 | — |
+| R393 API-D03-runtime-1 — Runtime review 1: Processing ABI, Instances & Voices | R391 | — | R394 | — |
+| R394 API-D03-refine — Refine after both first reviews: Processing ABI, Instances & Voices | R392 R393 | — | R395 R396 | — |
+| R395 API-D03-planner-2 — Planner review 2: Processing ABI, Instances & Voices | R394 | — | R397 | — |
+| R396 API-D03-runtime-2 — Runtime review 2: Processing ABI, Instances & Voices | R394 | — | R397 | — |
+| R397 API-D03-final — Finalize and publish: Processing ABI, Instances & Voices | R395 R396 | — | R398 R470 R471 | — |
+| R398 API-D04-draft — Draft and research: Callable Libraries | R397 R383 | — | R399 R400 | — |
+| R399 API-D04-planner-1 — Planner review 1: Callable Libraries | R398 | — | R401 | — |
+| R400 API-D04-runtime-1 — Runtime review 1: Callable Libraries | R398 | — | R401 | — |
+| R401 API-D04-refine — Refine after both first reviews: Callable Libraries | R399 R400 | — | R402 R403 | — |
+| R402 API-D04-planner-2 — Planner review 2: Callable Libraries | R401 | — | R404 | — |
+| R403 API-D04-runtime-2 — Runtime review 2: Callable Libraries | R401 | — | R404 | — |
+| R404 API-D04-final — Finalize and publish: Callable Libraries | R402 R403 | — | R470 R480 | — |
+| R405 API-D05-draft — Draft and research: HAL, DMA & Asynchronous Operations | R488 R383 | — | R406 R407 R489 | — |
+| R406 API-D05-planner-1 — Planner review 1: HAL, DMA & Asynchronous Operations | R405 | — | R408 | — |
+| R407 API-D05-runtime-1 — Runtime review 1: HAL, DMA & Asynchronous Operations | R405 | — | R408 | — |
+| R408 API-D05-refine — Refine after both first reviews: HAL, DMA & Asynchronous Operations | R406 R407 R489 | — | R409 R410 R490 | — |
+| R409 API-D05-planner-2 — Planner review 2: HAL, DMA & Asynchronous Operations | R408 | — | R411 | — |
+| R410 API-D05-runtime-2 — Runtime review 2: HAL, DMA & Asynchronous Operations | R408 | — | R411 | — |
+| R411 API-D05-final — Finalize and publish: HAL, DMA & Asynchronous Operations | R409 R410 R490 | — | R412 R419 R433 R454 R464 R465 R467 R468 | — |
+| R412 API-D06-draft — Draft and research: Scheduler, Core Allocation & Timing | R411 R479 R488 | — | R413 R414 R491 | — |
+| R413 API-D06-planner-1 — Planner review 1: Scheduler, Core Allocation & Timing | R412 | — | R415 | — |
+| R414 API-D06-runtime-1 — Runtime review 1: Scheduler, Core Allocation & Timing | R412 | — | R415 | — |
+| R415 API-D06-refine — Refine after both first reviews: Scheduler, Core Allocation & Timing | R413 R414 R491 | — | R416 R417 R492 | — |
+| R416 API-D06-planner-2 — Planner review 2: Scheduler, Core Allocation & Timing | R415 | — | R418 | — |
+| R417 API-D06-runtime-2 — Runtime review 2: Scheduler, Core Allocation & Timing | R415 | — | R418 | — |
+| R418 API-D06-final — Finalize and publish: Scheduler, Core Allocation & Timing | R416 R417 R492 | — | R419 R426 R433 R440 R447 R454 R461 R466 R467 R468 | — |
+| R419 API-D07-draft — Draft and research: Streaming & Storage | R418 R411 | — | R420 R421 R493 | — |
+| R420 API-D07-planner-1 — Planner review 1: Streaming & Storage | R419 | — | R422 | — |
+| R421 API-D07-runtime-1 — Runtime review 1: Streaming & Storage | R419 | — | R422 | — |
+| R422 API-D07-refine — Refine after both first reviews: Streaming & Storage | R420 R421 R493 | — | R423 R424 R494 | — |
+| R423 API-D07-planner-2 — Planner review 2: Streaming & Storage | R422 | — | R425 | — |
+| R424 API-D07-runtime-2 — Runtime review 2: Streaming & Storage | R422 | — | R425 | — |
+| R425 API-D07-final — Finalize and publish: Streaming & Storage | R423 R424 R494 | — | R426 R447 R464 R465 R467 R468 | — |
+| R426 API-D08-draft — Draft and research: Interaction & Shared State | R425 R390 R488 R418 | — | R427 R428 R495 | — |
+| R427 API-D08-planner-1 — Planner review 1: Interaction & Shared State | R426 | — | R429 | — |
+| R428 API-D08-runtime-1 — Runtime review 1: Interaction & Shared State | R426 | — | R429 | — |
+| R429 API-D08-refine — Refine after both first reviews: Interaction & Shared State | R427 R428 R495 | — | R430 R431 R496 | — |
+| R430 API-D08-planner-2 — Planner review 2: Interaction & Shared State | R429 | — | R432 | — |
+| R431 API-D08-runtime-2 — Runtime review 2: Interaction & Shared State | R429 | — | R432 | — |
+| R432 API-D08-final — Finalize and publish: Interaction & Shared State | R430 R431 R496 | — | R433 R447 R466 R468 | — |
+| R433 API-D09-draft — Draft and research: Preemptible Lua Runtime | R432 R488 R411 R418 | — | R434 R435 R497 | — |
+| R434 API-D09-planner-1 — Planner review 1: Preemptible Lua Runtime | R433 | — | R436 | — |
+| R435 API-D09-runtime-1 — Runtime review 1: Preemptible Lua Runtime | R433 | — | R436 | — |
+| R436 API-D09-refine — Refine after both first reviews: Preemptible Lua Runtime | R434 R435 R497 | — | R437 R438 R498 | — |
+| R437 API-D09-planner-2 — Planner review 2: Preemptible Lua Runtime | R436 | — | R439 | — |
+| R438 API-D09-runtime-2 — Runtime review 2: Preemptible Lua Runtime | R436 | — | R439 | — |
+| R439 API-D09-final — Finalize and publish: Preemptible Lua Runtime | R437 R438 R498 | — | R440 R466 | — |
+| R440 API-D10-draft — Draft and research: Native Linking & Module Packaging | R439 R479 R488 R418 | — | R441 R442 R499 | — |
+| R441 API-D10-planner-1 — Planner review 1: Native Linking & Module Packaging | R440 | — | R443 | — |
+| R442 API-D10-runtime-1 — Runtime review 1: Native Linking & Module Packaging | R440 | — | R443 | — |
+| R443 API-D10-refine — Refine after both first reviews: Native Linking & Module Packaging | R441 R442 R499 | — | R444 R445 R500 | — |
+| R444 API-D10-planner-2 — Planner review 2: Native Linking & Module Packaging | R443 | — | R446 | — |
+| R445 API-D10-runtime-2 — Runtime review 2: Native Linking & Module Packaging | R443 | — | R446 | — |
+| R446 API-D10-final — Finalize and publish: Native Linking & Module Packaging | R444 R445 R500 | — | R447 R454 R462 R468 | — |
+| R447 API-D11-draft — Draft and research: Browser Configuration & Validation | R446 R418 R425 R432 | — | R448 R449 R501 | — |
+| R448 API-D11-planner-1 — Planner review 1: Browser Configuration & Validation | R447 | — | R450 | — |
+| R449 API-D11-runtime-1 — Runtime review 1: Browser Configuration & Validation | R447 | — | R450 | — |
+| R450 API-D11-refine — Refine after both first reviews: Browser Configuration & Validation | R448 R449 R501 | — | R451 R452 R502 | — |
+| R451 API-D11-planner-2 — Planner review 2: Browser Configuration & Validation | R450 | — | R453 | — |
+| R452 API-D11-runtime-2 — Runtime review 2: Browser Configuration & Validation | R450 | — | R453 | — |
+| R453 API-D11-final — Finalize and publish: Browser Configuration & Validation | R451 R452 R502 | — | R454 R467 R468 | — |
+| R454 API-D12-draft — Draft and research: Distributed Processing & Deployment | R453 R411 R418 R446 | — | R455 R456 R503 | — |
+| R455 API-D12-planner-1 — Planner review 1: Distributed Processing & Deployment | R454 | — | R457 | — |
+| R456 API-D12-runtime-1 — Runtime review 1: Distributed Processing & Deployment | R454 | — | R457 | — |
+| R457 API-D12-refine — Refine after both first reviews: Distributed Processing & Deployment | R455 R456 R503 | — | R458 R459 R504 | — |
+| R458 API-D12-planner-2 — Planner review 2: Distributed Processing & Deployment | R457 | — | R460 | — |
+| R459 API-D12-runtime-2 — Runtime review 2: Distributed Processing & Deployment | R457 | — | R460 | — |
+| R460 API-D12-final — Finalize and publish: Distributed Processing & Deployment | R458 R459 R504 | — | R461 R462 R463 R464 R465 R466 R467 R468 | — |
+| R461 API-V01 — Direct shared windows without mandatory leases | R460 R383 R418 | — | R463 R464 R467 R468 | — |
+| R462 API-V02 — One native voice kernel, multiple contexts | R460 R390 R479 R446 | — | R463 R468 | — |
+| R463 API-V03 — One MIDI window across the processing chain | R460 R383 R390 R479 R461 R462 | — | R468 | — |
+| R464 API-V04 — Whole-range asynchronous DMA streaming | R460 R383 R488 R411 R425 R461 | — | R465 R467 R468 | — |
+| R465 API-V05 — SD SPI versus native SD 4-bit | R460 R411 R425 R464 | — | — | R468 |
+| R466 API-V06 — Suspend and resume Lua only | R460 R488 R418 R432 R439 | — | — | R468 |
+| R467 API-V07 — Two-core scheduling and SRAM/DMA placement | R460 R383 R411 R418 R425 R453 R461 R464 | — | — | R468 |
+| R468 API-V08 — Minimal composition using finalized contracts | R460 R383 R390 R479 R488 R411 R418 R425 R432 R446 R453 R461 R462 R463 R464 | R465 R466 R467 | — | — |
+| R470 API-D03-audit — Processing inventory and generality audit | R383 R390 R397 R404 | — | R471 R480 | — |
+| R471 API-D03R-draft — Draft and research: Processing ABI, Instances & Voices | R390 R383 R470 R397 | — | R472 R473 R474 | — |
+| R472 API-D03R-planner-1 — Planner review 1: Processing ABI, Instances & Voices | R471 | — | R475 | — |
+| R473 API-D03R-runtime-1 — Runtime review 1: Processing ABI, Instances & Voices | R471 | — | R475 | — |
+| R474 API-D03R-consumer-1 — Independent consumer 1 for D03 | R471 | — | R475 | — |
+| R475 API-D03R-refine — Refine after both first reviews: Processing ABI, Instances & Voices | R472 R473 R474 | — | R476 R477 R478 | — |
+| R476 API-D03R-planner-2 — Planner review 2: Processing ABI, Instances & Voices | R475 | — | R479 | — |
+| R477 API-D03R-runtime-2 — Runtime review 2: Processing ABI, Instances & Voices | R475 | — | R479 | — |
+| R478 API-D03R-consumer-2 — Independent consumer 2 for D03 | R475 | — | R479 | — |
+| R479 API-D03R-final — Finalize and publish: Processing ABI, Instances & Voices | R476 R477 R478 | — | R412 R440 R462 R463 R468 R480 | — |
+| R480 API-D04R-draft — Draft and research: Callable Libraries | R479 R383 R470 R404 | — | R481 R482 R483 | — |
+| R481 API-D04R-planner-1 — Planner review 1: Callable Libraries | R480 | — | R484 | — |
+| R482 API-D04R-runtime-1 — Runtime review 1: Callable Libraries | R480 | — | R484 | — |
+| R483 API-D04R-consumer-1 — Independent consumer 1 for D04 | R480 | — | R484 | — |
+| R484 API-D04R-refine — Refine after both first reviews: Callable Libraries | R481 R482 R483 | — | R485 R486 R487 | — |
+| R485 API-D04R-planner-2 — Planner review 2: Callable Libraries | R484 | — | R488 | — |
+| R486 API-D04R-runtime-2 — Runtime review 2: Callable Libraries | R484 | — | R488 | — |
+| R487 API-D04R-consumer-2 — Independent consumer 2 for D04 | R484 | — | R488 | — |
+| R488 API-D04R-final — Finalize and publish: Callable Libraries | R485 R486 R487 | — | R405 R412 R426 R433 R440 R464 R466 R468 | — |
+| R489 API-D05-consumer-1 — Independent consumer 1 for D05 | R405 | — | R408 | — |
+| R490 API-D05-consumer-2 — Independent consumer 2 for D05 | R408 | — | R411 | — |
+| R491 API-D06-consumer-1 — Independent consumer 1 for D06 | R412 | — | R415 | — |
+| R492 API-D06-consumer-2 — Independent consumer 2 for D06 | R415 | — | R418 | — |
+| R493 API-D07-consumer-1 — Independent consumer 1 for D07 | R419 | — | R422 | — |
+| R494 API-D07-consumer-2 — Independent consumer 2 for D07 | R422 | — | R425 | — |
+| R495 API-D08-consumer-1 — Independent consumer 1 for D08 | R426 | — | R429 | — |
+| R496 API-D08-consumer-2 — Independent consumer 2 for D08 | R429 | — | R432 | — |
+| R497 API-D09-consumer-1 — Independent consumer 1 for D09 | R433 | — | R436 | — |
+| R498 API-D09-consumer-2 — Independent consumer 2 for D09 | R436 | — | R439 | — |
+| R499 API-D10-consumer-1 — Independent consumer 1 for D10 | R440 | — | R443 | — |
+| R500 API-D10-consumer-2 — Independent consumer 2 for D10 | R443 | — | R446 | — |
+| R501 API-D11-consumer-1 — Independent consumer 1 for D11 | R447 | — | R450 | — |
+| R502 API-D11-consumer-2 — Independent consumer 2 for D11 | R450 | — | R453 | — |
+| R503 API-D12-consumer-1 — Independent consumer 1 for D12 | R454 | — | R457 | — |
+| R504 API-D12-consumer-2 — Independent consumer 2 for D12 | R457 | — | R460 | — |
 | R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 | — | — | — |

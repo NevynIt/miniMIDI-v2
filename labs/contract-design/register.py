@@ -15,7 +15,7 @@ ROUND_DIR = HERE.parent / "orchestration" / "rounds"
 sys.path.insert(0, str(ROUND_DIR))
 from rounds import read_plan, dependency_map
 
-PREFIX = "CD-"
+PREFIX = "API-"
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -24,7 +24,7 @@ def tasks():
     data = json.loads((HERE / "rounds.json").read_text())
     assert data["schema"] == "minimidi.contract-design/1"
     result = data["tasks"]
-    if len(result) != 92 or len({t["id"] for t in result}) != 92:
+    if len(result) != 128 or len({t["id"] for t in result}) != 128:
         raise ValueError("Unexpected stage count or duplicate IDs")
     seen = set()
     for t in result:
