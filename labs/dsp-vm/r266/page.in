@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Window gate · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+pre{background:#102537;border-radius:14px;padding:12px;line-height:1.55;font-size:clamp(12px,3vw,16px)}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R266　 /　 VM　 /　 48 kHz</small><h1>Window gate</h1>
+<p>The final MIDI message in each window sets the volume of a triangle wave. Turn CC74 down and listen across the empty window. The gain holds until the next note.</p>
+<section><strong>Five windows</strong><button id="play">Play gate</button></section>
+<div id="knobs">
+<label>CC74<input id="cc" type="range" min="0" max="127" value="48"><output id="val"></output></label>
+<label>Code<select id="bad"><option value="0">Assembled</option><option value="1">Jump to self</option><option value="2">Register 12</option><option value="3">Missing event</option></select></label>
+</div>
+<pre id="trace" aria-live="polite"></pre>
+<p>Rows are 200 ms apart. Each shows one 32-frame window. A zero-velocity Note On silences the last one. Try an invalid instruction to see why it cannot run.</p>
+<details><summary>Read the assembled patch</summary><pre>PATCH_TEXT</pre></details>
+<p>R266 · Restricted miniMIDI bytecode in WebAssembly. Counts are logical VM operations. Offline only. Device deadlines remain unqualified.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('MODULE'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let ctx,source,samples,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play gate'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v||!samples}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const buf=ctx.createBuffer(1,48000,48000),pcm=buf.getChannelData(0)
+ pcm.set(Float32Array.from(samples,x=>x/65536))
+ const s=source=ctx.createBufferSource();s.buffer=buf;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+function render(){
+ stop()
+ const cc=+$('cc').value
+ $('val').textContent=cc
+ const ptr=api.render(cc,+$('bad').value)
+ if(!ptr)throw Error('Missing fixture')
+ const rows=new Int32Array(api.memory.buffer,ptr,30)
+ const reason={4:'Jump must move forward',3:'Register outside profile',5:'Read past input count'}[rows[0]]
+ samples=reason?null:new Int16Array(api.memory.buffer,api.audio(),48000).slice()
+ $('play').disabled=!samples||!on
+ $('trace').textContent=reason?'Rejected · '+reason:'  ms   In  Out   Gain   Steps\n'+Array.from({length:5},(_,i)=>{
+ const [,n,m,g,s,max]=rows.subarray(6*i,6*i+6)
+ return String(i*200).padStart(4)+'    '+n+'    '+m+String(g).padStart(7)+'   '+s+'/'+max
+ }).join('\n')
+}
+$('knobs').oninput=render;render()
+</script></html>

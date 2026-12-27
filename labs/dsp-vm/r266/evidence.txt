@@ -1,0 +1,36 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+101 R252 cases
+out/cortex-m0plus.o  :
+section           size   addr
+.text             1008      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     44      0
+Total             1091
+
+
+vm.c:90:17:walk	48	static
+vm.c:145:10:check266	80	static
+vm.c:163:6:run266	72	static
+out/cortex-m33.o  :
+section           size   addr
+.text              960      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     52      0
+Total             1051
+
+
+vm.c:90:17:walk	32	static
+vm.c:145:10:check266	72	static
+vm.c:163:6:run266	72	static
+5 trace rows, 48000 samples and 3 rejection codes match
+out/trace.bin: OK
+6fec0ee7395a91853ac946928904a1a19ffb64bf42250a40a52deb4cddc43549  out/cortex-m0plus.o
+a8775476a2021b42a9f6b1c0e522e68e1abff7653c7575f3c2f3f1d0ed18b85f  out/cortex-m33.o
+d3bcd98aebebf3d4aa636c8cb36fc31b5cfa5ade58d299d1ea88be901e61edf1  out/synth.wasm

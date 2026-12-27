@@ -215,6 +215,7 @@ for filename, page in pages.items():
 (dist / "pulse213.html").write_bytes(Path("r213/pulse213.html").read_bytes())
 (dist / "link234.html").write_bytes(Path("r234/link234.html").read_bytes())
 (dist / "audit252.html").write_bytes(Path("r252/audit252.html").read_bytes())
+(dist / "window266.html").write_bytes(Path("r266/window266.html").read_bytes())
 (dist / "fm245.html").write_bytes(Path("r245/fm245.html").read_bytes())
 (dist / "values224.html").write_bytes(Path("r224/values224.html").read_bytes())
 (dist / "chord225.html").write_bytes(Path("r225/chord225.html").read_bytes())
