@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timed MIDI · miniMIDI</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(94%,880px);font:16px/1.5 system-ui;background:#111417;color:#fff4e6}
+header,.controls,a{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #485052}
+a{color:inherit;text-decoration:none}strong{font-size:21px}svg,small,#status{color:#74e5be}
+small{letter-spacing:.13em}main{margin:6vh auto}h1{font-size:clamp(36px,7vw,72px);line-height:1.04;margin:14px 0;letter-spacing:-.05em}
+p,details{color:#bec6ca;max-width:70ch}button,select{cursor:pointer;background:#232b30;color:inherit;padding:12px;border:1px solid #55616a;border-radius:10px;font:inherit;max-width:100%}
+button:disabled{opacity:.5}#play{color:#111417;background:#ffb36b;font-weight:bold}.controls{flex-wrap:wrap;margin:24px 0}
+section{padding:20px;background:#1a2024;border-radius:16px}output{display:block;font:clamp(16px,5.6vw,48px) monospace}
+#bits{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:12px 0}i{height:34px;background:#37434a;border-radius:2px}i.on{background:#ffb36b}i:nth-child(8n){margin-right:2px}
+table{width:100%;text-align:left;font:clamp(11px,2.4vw,16px)/2 monospace;margin:22px 0;border-collapse:collapse}
+th,td{border-bottom:1px solid #37434a}th{color:#bec6ca}td:last-child{color:#74e5be}summary{cursor:pointer}
+@media(max-width:550px){section{padding:12px}td:nth-child(2),th:nth-child(2){display:none}}
+</style>
+<header><a href="/minimidi"><svg aria-hidden="true" viewBox="0 0 42 32" width="32" fill="currentColor"><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M5 15v12M15 6v16M25 12v15M35 3v15"/></svg><strong>miniMIDI</strong></a><a href="../">Sequencer ↗</a><!-- SOUND --></header>
+<style>
+main{margin:4vh auto}.controls{margin:16px 0}.lane{position:relative;height:32px;margin:6px 0;background:#303940;border-radius:4px}
+#log{max-height:300px;overflow:auto}table{margin:0}tr.active{background:#334447}
+@media(max-width:550px){header a:nth-child(2){display:none}header{gap:4px}.controls{gap:6px}button{padding:9px}}
+#plot{height:170px;position:relative;background:repeating-linear-gradient(90deg,#2c3539 0 1px,transparent 1px 6.25%);margin:18px 0}
+#plot b{position:absolute;height:7px;background:#ffb36b;border-radius:4px;box-shadow:0 0 0 1px #1117}
+#plot b.soft{background:#afa4ff;height:4px}
+#plot i{position:absolute;bottom:0;background:#74e5be;width:3px}
+#plot em{position:absolute;height:100%;width:2px;background:white}
+output{font-size:clamp(20px,4vw,36px)}select{max-width:100%}label{max-width:100%}
+</style>
+<main><small>R242 / SONG-FREE MIDI · 48 kHz</small>
+<h1>Hold a chord.</h1>
+<p>Three keys make a phrase. Change the direction, add two echoes or hear a single hit keep going after Stop.</p>
+<div class="controls"><select id="mode" aria-label="Generator">
+<option>Arp · up</option><option>Arp · down</option><option selected>Arp · bounce</option><option>Arp · octaves</option><option>Autonomous · clock in</option><option>One hit · Stop at 32</option><option>Arp · tempo change</option></select>
+<label>Root <select id="root"><option value="0">C</option><option value="2">D</option><option value="5">F</option><option value="7">G</option></select></label>
+<label>Echoes <select id="taps"><option>0</option><option selected>1</option><option>2</option></select></label></div>
+<section><small id="meta"></small><output id="phrase"></output><div id="plot"></div>
+<div id="status"></div></section>
+<div class="controls"><button id="play">▶ Play trace</button><button id="stop">■ Stop preview</button></div>
+<p id="story"></p>
+<div id="log" tabindex="0" aria-label="Ordered MIDI"><table><thead><tr><th>Frame</th><th>BPM</th><th>Event</th><th>Value</th></tr></thead><tbody></tbody></table></div>
+<details><summary>What’s live here?</summary><p>The compiled generator runs 3,000 blocks per selection. Orange marks original attacks, purple marks repeats and green marks CC74 from a shared modulation track. The preview pairs matching releases in delivery order. Stop preview silences the browser. The single-hit fixture sends a real simulated MIDI Stop one frame after its strike.</p>
+<p>miniMIDI labs · NevynIt, MIT. R242 timed.c with R204, R206, R207, R209 and R228. P85 Wrap directions and Sequencer echo arithmetic. Synthetic inputs, no editor, song files, hardware or network requests.</p></details></main>
+<script>
+const $=id=>document.getElementById(id);
+const c=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),x=>x.charCodeAt(0)))).exports;
+let trace,pcm,node,playing=false,started,raf,head;
+const rows=document.querySelector('tbody'),plot=$('plot');
+function pitch(k){return ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][k%12]+(Math.floor(k/12)-1)}
+function cut(){if(node){node.stop();node.disconnect();node=null}}
+function frame(){return Math.floor((performance.now()-started)*48)}
+function listen(){
+ cut();if(!playing||!LabSound.listening)return;
+ const ctx=LabSound.context(),buf=ctx.createBuffer(1,pcm.length,48000);buf.copyToChannel(pcm,0);
+ node=ctx.createBufferSource();node.buffer=buf;node.connect(LabSound.output);node.start(0,Math.min(frame(),95999)/48000);
+}
+function stop(){playing=false;cut();cancelAnimationFrame(raf);$('play').disabled=false}
+function animate(){
+ const f=frame();head.style.left=Math.min(100,f/960)+'%';
+ trace.forEach(([at],i)=>rows.rows[i].classList.toggle('active',f>=at&&f-at<2400));
+ if(f>=96000)stop();else raf=requestAnimationFrame(animate);
+}
+function play(){stop();playing=true;started=performance.now();$('play').disabled=true;listen();animate()}
+function load(){
+ const again=playing;stop();
+ const m=$('mode').selectedIndex, n=c.replay(m,+$('taps').value,+$('root').value);
+ if(n<1)throw Error('Rejected fixture '+n);
+ trace=Array.from({length:n},(_,i)=>Array.from({length:7},(_,k)=>c.field(i,k)));
+ pcm=new Float32Array(96000);rows.replaceChildren();plot.replaceChildren();
+ const held=new Map(),notes=[];let tone=40;
+ for(const [at,status,a,b,bpm] of trace){
+ const row=rows.insertRow();
+ for(const x of [at,bpm/1000,status===176?'CC74':(status===144?'On ':'Off ')+pitch(a),b])row.insertCell().textContent=x;
+ if(status===176){
+ tone=b;const el=document.createElement('i');el.style.left=at/960+'%';el.style.height=b/3+'px';plot.append(el);continue;
+ }
+ if(status===144){
+ if(!held.has(a))held.set(a,[]);
+ held.get(a).push([at,b,tone]);if(b>=80)notes.push(pitch(a));continue;
+ }
+ const [f,v,bright]=held.get(a).shift(),len=at-f;
+ const mark=document.createElement('b');if(v<80)mark.className='soft';
+ Object.assign(mark.style,{left:f/960+'%',width:len/960+'%',top:Math.max(3,132-(a-48)*3.2)+'px'});plot.append(mark);
+ const freq=440*2**((a-69)/12);
+ for(let i=0;i<len;i++){
+ const phase=i*2*Math.PI*freq/48000;
+ pcm[f+i]+=(Math.sin(phase)+bright/260*Math.sin(phase*2))*v/620*Math.min(1,i/50,(len-i)/240)*Math.exp(-i/3000);
+ }
+ }
+ head=document.createElement('em');plot.append(head);
+ $('meta').textContent=n+' messages · Peak queue '+trace.at(-1)[6]+' / 16';
+ $('phrase').textContent=notes.slice(0,6).join(' · ');
+ $('status').textContent='First attack at frame '+trace.find(r=>r[1]===144)[0]+' · All notes released';
+ $('story').textContent=m===4?'No keys. The clock locks to 100 BPM after six intervals. CC74 shapes the tone.':m===5?'Strike at frame 31. Stop at 32. The gate and admitted echoes finish.':m===6?'The chord arrives at frame 5, joins the running grid at 6,000, then slows from 120 to 90 BPM.':'Transport parked. The first note plays immediately at frame 5. All three keys lift one second later.';
+ if(again)play();
+}
+for(const el of document.querySelectorAll('select'))el.onchange=load;
+$('play').onclick=play;$('stop').onclick=stop;
+LabSound.onMonitor(listen);window.addEventListener('pagehide',stop);load();
+</script></html>
