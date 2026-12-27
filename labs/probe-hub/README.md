@@ -1,5 +1,7 @@
 # Pico Debug Hub
 
+[**R218 · Stall the console**](https://ai.dweomyr.it/minimidi/probe-hub/#r218) · [Nonblocking diagnostics provider and tests](r218/README.md)
+
 [**R271 · Scrub the two SRAM timing traces**](https://ai.dweomyr.it/minimidi/probe-hub/#r271) · [Measured paths and offline acceptance](r271/README.md)
 
 [**R210 · Unplug a virtual controller**](https://ai.dweomyr.it/minimidi/probe-hub/#r210) · [Control input contract, tests and wiring-independent examples](r210/README.md)

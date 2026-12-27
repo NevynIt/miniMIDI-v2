@@ -49,6 +49,7 @@ function route(){
   $('#r204').hidden=timing||results;
   $('#r210').hidden=timing||results;
   $('#r271').hidden=timing||results;
+  $('#r218').hidden=timing||results;
   $('#r113').hidden=timing;
   $('#r95').hidden=timing;
   $('#benchView').hidden=results||timing;
@@ -62,6 +63,7 @@ function route(){
   else if(location.hash==='#r111') $('#r111').scrollIntoView();
   else if(location.hash==='#r204') $('#r204').scrollIntoView();
   else if(location.hash==='#r271') $('#r271').scrollIntoView();
+  else if(location.hash==='#r218') $('#r218').scrollIntoView();
   else window.scrollTo(0,0);
   if(fromTiming&&!timing)refresh();
 }

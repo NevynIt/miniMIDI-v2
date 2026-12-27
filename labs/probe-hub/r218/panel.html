@@ -1,0 +1,55 @@
+<section id="r218" class="panel" aria-labelledby="d-title">
+<style>
+#r218{margin:22px 0;padding:clamp(16px,3vw,30px);border-top:4px solid var(--teal);scroll-margin-top:85px}
+#r218 h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:8px 0}
+#r218 button{padding:9px 13px;margin:3px 0}
+#d-view{background:#102e36;color:#e0fff8;padding:18px;border-radius:12px;margin:16px 0;font:14px/1.7 var(--mono);overflow-wrap:anywhere}
+#d-view strong{color:#ffc067}
+#d-view meter{width:100%;display:block;height:18px;margin:3px 0 10px}
+#d-log{white-space:pre-wrap}
+</style>
+<span class="label">R218 &nbsp; / &nbsp; FW-E07 &nbsp; / &nbsp; CONSOLE TRANSPORT</span>
+<h2 id="d-title">What if the console stops reading?</h2>
+<p>Fill the queues, detach, then reconnect. Each step runs a 32-frame block with and without console pressure. Both copies run the same C fixture in WebAssembly.</p>
+<div id="d-actions">
+<button>Read</button> <button>Stall</button> <button>Detach</button> <button>Reconnect</button> <button>Query counters</button> <button>Stall × 12</button> <button>Replay test</button> <button>Reset</button>
+</div>
+<div id="d-view" aria-live="polite">
+<strong id="d-status"></strong>
+<div id="d-word"></div>
+<label>Trace ring <span id="d-r"></span><meter max="8" value="0"></meter></label>
+<label>Console TX <span id="d-t"></span><meter max="4" value="0"></meter></label>
+<div id="d-count"></div><div id="d-log"></div>
+</div>
+<p>Stall stops the host reader. A full ring drops the newest log. Read removes one transmitted record per step. Reconnect clears the transport and preserves unsent trace history. The query returns a snapshot, which may lag the live counters.</p>
+<small>Probe Hub · R204 block fixture + USB Descriptors R209 byte transport · Injected faults, no device access or audio.</small>
+<script>
+(()=>{
+ const module=new WebAssembly.Module(Uint8Array.from(atob('WASM218'),c=>c.charCodeAt(0)));
+ const make=()=>new WebAssembly.Instance(module).exports;
+ const el=id=>document.getElementById('d-'+id);
+ let test,base,match;
+ const names=['OK','empty','busy','offline'];
+ function run(action){
+  const a=test.step(action)>>>0,b=base.step(base.field(10)?0:3)>>>0;
+  match=match&&a===b;
+  const f=i=>test.field(i)>>>0;
+  el('status').textContent=(f(12)?'Session '+f(12):'Detached')+' · '+(match?'All block words match':'Mismatch');
+  el('word').textContent='Frame '+f(0)+' · test '+a+' · baseline '+b;
+  ['r','t'].forEach((id,i)=>{const label=el(id),bar=label.nextElementSibling;bar.value=f(6+i);label.textContent=bar.value+' / '+bar.max});
+  el('count').textContent='Overruns '+f(8)+' · Underruns '+f(9)+' · IRQ '+f(10)+' · Dropped '+f(11);
+  const rx=f(4)===84?'trace at frame '+f(5):f(4)===83?'snapshot with '+f(5)+' drops':'—';
+  el('log').textContent='Log '+names[f(2)]+' · Service '+names[f(3)]+' · Received '+rx+(action===4?' · Query '+names[f(13)]:'');
+ }
+ function reset(){test=make();base=make();match=true}
+ function replay(){reset();[ACTIONS218].forEach(run)}
+ document.querySelectorAll('#d-actions button').forEach((button,i)=>button.onclick=()=>{
+  if(i<5)run(i);
+  if(i===5)for(let k=0;k<12;k++)run(1);
+  if(i===6)replay();
+  if(i===7){reset();run(3)}
+ });
+ reset();run(3);
+})();
+</script>
+</section>

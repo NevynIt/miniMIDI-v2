@@ -1,0 +1,50 @@
+Golden native and WASM match
+ring=152 sink=76 link=1320. PASS boundaries, stale, saturation, R204 parity, 100000 concurrent attempts
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+    906	      0	      2	    908	    38c	cortex-m0plus.elf
+9784f44a4108e57d1e4b82323e67b7b68197d2dc24a42fb159bd0cd5985981b5
+cortex-m0plus PASS linked Thumb IRQ, full, detached, TX busy
+2000138a T __data_start
+2000001a 0000000a T diag_irq
+20000024 0000005c T diag_log
+20000080 00000154 T diag_step
+20000308 00000082 T mc_get_bytes
+20000278 00000090 T mc_put_bytes
+20000220 00000058 T mc_reset
+comm.c:4:12:live	16	static
+comm.c:18:18:reserve	0	static
+comm.c:84:11:mc_put_bytes	48	static
+comm.c:97:11:mc_get_bytes	40	static
+diag.c:30:13:le	0	static
+diag.c:7:13:count	0	static
+diag.c:12:6:diag_irq	8	static
+diag.c:13:11:diag_log	24	static
+diag.c:36:11:diag_step	112	static
+   text	   data	    bss	    dec	    hex	filename
+    856	      0	      0	    856	    358	cortex-m33.elf
+894cb21f7763851f8b8a3ccd382a15800c6926f20dca476ba36406a1d463585b
+cortex-m33 PASS linked Thumb IRQ, full, detached, TX busy
+20001358 T __bss_end__
+20001358 T __bss_start
+20001358 T __bss_start__
+20001358 T __data_start
+20001358 T __end__
+20001358 T _bss_end__
+20001358 T _edata
+20001358 T _end
+2000001e 00000006 T diag_irq
+20000024 00000052 T diag_log
+20000076 00000146 T diag_step
+200002d6 00000082 T mc_get_bytes
+2000024a 0000008c T mc_put_bytes
+2000020c 0000003e T mc_reset
+comm.c:4:12:live	8	static
+comm.c:18:18:reserve	8	static
+comm.c:84:11:mc_put_bytes	40	static
+comm.c:97:11:mc_get_bytes	40	static
+diag.c:30:13:le	0	static
+diag.c:7:13:count	0	static
+diag.c:12:6:diag_irq	0	static
+diag.c:13:11:diag_log	16	static
+diag.c:36:11:diag_step	112	static
