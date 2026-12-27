@@ -1,0 +1,38 @@
+R204/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+R215/SHA256SUMS: OK
+PASS full registry, last entry, sequence rollover refused
+PASS T05 four blocks, clamping, stale, duplicate, busy retry, reconnect, old epoch, refusal, wrap. Host hub 392, result 72 plus 256 staging bytes
+   text	   data	    bss	    dec	    hex	filename
+    830	      0	      0	    830	    33e	build/cortex-m0plus.o
+         U aq_finish
+         U aq_init
+         U aq_retire
+         U aq_submit
+         U aq_take
+         U memset
+action.c:29:13:connected	24	static
+action.c:4:6:action_init	32	static
+action.c:33:6:action_connect	32	static
+action.c:43:6:action_disconnect	24	static
+action.c:49:6:action_read	32	static
+action.c:61:15:action_submit	72	static
+action.c:97:15:action_step	112	static
+   text	   data	    bss	    dec	    hex	filename
+    868	      0	      0	    868	    364	build/cortex-m33.o
+         U aq_finish
+         U aq_init
+         U aq_retire
+         U aq_submit
+         U aq_take
+         U memset
+action.c:29:13:connected	16	static
+action.c:4:6:action_init	24	static
+action.c:33:6:action_connect	16	static
+action.c:43:6:action_disconnect	32	static
+action.c:49:6:action_read	32	static
+action.c:61:15:action_submit	64	static
+action.c:97:15:action_step	104	static
+d9b27d1b2237502c4168e3b7a208f60fbeb6bc67df54ab30c551f2b0c6a19b1b  build/action.wasm
+e1c8881782712ee566f17ff21e11ed88f45b6e65dfe617164f9b35c578cc6aa3  build/cortex-m0plus.o
+d6865432ce694e88bef5dce1fee6cd610f2ad0b967c42f2a4279ab3d2ad352d4  build/cortex-m33.o

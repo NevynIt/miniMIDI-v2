@@ -35,6 +35,12 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
         if (round==='r116') files.set('/r116/STAGE.HTM',page)
         if (round==='r21') files.set('/Stack.html',page)
       }
+      const actions=new URL('../r240/index.html',import.meta.url)
+      if (existsSync(actions)) {
+        const file={mime:mime.html,body:readFileSync(actions)}
+        files.set('/r240/',file)
+        files.set('/r240/index.html',file)
+      }
       const pulse=new URL('../r274/index.html',import.meta.url)
       if (existsSync(pulse)) {
         const file={mime:mime.html,body:readFileSync(pulse)}
@@ -71,6 +77,8 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
       }
       for (const name of assets) {
         let body=readFileSync(new URL('../../web/'+name,import.meta.url))
+        if (name==='index.html' && existsSync(actions))
+          body=Buffer.from(body.toString().replace('</nav>','<a href="r240/">Shared controls</a></nav>'))
         if (name==='index.html' && existsSync(pulse))
           body=Buffer.from(body.toString().replace('</nav>','<a href="r274/">Pulse</a></nav>'))
         if (name==='index.html' && existsSync(admission))

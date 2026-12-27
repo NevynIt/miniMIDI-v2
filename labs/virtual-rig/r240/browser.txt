@@ -1,0 +1,22 @@
+hosted B · level 42 · Queued · revision 0 · level 64
+hosted A #1 · Applied · revision 1 · level 100
+hosted B #1 · Stale revision · revision 1 · level 100
+hosted B · retry · Duplicate · revision 1 · level 100
+hosted B · level 42 · Queued · revision 1 · level 100
+hosted B · snapshot only · revision 1 · level 100
+hosted B · retry · Expired ticket · revision 1 · level 100
+hosted B #2 · Expired ticket · revision 1 · level 100
+hosted B · mute 1 · Queued · revision 1 · level 100
+hosted B #1 · Applied · revision 2 · level 100
+hosted Connected · revision 0 · level 64
+offline B · level 42 · Queued · revision 0 · level 64
+offline A #1 · Applied · revision 1 · level 100
+offline B #1 · Stale revision · revision 1 · level 100
+offline B · retry · Duplicate · revision 1 · level 100
+offline B · level 42 · Queued · revision 1 · level 100
+offline B · snapshot only · revision 1 · level 100
+offline B · retry · Expired ticket · revision 1 · level 100
+offline B #2 · Expired ticket · revision 1 · level 100
+offline B · mute 1 · Queued · revision 1 · level 100
+offline B #1 · Applied · revision 2 · level 100
+offline Connected · revision 0 · level 64
