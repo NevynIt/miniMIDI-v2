@@ -1,0 +1,15 @@
+<section id="r280">
+<small>R280 &nbsp; / &nbsp; PHYSICAL CAPTURE · ALPHA → CHARLIE → ALPHA</small>
+<h2>Two instruments, one worker</h2>
+<p>The probe started Charlie’s receiver in SRAM. Alpha then sent two versions of Pulse over TDM. Charlie returned the sound on a separate wire. The return block starts 35 frames after each command. The first nonzero samples arrive at frames 51 and 41.</p>
+<div class="choices"><label>Instrument <select><option>Pulse · step 1</option><option>Pulse · step 3</option></select></label>
+<label>Capture <select><option>Attack · velocity 99</option><option>Retrigger · velocity 64</option><option>Note off</option><option>Panic</option></select></label></div>
+<svg viewBox="0 0 768 160" role="img" aria-label="256 PCM samples captured by Alpha"><path d="M0 80H768" stroke="#688078"/><polyline fill="none" stroke="#cafa81" stroke-width="2"/></svg>
+<p role="status"></p>
+<div class="choices"><button type="button">Play captured loop</button><button type="button">Stop</button></div>
+<p>Playback repeats a 256-sample excerpt for one second with a short fade. Note off and Panic start with silence. The last 32 Panic samples begin the next attack.</p>
+<details><summary>Compare loading paths and failures</summary>
+<p>R281 measured 85.62–86.47 ms for the probe’s first SWD load and 56.27–58.69 ms to reload. Here the probe first copied and checked Charlie’s 4 KiB scratch image. With the receiver running, Alpha transferred each 792-byte instrument in 16.5 ms. The frame grant followed at 16.67 ms. Replacement muted the voice while frame tags continued.</p>
+<p>The fault run rejected a bad checksum, an incomplete transfer at deadline and an old epoch. Retry reached the first grant at 80.67 ms. All four clean takes lasted about 683 ms each. These measurements cover a reduced 32-bit lane and a polling loop with interrupts masked.</p></details>
+<small>Audio Buffers · R120 TDM timing, R271 probe routes, Stack Boot R281 receiver and DSP-VM Pulse · 48 kHz</small>
+</section>

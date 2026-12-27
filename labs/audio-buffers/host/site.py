@@ -112,6 +112,9 @@ def build():
     endpoint = ROOT / "r219"
     rows = list(csv.reader((endpoint / "golden.csv").read_text().splitlines()))
     js += "\n;" + (endpoint / "view.js").read_text() + f"({json.dumps(rows)});\n"
+    physical = ROOT / "r280"
+    captures = [json.loads((physical / f"main{i}.json").read_text()) for i in range(1,5)]
+    js += "\n;" + (physical / "view.js").read_text() + f"({json.dumps(captures)});\n"
     link_demo = ROOT / "r237"
     rows = list(csv.reader((link_demo / "golden.csv").read_text().splitlines()))
     js += "\n;" + (link_demo / "view.js").read_text() + f"({json.dumps(rows)});\n"
@@ -130,6 +133,7 @@ def build():
     html = html.replace("<!-- R81 -->", (grouped / "view.html").read_text())
     html = html.replace("<!-- R97 -->", (speaker / "view.html").read_text())
     html = html.replace("<!-- R120 -->", (rack / "view.html").read_text())
+    html = html.replace("<!-- R280 -->", (physical / "view.html").read_text())
     html = html.replace("<!-- R237 -->", (link_demo / "view.html").read_text())
     html = html.replace("<!-- R219 -->", (endpoint / "view.html").read_text())
     html = html.replace("<!-- R207 -->", (memory / "view.html").read_text())
@@ -151,6 +155,7 @@ def build():
     css += (grouped / "view.css").read_text()
     css += (speaker / "view.css").read_text()
     css += (rack / "view.css").read_text()
+    css += (physical / "view.css").read_text()
     css += (link_demo / "view.css").read_text()
     css += (endpoint / "view.css").read_text()
     css += (memory / "view.css").read_text()

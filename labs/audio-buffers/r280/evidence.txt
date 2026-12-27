@@ -1,0 +1,151 @@
+R237/SHA256SUMS: OK
+R271/SHA256SUMS: OK
+R281/SHA256SUMS: OK
+R204/SHA256SUMS: OK
+R206/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+try1.json 0 4012537636 4012537636 341334 [16669, 187339]
+try1.json 1 1752857073 1752857073 341334 [16669, 187339]
+main1.json 0 1356512674 1356512674 682667 [16669, 358007]
+main1.json 1 2746756711 2746756711 682667 [16669, 358007]
+main2.json 0 1356512674 1356512674 682667 [16670, 358008]
+main2.json 1 2746756711 2746756711 682667 [16670, 358008]
+main3.json 0 1356512674 1356512674 682667 [16669, 358008]
+main3.json 1 2746756711 2746756711 682667 [16669, 358008]
+main4.json 0 1356512674 1356512674 682668 [16669, 358008]
+main4.json 1 2746756711 2746756711 682668 [16669, 358008]
+fault.json 0 3913273816 3913273816 682667 [80671, 358008]
+fault.json 1 2746756711 2746756711 682667 [80671, 358008]
+first
+   text	   data	    bss	    dec	    hex	filename
+    832	      0	      0	    832	    340	build/a.elf
+20080660 T __bss_start
+20080660 T __bss_start__
+20080660 T __data_start
+2007f414 T park
+2007f416 T start
+832 build/a.bin
+   text	   data	    bss	    dec	    hex	filename
+   1116	      0	      0	   1116	    45c	build/c.elf
+2001985c R __bss_start
+2001985c R __bss_start__
+2001985c R __data_start
+2001843c T park
+2001843e T start
+1116 build/c.bin
+.text 00000340 2007f320
+.text 00000440 20018400
+.rodata 0000001c 20018840
+f29e1ea17f3437ad1af2c06dd53cb11238933b7202009891561c919b55429576  build/a.bin
+21bfb404eed37d6b3c8778107d246b1673bdccb262a8296ed09ba9816d01b84f  build/c.bin
+main1
+   text	   data	    bss	    dec	    hex	filename
+    928	      0	      0	    928	    3a0	build/a.elf
+200806c0 T __bss_start
+200806c0 T __bss_start__
+200806c0 T __data_start
+2007f414 T park
+2007f416 T start
+928 build/a.bin
+   text	   data	    bss	    dec	    hex	filename
+   1188	      0	      0	   1188	    4a4	build/c.elf
+200198a4 R __bss_start
+200198a4 R __bss_start__
+200198a4 R __data_start
+2001843c T park
+2001843e T start
+1188 build/c.bin
+.text 000003a0 2007f320
+.text 00000488 20018400
+.rodata 0000001c 20018888
+5c988a5e5af108b59dc9bf068872a59f0d403ce336163f362f930e3699fba93e  build/a.bin
+92db2e6052e69306ae1f16199892d398dea3d606884e1354a8cacde05d4f16e6  build/c.bin
+fault
+   text	   data	    bss	    dec	    hex	filename
+    940	      0	      0	    940	    3ac	build/a.elf
+200806cc T __bss_start
+200806cc T __bss_start__
+200806cc T __data_start
+2007f458 T park
+2007f45a T start
+940 build/a.bin
+   text	   data	    bss	    dec	    hex	filename
+   1520	      0	      0	   1520	    5f0	build/c.elf
+200199f0 R __bss_start
+200199f0 R __bss_start__
+200199f0 R __data_start
+2001848c T park
+2001848e T start
+1520 build/c.bin
+.text 000003ac 2007f320
+.text 000005d4 20018400
+.rodata 0000001c 200189d4
+27db3cc4cb84b77dfa49db7aea8ebaf23d9ef5307e35c85a51602790c7c94466  build/a.bin
+6a1b8d82f0b3ca130e36350bb323c94072c15be4ed5bfa4c71f852ed8a049e52  build/c.bin
+512
+   text	   data	    bss	    dec	    hex	filename
+    956	      0	      0	    956	    3bc	build/a.elf
+200806dc T __bss_start
+200806dc T __bss_start__
+200806dc T __data_start
+2007f414 T park
+2007f416 T start
+956 build/a.bin
+   text	   data	    bss	    dec	    hex	filename
+   1200	      0	      0	   1200	    4b0	build/c.elf
+200198b0 R __bss_start
+200198b0 R __bss_start__
+200198b0 R __data_start
+2001843c T park
+2001843e T start
+1200 build/c.bin
+.text 000003bc 2007f320
+.text 00000494 20018400
+.rodata 0000001c 20018894
+4b82cac116322aa1d1e2ced629595e1f0f81a19be58100736c04e64924408b22  build/a.bin
+f742ab497868bef84f6cd8aad849d3f5f2d7994cf81fec0d70495a55797a28f9  build/c.bin
+1024
+   text	   data	    bss	    dec	    hex	filename
+    956	      0	      0	    956	    3bc	build/a.elf
+200806dc T __bss_start
+200806dc T __bss_start__
+200806dc T __data_start
+2007f414 T park
+2007f416 T start
+956 build/a.bin
+   text	   data	    bss	    dec	    hex	filename
+   1200	      0	      0	   1200	    4b0	build/c.elf
+200198b0 R __bss_start
+200198b0 R __bss_start__
+200198b0 R __data_start
+2001843c T park
+2001843e T start
+1200 build/c.bin
+.text 000003bc 2007f320
+.text 00000494 20018400
+.rodata 0000001c 20018894
+5e4c71f67714e1c03bf33779d6d8a808aa7cd1c87d010a074046fcb7a8a516c6  build/a.bin
+f742ab497868bef84f6cd8aad849d3f5f2d7994cf81fec0d70495a55797a28f9  build/c.bin
+1824
+   text	   data	    bss	    dec	    hex	filename
+    956	      0	      0	    956	    3bc	build/a.elf
+200806dc T __bss_start
+200806dc T __bss_start__
+200806dc T __data_start
+2007f414 T park
+2007f416 T start
+956 build/a.bin
+   text	   data	    bss	    dec	    hex	filename
+   1200	      0	      0	   1200	    4b0	build/c.elf
+200198b0 R __bss_start
+200198b0 R __bss_start__
+200198b0 R __data_start
+2001843c T park
+2001843e T start
+1200 build/c.bin
+.text 000003bc 2007f320
+.text 00000494 20018400
+.rodata 0000001c 20018894
+28d06981b25a645a212ca3d501a51a232aab3d35801b9dae28b0c869e646a978  build/a.bin
+f742ab497868bef84f6cd8aad849d3f5f2d7994cf81fec0d70495a55797a28f9  build/c.bin
+PASS 64 captured PCM windows through R237 local replay
