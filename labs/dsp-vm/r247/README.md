@@ -1,0 +1,19 @@
+# R247 · Glass reed
+
+Can a layered bank keep playing if one sample disappears? [Play Glass reed](https://ai.dweomyr.it/minimidi/dsp-vm/bank247.html). With velocity 100 select Drop at block 600. Step from 599 to 600. Three glass voices stop and the three reed voices continue. At 89 the glass zone never triggers. These are original synthetic PCM samples, with readiness simulated per sample range.
+
+## FW-P11 v1 import
+
+Compile bank.c with bank.h, R230 pcm.c and headers from R204/include (1ce55d19b137), R207 (86442b88bbe4), R208 (e559e604daeb), R230 (6cad0aa59f91). For setup add prepare.c, pitch.inc and R230 ratio.c. Exact package manifests in pins. Adapted R12 root/velocity selection and R229/R159 release pairing. R14 streaming, R132 loading, R161 storage, R193 recording and R200 Circuit track replacement stay outside this provider. No prefetch, file access or mandatory rack.
+
+1. Prepare each zone off the audio path into unpublished storage. Discard failed preparations. Supply a complete signed little-endian PCM16/24 view per zone and optional [begin,end) sustain loop. pitch.inc uses round(65536 × 2^(semitones/12)) for ±24 semitones. All mapped keys must fit R230's ¼–4× rate limit. See fixture.c.
+2. Zero player247. Bind immutable zones and count, MIDI channel 0–15 and a ready bit per complete zone. Keep descriptors resident. Clear all relevant bits between blocks before withdrawing a PCM range. Publish readiness only after the whole range is valid again. Withdrawn voices cut immediately and can click. A miss increments per affected voice or skipped matching zone. Restoring readiness waits for fresh notes. Unmapped notes stay silent.
+3. Assign out to a fresh R207 mono lease. Call pb247 with 32 frames at 48 kHz and 0–4 ordered boundary messages. Publish on 32 only. Invalid blocks return zero before rendering. Keep bindings stable through tails. Reset between blocks for Panic.
+
+One instance per channel. Channel 10 selects drum zones. CC0/32 latch a 14-bit bank for Program Change. Default bank and program zero. Existing voices retain their zones. CC64 sustains. This is a GM-style selector with four demo zones, without a complete GM library or GM effects. All matching inclusive key and velocity layers start in declaration order. Repeated notes release FIFO including stolen and silent attacks. Above 65531 outstanding attacks per key further attacks are conservatively rejected. Prefer free slots then oldest releasing then oldest held. Attack 64 samples, release up to 4096 samples while looping. One-shots end at EOF.
+
+## Replay and limits
+
+Run bash build.sh with sibling Firmware packages or set FIRMWARE. Host UBSan covers validation, octave cursor, layers, wrap, pedal, FIFO, program changes, kit EOF, R207 publication, 32 simultaneous allocations with 26 steals and readiness recovery. Native and WASM replay four takes (ready, missing, withdrawn, soft). golden.sha256 pins each concatenated take of 48000 little-endian int16 samples followed by 1500 rows of four uint32 values (reed count, glass count, first cursor, cumulative misses). Run node browser.cjs for muted checks against the hosted origin. External sign-in required.
+
+At most four events × eight zones. Allocation, rank and retirement scans each visit at most six slots. Six R230 calls, at most 384 source frame fetches per block. No heap or queue. Arm Thumb soft ABI -Os freestanding M0+ / M33 PB text 1252 / 1204 B plus R230 552 / 524 B. Stack chain 408 / 400 B including R230. Zero data/BSS. Setup 480 / 468 B plus R230 ratio and compiler helpers. Arm state 428 B including six 24 B voices. Each prepared zone 236 B. Fixture uses 6000 bytes of shared PCM and four descriptors. Include output, input, leases, callers and interrupt margin in final SRAM map. No target execution or timing qualification. Replay shared note, sample, program and panic checks on adopting desktop, MCU and browser builds.
