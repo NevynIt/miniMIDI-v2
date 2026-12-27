@@ -1,0 +1,1220 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Distributed processing and deployment · D12 · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f6f5ee;color:#112932;font:17px/1.58 system-ui;overflow-wrap:anywhere}header,section,nav,footer{margin:0 4%;padding:22px 0;border-bottom:1px solid #becbc6}
+header,nav,.links{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}header{justify-content:space-between}a{color:#006557;text-underline-offset:4px}header a{font-size:22px;font-weight:800;text-decoration:none}small,summary,nav{font-weight:650}h1,h2,h3{line-height:1.1;letter-spacing:-.03em}h1{font-size:clamp(2rem,5vw,3.8rem);margin:.3em 0}h2{font-size:1.65rem;margin:1.4em 0 .6em}p,li{max-width:80ch}li{margin-bottom:12px}
+.hero{background:#10222b;color:#effaf8;display:grid;grid-template-columns:42% 58%;align-items:center;margin-top:24px;border-radius:20px;overflow:hidden}.story{padding:8%}.story small{color:#75edcd}iframe{display:block;width:100%;height:36rem;border:0}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;padding:24px 0}.flow b{padding:14px;background:#e1ece5;border-radius:10px;text-align:center}.lanes{display:grid;gap:4px}.lanes b{padding:5px 16px;background:#ffe2a6}
+pre{overflow:auto;max-height:70vh;background:#10222b;color:#effaf8;padding:16px;border-radius:10px}code{font:15px/1.55 ui-monospace,monospace}details{margin:14px 0}summary{cursor:pointer;padding:12px;background:#e1ece5;border-radius:8px}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:left;padding:9px;border-bottom:1px solid #bdcbc6;vertical-align:top}td:first-child,th:first-child{width:30%}.links a{padding:6px 11px;background:white;border-radius:6px}a:focus-visible,summary:focus-visible{outline:3px solid #cb5900}
+@media(max-width:780px){.hero{display:block;border-radius:0}.story{padding:18px 16px 0}iframe{height:36rem}.flow{flex-direction:column}.flow span{transform:rotate(90deg)}.lanes{display:flex}.lanes b{padding:6px}td,th{padding:5px;font-size:15px}}
+</style></head><body>
+<header><a aria-label="miniMIDI Labs index" href="/minimidi">◈ miniMIDI</a><small>CONTRACTS / D12</small></header>
+<nav aria-label="Sections"><a href="#listen">Listen</a><a href="#guide">Use the API</a><a href="#source">Source</a><a href="#decisions">Five tests</a><a href="#build">Build</a></nav>
+<main><div class="hero" id="listen"><div class="story"><small>D12 · DISTRIBUTED AUDIO · C++17</small><h1>When a worker misses a beat</h1><p>Play the duet, then try late or stale delivery. Listen for the bass carrying beat three alone.</p></div>
+<iframe title="Hear a remote worker miss a beat" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Distributed playback · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} #credit{min-height:1.5em;color:#75edcd;font-variant-numeric:tabular-nums} output{display:block;color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;When a worker misses a beat&lt;/h1&gt;
+&lt;p&gt;The bass plays locally. A worker sends the melody two blocks ahead. Change what arrives on beat three.&lt;/p&gt;
+&lt;label&gt;Melody &lt;select id=&quot;slots&quot;&gt;&lt;option value=&quot;0&quot;&gt;On time&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;After the deadline&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;Old generation&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;div id=&quot;credit&quot;&gt;&lt;/div&gt;&lt;p&gt;Late blocks and retired packets leave a gap. The bass keeps time and fresh melody returns on beat four. C++ simulates the link and Web Audio loops the result at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;AGFzbQEAAAABFwVgAX8Bf2ACf38Bf2AAAGABfwBgAAF/AwoJAgAAAQABAQMEBAUBcAECAgUGAQGHAocCBggBfwFBoMAbCweBAQcGbWVtb3J5AgAGbWlzc2VzAAEGcmVuZGVyAAILX2luaXRpYWxpemUAABlfX2luZGlyZWN0X2Z1bmN0aW9uX3RhYmxlAQAZX2Vtc2NyaXB0ZW5fc3RhY2tfcmVzdG9yZQAHHGVtc2NyaXB0ZW5fc3RhY2tfZ2V0X2N1cnJlbnQACAkHAQBBAQsBAAr5CwkDAAELGwEBfyAAQQNNBH8gAEECdEGQCGooAgAFQQALC6EIAwt/A34CfSMAQdAEayICJAACQCAAQQJLDQAgAkIANwPIBCACQoqAgIAgNwPABCACQgA3A7gEIAJCCjcDsAQgAkKBgICAIDcDqAQgAkLNADcDoAQgAkHoAWpBhAIQBhogAkICNwOYBCACQoqAgIAgNwOQBCACQgA3A4gEIAJCCjcDgAQgAkKBgICAIDcD+AMgAkLNADcD8AMDfyABQRBGBH9BoAghCAN/IAxCuBdRDQNBACEBIAJBqAFqQcAAEAYaIAxCBYanIQkgDKciBkH//wNxQe4FbkECdCIKQYAIaigCACEEA38gAUEgRgR/IAJBQGsiA0HoABAGGiACQagBaiEEQQAhASACQcAAEAYhBQNAIAFBIEcEQCAFIAFBAXQiB2ogBCAHai8BADsAACABQQFqIQEMAQsLQQAhBCMAQUBqIgUkAAJAIAJBoARqIgEQBEUNACABKQMoIAxWDQAgASgCJCIHrUL//////////weFIAxUDQAgASgCICEEIAUgAhAFIQsgASkDCCENIAEpAwAhDiADIAEpAxA3AxAgAyANNwMIIAMgDjcDACADIAw3AyAgAyAHNgIcIAMgBDYCGCADQShqIAsQBRogASAMQgF8NwMoQQEhBAsgBUFAayQAAkAgBEUNACAGQdwLa0HuBUkiAyAAQQJGcSIBBEAgAiACKAJMQQFrNgJMCyAAQQFGIANxIgVFBEAgAkHoAWogAkFAaxADIAFHDQELAn9BBiEEAkAgAkHAABAGIgNB6AFqIgFBiAJqEARFIAxCAnwiDUL//////////wdWcg0AIAEpA7ACIA1SDQAgASANQgF8NwOwAiABIA2nQQNxQcEAbGoiAS0AAEUEQCADQcAAEAYaQQUMAgsgAyABQQFqEAUaQQAhBCABQQA6AAALIAQLIgEEQCABQQVHDQEgCkGQCGoiASABKAIAQQFqNgIACyAFBEAgA0HoAWogA0FAaxADQQJHDQELQQAhAQNAIAFBIEcEQEMAAIA/IQ8gASAJciIEQcC7AXAiBUG/AU0EQCAFs0MAAEBDlSEPCyAEQQJ0QaAIakG/uwEgBWuzQwCAu0aVIhAgECAPlJRDAAAAOJQgAyABQQF0aiIFLAABIgZB/wFxQQh0IAUtAAByIgVBgIB8ciAFIAZBAEgbIARBA2wiBUH/B3EiBEGABCAEayAFQYD4//8AciAEQYAGSRsgBEGAAkkbQQR0arKUOAIAIAFBAWohAQwBCwsgDEIBfCEMDAMLQQAFIAJBqAFqIAFBAXRqIAQgASAJcmwiBUH/B3EiA0GABCADayAFQYA4ciADQYAGSRsgA0GAAkkbQRhsOwEAIAFBAWohAQwBCwsLBSABQZAIakEANgIAIAFBBGohAQwBCwshCAsgAkHQBGokACAIC5UCAgN+A39BBiEFAkAgAEGIAmoQBEUNACAAKQOwAiIDQv//////////B1YNAEEBIQUgACkDiAIiAlANACAAKAKUAiIGRQ0AIAAoApgCIgdFDQAgAiABKQMAUg0AIAAoApACIAEoAghHDQAgBiABKAIMRw0AIAcgASgCEEcNACABKAIYIAAoAqgCRw0AIAEoAhwiBiAAKAKsAkcNACABKQMgIgIgACkDoAJUDQBBBiEFIAIgBq0iBEL//////////weFVg0AIAMgAiAEfCICVgRAQQIPCyACIAN9QgNWBEBBAw8LIAAgAqdBA3FBwQBsaiIALQAABEBBBA8LIABBAWogAUEoahAFGiAAQQE6AABBACEFCyAFCzMAIAAoAgxBAEcgACkDAEIAUnEgACgCEEEAR3EgACkDGCAANQIkQv//////////B4VYcQszAQJ/QcAAIQMgACECA0AgAiABLQAAOgAAIAJBAWohAiABQQFqIQEgA0EBayIDDQALIAALKQEBfyABBEAgACECA0AgAkEAOgAAIAJBAWohAiABQQFrIgENAAsLIAALBgAgACQACwQAIwALCxQBAEGACAsNBgAAAAgAAAAKAAAACA==&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const gaps=wasm.misses(beat-1)
+ const detail=gaps?(+slots.value===1?&#x27;Late&#x27;:&#x27;Stale&#x27;):&#x27;Duet&#x27;
+ get(&#x27;#credit&#x27;).textContent=gaps+&#x27; missing blocks this beat&#x27;
+ statusText.value=(muted?&#x27;Muted · &#x27;:&#x27;&#x27;)+beat+&#x27; / 4 · &#x27;+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ get(&#x27;#credit&#x27;).textContent=&#x27;&#x27;
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+"></iframe></div>
+<section id="guide"><h2>Distributed processing and deployment</h2>
+<div class="flow" aria-label="Delivery sequence"><b>Stamp source</b><span>→</span><b>Send copy</b><span>→</span><div class="lanes"><b>Local cut</b><b>Remote cut</b></div><span>→</span><b>Play or fill gap</b></div><p>Give every processor its own buffers. Transfer complete values with an agreed effective time. A delayed worker must never move another processor's clock. <a href="contract.hpp">C++17 header</a> · <a href="acceptance.md">Executable checks</a> · <a href="DECISIONS.md">Research and coverage</a>.</p>
+<h2>Set up one direction</h2>
+<ol>
+<li>Prepare one D11 allocation per node. Give each physical lane a single writer for this schedule. Call minimidi::distributed::fits with its available position mask and a nonempty array of Reservation rows. Use a single mask per logical channel on that lane. Validate the combined channel map below before approval. Bits select whole positions repeated each frame. Zero is a valid channel or node. An unused lane needs no rows. Check every simultaneous user, including control, guard and deployment reservations.</li>
+<li>Obtain a Grant after the controller verifies and starts the endpoint. Give sender and subscribers the same Route containing that grant, channel and lead in blocks. Pin payload size, field definitions, direction, physical mapping, rate and lead in the verified plan. Use a separate route per independently timed stream. One sender can feed multiple receivers.</li>
+<li>Construct Sender&lt;N&gt; at the producer and Receiver&lt;N,Slots&gt; locally at each subscriber. N is the exact number of payload bytes. Slots is a power of two. Supply the first absolute <strong>effective</strong> block to close, including any priming gaps. Each endpoint has one serialized owner. Never share an object between processors.</li>
+<li>At production call send(source, value, packet). At reception validate and decode a complete packet before calling receive. At the local cut call take(target, out) once. Use D01 local history at the effective position. Only a successful take publishes a value. A gap requires an explicit fallback. The receiver never waits for a peer.</li>
+</ol>
+<p>All names below are in minimidi::distributed unless qualified. Build with D01 only. <a href="acceptance.md">Probe and paths</a> show actual declarations and calls. No hardware drivers or clocks are included.</p>
+<h3>Choose channel IDs across lanes and directions</h3>
+<p>For every set of inputs that can reach a common decoder, assign <strong>one logical source stream per (Ticket, channel)</strong> across all physical lanes and directions. Start by giving distinct streams distinct channel IDs for each writer ticket. Fan-out of the same stream to multiple subscribers is valid. Those copies must agree on source interval, contents, schema and lead. Give independently timed versions separate channels.</p>
+<p>During D11 preparation enumerate the effective routes, including any selectable paths. Bind each source, writer, lane, direction, position mask, schema, lead and destination set to the approved plan. Within each decoder, group by ticket and channel. Reject a group with different logical sources or inconsistent copies before deployment. Check the physical writer against the ticket node. A new interpretation of an existing stream requires a new grant. A listener joining an unchanged stream can use the existing history.</p>
+<p>Lane-local channel numbers may repeat only when the adapter verifies and retains lane and direction through demultiplexing. Reject traffic on the wrong physical path before receive. Keep decoder inputs disjoint or translate verified local numbers into distinct logical channels before merging. If the adapter cannot prove that separation, reject the plan. Packet carries neither lane nor direction. Two Route objects with identical fields cannot distinguish such inputs. The per-lane fits check verifies reservations only.</p>
+<p>For example, two independent stems from node 2 on lanes A and B cannot both enter the same decoder as channel 0 under one ticket. Assign A channel 0 and B channel 1. This also separates two control banks without any additional wire fields.</p>
+<h2>Time and arrival</h2>
+<p>All participating nodes count shared frame sync from an agreed nonzero epoch. Audio time never rewinds on a seek. A minimidi::Block is the absolute first frame divided by 32. Worker::start alone takes a <strong>frame</strong> number and refuses misalignment. Sender and receiver use block numbers. Absolute frames and epochs are 64-bit. Retire the epoch before the next block would exceed last_block. Never infer epoch or generation from a ring index.</p>
+<p>The effective block is source + lead, computed only within the representable range. The source stamp survives transport. Lead is independent of ring depth, ingress service time and the return route. If a producer processes an older input, stamp the actual chosen source interval of its output. Record all hop delays in the plan. Parallel local and remote consumers of the same modulation must apply the same complete version at the same effective frame. Use a local subscription or an equivalent scheduled local cut. Shared clocks alone cannot make late data timely.</p>
+<p>The receiver admits targets from cursor() through cursor() + Slots − 1, bounded by last_block. Size for maximum early arrival relative to the next unclosed target. With lead two and arrival before the source block's cut, at least three positions are needed, so choose four. Lead zero needs a proved pre-cut delivery path. Full-block serial transmission generally needs more. Never read a partial in-flight interval.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>send</td>
+<td>On true the independent output packet owns a copy. Source must advance. Jumping abandons intervening blocks. On false no output change. If the HAL stalls, retain that packet locally until the deadline or discard it</td>
+</tr>
+<tr>
+<td>receive</td>
+<td>First valid copy wins. Out-of-order packets within the window are allowed. stale means wrong identity, channel, lead or pre-start source. late means already closed. early needs separate retention or drop. duplicate never overwrites. invalid covers an unusable route or time overflow</td>
+</tr>
+<tr>
+<td>take</td>
+<td>Exact cursor only. ok copies and consumes one value. gap zeroes the output and advances just as ok does. invalid leaves both untouched. Never interpret a cleared bank as an applied update</td>
+</tr>
+</tbody>
+</table>
+<p>Bound all arrival attempts per service period, including malformed packets, duplicates and retries. Reserve ingress work for that maximum and define a drop or isolation policy for excess arrivals. A constant-time rejection alone cannot bound an unlimited burst. Construct endpoints during stopped setup.</p>
+<p>The window cannot alias two distinct admitted targets. A ring position is free again only after its cut. There is no per-cell clock or per-sample lookup. If the owner misses a cut, suppress that output. Close skipped positions only within an admitted recovery budget, discarding their data. Otherwise isolate and rejoin with a fresh grant. Never play stale catch-up traffic.</p>
+<h3>Local regions and routing</h3>
+<p>For a fixed 64-byte region use D01 Track with Payload&lt;64&gt; and take into an available local edit view. For other types decode explicitly into a live, aligned local object. Advance the track in timeline order even when no consumer listens. Retain the configured history and switch D08 routes at the block boundary. Keep the stream and gain policy separate. Never reinitialize a track merely because the listener changes. D01 lifetime and clearing rules still apply. If the view is busy, take into owned scratch and suppress the affected use before the cut. Pin prior storage until readers and transfers retire.</p>
+<p>Use silence for missing PCM, no newly arrived MIDI, and hold the last whole validated control bank where the policy permits. Preserve ordered D02 offsets 0–31 including equal-offset order. Budget pending releases, retriggers and carry. If note ownership becomes uncertain, silence or release that owner's voices locally and resynchronize before fresh attacks. A stale release must not kill a new voice. Never replay a missed attack. For atomic multi-channel updates pack the complete record in one payload or assemble and validate the entire version before publishing. No global barrier. On clock loss stop relying on the epoch, withdraw affected transmitters, reacquire sync and use a fresh epoch. Panic and explicit resets invalidate affected history per plan.</p>
+<h2>Wire and cost boundary</h2>
+<p>Packet is a local value, never a struct dump. A portable diagnostic encoding can concatenate big-endian unsigned epoch (8 bytes), node, generation, plan, channel and lead (4 each), source block (8), then N prepared bytes. That is 36 + N bytes before integrity and framing. For a PCM schema specify signed PCM16 order explicitly. Reject wrong size, incomplete or corrupt records, unauthorized sources, invalid fields or impossible offsets before receive. No CPU address, padding, C++ object layout or generic pointer crosses the link. Fixed mappings may reconstruct invariant fields from an agreed lease only if stale and ambiguous traffic is excluded. Endpoints trust the adapter. No integrity codec, arbitration or physical wire ABI is frozen.</p>
+<p>At 48 kHz one 16-bit position carries 64 bytes per block or 96,000 bytes/s. A full Compute word carries 128 bytes per block split into 64 PCM and 64 message bytes. The sample diagnostic record for 64 PCM bytes would leave 28 message bytes before checks, guards and other users if the complete word is available. The mask check alone cannot prove this packing. Explicitly charge allocation, serialization, wire time, skew, FIFOs, service, D05 transfer retirement, local copies, publication, IRQ and contention in D06 and D11. Reserve each bus once. For a distinct maintenance schedule exclude occupied runtime positions or retire them first. Prove throughput and lead separately, including the slowest allowed service rotation and all pipeline turns. Reject a map that cannot fit. Never silently shorten the payload or borrow a live slot.</p>
+<h2>Controller and replacement</h2>
+<p>Use one Worker per logical node under a serialized controller, including separate records for the three flashless workers. The object models selection and publication. It cannot reset a chip, authenticate an image or revoke a copied grant. A Ticket binds nonzero epoch, per-node generation and nonzero approved plan to a node. Keep generations unique within the epoch, including failed attempts. A lost generation counter requires a new epoch. Never reuse IDs or wrap counters into live traffic.</p>
+<ol>
+<li>Cold start the flash controller. Verify topology, identities, population, signed-off board profile and per-node D10 images. Keep worker transmitters passive. Obtain the Base schedule. A boot dependency must be accessible before its consumer. Select only independently verified content.</li>
+<li>Call select(epoch, plan, bytes, ticket) from isolated. This opens a fresh attempt. Use the approved SWD bootstrap for flashless workers. For an already resident receiver a separately admitted TDM transfer can stage a replacement into disjoint storage while the affected output is withdrawn. Count the exact prepared payload once, excluding headers, link padding and zero fill.</li>
+<li>Call wrote(ticket, offset, bytes) for each confirmed contiguous chunk starting at zero. Never count a request or a timeout as completion. Retry metadata only if the underlying write is known safe. Verify exact content, length, target, grants and address ranges independently. Complete D10 staging, setup and connection and check device readiness before ready(ticket). This call checks the ticket and count only.</li>
+<li>Agree a future aligned frame. Call start(ticket, frame, grant) only after lease, clock, deadline and local start acknowledgement checks. Live means authorized for that interval onward. Enforce the external start cut and lease end. The controller does not advance audio time. Check live(ticket) when accepting delayed management results. Failed calls leave state and output unchanged. Isolate an abandoned attempt explicitly.</li>
+<li>On fault or replacement call isolate(ticket), revoke affected routing and transmission rights, and invalidate cached grants on every affected endpoint. Reject arrivals from the revoked generation. Already validated local data strictly before the chosen cut may drain if safe. Discard all pending values at or after the cut. Retire the old sender and receiver before binding replacements. A stored Grant is a snapshot with no revocation backchannel. If withdrawal cannot be established, suppress the lane and prevent reassignment until physically safe.</li>
+<li>Quiesce affected DMA, IRQs, cores and readers, stop D10 groups in reverse order and keep backing storage pinned throughout. Reuse memory only after retirement. Reselect with fresh generation, verify again, rejoin at an agreed future block and restart from explicit control and note state. Do not mix retired history into a new identity. A failed overwrite leaves that path silent until an explicit verified recovery. Healthy paths may continue only if clocks, wiring, reservations and timing remain independent.</li>
+</ol>
+<p>Use D05 Lane for pinned local byte transfers where appropriate. Its ticket is local to the HAL and must never be serialized as the deployment ticket. Keep timeout detection, hardware quiescence, cache visibility and cross-core publication in the adapter. No SWD calls inside playback, arbitrary remote execution, dynamic linking on target, implicit end-to-end acknowledgements or hot overwrite.</p>
+<h2>Hear a missed deadline</h2>
+<p>Open the <a href="player.html">player</a> and press Play. Listen to the duet, then switch delivery mode. On beat three a late packet arrives after the cut. A stale packet belongs to an earlier generation. Both leave 750 gaps in the remote part while the local bass keeps time. Beat four resumes at its original position. Stop resets the phrase.</p>
+<p>Trace the checks in <a href="examples.cpp">examples.cpp</a>, the reusable consumer in <a href="support.hpp">support.hpp</a> and the render in <a href="listen.cpp">listen.cpp</a>. Follow <a href="CHECKS.md">CHECKS.md</a> to rebuild. The unchanged acceptance document uses paths from the reviewed revision. Its four composition pins belong to D12 v1 and its crosswalk is reproduced in DECISIONS.md.</p></section><section id="source"><h2>Source and downloads</h2><div class="links"><a href="contract.hpp" download>contract.hpp</a><a href="examples.cpp" download>examples.cpp</a><a href="support.hpp" download>support.hpp</a><a href="listen.cpp" download>listen.cpp</a><a href="player.html" download>player.html</a><a href="verify.py" download>verify.py</a><a href="README.md" download>README.md</a><a href="DECISIONS.md" download>DECISIONS.md</a><a href="CHECKS.md" download>CHECKS.md</a><a href="acceptance.md" download>acceptance.md</a><a download="D01.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlIDxjc3RkaW50PgojaW5jbHVkZSA8Y3N0ZGRlZj4KI2luY2x1ZGUgPHR5cGVfdHJhaXRzPgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKc3RydWN0IFBjbSB7CiAgICBzdGQ6OmludDE2X3Qgc2FtcGxlWzMyXTsKICAgIC8vIEV4cGxpY2l0IHNhdHVyYXRpbmcgbWl4LiBBcyBmb3IgaW5kZXhpbmcsIGZyYW1lIG11c3QgYmUgYmVsb3cgMzIuCiAgICB2b2lkIGFkZCh1bnNpZ25lZCBmcmFtZSwgc3RkOjppbnQxNl90IHNpZ25hbCkgbm9leGNlcHQgewogICAgICAgIGNvbnN0IGF1dG8gc3VtID0gc3RkOjppbnQzMl90KHNhbXBsZVtmcmFtZV0pICsgc2lnbmFsOwogICAgICAgIHNhbXBsZVtmcmFtZV0gPSBzdW0gPiAzMjc2NyA/IDMyNzY3IDogc3VtIDwgLTMyNzY4ID8gLTMyNzY4IDogc3VtOwogICAgfQp9OwpzdGF0aWNfYXNzZXJ0KHNpemVvZihQY20pID09IDY0KTsKCnVzaW5nIEJsb2NrID0gc3RkOjp1aW50NjRfdDsgLy8gYWJzb2x1dGUgZnJhbWUgLyAzMiB3aXRoaW4gb25lIHBlcmZvcm1hbmNlCmNvbnN0ZXhwciBCbG9jayBsYXN0X2Jsb2NrID0gVUlOVDY0X01BWCA+PiA1OwoKLy8gT25lIG93bmVyIGNhbGxzIGFsbCBtZXRob2RzLiBFeHRlcm5hbCBhZ2VudHMgcmVjZWl2ZSBvbmx5IGRhdGEgYW5kCi8vIGVjaG8gYSB0aWNrZXQuIExvY2FsIHZpZXdzIGV4cGlyZSBiZWZvcmUgYWR2YW5jZSBvciB0cmFuc2ZlciBzdWJtaXNzaW9uLgovLyBXaW5kb3d7fSBtdXN0IHJlcHJlc2VudCBhIHNpbGVudC9lbXB0eSBpbnRlcnZhbC4KdGVtcGxhdGU8Y2xhc3MgV2luZG93LCBzdGQ6OnNpemVfdCBTbG90cywgc3RkOjpzaXplX3QgRnV0dXJlPgpjbGFzcyBUcmFjayB7CiAgICBzdGF0aWNfYXNzZXJ0KFNsb3RzICYmICEoU2xvdHMgJiAoU2xvdHMtMSkpICYmIEZ1dHVyZSA8IFNsb3RzKTsKICAgIHN0YXRpY19hc3NlcnQoU2xvdHMgPD0gSU5UMzJfTUFYICYmIHNpemVvZihXaW5kb3cpJTY0ID09IDApOwogICAgc3RhdGljX2Fzc2VydChzdGQ6OmlzX3RyaXZpYWxfdjxXaW5kb3c+ICYmIHN0ZDo6aXNfY29weV9hc3NpZ25hYmxlX3Y8V2luZG93Pik7CiAgICBCbG9jayBub3cgPSAwOwogICAgQmxvY2sgc2VyaWFsID0gMDsKICAgIFdpbmRvdyogYmFzZSA9IG51bGxwdHI7CiAgICBXaW5kb3cqIGJ1c3kgPSBudWxscHRyOwogICAgYm9vbCByZWNlaXZpbmcgPSBmYWxzZTsKCiAgICBXaW5kb3cqIGNlbGwoQmxvY2sgYikgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gYmFzZSArIChiICYgKFNsb3RzLTEpKTsgfQogICAgV2luZG93KiBsb2NhdGUoc3RkOjppbnQ2NF90IGRlbHRhKSBjb25zdCBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFiYXNlIHx8IGRlbHRhIDwgLWhpc3RvcnkgfHwgZGVsdGEgPiBzdGQ6OmludDY0X3QoRnV0dXJlKSkgcmV0dXJuIG51bGxwdHI7CiAgICAgICAgcmV0dXJuIGNlbGwobm93ICsgQmxvY2soZGVsdGEpKTsKICAgIH0KcHVibGljOgogICAgc3RhdGljIGNvbnN0ZXhwciBzdGQ6OnNpemVfdCBzbG90cyA9IFNsb3RzLCBmdXR1cmUgPSBGdXR1cmU7CiAgICBzdGF0aWMgY29uc3RleHByIHN0ZDo6aW50NjRfdCBoaXN0b3J5ID0gU2xvdHMtMS1GdXR1cmU7CiAgICBUcmFjaygpID0gZGVmYXVsdDsKICAgIFRyYWNrKGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CiAgICBUcmFjayYgb3BlcmF0b3I9KGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CgogICAgLy8gU2V0dXAgb25jZSB3aXRoIGV4Y2x1c2l2ZWx5IHJlc2VydmVkIGxpdmUgc3RvcmFnZS4gQmVmb3JlIGVwb2NoLAogICAgLy8gbmVnYXRpdmUgaGlzdG9yeSBpcyBzaWxlbnQgcGFkZGluZywgYWxzbyBhdmFpbGFibGUgZm9yIHByZS1yb2xsLgogICAgW1tub2Rpc2NhcmRdXSBib29sIHByZXBhcmUoV2luZG93ICgmc3RvcmFnZSlbU2xvdHNdLCBCbG9jayBzdGFydCA9IDApIG5vZXhjZXB0IHsKICAgICAgICBpZiAoYmFzZSB8fCBzdGFydCA+IGxhc3RfYmxvY2stRnV0dXJlKSByZXR1cm4gZmFsc2U7CiAgICAgICAgZm9yIChhdXRvJiB3IDogc3RvcmFnZSkgdyA9IFdpbmRvd3t9OwogICAgICAgIGJhc2UgPSBzdG9yYWdlOwogICAgICAgIG5vdyA9IHN0YXJ0OwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQogICAgQmxvY2sgY3VycmVudCgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIG5vdzsgfQogICAgLy8gUmVzb2x2ZSBvbmNlIHBlciBqb2IgcGVyIHBvcnQuIE51bGwgbWVhbnMgdW5hdmFpbGFibGUuCiAgICBjb25zdCBXaW5kb3cqIHJlYWQoc3RkOjppbnQ2NF90IGRlbHRhID0gMCkgY29uc3Qgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGxvY2F0ZShkZWx0YSk7CiAgICAgICAgcmV0dXJuIHJlY2VpdmluZyAmJiBwID09IGJ1c3kgPyBudWxscHRyIDogcDsKICAgIH0KICAgIFdpbmRvdyogZWRpdChzdGQ6OmludDY0X3QgZGVsdGEgPSAwKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICByZXR1cm4gcCA9PSBidXN5ID8gbnVsbHB0ciA6IHA7CiAgICB9CiAgICAvLyBSZWNvbmNpbGUgdG8gYSBjbG9jayBzbmFwc2hvdC4gRmFpbHVyZSBsZWF2ZXMgYWxsIHNsb3RzIGludGFjdC4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBhZHZhbmNlKEJsb2NrIHRhcmdldCkgbm9leGNlcHQgewogICAgICAgIGlmICghYmFzZSB8fCB0YXJnZXQgPCBub3cgfHwgdGFyZ2V0ID4gbGFzdF9ibG9jay1GdXR1cmUpIHJldHVybiBmYWxzZTsKICAgICAgICBjb25zdCBCbG9jayBlbGFwc2VkID0gdGFyZ2V0LW5vdzsKICAgICAgICBjb25zdCBCbG9jayBjb3VudCA9IGVsYXBzZWQgPCBTbG90cyA/IGVsYXBzZWQgOiBTbG90czsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICBjb25zdCBhdXRvIGZpcnN0ID0gKG5vdytGdXR1cmUrMSkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGNvbnN0IGF1dG8gZGlzdGFuY2UgPSAoc3RkOjpzaXplX3QoYnVzeS1iYXNlKS1maXJzdCkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGlmIChkaXN0YW5jZSA8IGNvdW50KSByZXR1cm4gZmFsc2U7CiAgICAgICAgfQogICAgICAgIGZvciAoQmxvY2sgaT0wOyBpPGNvdW50OyArK2kpICpjZWxsKG5vdytGdXR1cmUrMStpKSA9IFdpbmRvd3t9OwogICAgICAgIG5vdyA9IHRhcmdldDsKICAgICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KCiAgICBzdHJ1Y3QgVGlja2V0IHsgY29uc3QgVHJhY2sqIG93bmVyOyBCbG9jayBpZDsgfTsKICAgIHRlbXBsYXRlPGNsYXNzIFQ+IHN0cnVjdCBUcmFuc2ZlciB7IFQqIGRhdGE7IFRpY2tldCB0aWNrZXQ7IH07CiAgICAvLyBBdCBtb3N0IG9uZSB0cmFuc2ZlciBwZXIgdHJhY2ssIGV2ZW4gZm9yIGRpc2pvaW50IHNsb3RzLiBOdWxsIGRhdGEKICAgIC8vIG1lYW5zIG5vIHN1Ym1pc3Npb24uIEJvcnJvdyBwZXJtaXRzIGNvbmN1cnJlbnQgcmVhZHMgb25seS4KICAgIC8vIFBsYW4gcmV0aXJlbWVudCAoaW5jbHVkaW5nIHNlcnZpY2UgYW5kIHJldHVybiBwdWJsaWNhdGlvbikgYmVmb3JlCiAgICAvLyB0aGUgbmV4dCBzdWJtaXNzaW9uLCBjb25mbGljdGluZyBhY2Nlc3Mgb3IgYWR2YW5jZSB0byBib3Jyb3dlZAogICAgLy8gYmxvY2sgKyBoaXN0b3J5ICsgMS4gT24gYSBtaXNzIHNraXAgYWZmZWN0ZWQgd29yayBhbmQgY2F0Y2ggdXAgbGF0ZXIuCiAgICAvLyBTeW5jaHJvbml6ZSBwdWJsaWNhdGlvbiBpbiBib3RoIGRpcmVjdGlvbnMuIEVjaG8gdGlja2V0cyB1bmNoYW5nZWQuCiAgICAvLyBEcmFpbiBldmVyeSBjYWxsYmFjayBpbmNsdWRpbmcgZHVwbGljYXRlcyBiZWZvcmUgdHJhY2sgYWRkcmVzcyByZXVzZS4KICAgIFRyYW5zZmVyPGNvbnN0IFdpbmRvdz4gYm9ycm93KHN0ZDo6aW50NjRfdCBkZWx0YSkgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGJlZ2luKGRlbHRhLGZhbHNlKTsKICAgICAgICByZXR1cm4ge3Ase3RoaXMscCA/IHNlcmlhbCA6IDB9fTsKICAgIH0KICAgIC8vIEV4Y2x1c2l2ZSByZXBsYWNlbWVudC4gUmV0aXJlIGJlZm9yZSBmaXJzdCByZWFkLiBTdWNjZXNzIHJlcXVpcmVzCiAgICAvLyBldmVyeSBsb2dpY2FsIGZpZWxkIHZhbGlkIChwYWQgc2hvcnQgUENNIHdpdGggc2lsZW5jZSwgc2V0IGV2ZW50CiAgICAvLyBjb3VudHMpIG9yIHJlcG9ydCBmYWlsdXJlLiBObyBpbml0aWFsIGNsZWFyLiBVc2UgZWRpdCBmb3Igb3ZlcmxheXMuCiAgICBUcmFuc2ZlcjxXaW5kb3c+IHJlY2VpdmUoc3RkOjppbnQ2NF90IGRlbHRhKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gYmVnaW4oZGVsdGEsdHJ1ZSk7CiAgICAgICAgcmV0dXJuIHtwLHt0aGlzLHAgPyBzZXJpYWwgOiAwfX07CiAgICB9CiAgICAvLyBPbmx5IGFmdGVyIGNvbmZpcm1lZCBxdWllc2NlbmNlLCBldmVuIG9uIGNhbmNlbGxhdGlvbi4gUmV0dXJucwogICAgLy8gdGlja2V0IGFjY2VwdGFuY2UgcmVnYXJkbGVzcyBvZiBzdWNjZXNzLiBGYWlsZWQgaW5wdXQgYmVjb21lcyBlbXB0eS4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBjb21wbGV0ZShUaWNrZXQgdCwgYm9vbCBzdWNjZXNzKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFidXN5IHx8IHQub3duZXIgIT0gdGhpcyB8fCB0LmlkICE9IHNlcmlhbCkgcmV0dXJuIGZhbHNlOwogICAgICAgIGlmIChyZWNlaXZpbmcgJiYgIXN1Y2Nlc3MpICpidXN5ID0gV2luZG93e307CiAgICAgICAgYnVzeSA9IG51bGxwdHI7CiAgICAgICAgcmVjZWl2aW5nID0gZmFsc2U7CiAgICAgICAgcmV0dXJuIHRydWU7CiAgICB9CnByaXZhdGU6CiAgICBXaW5kb3cqIGJlZ2luKHN0ZDo6aW50NjRfdCBkZWx0YSwgYm9vbCBpbnB1dCkgbm9leGNlcHQgewogICAgICAgIGlmIChidXN5IHx8IHNlcmlhbCA9PSBVSU5UNjRfTUFYKSByZXR1cm4gbnVsbHB0cjsKICAgICAgICBidXN5ID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICArK3NlcmlhbDsKICAgICAgICAgICAgcmVjZWl2aW5nID0gaW5wdXQ7CiAgICAgICAgfQogICAgICAgIHJldHVybiBidXN5OwogICAgfQp9Owp9IC8vIG5hbWVzcGFjZSBtaW5pbWlkaQo=">D01 dependency</a></div><p>Save each dependency as contract.hpp in its own final folder. See <a href="#build">build instructions</a>.</p><details><summary>contract.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &quot;../../D01/final/contract.hpp&quot;
+
+namespace minimidi::distributed {
+using Id = std::uint32_t;
+
+// Offline. One physical lane in one simultaneous schedule. Each bit is
+// one indivisible wire position, kept by the same writer across the block.
+struct Reservation {
+    Id channel, writer, mask;
+};
+template&lt;std::size_t N&gt;
+constexpr bool fits(Id available,const Reservation (&amp;rows)[N]) noexcept {
+    for (std::size_t i=0;i&lt;N;++i) {
+        auto r=rows[i];
+        if (r.writer!=rows[0].writer || !r.mask || (r.mask &amp; ~available)) return false;
+        for (std::size_t k=0;k&lt;i;++k)
+            if (r.channel==rows[k].channel)
+                return false;
+        available &amp;= ~r.mask;
+    }
+    return true;
+}
+
+struct Ticket {
+    std::uint64_t epoch;
+    Id node, generation, plan;
+    constexpr bool matches(Ticket t) const noexcept {
+        return epoch &amp;&amp; generation &amp;&amp; plan &amp;&amp; epoch==t.epoch &amp;&amp; node==t.node &amp;&amp;
+               generation==t.generation &amp;&amp; plan==t.plan;
+    }
+};
+struct Grant { Ticket ticket; Block first; }; // first absolute source block
+
+// One serialized controller owner per logical node. Never re-use an epoch
+// after losing this owner&#x27;s generation counter. No hardware I/O here.
+class Worker {
+    enum class Phase : unsigned char { isolated, loading, ready, live };
+    Phase state=Phase::isolated;
+    Ticket current;
+    Id length=0, used=0;
+public:
+    explicit Worker(Id node) noexcept : current{0,node,0,0} {}
+    Worker(const Worker&amp;)=delete;
+    Worker&amp; operator=(const Worker&amp;)=delete;
+
+    // After withdrawal and quiescence. Count only the prepared payload.
+    [[nodiscard]] bool select(std::uint64_t epoch,Id plan,Id bytes,Ticket&amp; out) noexcept {
+        if (state!=Phase::isolated || !epoch || epoch&lt;current.epoch || !plan || !bytes)
+            return false;
+        if (epoch!=current.epoch) current.generation=0;
+        if (current.generation==UINT32_MAX) return false;
+        current={epoch,current.node,current.generation+1,plan};
+        state=Phase::loading;
+        length=bytes;
+        used=0;
+        out=current;
+        return true;
+    }
+    // Acknowledge only completed, ordered writes. Offset and count are bytes.
+    [[nodiscard]] bool wrote(Ticket t,Id offset,Id bytes) noexcept {
+        if (state!=Phase::loading || !current.matches(t) || offset!=used ||
+            !bytes || bytes&gt;length-used) return false;
+        used+=bytes;
+        return true;
+    }
+    // Owner has verified identity, bytes, initialization and local readiness.
+    [[nodiscard]] bool ready(Ticket t) noexcept {
+        if (state!=Phase::loading || used!=length || !current.matches(t)) return false;
+        state=Phase::ready;
+        return true;
+    }
+    // Supply the agreed aligned absolute frame after timing and lease approval.
+    [[nodiscard]] bool start(Ticket t,std::uint64_t frame,Grant&amp; out) noexcept {
+        if (state!=Phase::ready || !current.matches(t) || frame%32) return false;
+        out={current,frame/32};
+        state=Phase::live;
+        return true;
+    }
+    [[nodiscard]] bool live(Ticket t) const noexcept {
+        return state==Phase::live &amp;&amp; current.matches(t);
+    }
+    [[nodiscard]] bool isolate(Ticket t) noexcept {
+        if (state==Phase::isolated || !current.matches(t)) return false;
+        state=Phase::isolated;
+        return true;
+    }
+};
+
+struct Route {
+    Grant grant;
+    Id channel;
+    Id lead; // blocks from source to effective interval
+    constexpr bool valid() const noexcept {
+        return grant.ticket.matches(grant.ticket) &amp;&amp; grant.first&lt;=last_block-lead;
+    }
+};
+
+// Local representations only. Encode fields explicitly in the HAL.
+// Bytes have a prepared schema shared by both endpoints.
+template&lt;std::size_t N&gt; struct Payload {
+    static_assert(N&gt;0);
+    std::uint8_t bytes[N];
+};
+template&lt;std::size_t N&gt; struct Packet {
+    Ticket ticket;
+    Id channel, lead;
+    Block source;
+    Payload&lt;N&gt; value;
+};
+
+template&lt;std::size_t N&gt; class Sender {
+    Route route;
+    Block next;
+public:
+    explicit Sender(Route r) noexcept : route(r),next(r.grant.first) {}
+    Sender(const Sender&amp;)=delete;
+    Sender&amp; operator=(const Sender&amp;)=delete;
+    // A jump skips unsent blocks permanently. Output unchanged on failure.
+    [[nodiscard]] bool send(Block source,const Payload&lt;N&gt;&amp; value,Packet&lt;N&gt;&amp; out) noexcept {
+        if (!route.valid() || source&lt;next || source&gt;last_block-route.lead) return false;
+        out={route.grant.ticket,route.channel,route.lead,source,value};
+        next=source+1;
+        return true;
+    }
+};
+
+enum class Result { ok, stale, late, early, duplicate, gap, invalid };
+
+// One cooperative owner per local subscription. Keep accepting data even
+// without a listener. Construct a fresh subscription for a new grant.
+template&lt;std::size_t N,std::size_t Slots&gt;
+class Receiver {
+    static_assert(Slots &amp;&amp; !(Slots&amp;(Slots-1)) &amp;&amp; Slots&lt;=UINT32_MAX);
+    // Only [next,next+Slots) can be occupied. Its indices are unique.
+    // The cursor advances only when its cell is consumed or already empty.
+    struct Cell { bool full; Payload&lt;N&gt; value; };
+    Cell cells[Slots]{};
+    Route route;
+    Block next;
+public:
+    explicit Receiver(Route r,Block firstTarget) noexcept : route(r),next(firstTarget) {}
+    Receiver(const Receiver&amp;)=delete;
+    Receiver&amp; operator=(const Receiver&amp;)=delete;
+    Block cursor() const noexcept { return next; }
+
+    [[nodiscard]] Result receive(const Packet&lt;N&gt;&amp; p) noexcept {
+        if (!route.valid() || next&gt;last_block) return Result::invalid;
+        if (!route.grant.ticket.matches(p.ticket) || p.channel!=route.channel ||
+            p.lead!=route.lead || p.source&lt;route.grant.first) return Result::stale;
+        if (p.source&gt;last_block-route.lead) return Result::invalid;
+        Block target=p.source+route.lead;
+        if (target&lt;next) return Result::late;
+        if (target-next&gt;=Slots) return Result::early;
+        auto&amp; c=cells[target&amp;(Slots-1)];
+        if (c.full) return Result::duplicate;
+        c.value=p.value;
+        c.full=true;
+        return Result::ok;
+    }
+
+    // Call once per effective block at its cut. A gap closes the interval
+    // and clears output. Invalid calls leave output and cursor untouched.
+    [[nodiscard]] Result take(Block target,Payload&lt;N&gt;&amp; out) noexcept {
+        if (!route.valid() || target!=next || target&gt;last_block) return Result::invalid;
+        auto&amp; c=cells[next++&amp;(Slots-1)];
+        if (!c.full) {
+            out={};
+            return Result::gap;
+        }
+        out=c.value;
+        c.full=false;
+        return Result::ok;
+    }
+};
+}
+</code></pre></details><details><summary>examples.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+#include &lt;cassert&gt;
+#include &lt;cstdio&gt;
+using namespace stage;
+
+// Controller fixture. Completed writes and external verification are inputs.
+Grant boot(Worker &amp;node, Id plan, Block first) {
+  Ticket t{};
+  assert(node.select(77, plan, 3072, t));
+  assert(!node.wrote(t, 2048, 1024));
+  assert(node.wrote(t, 0, 2048) &amp;&amp; !node.ready(t));
+  assert(node.wrote(t, 2048, 1024));
+  assert(node.ready(t));
+  Grant g{};
+  assert(!node.start(t, first * 32 + 1, g));
+  assert(node.start(t, first * 32, g) &amp;&amp; node.live(t));
+  return g;
+}
+
+void history(Grant g) {
+  Route r{g, 10, 2};
+  constexpr Reservation lane[] = {{10, 1, 3}};
+  assert((admit&lt;64, 4&gt;(r, 3, lane, 63, 512)));
+  assert((!admit&lt;64, 2&gt;(r, 3, lane, 63, 512)));
+  assert((!admit&lt;64, 4&gt;(r, 3, lane, 65, 512)));
+  Sender&lt;64&gt; send(r);
+  Receiver&lt;64, 4&gt; receive(r, g.first);
+  Payload&lt;64&gt; region[4]{};
+  Track&lt;Payload&lt;64&gt;, 4, 0&gt; track;
+  assert(track.prepare(region, g.first));
+  for (unsigned i = 0; i &lt; 6; ++i) {
+    Block b = g.first + i;
+    Pcm pcm{};
+    pcm.sample[0] = std::int16_t(-100 - int(i));
+    Packet&lt;64&gt; message{};
+    auto bytes = encode(pcm);
+    assert(send.send(b, bytes, message));
+    bytes = {};
+    assert(receive.receive(message) == Result::ok);
+    assert(track.advance(b));
+    auto status = receive.take(b, *track.edit());
+    assert(status == (i &lt; 2 ? Result::gap : Result::ok));
+    // A delayed tap joins at the last cut. Prior frames remain local.
+    if (i == 5) {
+      assert(sample(*track.read(), 0) == -103);
+      assert(sample(*track.read(-2), 0) == -101);
+    }
+  }
+}
+
+void monitor(Worker &amp;meter, Worker &amp;healthy, Grant g, Grant audio) {
+  constexpr Reservation lane[] = {{11, 2, 1}, {12, 2, 2}};
+  constexpr Reservation collision[] = {{11, 2, 1}, {12, 2, 1}};
+  static_assert(!fits(3, collision));
+  Route r{g, 11, 3};
+  assert((admit&lt;4, 4&gt;(r, 3, lane, 80, 256)));
+  assert((!admit&lt;64, 4&gt;(r, 3, lane, 80, 512)));
+  Packet&lt;4&gt; delayed{};
+  {
+    Sender&lt;4&gt; send(r);
+    Receiver&lt;4, 4&gt; rx(r, g.first + 3);
+    Pcm input{};
+    input.sample[0] = 32767;
+    input.sample[31] = -32768;
+    Packet&lt;4&gt; next{};
+    assert(send.send(g.first, rails(input), delayed));
+    assert(send.send(g.first + 1, rails(input), next));
+    assert(rx.receive(next) == Result::ok &amp;&amp;
+           rx.receive(next) == Result::duplicate);
+    Payload&lt;4&gt; view{{255}};
+    assert(rx.take(g.first + 3, view) == Result::gap &amp;&amp; !view.bytes[0]);
+    assert(rx.receive(delayed) == Result::late);
+    assert(rx.take(g.first + 4, view) == Result::ok);
+    assert(view.bytes[0] == 1 &amp;&amp; view.bytes[3] == 128);
+    assert(!send.send(g.first, rails(input), next));
+    Ticket blocked{};
+    assert(!meter.select(77, 99, 3072, blocked));
+    assert(meter.isolate(g.ticket));
+  }
+  // Withdraw the old lease, retire its state, then use an independent slot.
+  assert(healthy.live(audio.ticket));
+  Grant replacement = boot(meter, 99, g.first + 16);
+  assert(!meter.live(g.ticket) &amp;&amp; !meter.isolate(g.ticket));
+  assert(replacement.ticket.generation == g.ticket.generation + 1);
+  Route fresh{replacement, 11, 3};
+  Receiver&lt;4, 4&gt; rx(fresh, replacement.first + 3);
+  assert(rx.receive(delayed) == Result::stale);
+  Sender&lt;4&gt; send(fresh);
+  Packet&lt;4&gt; valid{};
+  Pcm quiet{};
+  assert(send.send(replacement.first, rails(quiet), valid));
+  auto obsolete = valid;
+  obsolete.ticket.generation = g.ticket.generation;
+  assert(rx.receive(obsolete) == Result::stale);
+  auto distant = valid;
+  distant.source += 4;
+  assert(rx.receive(distant) == Result::early);
+  assert(rx.receive(valid) == Result::ok);
+  Payload&lt;4&gt; view{};
+  assert(rx.take(replacement.first + 3, view) == Result::ok &amp;&amp; !view.bytes[0]);
+  assert(meter.isolate(replacement.ticket));
+}
+
+int main() {
+  constexpr Grant grant{{77, 1, 1, 10}, 8};
+  constexpr Reservation first[] = {{10, 1, 3}}, second[] = {{10, 1, 1}};
+  static_assert(fits(3, first) &amp;&amp; fits(3, second));
+  constexpr Route alias[] = {{grant, 10, 2}, {grant, 10, 3}};
+  constexpr Route repaired[] = {{grant, 10, 2}, {grant, 11, 3}};
+  static_assert(!distinct(alias) &amp;&amp; distinct(repaired));
+  Worker audio(1), meter(2), spare(3);
+  constexpr Block start = (Block{1} &lt;&lt; 32) + 8;
+  auto a = boot(audio, 10, start);
+  auto b = boot(meter, 11, start);
+  Ticket missing{};
+  assert(spare.select(77, 12, 3072, missing));
+  assert(!spare.ready(missing) &amp;&amp; spare.isolate(missing));
+  assert(!spare.wrote(missing, 0, 2048));
+  history(a);
+  monitor(meter, audio, b, a);
+  auto c = boot(spare, 12, start + 32);
+  assert(c.ticket.generation == 2 &amp;&amp; audio.live(a.ticket));
+  assert(spare.isolate(c.ticket) &amp;&amp; audio.isolate(a.ticket));
+  std::printf(&quot;ok nodes=4 lead=2/3 tx=%zu pcm=%zu map=%zu worker=%zu\n&quot;,
+              sizeof(Sender&lt;64&gt;), sizeof(Receiver&lt;64, 4&gt;),
+              sizeof(Receiver&lt;4, 4&gt;), sizeof(Worker));
+}
+</code></pre></details><details><summary>support.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &quot;contract.hpp&quot;
+namespace stage {
+using namespace minimidi;
+using namespace minimidi::distributed;
+
+// One bit per frame, earliest frame in the least significant bit.
+inline Payload&lt;4&gt; rails(const Pcm &amp;input) noexcept {
+  Payload&lt;4&gt; map{};
+  for (unsigned f = 0; f &lt; 32; ++f) {
+    auto x = input.sample[f];
+    if (x == 32767 || x == -32768)
+      map.bytes[f / 8] |= 1u &lt;&lt; (f % 8);
+  }
+  return map;
+}
+
+// One planar PCM16 block, low byte first, independent of host byte order.
+inline Payload&lt;64&gt; encode(const Pcm &amp;input) noexcept {
+  Payload&lt;64&gt; p{};
+  for (unsigned f = 0; f &lt; 32; ++f) {
+    auto u = std::uint16_t(input.sample[f]);
+    p.bytes[2 * f] = std::uint8_t(u);
+    p.bytes[2 * f + 1] = std::uint8_t(u &gt;&gt; 8);
+  }
+  return p;
+}
+inline int sample(const Payload&lt;64&gt; &amp;p, unsigned f) noexcept {
+  int n = p.bytes[2 * f] + 256 * p.bytes[2 * f + 1];
+  return n &lt; 32768 ? n : n - 65536;
+}
+
+// Separate lanes. Price a 36-byte diagnostic header plus 8 framing bytes.
+// Include service and skew in the caller&#x27;s worst-case arrival budget.
+template &lt;unsigned N, unsigned Slots, std::size_t M&gt;
+constexpr bool admit(Route r, Id available, const Reservation (&amp;lane)[M],
+                     unsigned worstFrames, unsigned ram) {
+  if (!r.valid() || !fits(available, lane) || r.lead &gt;= Slots ||
+      worstFrames &gt; std::uint64_t(r.lead) * 32 ||
+      sizeof(Receiver&lt;N, Slots&gt;) &gt; ram)
+    return false;
+  for (auto row : lane)
+    if (row.channel == r.channel &amp;&amp; row.writer == r.grant.ticket.node) {
+      unsigned bytes = 0;
+      for (auto bits = row.mask; bits; bits &gt;&gt;= 1)
+        bytes += (bits &amp; 1u) * 64;
+      return N &lt;= bytes &amp;&amp; bytes - N &gt;= 44;
+    }
+  return false;
+}
+// Each row is a distinct producer at one decoder. Fan out after decoding.
+template &lt;std::size_t N&gt; constexpr bool distinct(const Route (&amp;sources)[N]) {
+  for (std::size_t i = 0; i &lt; N; ++i) {
+    if (!sources[i].valid())
+      return false;
+    for (std::size_t j = 0; j &lt; i; ++j)
+      if (sources[i].grant.ticket.matches(sources[j].grant.ticket) &amp;&amp;
+          sources[i].channel == sources[j].channel)
+        return false;
+  }
+  return true;
+}
+} // namespace stage
+</code></pre></details><details><summary>listen.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+using namespace stage;
+
+namespace {
+float mix[96000];
+unsigned rejected[4];
+int triangle(unsigned f) {
+  int i = f &amp; 1023;
+  return i &lt; 256 ? i : i &lt; 768 ? 512 - i : i - 1024;
+}
+} // namespace
+extern &quot;C&quot; unsigned misses(unsigned beat) {
+  return beat &lt; 4 ? rejected[beat] : 0;
+}
+extern &quot;C&quot; float *render(unsigned mode) {
+  if (mode &gt; 2)
+    return nullptr;
+  // Two blocks of pre-roll. The simulated wire normally delivers before
+  // the effective cut. For one beat inject late or retired packets instead.
+  constexpr Grant live{{77, 1, 2, 10}, 0};
+  constexpr Route route{live, 10, 2};
+  constexpr Reservation lane[] = {{10, 1, 3}};
+  static_assert(admit&lt;64, 4&gt;(route, 3, lane, 63, 512));
+  Sender&lt;64&gt; sender(route);
+  Receiver&lt;64, 4&gt; rx(route, 2);
+  for (auto &amp;n : rejected)
+    n = 0;
+  constexpr unsigned steps[] = {6, 8, 10, 8};
+  for (unsigned b = 0; b &lt; 3000; ++b) {
+    unsigned beat = b / 750;
+    Pcm voice{};
+    for (unsigned f = 0; f &lt; 32; ++f)
+      voice.sample[f] = triangle((32 * b + f) * steps[beat]) * 24;
+    Packet&lt;64&gt; pkt{};
+    if (!sender.send(b, encode(voice), pkt))
+      return nullptr;
+    bool late = beat == 2 &amp;&amp; mode == 1;
+    bool stale = beat == 2 &amp;&amp; mode == 2;
+    if (stale)
+      --pkt.ticket.generation;
+    if (!late &amp;&amp; rx.receive(pkt) != (stale ? Result::stale : Result::ok))
+      return nullptr;
+    Payload&lt;64&gt; output{};
+    auto status = rx.take(b + 2, output);
+    if (status == Result::gap)
+      ++rejected[beat];
+    else if (status != Result::ok)
+      return nullptr;
+    if (late &amp;&amp; rx.receive(pkt) != Result::late)
+      return nullptr;
+    for (unsigned f = 0; f &lt; 32; ++f) {
+      unsigned i = b * 32 + f, t = i % 24000;
+      float attack = t &lt; 192 ? t / 192.f : 1.f;
+      float fade = (23999 - t) / 24000.f;
+      int bass = triangle(i * 3) * 16;
+      mix[i] = (bass + sample(output, f)) * (attack * fade * fade / 32768.f);
+    }
+  }
+  return mix;
+}
+</code></pre></details><details><summary>player.html</summary><pre tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Distributed playback · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} #credit{min-height:1.5em;color:#75edcd;font-variant-numeric:tabular-nums} output{display:block;color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;When a worker misses a beat&lt;/h1&gt;
+&lt;p&gt;The bass plays locally. A worker sends the melody two blocks ahead. Change what arrives on beat three.&lt;/p&gt;
+&lt;label&gt;Melody &lt;select id=&quot;slots&quot;&gt;&lt;option value=&quot;0&quot;&gt;On time&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;After the deadline&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;Old generation&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;div id=&quot;credit&quot;&gt;&lt;/div&gt;&lt;p&gt;Late blocks and retired packets leave a gap. The bass keeps time and fresh melody returns on beat four. C++ simulates the link and Web Audio loops the result at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;AGFzbQEAAAABFwVgAX8Bf2ACf38Bf2AAAGABfwBgAAF/AwoJAgAAAQABAQMEBAUBcAECAgUGAQGHAocCBggBfwFBoMAbCweBAQcGbWVtb3J5AgAGbWlzc2VzAAEGcmVuZGVyAAILX2luaXRpYWxpemUAABlfX2luZGlyZWN0X2Z1bmN0aW9uX3RhYmxlAQAZX2Vtc2NyaXB0ZW5fc3RhY2tfcmVzdG9yZQAHHGVtc2NyaXB0ZW5fc3RhY2tfZ2V0X2N1cnJlbnQACAkHAQBBAQsBAAr5CwkDAAELGwEBfyAAQQNNBH8gAEECdEGQCGooAgAFQQALC6EIAwt/A34CfSMAQdAEayICJAACQCAAQQJLDQAgAkIANwPIBCACQoqAgIAgNwPABCACQgA3A7gEIAJCCjcDsAQgAkKBgICAIDcDqAQgAkLNADcDoAQgAkHoAWpBhAIQBhogAkICNwOYBCACQoqAgIAgNwOQBCACQgA3A4gEIAJCCjcDgAQgAkKBgICAIDcD+AMgAkLNADcD8AMDfyABQRBGBH9BoAghCAN/IAxCuBdRDQNBACEBIAJBqAFqQcAAEAYaIAxCBYanIQkgDKciBkH//wNxQe4FbkECdCIKQYAIaigCACEEA38gAUEgRgR/IAJBQGsiA0HoABAGGiACQagBaiEEQQAhASACQcAAEAYhBQNAIAFBIEcEQCAFIAFBAXQiB2ogBCAHai8BADsAACABQQFqIQEMAQsLQQAhBCMAQUBqIgUkAAJAIAJBoARqIgEQBEUNACABKQMoIAxWDQAgASgCJCIHrUL//////////weFIAxUDQAgASgCICEEIAUgAhAFIQsgASkDCCENIAEpAwAhDiADIAEpAxA3AxAgAyANNwMIIAMgDjcDACADIAw3AyAgAyAHNgIcIAMgBDYCGCADQShqIAsQBRogASAMQgF8NwMoQQEhBAsgBUFAayQAAkAgBEUNACAGQdwLa0HuBUkiAyAAQQJGcSIBBEAgAiACKAJMQQFrNgJMCyAAQQFGIANxIgVFBEAgAkHoAWogAkFAaxADIAFHDQELAn9BBiEEAkAgAkHAABAGIgNB6AFqIgFBiAJqEARFIAxCAnwiDUL//////////wdWcg0AIAEpA7ACIA1SDQAgASANQgF8NwOwAiABIA2nQQNxQcEAbGoiAS0AAEUEQCADQcAAEAYaQQUMAgsgAyABQQFqEAUaQQAhBCABQQA6AAALIAQLIgEEQCABQQVHDQEgCkGQCGoiASABKAIAQQFqNgIACyAFBEAgA0HoAWogA0FAaxADQQJHDQELQQAhAQNAIAFBIEcEQEMAAIA/IQ8gASAJciIEQcC7AXAiBUG/AU0EQCAFs0MAAEBDlSEPCyAEQQJ0QaAIakG/uwEgBWuzQwCAu0aVIhAgECAPlJRDAAAAOJQgAyABQQF0aiIFLAABIgZB/wFxQQh0IAUtAAByIgVBgIB8ciAFIAZBAEgbIARBA2wiBUH/B3EiBEGABCAEayAFQYD4//8AciAEQYAGSRsgBEGAAkkbQQR0arKUOAIAIAFBAWohAQwBCwsgDEIBfCEMDAMLQQAFIAJBqAFqIAFBAXRqIAQgASAJcmwiBUH/B3EiA0GABCADayAFQYA4ciADQYAGSRsgA0GAAkkbQRhsOwEAIAFBAWohAQwBCwsLBSABQZAIakEANgIAIAFBBGohAQwBCwshCAsgAkHQBGokACAIC5UCAgN+A39BBiEFAkAgAEGIAmoQBEUNACAAKQOwAiIDQv//////////B1YNAEEBIQUgACkDiAIiAlANACAAKAKUAiIGRQ0AIAAoApgCIgdFDQAgAiABKQMAUg0AIAAoApACIAEoAghHDQAgBiABKAIMRw0AIAcgASgCEEcNACABKAIYIAAoAqgCRw0AIAEoAhwiBiAAKAKsAkcNACABKQMgIgIgACkDoAJUDQBBBiEFIAIgBq0iBEL//////////weFVg0AIAMgAiAEfCICVgRAQQIPCyACIAN9QgNWBEBBAw8LIAAgAqdBA3FBwQBsaiIALQAABEBBBA8LIABBAWogAUEoahAFGiAAQQE6AABBACEFCyAFCzMAIAAoAgxBAEcgACkDAEIAUnEgACgCEEEAR3EgACkDGCAANQIkQv//////////B4VYcQszAQJ/QcAAIQMgACECA0AgAiABLQAAOgAAIAJBAWohAiABQQFqIQEgA0EBayIDDQALIAALKQEBfyABBEAgACECA0AgAkEAOgAAIAJBAWohAiABQQFrIgENAAsLIAALBgAgACQACwQAIwALCxQBAEGACAsNBgAAAAgAAAAKAAAACA==&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const gaps=wasm.misses(beat-1)
+ const detail=gaps?(+slots.value===1?&#x27;Late&#x27;:&#x27;Stale&#x27;):&#x27;Duet&#x27;
+ get(&#x27;#credit&#x27;).textContent=gaps+&#x27; missing blocks this beat&#x27;
+ statusText.value=(muted?&#x27;Muted · &#x27;:&#x27;&#x27;)+beat+&#x27; / 4 · &#x27;+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ get(&#x27;#credit&#x27;).textContent=&#x27;&#x27;
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+</code></pre></details><details><summary>verify.py</summary><pre tabindex="0"><code>&quot;&quot;&quot;Run beside player.html. Check the embedded module against the fresh build.&quot;&quot;&quot;
+from pathlib import Path
+import base64
+import re
+import sys
+import ctypes
+import hashlib
+from playwright.sync_api import sync_playwright
+
+html = Path(&quot;player.html&quot;).read_text()
+payload = base64.b64encode(Path(&quot;loop.wasm&quot;).read_bytes()).decode()
+assert re.search(r&quot;atob\(&#x27;([^&#x27;]+)&#x27;&quot;, html)[1] == payload
+native = ctypes.CDLL(str(Path(&quot;listen.so&quot;).resolve()))
+native.render.restype = ctypes.c_void_p
+assert not native.render(3)
+digests = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={&quot;width&quot;: 320, &quot;height&quot;: 600})
+    page.goto(sys.argv[1])
+    page.context.set_offline(True)
+    assert page.locator(&quot;a&quot;).get_attribute(&quot;href&quot;) == &quot;/minimidi&quot;
+    assert page.evaluate(&quot;document.documentElement.scrollWidth &lt;= innerWidth&quot;)
+    page.click(&quot;#play&quot;)
+    page.wait_for_function(&quot;source &amp;&amp; bar.value &gt; 0&quot;)
+    page.evaluate(&quot;&quot;&quot;() =&gt; {
+        window.monitor = ctx.createAnalyser()
+        gain.connect(monitor)
+        window.peak = () =&gt; {
+            const data = new Float32Array(monitor.fftSize)
+            monitor.getFloatTimeDomainData(data)
+            return Math.max(...data.map(Math.abs))
+        }
+    }&quot;&quot;&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    for mode, label in enumerate((&quot;Duet&quot;, &quot;Late&quot;, &quot;Stale&quot;)):
+        page.select_option(&quot;select&quot;,str(mode))
+        page.wait_for_function(&quot;bar.value &gt; 0 &amp;&amp; bar.value &lt; 0.5&quot;)
+        assert &quot;Duet&quot; in page.locator(&quot;output&quot;).inner_text()
+        page.wait_for_function(&quot;bar.value &gt;= 1 &amp;&amp; bar.value &lt; 1.5&quot;)
+        assert page.locator(&quot;output&quot;).inner_text() == &quot;3 / 4 · &quot; + label
+        audible = page.evaluate(&quot;&quot;&quot;() =&gt; {
+            const pcm = source.buffer.getChannelData(0)
+            return [0,1,2,3].map(i =&gt; pcm.slice(i*24000,(i+1)*24000).some(x =&gt; x !== 0))
+        }&quot;&quot;&quot;)
+        assert all(audible)
+        ptr = native.render(mode)
+        assert ptr
+        expected = [0,0,750 if mode else 0,0]
+        assert [native.misses(i) for i in range(4)] == expected
+        assert page.evaluate(&quot;[0,1,2,3].map(i=&gt;wasm.misses(i))&quot;) == expected
+        assert page.locator(&quot;#credit&quot;).inner_text() == f&quot;{expected[2]} missing blocks this beat&quot;
+        pcm = ctypes.string_at(ptr, 96000*4)
+        digest = page.evaluate(&quot;&quot;&quot;async () =&gt; {
+            const bytes = source.buffer.getChannelData(0).buffer
+            return Array.from(new Uint8Array(await crypto.subtle.digest(&#x27;SHA-256&#x27;,bytes)))
+        }&quot;&quot;&quot;)
+        assert bytes(digest) == hashlib.sha256(pcm).digest()
+        digests.append(pcm)
+    duet, late, stale = digests
+    assert late == stale
+    assert duet[:192000] == late[:192000] and duet[288000:] == late[288000:]
+    assert duet[192000:288000] != late[192000:288000]
+    for data in digests:
+        assert all(-0.32 &lt;= x &lt;= 0.32 for x in memoryview(data).cast(&#x27;f&#x27;))
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;bar.value &lt; 0.3 &amp;&amp; peak() === 0 &amp;&amp; muted &amp;&amp; source !== null&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#stop&quot;)
+    page.wait_for_function(&quot;peak() === 0 &amp;&amp; !source &amp;&amp; bar.value === 0&quot;)
+    print(&quot;offline ok: native PCM match, duet, late, stale, signal, mute, resume, stop&quot;)
+    browser.close()
+</code></pre></details></section><section id="decisions"><h2>Five acceptance decisions</h2><p>Header SHA-256 <code>0b65af1c41f5fbd8d46cc73a6bccc7a7b1669f3f5c78ad164d7372810b475492</code></p>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Revision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header and acceptance</td>
+<td>70b75eeac448d32d28d97efc2cfab1c1996a0823</td>
+</tr>
+<tr>
+<td>Planner approval</td>
+<td>41419f747ebfb1f36922dfce34ce49d6746902af</td>
+</tr>
+<tr>
+<td>Runtime approval</td>
+<td>b41958d7a2205ea3342bd4a1ecac5d11e56abe10</td>
+</tr>
+<tr>
+<td>Consumer approval and playback</td>
+<td>716291f2c8cef6c8d52840bca917bff6a0220ec5</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>Independent extension passed.</strong> A 12-byte record reached two subscribers at block 12 despite different windows. A retry after a priming gap affected only the shorter window.</li>
+<li><strong>Remove examples passed.</strong> The header compiles with D01 alone. Codecs, delivery simulation and musical choices stay with consumers.</li>
+<li><strong>Coverage passed at contract level.</strong> See the inventory below and acceptance.md for stopped replacement, timing, recovery and local history. R280 used a resident receiver and prior probe assistance on reduced lanes. Autonomous cold boot, full-width TDM, hardware timing and V08 remain unqualified.</li>
+<li><strong>Uniform planning passed.</strong> Check masks per lane and unique source identity across each decoder's inputs. Two lane-local maps can both fit and still deliver the wrong value. Reject ambiguous combinations offline. Bound all attempts including retries.</li>
+<li><strong>Unused cost passed.</strong> Local processors need no remote state. Each subscriber pays for its chosen window. One and two slots with 64-byte payloads cost 120 and 184 bytes on the test host. The extra slot can avoid retaining and retrying an early packet. Copy work scales with payload size per accepted transfer.</li>
+</ol>
+<p>The following coverage comes from draft 4cdc1ff557683dd81ec6d9d13ed9358a1cf18b58.</p>
+<h2>Compute A0 constraints</h2>
+<p>The b3275158 engineering floorplan is a proposal. Base provides slot grants and clocks. One discovery module has four logical RP2350A nodes. N0 boots from local NOR and may process audio. Flashless N1–3 require N0 bootstrap. No routing of all worker audio through N0. Optional PSRAM is manifest-dependent. Verify ROM probing, QMI initialization, mapped capacities, reset behavior and power sequencing independently. Never assume a second QMI chip doubles bandwidth.</p>
+<p>Candidate GP2–5 observe the four shared MCU_D lanes. GP14 and GP15 receive bit and frame clocks. Base supplies 12.288 MHz and 48 kHz, eight 32-bit words per frame per lane with upper PCM16 and lower message16. No automatic lane per chip. D12 uses one writer per active lane until guarded handoffs are qualified. Codec nets pass through. PIO direction controls drive. RESET_RELEASE on GP29 is sensed, with no external output-enable gate. Boot as inputs. Verify high impedance and behavior on lost clocks before any reassignment. The old 64-frame bench target does not supersede 32-frame PB.</p>
+<p>N0 candidate GP16 is common SWCLK, GP17–19 are separate SWDIO, GP20–22 control worker RUN via open-drain reset circuitry. Only one active debug transaction. Verify isolation of other branches, default held reset and RP2350 dormant activation. Keep GP26/27 local I²C and GP28 shared IRQ constraints. A resident replacement receiver cannot bootstrap itself. No additional pins, blind memory discovery or background debug bandwidth assumed. Controlled TDM staging is optional. Its receiver, protected stack, grant path, staging space and transfer traffic must survive the operation independently of the code being replaced. R280 demonstrates feasibility after bootstrap only.</p>
+<h2>External comparison · accessed 2026-12-27</h2>
+<ul>
+<li><a href="https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=86">Raspberry Pi RP2350 datasheet, debug architecture</a> describes the shared debug port and dormant power-up state. Use RP2350-aware bootstrap and verify actual wiring. This says nothing about autonomous N0 implementation or board electrical qualification. Moving vendor document, reference only.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc3550.html#section-5.1">IETF RFC 3550 §5.1</a>, July 2003. Its distinction between sampling time and packet arrival supports source stamping. Use the existing absolute block and epoch domain instead of RTP sequence recovery, playout estimation or session machinery. Reference only under the RFC notice.</li>
+</ul>
+<p>No third-party implementation or text imported. The five Firmware bundles carry MIT notices. Earlier sources inform behavior only.</p>
+<h2>Profile replay</h2>
+<p>Tracks chords, sustain and independent releases and Rhythm flips, retriggers and choke require different peak event and asset budgets. Preserve seeded choices, automation, chain boundaries and ordered frame 31 to 0 delivery. Budget asset prefetch before a remote flip. A missed cut must not backdate an event. Pin the previous assets until all readers and transfers retire. Keep original archives, opaque bytes and pre-save loss consent in the D11 path. R187–203 first-pattern and sample projections are not proof of complete distributed replay. V08 remains open. Use the same records for both profiles and unrestricted projects.</p>
+<h2>Inventory</h2>
+<p>The 57 unit rows are joined against 90 primary assignments in inventory 03 and 07. Direct identifies D12 use. Compose identifies the other owner. Local work needs no remote calls. Coverage is by inspection unless named in the probes.</p>
+<table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Capabilities</th>
+<th>Entries</th>
+<th>Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P01 · MIDI transforms and event routing</td>
+<td>M14, M15, M16, M17, M18</td>
+<td>PB</td>
+<td>Direct · ordered D02 records, shared frame identity and release recovery</td>
+</tr>
+<tr>
+<td>P02 · Timed MIDI generators</td>
+<td>M19, M35, M36</td>
+<td>PB</td>
+<td>Direct · ordered D02 records, shared frame identity and release recovery</td>
+</tr>
+<tr>
+<td>P03 · Audio mixer and conditioning</td>
+<td>M20, M22, M23</td>
+<td>PB</td>
+<td>Direct · receiver-local PCM or whole modulation, D01 history and lead</td>
+</tr>
+<tr>
+<td>P04 · Modulation processors</td>
+<td>M24, M25, M26</td>
+<td>PB</td>
+<td>Direct · receiver-local PCM or whole modulation, D01 history and lead</td>
+</tr>
+<tr>
+<td>P05 · Musical transport and sync</td>
+<td>M28, M29</td>
+<td>PB</td>
+<td>Direct · ordered D02 records, shared frame identity and release recovery</td>
+</tr>
+<tr>
+<td>P06 · Sequencer and automation player</td>
+<td>M30, M34, M37</td>
+<td>PB</td>
+<td>Direct · ordered D02 records, shared frame identity and release recovery</td>
+</tr>
+<tr>
+<td>P07 · MIDI history and record tap</td>
+<td>M33</td>
+<td>PB</td>
+<td>Direct · ordered D02 records, shared frame identity and release recovery</td>
+</tr>
+<tr>
+<td>P08 · Reference synth and voice primitives</td>
+<td>M50, M53, M54, M55</td>
+<td>PB</td>
+<td>Compose · D03R private voices, fresh attack on rejoin, D07 asset pins</td>
+</tr>
+<tr>
+<td>P09 · FM and phase-modulation synth</td>
+<td>M51</td>
+<td>PB</td>
+<td>Compose · D03R private voices, fresh attack on rejoin, D07 asset pins</td>
+</tr>
+<tr>
+<td>P10 · Additive, harmonic and formant synth</td>
+<td>M52</td>
+<td>PB</td>
+<td>Compose · D03R private voices, fresh attack on rejoin, D07 asset pins</td>
+</tr>
+<tr>
+<td>P11 · Sample and GM playback</td>
+<td>M56, M58</td>
+<td>PB</td>
+<td>Compose · D03R private voices, fresh attack on rejoin, D07 asset pins</td>
+</tr>
+<tr>
+<td>P12 · Drum instrument and kits</td>
+<td>M57</td>
+<td>PB</td>
+<td>Compose · D03R private voices, fresh attack on rejoin, D07 asset pins</td>
+</tr>
+<tr>
+<td>P13 · Instrument rack and layered voice engine</td>
+<td>M49, M59</td>
+<td>PB</td>
+<td>Compose · D03R private voices, fresh attack on rejoin, D07 asset pins</td>
+</tr>
+<tr>
+<td>P14 · Delay and modulated delay effects</td>
+<td>M60, M62</td>
+<td>PB</td>
+<td>Direct · receiver-local PCM or whole modulation, D01 history and lead</td>
+</tr>
+<tr>
+<td>P15 · Reverb and spatial return</td>
+<td>M61</td>
+<td>PB</td>
+<td>Direct · receiver-local PCM or whole modulation, D01 history and lead</td>
+</tr>
+<tr>
+<td>P16 · Amplitude, nonlinear and dynamics effects</td>
+<td>M63, M64</td>
+<td>PB</td>
+<td>Direct · receiver-local PCM or whole modulation, D01 history and lead</td>
+</tr>
+<tr>
+<td>P17 · Resample and PCM conversion</td>
+<td>M65</td>
+<td>PB / Callable</td>
+<td>Direct · receiver-local PCM or whole modulation, D01 history and lead</td>
+</tr>
+<tr>
+<td>P18 · Audio analysis and test signals</td>
+<td>M66</td>
+<td>PB / RR</td>
+<td>Direct · receiver-local PCM or whole modulation, D01 history and lead</td>
+</tr>
+<tr>
+<td>P19 · Legacy DSP-VM and interpreted MSP</td>
+<td>M68, M69</td>
+<td>PB if qualified</td>
+<td>Compose · node-local runtime, declare mixed streams separately</td>
+</tr>
+<tr>
+<td>P20 · Mixed-I/O native reference and extension SDK</td>
+<td>M70</td>
+<td>PB / RR / Callable</td>
+<td>Compose · node-local runtime, declare mixed streams separately</td>
+</tr>
+<tr>
+<td>P21 · Audio capture and tape runtime</td>
+<td>M78, M79</td>
+<td>PB</td>
+<td>Compose · D05 transfers, D07 deadlines, explicit network clock bridge</td>
+</tr>
+<tr>
+<td>P22 · MIDI–CV/Gate mapping</td>
+<td>M84</td>
+<td>PB</td>
+<td>Compose · D05 transfers, D07 deadlines, explicit network clock bridge</td>
+</tr>
+<tr>
+<td>P23 · Network and MIDI Room coordinator</td>
+<td>M90</td>
+<td>RR</td>
+<td>Compose · D05 transfers, D07 deadlines, explicit network clock bridge</td>
+</tr>
+<tr>
+<td>P24 · Stream and prefetch manager</td>
+<td>M77</td>
+<td>RR / mandatory service</td>
+<td>Compose · D05 transfers, D07 deadlines, explicit network clock bridge</td>
+</tr>
+<tr>
+<td>I01 · APC Key 25 surface</td>
+<td>M39</td>
+<td>RR / PB if required</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I02 · P85 Wrap and generic piano surface</td>
+<td>M40</td>
+<td>RR / PB if required</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I03 · Local panel and gesture surface</td>
+<td>M41</td>
+<td>RR</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I04 · Key Lights and pixel/LED feedback</td>
+<td>M42, M47</td>
+<td>RR</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I05 · HID/XY modulation surface</td>
+<td>M43</td>
+<td>RR / PB as required</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I06 · Web/desktop/mobile session surface</td>
+<td>M44</td>
+<td>RR</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I07 · LCD HAT surface</td>
+<td>M45</td>
+<td>RR</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I08 · OLED and text/status renderer</td>
+<td>M46</td>
+<td>RR</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I09 · Control Learn and gesture macros</td>
+<td>M48</td>
+<td>RR / Callable</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I10 · Library browser and mMedia surface</td>
+<td>M83</td>
+<td>RR</td>
+<td>Compose · D08 ordered controls and applied feedback, stale session rejection</td>
+</tr>
+<tr>
+<td>I11 · Lua runtime and programmable console</td>
+<td>M72</td>
+<td>RR / Callable</td>
+<td>Local · offline D09 scripts cannot gate the wire deadline</td>
+</tr>
+<tr>
+<td>L01 · Patchbay and graph-control library</td>
+<td>M13, M21</td>
+<td>Callable</td>
+<td>Compose · D08 route cut and applied values, serialize remote requests</td>
+</tr>
+<tr>
+<td>L02 · Shared values and parameter library</td>
+<td>M27</td>
+<td>Callable</td>
+<td>Compose · D08 route cut and applied values, serialize remote requests</td>
+</tr>
+<tr>
+<td>L03 · Session and applied-state library</td>
+<td>M38</td>
+<td>Callable</td>
+<td>Compose · D08 route cut and applied values, serialize remote requests</td>
+</tr>
+<tr>
+<td>L04 · Sequencer manager and MIDI editing library</td>
+<td>M31, M32</td>
+<td>Callable</td>
+<td>Compose · D08 route cut and applied values, serialize remote requests</td>
+</tr>
+<tr>
+<td>L05 · Asset, program and instrument library</td>
+<td>M71, M74</td>
+<td>Callable</td>
+<td>Local · pin assets, prepare verified package bytes before deployment</td>
+</tr>
+<tr>
+<td>L06 · VFS and object-store library</td>
+<td>M73</td>
+<td>Callable</td>
+<td>Local · pin assets, prepare verified package bytes before deployment</td>
+</tr>
+<tr>
+<td>L07 · Media import and file codecs</td>
+<td>M75, M76</td>
+<td>Callable / offline</td>
+<td>Local · pin assets, prepare verified package bytes before deployment</td>
+</tr>
+<tr>
+<td>L08 · Project persistence, take management and recall</td>
+<td>M80, M82</td>
+<td>Callable</td>
+<td>Local · pin assets, prepare verified package bytes before deployment</td>
+</tr>
+<tr>
+<td>E01 · Bootstrap and recovery</td>
+<td>M01</td>
+<td>Startup</td>
+<td>Compose · resident bootstrap and independent recovery UI</td>
+</tr>
+<tr>
+<td>E02 · Core runtime / kernel</td>
+<td>M02, M03, M04, M05, M06</td>
+<td>PB / Callable / startup</td>
+<td>Direct · D06 cursor, D10 stopped groups and per-node start authorization</td>
+</tr>
+<tr>
+<td>E03 · Early UI / BIOS</td>
+<td>M07</td>
+<td>Startup</td>
+<td>Compose · resident bootstrap and independent recovery UI</td>
+</tr>
+<tr>
+<td>E04 · Device and stack registry</td>
+<td>M09</td>
+<td>RR / Callable</td>
+<td>Direct · discovery identity, worker ticket, writer ownership and copied streams</td>
+</tr>
+<tr>
+<td>E05 · Stack and compute deployment</td>
+<td>M10</td>
+<td>Callable / maintenance</td>
+<td>Direct · discovery identity, worker ticket, writer ownership and copied streams</td>
+</tr>
+<tr>
+<td>E06 · TDM and remote buffer exchange</td>
+<td>M11</td>
+<td>Mandatory service / PB / Callable</td>
+<td>Direct · discovery identity, worker ticket, writer ownership and copied streams</td>
+</tr>
+<tr>
+<td>E07 · Diagnostics and minimal console</td>
+<td>M12</td>
+<td>Callable / RR</td>
+<td>Compose · offline fault counters, no synchronous logging in PB</td>
+</tr>
+<tr>
+<td>E08 · Numerical and native primitives</td>
+<td>M67</td>
+<td>Callable</td>
+<td>Local · include helpers in the linked SRAM closure</td>
+</tr>
+<tr>
+<td>E09 · Performance and prepared-image manager</td>
+<td>M08, M81</td>
+<td>Callable / maintenance</td>
+<td>Direct · D06 cursor, D10 stopped groups and per-node start authorization</td>
+</tr>
+<tr>
+<td>T01 · Configuration compiler and authoring</td>
+<td>M85</td>
+<td>Offline</td>
+<td>Compose · D10 images and D11 per-node and cross-link checks</td>
+</tr>
+<tr>
+<td>T02 · Native compiler, packer and offline linker</td>
+<td>M86</td>
+<td>Offline</td>
+<td>Compose · D10 images and D11 per-node and cross-link checks</td>
+</tr>
+<tr>
+<td>T03 · Resource and timing planner / deployment builder</td>
+<td>M87</td>
+<td>Offline</td>
+<td>Compose · D10 images and D11 per-node and cross-link checks</td>
+</tr>
+<tr>
+<td>T04 · Workbench, editor and simulator</td>
+<td>M88</td>
+<td>Offline</td>
+<td>Compose · replay traces and qualify clocks, isolation, interference and recovery</td>
+</tr>
+<tr>
+<td>T05 · Test, probe and conformance tools</td>
+<td>M89</td>
+<td>Offline</td>
+<td>Compose · replay traces and qualify clocks, isolation, interference and recovery</td>
+</tr>
+</tbody>
+</table></section><section id="build"><h2>Build and verification</h2><p>Intended publication https://ai.dweomyr.it/minimidi/contracts/D12/ pending host sync.</p>
+<p>For downloads, save contract.hpp, support.hpp, examples.cpp, listen.cpp, player.html and verify.py together under D12/final. Save D01.hpp as D01/final/contract.hpp under the same parent as D12. Use a disposable copy and skip the Git preparation below. Start at Compile and run with the tools listed here.</p>
+<h2>Git preparation</h2>
+<p>Run from D12/final with assertions enabled, Emscripten 3.1.64 and Python Playwright with Chromium. On the lab host source <code>/opt/emsdk/emsdk_env.sh</code> and prepend <code>/opt/browser-venv/bin</code> to PATH.</p>
+<pre><code class="language-sh">set -eu
+tmp=$(mktemp -d)
+root=labs/contract-design/contracts
+out=&quot;$tmp/D12/final&quot;
+mkdir -p &quot;$out&quot; &quot;$tmp/D01/final&quot;
+git show 70b75eeac448d32d28d97efc2cfab1c1996a0823:$root/D12/v2/contract.hpp &gt; &quot;$out/contract.hpp&quot;
+git show 1849d20afadfa6b5a44754b4488567036c44d024:$root/D01/final/contract.hpp &gt; &quot;$tmp/D01/final/contract.hpp&quot;
+cp player.html listen.cpp verify.py examples.cpp support.hpp &quot;$out/&quot;
+cd &quot;$out&quot;
+</code></pre>
+<h2>Compile and run</h2>
+<pre><code class="language-sh">set -eu
+out=$PWD
+flags=&quot;-std=c++17 -O2 -Wall -Wextra -Werror&quot;
+echo '#include &quot;contract.hpp&quot;' | g++ $flags -I&quot;$out&quot; -x c++ -fsyntax-only -
+g++ $flags examples.cpp -o check
+./check
+g++ $flags -fsanitize=undefined -fno-sanitize-recover=all examples.cpp -o sanitized
+./sanitized
+em++ $flags -Oz --no-entry -sSTANDALONE_WASM -sEXPORTED_FUNCTIONS=_render,_misses listen.cpp -o loop.wasm
+g++ $flags -fPIC -shared listen.cpp -o listen.so
+python3 - &lt;&lt;'PY'
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from threading import Thread
+from urllib.request import urlopen
+with HTTPServer(('127.0.0.1', 0), SimpleHTTPRequestHandler) as server:
+    thread = Thread(target=server.serve_forever)
+    thread.start()
+    try:
+        for name in ('contract.hpp', 'support.hpp', 'examples.cpp', 'listen.cpp', 'player.html', 'verify.py'):
+            with urlopen(f'http://127.0.0.1:{server.server_port}/{name}') as response:
+                assert response.read() == Path(name).read_bytes()
+        print('6 exact downloads')
+        import subprocess, sys
+        subprocess.run([sys.executable, 'verify.py', f'http://127.0.0.1:{server.server_port}/player.html'], check=True)
+    finally:
+        server.shutdown()
+        thread.join()
+PY
+</code></pre>
+<p>Expected and observed with GCC 12.2 on x86-64 Linux, exit 0 without diagnostics. Both builds printed the same line and all six downloads returned HTTP 200.</p>
+<pre><code>ok nodes=4 lead=2/3 tx=48 pcm=312 map=72 worker=40
+6 exact downloads
+</code></pre>
+<p>Expected and observed browser output was <code>offline ok: native PCM match, duet, late, stale, signal, mute, resume, stop</code>.</p>
+<p>The test checks the fresh WASM build against the embedded bytes, loads the page over loopback HTTP at 320 CSS pixels and disables networking. It checks the Labs link target, horizontal fit, audio-clock labels, gap counts and every rendered buffer against native C++ using SHA-256. All four beats contain signal and every sample stays within ±0.32. Only the third beat changes in either fault mode. A post-gain analyser measured peak above 0.01 during playback and after unmute, zero on mute and after Stop. Stop detaches the source and resets progress.</p>
+<h2>Assembled publication</h2>
+<p>Chromium passed on loopback HTTP for the standalone and embedded player and from disk for the embedded edition. Each started idle. With networking disabled after load the same PCM, timing and control checks passed in all three contexts. The page and player fit 320, 390 and 1280 CSS pixels. All six expanded sources and the embedded player matched their originals. All eleven downloads matched, including D01. The Labs return target was checked locally. Remote navigation and deployment remain separate.</p>
+<p>Both second review clients passed under GCC with undefined behavior checks. Reproduce from the Git checkout in D12/final.</p>
+<pre><code class="language-sh">set -eu
+tmp=$(mktemp -d)
+root=labs/contract-design/contracts/D12/reviews
+git show 41419f747ebfb1f36922dfce34ce49d6746902af:$root/planner-2/client.cpp | sed 's|D12/v2/contract.hpp|contract.hpp|' &gt; &quot;$tmp/planner.cpp&quot;
+git show b41958d7a2205ea3342bd4a1ecac5d11e56abe10:$root/runtime-2/client.cpp &gt; &quot;$tmp/runtime.cpp&quot;
+for seat in planner runtime; do
+  g++ -std=c++17 -I. -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=undefined &quot;$tmp/$seat.cpp&quot; -o &quot;$tmp/$seat&quot;
+  &quot;$tmp/$seat&quot;
+done
+</code></pre>
+<p>Expected output includes packet=56 for the planner and fanout=4,4 separate=5 for both runtime sizes. Sizes are host observations. No device or wire timing was measured.</p></section></main><footer><a href="#listen">Back to the player ↑</a></footer></body></html>

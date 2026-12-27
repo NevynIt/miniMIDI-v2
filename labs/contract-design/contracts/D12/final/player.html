@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed playback · miniMIDI</title>
+<style>
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} #credit{min-height:1.5em;color:#75edcd;font-variant-numeric:tabular-nums} output{display:block;color:#ffd793}
+</style>
+<a href="/minimidi" target="_top" aria-label="miniMIDI Labs index">◈ miniMIDI</a>
+<h1>When a worker misses a beat</h1>
+<p>The bass plays locally. A worker sends the melody two blocks ahead. Change what arrives on beat three.</p>
+<label>Melody <select id="slots"><option value="0">On time</option><option value="1">After the deadline</option><option value="2">Old generation</option></select></label>
+<progress aria-label="Loop position" max="2" value="0"></progress>
+<button id="play">Play</button>
+<button id="stop" disabled>Stop</button>
+<button id="mute" aria-pressed="false">Mute</button>
+<output>Stopped</output>
+<div id="credit"></div><p>Late blocks and retired packets leave a gap. The bass keeps time and fresh melody returns on beat four. C++ simulates the link and Web Audio loops the result at 48 kHz.</p>
+<script>
+const bytes=Uint8Array.from(atob('AGFzbQEAAAABFwVgAX8Bf2ACf38Bf2AAAGABfwBgAAF/AwoJAgAAAQABAQMEBAUBcAECAgUGAQGHAocCBggBfwFBoMAbCweBAQcGbWVtb3J5AgAGbWlzc2VzAAEGcmVuZGVyAAILX2luaXRpYWxpemUAABlfX2luZGlyZWN0X2Z1bmN0aW9uX3RhYmxlAQAZX2Vtc2NyaXB0ZW5fc3RhY2tfcmVzdG9yZQAHHGVtc2NyaXB0ZW5fc3RhY2tfZ2V0X2N1cnJlbnQACAkHAQBBAQsBAAr5CwkDAAELGwEBfyAAQQNNBH8gAEECdEGQCGooAgAFQQALC6EIAwt/A34CfSMAQdAEayICJAACQCAAQQJLDQAgAkIANwPIBCACQoqAgIAgNwPABCACQgA3A7gEIAJCCjcDsAQgAkKBgICAIDcDqAQgAkLNADcDoAQgAkHoAWpBhAIQBhogAkICNwOYBCACQoqAgIAgNwOQBCACQgA3A4gEIAJCCjcDgAQgAkKBgICAIDcD+AMgAkLNADcD8AMDfyABQRBGBH9BoAghCAN/IAxCuBdRDQNBACEBIAJBqAFqQcAAEAYaIAxCBYanIQkgDKciBkH//wNxQe4FbkECdCIKQYAIaigCACEEA38gAUEgRgR/IAJBQGsiA0HoABAGGiACQagBaiEEQQAhASACQcAAEAYhBQNAIAFBIEcEQCAFIAFBAXQiB2ogBCAHai8BADsAACABQQFqIQEMAQsLQQAhBCMAQUBqIgUkAAJAIAJBoARqIgEQBEUNACABKQMoIAxWDQAgASgCJCIHrUL//////////weFIAxUDQAgASgCICEEIAUgAhAFIQsgASkDCCENIAEpAwAhDiADIAEpAxA3AxAgAyANNwMIIAMgDjcDACADIAw3AyAgAyAHNgIcIAMgBDYCGCADQShqIAsQBRogASAMQgF8NwMoQQEhBAsgBUFAayQAAkAgBEUNACAGQdwLa0HuBUkiAyAAQQJGcSIBBEAgAiACKAJMQQFrNgJMCyAAQQFGIANxIgVFBEAgAkHoAWogAkFAaxADIAFHDQELAn9BBiEEAkAgAkHAABAGIgNB6AFqIgFBiAJqEARFIAxCAnwiDUL//////////wdWcg0AIAEpA7ACIA1SDQAgASANQgF8NwOwAiABIA2nQQNxQcEAbGoiAS0AAEUEQCADQcAAEAYaQQUMAgsgAyABQQFqEAUaQQAhBCABQQA6AAALIAQLIgEEQCABQQVHDQEgCkGQCGoiASABKAIAQQFqNgIACyAFBEAgA0HoAWogA0FAaxADQQJHDQELQQAhAQNAIAFBIEcEQEMAAIA/IQ8gASAJciIEQcC7AXAiBUG/AU0EQCAFs0MAAEBDlSEPCyAEQQJ0QaAIakG/uwEgBWuzQwCAu0aVIhAgECAPlJRDAAAAOJQgAyABQQF0aiIFLAABIgZB/wFxQQh0IAUtAAByIgVBgIB8ciAFIAZBAEgbIARBA2wiBUH/B3EiBEGABCAEayAFQYD4//8AciAEQYAGSRsgBEGAAkkbQQR0arKUOAIAIAFBAWohAQwBCwsgDEIBfCEMDAMLQQAFIAJBqAFqIAFBAXRqIAQgASAJcmwiBUH/B3EiA0GABCADayAFQYA4ciADQYAGSRsgA0GAAkkbQRhsOwEAIAFBAWohAQwBCwsLBSABQZAIakEANgIAIAFBBGohAQwBCwshCAsgAkHQBGokACAIC5UCAgN+A39BBiEFAkAgAEGIAmoQBEUNACAAKQOwAiIDQv//////////B1YNAEEBIQUgACkDiAIiAlANACAAKAKUAiIGRQ0AIAAoApgCIgdFDQAgAiABKQMAUg0AIAAoApACIAEoAghHDQAgBiABKAIMRw0AIAcgASgCEEcNACABKAIYIAAoAqgCRw0AIAEoAhwiBiAAKAKsAkcNACABKQMgIgIgACkDoAJUDQBBBiEFIAIgBq0iBEL//////////weFVg0AIAMgAiAEfCICVgRAQQIPCyACIAN9QgNWBEBBAw8LIAAgAqdBA3FBwQBsaiIALQAABEBBBA8LIABBAWogAUEoahAFGiAAQQE6AABBACEFCyAFCzMAIAAoAgxBAEcgACkDAEIAUnEgACgCEEEAR3EgACkDGCAANQIkQv//////////B4VYcQszAQJ/QcAAIQMgACECA0AgAiABLQAAOgAAIAJBAWohAiABQQFqIQEgA0EBayIDDQALIAALKQEBfyABBEAgACECA0AgAkEAOgAAIAJBAWohAiABQQFrIgENAAsLIAALBgAgACQACwQAIwALCxQBAEGACAsNBgAAAAgAAAAKAAAACA=='), c=>c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=>document.querySelector(s)
+const play=get('#play'), halt=get('#stop'), mute=get('#mute'), slots=get('select')
+const bar=get('progress'), statusText=get('output')
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const gaps=wasm.misses(beat-1)
+ const detail=gaps?(+slots.value===1?'Late':'Stale'):'Duet'
+ get('#credit').textContent=gaps+' missing blocks this beat'
+ statusText.value=(muted?'Muted · ':'')+beat+' / 4 · '+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ get('#credit').textContent=''
+ statusText.value='Stopped'
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value='Render failed';return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=>{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value='Audio unavailable'}
+}
+halt.onclick=stopLoop
+mute.onclick=()=>{
+ muted=!muted
+ mute.setAttribute('aria-pressed',String(muted))
+ mute.textContent=muted?'Unmute':'Mute'
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=>{if(source) run()}
+</script></html>
