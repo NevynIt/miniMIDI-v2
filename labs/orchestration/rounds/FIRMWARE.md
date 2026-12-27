@@ -10,6 +10,14 @@ Jill authorized R271 first, then R281, R280, R275, R276 and R284 when ready. One
 
 Dispatch R281 then R280 ahead of other bench work. R281 hands off a reproducible SRAM loader and release procedure for R280. Identify who actually loaded Charlie. Use existing verified paths only. If only probe loading is possible, run the TDM-only synth test that way and report autonomous Alpha loading separately as unresolved. R280 must demonstrate the musical round trip in PLAN.md. Prior R37 and R42 results on three YD boards establish reusable transport evidence only.
 
+### Worker loading comparison for R281 and R280
+
+Check hardware/compute/README.md and gpio_map.csv. A0 proposes N0 local SWD to N1–3, shared clock, independent data and reset. Base owns TDM timing and slot grants. No dedicated worker UART is assigned. Bench A/C are proxies with probe access and different pinouts. Never infer direct A-to-C wiring. Label each path by actual initiator, target, transport and evidence level. No rewiring, probe change or flash writes.
+
+- R281 compare full SWD SRAM image against SWD loading only a resident SRAM receiver followed by a UART synth payload via the verified probe bridge. Report the latter as a bench alternative. Hand off a reusable transport-independent receiver, memory layout, test payload and recovery fixture to R280. Reuse R236 and R254. Distinguish M0+ and M33 binaries.
+- R280 use the same receiver with TDM message slots to load the synth from Alpha. Compare a cold deployment with replacing just the instrument while the resident receiver stays up. Demonstrate two distinct renders after a switch without another debugger load. Keep other slots running. Once playing use only TDM. Reuse the full-image baseline if the staged path fails.
+- Use known local test code only. Bound length, placement, entry, stack and receiver separation. Test truncated, corrupt and stale transfers, timeout and retry. Verify before activating at a granted frame. Keep failed workers muted and reloadable. Compare bootstrap size, payload bytes, peak RAM, ready time, reload gap, transfer rate and interference with PCM. Publish the comparison with captured traces. Simulate missing routes and identify untested physical claims explicitly.
+
 ## Coordinator dispatch
 
 Use the [mobile explorer](https://ai.dweomyr.it/minimidi/apc-emulator/firmware/) to preview dependencies. Preview clicks never change claims. For live status use rounds.py. After verifying a completed producer’s source, reusable interface and acceptance results, record the usable scope with `python3 labs/orchestration/rounds/firmware_gate.py accept Rnnn COMMIT "evidence path and verified scope"` from the primary checkout. Check each consumer against that scope. Never accept a missing or incompatible provider. Continue independent branches while reporting the gap. The firmware dispatcher checks reviews against the actual completed claims before starting work. Helpful links are optional.
