@@ -1,0 +1,9 @@
+{
+  "stage": "D07-refine",
+  "outcome": "ready",
+  "inputs": {
+    "D07-planner-1": "adf282c3026a97a1ea2b32249fbe178174df88d0",
+    "D07-runtime-1": "a9c795158e11788e68d697cf3765ef0a34c62714",
+    "D07-consumer-1": "c2dc5884894e9d5d255c9b85e4f0d123d8041ccb"
+  }
+}
