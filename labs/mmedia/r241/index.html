@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>mMedia • Media inspector</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 880px;
+      margin: auto;
+      padding: 4vw;
+      color: #f1f5ed;
+      background: #101820;
+      font: 17px/1.5 system-ui;
+    }
+    a {
+      color: #8fe5cc;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 58px);
+      letter-spacing: -0.05em;
+      margin: 28px 0 0;
+    }
+    article {
+      padding: 18px;
+      border-radius: 14px;
+      background: #1a2936;
+      margin: 18px 0;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 0 0 8px;
+    }
+    button,
+    select,
+    input::file-selector-button {
+      max-width: 100%;
+      border: 0;
+      border-radius: 6px;
+      padding: 10px;
+      font: inherit;
+      background: #8fe5cc;
+      color: #101820;
+      cursor: pointer;
+      margin: 4px;
+    }
+    input {
+      max-width: 100%;
+      accent-color: #ffc479;
+    }
+    output {
+      color: #ffc479;
+      display: block;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      white-space: pre-wrap;
+      font-size: 15px;
+    }
+    canvas {
+      width: 100%;
+      background: #101820;
+      border-radius: 6px;
+    }
+    label {
+      display: block;
+    }
+    small {
+      color: #b6cad2;
+    }
+  </style>
+  <a href="/minimidi"
+    ><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26">
+      <path
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"
+      />
+    </svg>
+    miniMIDI</a
+  >
+  <h1>Media inspector</h1>
+  <p>
+    Inspect media before playback. The file stays in this tab. This silent
+    workbench runs the offline decoder in WebAssembly.
+  </p>
+  <article>
+    <h2>Try a file</h2>
+    <button id="song">Tempo change</button
+    ><button id="wave">Stereo PCM24</button
+    ><button id="bad">Broken track</button>
+    <label
+      >Local WAV or MIDI · up to 1 MiB<input
+        id="file"
+        type="file"
+        accept=".wav,.mid,.midi"
+    /></label>
+    <label
+      >Event clock
+      <select id="rate">
+        <option>48000</option>
+        <option>44100</option>
+      </select>
+      Hz</label
+    >
+    <output id="result"></output>
+    <canvas
+      width="800"
+      height="120"
+      aria-label="MIDI event positions or first channel waveform"
+    ></canvas>
+    <label
+      >Inspect event or sample
+      <input type="range" min="0" value="0" id="position"
+    /></label>
+    <output id="detail"></output>
+    <small
+      >PCM16/24 mono or stereo, standard fmt and data chunks only. Single-track
+      SMF0 with channel messages, tempo and end markers. Up to 256
+      events.</small
+    >
+  </article>
+  <article>
+    <h2>Native acceptance trace</h2>
+    <label>Choose a recorded test<select id="cases"></select></label>
+    <output id="decision"></output>
+    <pre id="metrics"></pre>
+    <small
+      >Verified against the same tests under Node WebAssembly. Instrument reads
+      count loader callbacks. PCM runs use the prepared view in a separate
+      32-frame playback call. Output bytes refer to MMI1 metadata, PCM payload
+      or canonical MIDI.</small
+    >
+  </article>
+  <small
+    >miniMIDI mMedia R241 · NevynIt, MIT. Original generated R134 instrument
+    fixtures, R12 metadata, R204 contracts and R230 PCM conversion. No
+    third-party recordings. No device or timing qualification.</small
+  >
+  <script src="probe.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      bytes = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0));
+    const vm = new WebAssembly.Instance(new WebAssembly.Module(bytes(probe241)))
+      .exports;
+    vm._initialize();
+    const report = new Uint32Array(vm.memory.buffer, vm.report241(), 1540);
+    const ctx = document.querySelector("canvas").getContext("2d");
+    let data,
+      rev = 0;
+    function inspect() {
+      const i = +$("position").value,
+        j = 4 + i * 6;
+      const song = report[0] === 1,
+        n = report[1];
+      const frame = (k) => report[5 + 6 * k] + 4294967296 * report[6 + 6 * k];
+      ctx.clearRect(0, 0, 800, 120);
+      ctx.fillStyle = "#8fe5cc";
+      if (song) {
+        for (let k = 0; k < n; k++)
+          ctx.fillRect(
+            4 + (790 * frame(k)) / Math.max(1, frame(n - 1)),
+            15,
+            4,
+            90,
+          );
+        $("detail").textContent = n
+          ? "Event " +
+            i +
+            " · tick " +
+            report[j] +
+            " · frame " +
+            frame(i) +
+            " · " +
+            (report[j + 3]
+              ? report[j + 3] + " µs per quarter"
+              : "MIDI " +
+                [report[j + 4], report[j + 5] & 255, report[j + 5] >> 8].join(
+                  " ",
+                ))
+          : "No events";
+      } else {
+        for (let k = 0; k < 800; k++)
+          ctx.fillRect(
+            k,
+            60,
+            1,
+            -vm.sample241(Math.floor((k * n) / 800)) / 570,
+          );
+        $("detail").textContent =
+          "Frame " + i + " · first channel " + vm.sample241(i) + " Q15";
+      }
+      ctx.fillStyle = "#ffc479";
+      if (n)
+        ctx.fillRect(
+          4 +
+            790 *
+              (song
+                ? frame(i) / Math.max(1, frame(n - 1))
+                : i / Math.max(1, n - 1)),
+          0,
+          2,
+          120,
+        );
+    }
+    function run(b) {
+      data = b;
+      rev++;
+      const slider = $("position");
+      ctx.clearRect(0, 0, 800, 120);
+      $("detail").textContent = "";
+      slider.disabled = true;
+      slider.value = 0;
+      if (b.length > 1048576) {
+        $("result").textContent = "Limit · maximum 1 MiB";
+        return;
+      }
+      new Uint8Array(vm.memory.buffer, vm.input241(), b.length).set(b);
+      const status = vm.probe241(b.length, +$("rate").value);
+      if (status) {
+        $("result").textContent =
+          "Rejected · " + ["", "malformed", "unsupported", "limit"][status];
+        return;
+      }
+      $("result").textContent =
+        report[0] === 1
+          ? report[1] +
+            " events · " +
+            report[2] +
+            " ticks per quarter · end tick " +
+            report[3]
+          : report[1] +
+            " frames · " +
+            report[2] +
+            " Hz · " +
+            report[3] +
+            " channels";
+      slider.max = Math.max(0, report[1] - 1);
+      slider.disabled = !report[1];
+      inspect();
+    }
+    $("song").onclick = () => run(bytes(score241));
+    $("wave").onclick = () => run(bytes(stereo241));
+    $("bad").onclick = () => run(bytes(score241).slice(0, -1));
+    $("rate").onchange = () => run(data);
+    $("position").oninput = inspect;
+    $("file").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const id = ++rev;
+      try {
+        const b = new Uint8Array(await f.slice(0, 1048577).arrayBuffer());
+        if (id === rev) run(b);
+      } catch {
+        if (id === rev) $("result").textContent = "File read failed";
+      }
+    };
+    const rows = trace241
+      .trim()
+      .split("\n")
+      .slice(1)
+      .map((r) => r.split(","));
+    rows.forEach(([name], i) => $("cases").add(new Option(name, i)));
+    function show() {
+      const [name, status, input, out, count, unit, reads] =
+        rows[$("cases").value];
+      $("decision").textContent = name + " · " + status;
+      $("metrics").textContent =
+        input +
+        " input bytes → " +
+        out +
+        " output bytes\n" +
+        count +
+        " " +
+        unit +
+        " · " +
+        reads +
+        " instrument reads";
+    }
+    $("cases").onchange = show;
+    show();
+    run(bytes(score241));
+  </script>
+</html>

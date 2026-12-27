@@ -40,6 +40,33 @@ export default defineConfig(({ mode }) => ({
     {
       name: "slice-recorder",
       generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "assets/library272.html",
+          source: readFileSync("r272/index.html", "utf8").replace(
+            '<script src="data.js"></script>',
+            () =>
+              "<script>" + readFileSync("r272/data.js", "utf8") + "</script>",
+          ),
+        });
+        this.emitFile({
+          type: "asset",
+          fileName: "assets/catalog263.html",
+          source: readFileSync("r263/index.html", "utf8").replace(
+            '<script src="data.js"></script>',
+            () =>
+              "<script>" + readFileSync("r263/data.js", "utf8") + "</script>",
+          ),
+        });
+        this.emitFile({
+          type: "asset",
+          fileName: "assets/media241.html",
+          source: readFileSync("r241/index.html", "utf8").replace(
+            '<script src="probe.js"></script>',
+            () =>
+              "<script>" + readFileSync("r241/probe.js", "utf8") + "</script>",
+          ),
+        });
         const js = readFileSync("r193/sampler.mjs", "utf8");
         const source = readFileSync("r193/index.html", "utf8")
           .replace(
