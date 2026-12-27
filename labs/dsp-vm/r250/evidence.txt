@@ -1,0 +1,31 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+    670	      0	      0	    670	    29e	out/cortex-m0plus.o
+         U linear230
+         U mm_reserve
+delay.c:17:16:read_at	16	static
+delay.c:25:16:tap	32	static
+delay.c:6:6:bind250	16	static
+delay.c:36:10:pb250	48	static
+   text	   data	    bss	    dec	    hex	filename
+    736	     56	  32832	  33624	   8358	out/cortex-m0plus.elf
+   text	   data	    bss	    dec	    hex	filename
+    628	      0	      0	    628	    274	out/cortex-m33.o
+         U linear230
+         U mm_reserve
+delay.c:17:16:read_at	8	static
+delay.c:25:16:tap	24	static
+delay.c:6:6:bind250	16	static
+delay.c:36:10:pb250	48	static
+   text	   data	    bss	    dec	    hex	filename
+    704	     56	  32832	  33592	   8338	out/cortex-m33.elf
+cortex-m0plus 2.1.4 3925 data accesses in SRAM only, wrapped chorus crossfade PCM matches
+cortex-m33 2.1.4 2762 data accesses in SRAM only, wrapped chorus crossfade PCM matches
+288000 PCM samples, 9000 phase, head and base records identical
+out/reference.pcm: OK
+c9d7d7ea6c3731b667949e5a1b36a89efb130ca6032a6612f35a5aa17b166b33  out/cortex-m0plus.o
+1b64a8a7e3fe207b2c091d00b0abfdda9567177bbdece8e868341bc5dbf883f9  out/cortex-m33.o
+88e5ee081b72bb595974f288eb1d810c5b3a029c2d86ff15ef970f2291910c97  out/synth.wasm
