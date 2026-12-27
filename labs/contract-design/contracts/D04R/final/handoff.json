@@ -1,0 +1,9 @@
+{
+  "stage": "D04R-final",
+  "outcome": "approved",
+  "inputs": {
+    "D04R-planner-2": "c327e686c83017206721e2c155c67a99a515f65e",
+    "D04R-runtime-2": "4beb372377732cd907c5cae27935ca91d914a0c3",
+    "D04R-consumer-2": "fb98777f3ac77e18e84966cd5f492ab5c1addf23"
+  }
+}
