@@ -13,5 +13,7 @@ if [ -f ../usb-descriptors/src/command.hpp ]; then
   python3 tools/ferry.py
 fi
 cp -R web/. dist/
+mkdir -p dist/r196
+cp r196/index.html dist/r196/
 if [ -d artifacts ]; then cp -R artifacts dist/; fi
 python3 tools/standalone.py

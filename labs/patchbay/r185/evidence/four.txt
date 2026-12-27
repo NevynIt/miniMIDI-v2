@@ -1,0 +1,1175 @@
+R162/SHA256SUMS: OK
+R163/SHA256SUMS: OK
+R164/SHA256SUMS: OK
+Using PICO_SDK_PATH from environment ('/opt/pico-sdk')
+PICO_SDK_PATH is /opt/pico-sdk
+Target board (PICO_BOARD) is 'waveshare_rp2040_pizero'.
+Using board configuration from /opt/pico-sdk/src/boards/include/boards/waveshare_rp2040_pizero.h
+Defaulting platform (PICO_PLATFORM) to 'rp2040' based on PICO_BOARD setting.
+Defaulting compiler (PICO_COMPILER) to 'pico_arm_cortex_m0plus_gcc' since not specified.
+Configuring toolchain based on PICO_COMPILER 'pico_arm_cortex_m0plus_gcc'
+Defaulting PICO_GCC_TRIPLE to 'arm-none-eabi'
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/arm-none-eabi-gcc
+-- The C compiler identification is GNU 12.2.1
+-- The CXX compiler identification is GNU 12.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/arm-none-eabi-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/arm-none-eabi-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+Build type is Release
+-- Found Python3: /usr/bin/python3 (found version "3.11.2") found components: Interpreter
+TinyUSB available at SCRATCH/R183/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040; enabling build support for USB.
+BTstack available at /opt/pico-sdk/lib/btstack
+cyw43-driver available at /opt/pico-sdk/lib/cyw43-driver
+lwIP available at /opt/pico-sdk/lib/lwip
+mbedtls available at /opt/pico-sdk/lib/mbedtls
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R183/work/waveshare_rp2040_pizero
+[1/126] Building ASM object pico-sdk/src/rp2040/boot_stage2/CMakeFiles/bs2_default.dir/compile_time_choice.S.o
+[2/126] Linking ASM executable pico-sdk/src/rp2040/boot_stage2/bs2_default.elf
+[3/126] Creating directories for 'pioasmBuild'
+[4/126] Generating bs2_default.bin
+[5/126] No download step for 'pioasmBuild'
+[6/126] Generating bs2_default_padded_checksummed.S
+[7/126] Building ASM object pico-sdk/src/rp2040/boot_stage2/CMakeFiles/bs2_default_library.dir/bs2_default_padded_checksummed.S.o
+[8/126] No update step for 'pioasmBuild'
+[9/126] No patch step for 'pioasmBuild'
+[10/126] Performing configure step for 'pioasmBuild'
+Not searching for unused variables given on the command line.
+loading initial cache file SCRATCH/R183/work/waveshare_rp2040_pizero/pico-sdk/src/rp2_common/tinyusb/pioasm/tmp/pioasmBuild-cache-Release.cmake
+-- The CXX compiler identification is GNU 12.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R183/work/waveshare_rp2040_pizero/pioasm
+[11/126] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/transport.cpp.o
+[12/126] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/editor.cpp.o
+[13/126] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/record.cpp.o
+[14/126] Building CXX object runtime/vendor/r159/CMakeFiles/mm159.dir/engine.cpp.o
+[15/126] Linking CXX static library runtime/vendor/r159/libmm159.a
+[16/126] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/player.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:70,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/mini/sequencer.hpp:8,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/internal.hpp:2,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/player.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {}; _Tp = mini::detail::Tail; _Alloc = std::allocator<mini::detail::Tail>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mini::detail::Tail>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In member function 'std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::emplace_back(_Args&& ...) [with _Args = {}; _Tp = mini::detail::Tail; _Alloc = std::allocator<mini::detail::Tail>]',
+    inlined from 'void mini::Sequencer::push(mini::detail::Tail)' at SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/player.cpp:13:64:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:123:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mini::detail::Tail*, std::vector<mini::detail::Tail> >' changed in GCC 7.1
+  123 |           _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[17/126] Linking CXX static library runtime/vendor/r160/libmm160.a
+[18/126] Building CXX object runtime/CMakeFiles/mm164.dir/surface.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:70,
+                 from SCRATCH/R183/work/inputs/R164/runtime/mobile.hpp:7,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.hpp:5,
+                 from SCRATCH/R183/work/inputs/R164/runtime/surface.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {const mm159::MobileRack::Note&}; _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm159::MobileRack::Note>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/newlib/c++/12.2.1/vector:64:
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr void std::vector<_Tp, _Alloc>::push_back(const value_type&) [with _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1287:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm159::MobileRack::Note*, std::vector<mm159::MobileRack::Note> >' changed in GCC 7.1
+ 1287 |           _M_realloc_insert(end(), __x);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+[19/126] Building CXX object runtime/CMakeFiles/mm164.dir/project.cpp.o
+[20/126] Building CXX object runtime/CMakeFiles/mm164.dir/player.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:64,
+                 from SCRATCH/R183/work/inputs/R164/runtime/mobile.hpp:7,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.hpp:5,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr std::vector<_Tp, _Alloc>::iterator std::vector<_Tp, _Alloc>::erase(const_iterator, const_iterator) [with _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1557:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+ 1557 |       erase(const_iterator __first, const_iterator __last)
+      |       ^~~~~
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1557:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::streams(mm164::Byte)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:243:17: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  243 |       hits.erase(std::remove_if(hits.begin(), hits.end(), [i](auto &h){return h.slot==unsigned(i);}),hits.end());
+      |       ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::renderTo(mm164::Frame)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:450:13: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  450 |   hits.erase(std::remove_if(hits.begin(),hits.end(),[](auto &h){return !h.held&&!h.voice.active();}),hits.end());
+      |   ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/newlib/c++/12.2.1/vector:70:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {const mm159::MobileRack::Note&}; _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm159::MobileRack::Note>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr void std::vector<_Tp, _Alloc>::push_back(const value_type&) [with _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1287:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm159::MobileRack::Note*, std::vector<mm159::MobileRack::Note> >' changed in GCC 7.1
+ 1287 |           _M_realloc_insert(end(), __x);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {mm164::Player::Hit}; _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In member function 'constexpr std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::emplace_back(_Args&& ...) [with _Args = {mm164::Player::Hit}; _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]',
+    inlined from 'constexpr void std::vector<_Tp, _Alloc>::push_back(value_type&&) [with _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]' at /usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1294:21,
+    inlined from 'bool mm164::Player::music(mm164::Byte, const mm164::Event&)' at SCRATCH/R183/work/inputs/R164/runtime/player.cpp:269:21:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:123:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm164::Player::Hit*, std::vector<mm164::Player::Hit> >' changed in GCC 7.1
+  123 |           _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::music(mm164::Byte, const mm164::Event&)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:282:17: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  282 |       hits.erase(std::remove_if(hits.begin(),hits.end(),[i](auto &h){return h.slot==unsigned(i);}),hits.end());
+      |       ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[21/126] Linking CXX static library runtime/libmm164.a
+[22/126] Performing build step for 'pioasmBuild'
+[1/12] Building CXX object CMakeFiles/pioasm.dir/hex_output.cpp.o
+[2/12] Building CXX object CMakeFiles/pioasm.dir/c_sdk_output.cpp.o
+[3/12] Building CXX object CMakeFiles/pioasm.dir/go_output.cpp.o
+[4/12] Building CXX object CMakeFiles/pioasm.dir/json_output.cpp.o
+[5/12] Building CXX object CMakeFiles/pioasm.dir/ada_output.cpp.o
+[6/12] Building CXX object CMakeFiles/pioasm.dir/main.cpp.o
+[7/12] Building CXX object CMakeFiles/pioasm.dir/pio_disassembler.cpp.o
+[8/12] Building CXX object CMakeFiles/pioasm.dir/gen/lexer.cpp.o
+[9/12] Building CXX object CMakeFiles/pioasm.dir/python_output.cpp.o
+[10/12] Building CXX object CMakeFiles/pioasm.dir/pio_assembler.cpp.o
+[11/12] Building CXX object CMakeFiles/pioasm.dir/gen/parser.cpp.o
+[12/12] Linking CXX executable pioasm
+[23/126] Performing install step for 'pioasmBuild'
+-- Install configuration: "Release"
+[24/126] Completed 'pioasmBuild'
+[25/126] Generating link.pio.h
+[26/126] Generating r9.pio.h
+[27/126] Generating usb_tx.pio.h
+[28/126] Generating usb_rx.pio.h
+[29/126] Building ASM object CMakeFiles/crossing.dir/media.S.o
+[30/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_i2c_slave/i2c_slave.c.o
+[31/126] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/device.cpp.o
+[32/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2040/pico_platform/platform.c.o
+[33/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/inputs/card.c.o
+[34/126] Building C object CMakeFiles/crossing.dir/via.c.o
+[35/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_platform_panic/panic.c.o
+[36/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/hardware_claim/claim.c.o
+[37/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_i2c/i2c.c.o
+[38/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync/sync.c.o
+[39/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync_spin_lock/sync_spin_lock.c.o
+[40/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/timeout_helper.c.o
+[41/126] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq_handler_chain.S.o
+[42/126] Building C object CMakeFiles/crossing.dir/work/inputs/fat/ff.c.o
+[43/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/lock_core.c.o
+[44/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_timer/timer.c.o
+[45/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/sem.c.o
+[46/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/critical_section.c.o
+[47/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq.c.o
+[48/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/datetime.c.o
+[49/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/mutex.c.o
+[50/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/time.c.o
+[51/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/pheap.c.o
+[52/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/queue.c.o
+[53/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pll/pll.c.o
+[54/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_vreg/vreg.c.o
+[55/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_ticks/ticks.c.o
+[56/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_clocks/clocks.c.o
+[57/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom_lock.c.o
+[58/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_watchdog/watchdog.c.o
+[59/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_boot_lock/boot_lock.c.o
+[60/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom.c.o
+[61/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_gpio/gpio.c.o
+[62/126] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_divider/divider.S.o
+[63/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xosc/xosc.c.o
+[64/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_flash/flash.c.o
+[65/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdlib/stdlib.c.o
+[66/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime/runtime.c.o
+[67/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_uart/uart.c.o
+[68/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init.c.o
+[69/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_stack_guard.c.o
+[70/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_clocks.c.o
+[71/126] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_int64_ops/pico_int64_ops_aeabi.S.o
+[72/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_standard_binary_info/standard_binary_info.c.o
+[73/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_malloc/malloc.c.o
+[74/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_divider/divider_compiler.c.o
+[75/126] Building CXX object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_cxx_options/new_delete.cpp.o
+[76/126] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_crt0/crt0.S.o
+[77/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_unique_id/unique_id.c.o
+[78/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_atomic/atomic.c.o
+[79/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_clib_interface/newlib_interface.c.o
+[80/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xip_cache/xip_cache.c.o
+[81/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdio/stdio.c.o
+[82/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_flash/flash.c.o
+[83/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_spi/spi.c.o
+[84/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_dma/dma.c.o
+[85/126] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/link.cpp.o
+[86/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_printf/printf.c.o
+[87/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pio/pio.c.o
+[88/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_device.c.o
+[89/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_rt_device.c.o
+[90/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_device.c.o
+[91/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/rp2040_usb.c.o
+[92/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/dcd_rp2040.c.o
+[93/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_device.c.o
+[94/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/mtp/mtp_device.c.o
+[95/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ecm_rndis_device.c.o
+[96/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ncm_device.c.o
+[97/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/printer/printer_device.c.o
+[98/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/usbtmc/usbtmc_device.c.o
+[99/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_device.c.o
+[100/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_device.c.o
+[101/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/video/video_device.c.o
+[102/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c.o
+[103/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/audio/audio_device.c.o
+[104/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_device.c.o
+[105/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/hcd_rp2040.c.o
+[106/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/rp2040_usb_device_enumeration.c.o
+[107/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_device.c.o
+[108/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_host.c.o
+[109/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_host.c.o
+[110/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_host.c.o
+[111/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/device/usbd.c.o
+[112/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_host.c.o
+[113/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/common/tusb_fifo.c.o
+[114/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/tusb.c.o
+[115/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c.o
+[116/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_host.c.o
+[117/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_host.c.o
+[118/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/usb_crc.c.o
+[119/126] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_multicore/multicore.c.o
+[120/126] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/rp.cpp.o
+[121/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/host/usbh.c.o
+[122/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_device.c.o
+[123/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_host.c.o
+[124/126] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb.c.o
+[125/126] Building CXX object CMakeFiles/crossing.dir/main.cpp.o
+[126/126] Linking CXX executable crossing.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:     2025460 B        16 MB     12.07%
+             RAM:      202676 B       256 KB     77.31%
+       SCRATCH_X:          0 GB         4 KB      0.00%
+       SCRATCH_Y:          0 GB         4 KB      0.00%
+Using PICO_SDK_PATH from environment ('/opt/pico-sdk')
+PICO_SDK_PATH is /opt/pico-sdk
+Target board (PICO_BOARD) is 'r9_weact'.
+Using board configuration from SCRATCH/R183/work/inputs/R163/build/inputs/r9_weact.h
+Auto-converting non-specific PICO_PLATFORM='rp2350' to 'rp2350-arm-s'
+Defaulting platform (PICO_PLATFORM) to 'rp2350-arm-s' based on PICO_BOARD setting.
+Defaulting compiler (PICO_COMPILER) to 'pico_arm_cortex_m33_gcc' since not specified.
+Configuring toolchain based on PICO_COMPILER 'pico_arm_cortex_m33_gcc'
+Defaulting PICO_GCC_TRIPLE to 'arm-none-eabi'
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/arm-none-eabi-gcc
+-- The C compiler identification is GNU 12.2.1
+-- The CXX compiler identification is GNU 12.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/arm-none-eabi-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/arm-none-eabi-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+Build type is Release
+-- Found Python3: /usr/bin/python3 (found version "3.11.2") found components: Interpreter
+TinyUSB available at SCRATCH/R183/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040; enabling build support for USB.
+BTstack available at /opt/pico-sdk/lib/btstack
+cyw43-driver available at /opt/pico-sdk/lib/cyw43-driver
+lwIP available at /opt/pico-sdk/lib/lwip
+mbedtls available at /opt/pico-sdk/lib/mbedtls
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R183/work/r9_weact
+[1/121] Building ASM object pico-sdk/src/rp2350/boot_stage2/CMakeFiles/bs2_default.dir/compile_time_choice.S.o
+[2/121] Creating directories for 'pioasmBuild'
+[3/121] Linking ASM executable pico-sdk/src/rp2350/boot_stage2/bs2_default.elf
+[4/121] Generating bs2_default.bin
+[5/121] No download step for 'pioasmBuild'
+[6/121] Generating bs2_default_padded_checksummed.S
+[7/121] No update step for 'pioasmBuild'
+[8/121] Building ASM object pico-sdk/src/rp2350/boot_stage2/CMakeFiles/bs2_default_library.dir/bs2_default_padded_checksummed.S.o
+[9/121] No patch step for 'pioasmBuild'
+[10/121] Performing configure step for 'pioasmBuild'
+Not searching for unused variables given on the command line.
+loading initial cache file SCRATCH/R183/work/r9_weact/pico-sdk/src/rp2_common/tinyusb/pioasm/tmp/pioasmBuild-cache-Release.cmake
+-- The CXX compiler identification is GNU 12.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R183/work/r9_weact/pioasm
+[11/121] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/transport.cpp.o
+[12/121] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/editor.cpp.o
+[13/121] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/player.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:70,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/mini/sequencer.hpp:8,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/internal.hpp:2,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/player.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {}; _Tp = mini::detail::Tail; _Alloc = std::allocator<mini::detail::Tail>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mini::detail::Tail>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In member function 'std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::emplace_back(_Args&& ...) [with _Args = {}; _Tp = mini::detail::Tail; _Alloc = std::allocator<mini::detail::Tail>]',
+    inlined from 'void mini::Sequencer::push(mini::detail::Tail)' at SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/player.cpp:13:64:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:123:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mini::detail::Tail*, std::vector<mini::detail::Tail> >' changed in GCC 7.1
+  123 |           _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[14/121] Building CXX object runtime/vendor/r159/CMakeFiles/mm159.dir/engine.cpp.o
+[15/121] Linking CXX static library runtime/vendor/r159/libmm159.a
+[16/121] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/record.cpp.o
+[17/121] Linking CXX static library runtime/vendor/r160/libmm160.a
+[18/121] Building CXX object runtime/CMakeFiles/mm164.dir/surface.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:70,
+                 from SCRATCH/R183/work/inputs/R164/runtime/mobile.hpp:7,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.hpp:5,
+                 from SCRATCH/R183/work/inputs/R164/runtime/surface.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {const mm159::MobileRack::Note&}; _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm159::MobileRack::Note>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/newlib/c++/12.2.1/vector:64:
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr void std::vector<_Tp, _Alloc>::push_back(const value_type&) [with _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1287:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm159::MobileRack::Note*, std::vector<mm159::MobileRack::Note> >' changed in GCC 7.1
+ 1287 |           _M_realloc_insert(end(), __x);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+[19/121] Building CXX object runtime/CMakeFiles/mm164.dir/project.cpp.o
+[20/121] Performing build step for 'pioasmBuild'
+[1/12] Building CXX object CMakeFiles/pioasm.dir/json_output.cpp.o
+[2/12] Building CXX object CMakeFiles/pioasm.dir/hex_output.cpp.o
+[3/12] Building CXX object CMakeFiles/pioasm.dir/ada_output.cpp.o
+[4/12] Building CXX object CMakeFiles/pioasm.dir/c_sdk_output.cpp.o
+[5/12] Building CXX object CMakeFiles/pioasm.dir/go_output.cpp.o
+[6/12] Building CXX object CMakeFiles/pioasm.dir/pio_disassembler.cpp.o
+[7/12] Building CXX object CMakeFiles/pioasm.dir/main.cpp.o
+[8/12] Building CXX object CMakeFiles/pioasm.dir/gen/lexer.cpp.o
+[9/12] Building CXX object CMakeFiles/pioasm.dir/python_output.cpp.o
+[10/12] Building CXX object CMakeFiles/pioasm.dir/gen/parser.cpp.o
+[11/12] Building CXX object CMakeFiles/pioasm.dir/pio_assembler.cpp.o
+[12/12] Linking CXX executable pioasm
+[21/121] Performing install step for 'pioasmBuild'
+-- Install configuration: "Release"
+[22/121] Completed 'pioasmBuild'
+[23/121] Generating usb_tx.pio.h
+[24/121] Generating usb_rx.pio.h
+[25/121] Building ASM object CMakeFiles/crossing.dir/media.S.o
+[26/121] Building CXX object runtime/CMakeFiles/mm164.dir/player.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:64,
+                 from SCRATCH/R183/work/inputs/R164/runtime/mobile.hpp:7,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.hpp:5,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr std::vector<_Tp, _Alloc>::iterator std::vector<_Tp, _Alloc>::erase(const_iterator, const_iterator) [with _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1557:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+ 1557 |       erase(const_iterator __first, const_iterator __last)
+      |       ^~~~~
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1557:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::streams(mm164::Byte)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:243:17: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  243 |       hits.erase(std::remove_if(hits.begin(), hits.end(), [i](auto &h){return h.slot==unsigned(i);}),hits.end());
+      |       ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::renderTo(mm164::Frame)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:450:13: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  450 |   hits.erase(std::remove_if(hits.begin(),hits.end(),[](auto &h){return !h.held&&!h.voice.active();}),hits.end());
+      |   ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/newlib/c++/12.2.1/vector:70:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {const mm159::MobileRack::Note&}; _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm159::MobileRack::Note>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr void std::vector<_Tp, _Alloc>::push_back(const value_type&) [with _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1287:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm159::MobileRack::Note*, std::vector<mm159::MobileRack::Note> >' changed in GCC 7.1
+ 1287 |           _M_realloc_insert(end(), __x);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {mm164::Player::Hit}; _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In member function 'constexpr std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::emplace_back(_Args&& ...) [with _Args = {mm164::Player::Hit}; _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]',
+    inlined from 'constexpr void std::vector<_Tp, _Alloc>::push_back(value_type&&) [with _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]' at /usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1294:21,
+    inlined from 'bool mm164::Player::music(mm164::Byte, const mm164::Event&)' at SCRATCH/R183/work/inputs/R164/runtime/player.cpp:269:21:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:123:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm164::Player::Hit*, std::vector<mm164::Player::Hit> >' changed in GCC 7.1
+  123 |           _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::music(mm164::Byte, const mm164::Event&)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:282:17: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  282 |       hits.erase(std::remove_if(hits.begin(),hits.end(),[i](auto &h){return h.slot==unsigned(i);}),hits.end());
+      |       ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[27/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdlib/stdlib.c.o
+[28/121] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/device.cpp.o
+[29/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2350/pico_platform/platform.c.o
+[30/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/inputs/external.c.o
+[31/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_platform_panic/panic.c.o
+[32/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/hardware_claim/claim.c.o
+[33/121] Building C object CMakeFiles/crossing.dir/via.c.o
+[34/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_gpio/gpio.c.o
+[35/121] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq_handler_chain.S.o
+[36/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync_spin_lock/sync_spin_lock.c.o
+[37/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync/sync.c.o
+[38/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/lock_core.c.o
+[39/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/critical_section.c.o
+[40/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/sem.c.o
+[41/121] Building C object CMakeFiles/crossing.dir/work/inputs/fat/ff.c.o
+[42/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/timeout_helper.c.o
+[43/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/mutex.c.o
+[44/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq.c.o
+[45/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/datetime.c.o
+[46/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_timer/timer.c.o
+[47/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/queue.c.o
+[48/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/pheap.c.o
+[49/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_uart/uart.c.o
+[50/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pll/pll.c.o
+[51/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_vreg/vreg.c.o
+[52/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_ticks/ticks.c.o
+[53/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/time.c.o
+[54/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_clocks/clocks.c.o
+[55/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom_lock.c.o
+[56/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_watchdog/watchdog.c.o
+[57/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_boot_lock/boot_lock.c.o
+[58/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xosc/xosc.c.o
+[59/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom.c.o
+[60/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_divider/divider.c.o
+[61/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_flash/flash.c.o
+[62/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime/runtime.c.o
+[63/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_stack_guard.c.o
+[64/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_clocks.c.o
+[65/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_malloc/malloc.c.o
+[66/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init.c.o
+[67/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_standard_binary_info/standard_binary_info.c.o
+[68/121] Building CXX object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_cxx_options/new_delete.cpp.o
+[69/121] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_crt0/crt0.S.o
+[70/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_divider/divider_compiler.c.o
+[71/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_atomic/atomic.c.o
+[72/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xip_cache/xip_cache.c.o
+[73/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_unique_id/unique_id.c.o
+[74/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_clib_interface/newlib_interface.c.o
+[75/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_flash/flash.c.o
+[76/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdio/stdio.c.o
+[77/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_spi/spi.c.o
+[78/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_i2c/i2c.c.o
+[79/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_dma/dma.c.o
+[80/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_printf/printf.c.o
+[81/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/rp2040_usb.c.o
+[82/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/dcd_rp2040.c.o
+[83/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pio/pio.c.o
+[84/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_device.c.o
+[85/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_rt_device.c.o
+[86/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_device.c.o
+[87/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_device.c.o
+[88/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/mtp/mtp_device.c.o
+[89/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ecm_rndis_device.c.o
+[90/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ncm_device.c.o
+[91/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/printer/printer_device.c.o
+[92/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/usbtmc/usbtmc_device.c.o
+[93/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_device.c.o
+[94/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_device.c.o
+[95/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/video/video_device.c.o
+[96/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/audio/audio_device.c.o
+[97/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c.o
+[98/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_device.c.o
+[99/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/rp2040_usb_device_enumeration.c.o
+[100/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/hcd_rp2040.c.o
+[101/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_device.c.o
+[102/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_host.c.o
+[103/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_host.c.o
+[104/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_host.c.o
+[105/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/device/usbd.c.o
+[106/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_host.c.o
+[107/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/common/tusb_fifo.c.o
+[108/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/tusb.c.o
+[109/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c.o
+[110/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_host.c.o
+[111/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_host.c.o
+[112/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/usb_crc.c.o
+[113/121] Linking CXX static library runtime/libmm164.a
+[114/121] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_multicore/multicore.c.o
+[115/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/host/usbh.c.o
+[116/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_device.c.o
+[117/121] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/rp.cpp.o
+[118/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_host.c.o
+[119/121] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb.c.o
+[120/121] Building CXX object CMakeFiles/crossing.dir/main.cpp.o
+[121/121] Linking CXX executable crossing.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:     1996464 B        16 MB     11.90%
+             RAM:      179736 B       512 KB     34.28%
+       SCRATCH_X:          0 GB         4 KB      0.00%
+       SCRATCH_Y:          0 GB         4 KB      0.00%
+Using PICO_SDK_PATH from environment ('/opt/pico-sdk')
+PICO_SDK_PATH is /opt/pico-sdk
+Target board (PICO_BOARD) is 'waveshare_rp2040_zero'.
+Using board configuration from /opt/pico-sdk/src/boards/include/boards/waveshare_rp2040_zero.h
+Defaulting platform (PICO_PLATFORM) to 'rp2040' based on PICO_BOARD setting.
+Defaulting compiler (PICO_COMPILER) to 'pico_arm_cortex_m0plus_gcc' since not specified.
+Configuring toolchain based on PICO_COMPILER 'pico_arm_cortex_m0plus_gcc'
+Defaulting PICO_GCC_TRIPLE to 'arm-none-eabi'
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/arm-none-eabi-gcc
+-- The C compiler identification is GNU 12.2.1
+-- The CXX compiler identification is GNU 12.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/arm-none-eabi-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/arm-none-eabi-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+Build type is Release
+-- Found Python3: /usr/bin/python3 (found version "3.11.2") found components: Interpreter
+TinyUSB available at SCRATCH/R183/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040; enabling build support for USB.
+BTstack available at /opt/pico-sdk/lib/btstack
+cyw43-driver available at /opt/pico-sdk/lib/cyw43-driver
+lwIP available at /opt/pico-sdk/lib/lwip
+mbedtls available at /opt/pico-sdk/lib/mbedtls
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R183/work/waveshare_rp2040_zero
+[1/122] Building ASM object pico-sdk/src/rp2040/boot_stage2/CMakeFiles/bs2_default.dir/compile_time_choice.S.o
+[2/122] Linking ASM executable pico-sdk/src/rp2040/boot_stage2/bs2_default.elf
+[3/122] Generating bs2_default.bin
+[4/122] Creating directories for 'pioasmBuild'
+[5/122] No download step for 'pioasmBuild'
+[6/122] Generating bs2_default_padded_checksummed.S
+[7/122] Building ASM object pico-sdk/src/rp2040/boot_stage2/CMakeFiles/bs2_default_library.dir/bs2_default_padded_checksummed.S.o
+[8/122] No update step for 'pioasmBuild'
+[9/122] No patch step for 'pioasmBuild'
+[10/122] Performing configure step for 'pioasmBuild'
+Not searching for unused variables given on the command line.
+loading initial cache file SCRATCH/R183/work/waveshare_rp2040_zero/pico-sdk/src/rp2_common/tinyusb/pioasm/tmp/pioasmBuild-cache-Release.cmake
+-- The CXX compiler identification is GNU 12.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R183/work/waveshare_rp2040_zero/pioasm
+[11/122] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/transport.cpp.o
+[12/122] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/editor.cpp.o
+[13/122] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/player.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:70,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/mini/sequencer.hpp:8,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/internal.hpp:2,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/player.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {}; _Tp = mini::detail::Tail; _Alloc = std::allocator<mini::detail::Tail>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mini::detail::Tail>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In member function 'std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::emplace_back(_Args&& ...) [with _Args = {}; _Tp = mini::detail::Tail; _Alloc = std::allocator<mini::detail::Tail>]',
+    inlined from 'void mini::Sequencer::push(mini::detail::Tail)' at SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/player.cpp:13:64:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:123:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mini::detail::Tail*, std::vector<mini::detail::Tail> >' changed in GCC 7.1
+  123 |           _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[14/122] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/record.cpp.o
+[15/122] Building CXX object runtime/vendor/r159/CMakeFiles/mm159.dir/engine.cpp.o
+[16/122] Linking CXX static library runtime/vendor/r160/libmm160.a
+[17/122] Linking CXX static library runtime/vendor/r159/libmm159.a
+[18/122] Building CXX object runtime/CMakeFiles/mm164.dir/surface.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:70,
+                 from SCRATCH/R183/work/inputs/R164/runtime/mobile.hpp:7,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.hpp:5,
+                 from SCRATCH/R183/work/inputs/R164/runtime/surface.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {const mm159::MobileRack::Note&}; _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm159::MobileRack::Note>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/newlib/c++/12.2.1/vector:64:
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr void std::vector<_Tp, _Alloc>::push_back(const value_type&) [with _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1287:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm159::MobileRack::Note*, std::vector<mm159::MobileRack::Note> >' changed in GCC 7.1
+ 1287 |           _M_realloc_insert(end(), __x);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+[19/122] Building CXX object runtime/CMakeFiles/mm164.dir/project.cpp.o
+[20/122] Performing build step for 'pioasmBuild'
+[1/12] Building CXX object CMakeFiles/pioasm.dir/hex_output.cpp.o
+[2/12] Building CXX object CMakeFiles/pioasm.dir/go_output.cpp.o
+[3/12] Building CXX object CMakeFiles/pioasm.dir/json_output.cpp.o
+[4/12] Building CXX object CMakeFiles/pioasm.dir/c_sdk_output.cpp.o
+[5/12] Building CXX object CMakeFiles/pioasm.dir/ada_output.cpp.o
+[6/12] Building CXX object CMakeFiles/pioasm.dir/pio_disassembler.cpp.o
+[7/12] Building CXX object CMakeFiles/pioasm.dir/main.cpp.o
+[8/12] Building CXX object CMakeFiles/pioasm.dir/python_output.cpp.o
+[9/12] Building CXX object CMakeFiles/pioasm.dir/gen/lexer.cpp.o
+[10/12] Building CXX object CMakeFiles/pioasm.dir/gen/parser.cpp.o
+[11/12] Building CXX object CMakeFiles/pioasm.dir/pio_assembler.cpp.o
+[12/12] Linking CXX executable pioasm
+[21/122] Performing install step for 'pioasmBuild'
+-- Install configuration: "Release"
+[22/122] Completed 'pioasmBuild'
+[23/122] Generating usb_tx.pio.h
+[24/122] Generating usb_rx.pio.h
+[25/122] Building ASM object CMakeFiles/crossing.dir/media.S.o
+[26/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdlib/stdlib.c.o
+[27/122] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/device.cpp.o
+[28/122] Building CXX object runtime/CMakeFiles/mm164.dir/player.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:64,
+                 from SCRATCH/R183/work/inputs/R164/runtime/mobile.hpp:7,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.hpp:5,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr std::vector<_Tp, _Alloc>::iterator std::vector<_Tp, _Alloc>::erase(const_iterator, const_iterator) [with _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1557:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+ 1557 |       erase(const_iterator __first, const_iterator __last)
+      |       ^~~~~
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1557:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::streams(mm164::Byte)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:243:17: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  243 |       hits.erase(std::remove_if(hits.begin(), hits.end(), [i](auto &h){return h.slot==unsigned(i);}),hits.end());
+      |       ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::renderTo(mm164::Frame)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:450:13: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  450 |   hits.erase(std::remove_if(hits.begin(),hits.end(),[](auto &h){return !h.held&&!h.voice.active();}),hits.end());
+      |   ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/newlib/c++/12.2.1/vector:70:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {const mm159::MobileRack::Note&}; _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm159::MobileRack::Note>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr void std::vector<_Tp, _Alloc>::push_back(const value_type&) [with _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1287:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm159::MobileRack::Note*, std::vector<mm159::MobileRack::Note> >' changed in GCC 7.1
+ 1287 |           _M_realloc_insert(end(), __x);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {mm164::Player::Hit}; _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In member function 'constexpr std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::emplace_back(_Args&& ...) [with _Args = {mm164::Player::Hit}; _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]',
+    inlined from 'constexpr void std::vector<_Tp, _Alloc>::push_back(value_type&&) [with _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]' at /usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1294:21,
+    inlined from 'bool mm164::Player::music(mm164::Byte, const mm164::Event&)' at SCRATCH/R183/work/inputs/R164/runtime/player.cpp:269:21:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:123:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm164::Player::Hit*, std::vector<mm164::Player::Hit> >' changed in GCC 7.1
+  123 |           _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::music(mm164::Byte, const mm164::Event&)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:282:17: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  282 |       hits.erase(std::remove_if(hits.begin(),hits.end(),[i](auto &h){return h.slot==unsigned(i);}),hits.end());
+      |       ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[29/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2040/pico_platform/platform.c.o
+[30/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/inputs/external.c.o
+[31/122] Building C object CMakeFiles/crossing.dir/via.c.o
+[32/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_platform_panic/panic.c.o
+[33/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync/sync.c.o
+[34/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync_spin_lock/sync_spin_lock.c.o
+[35/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/hardware_claim/claim.c.o
+[36/122] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq_handler_chain.S.o
+[37/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_gpio/gpio.c.o
+[38/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/lock_core.c.o
+[39/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/critical_section.c.o
+[40/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/sem.c.o
+[41/122] Building C object CMakeFiles/crossing.dir/work/inputs/fat/ff.c.o
+[42/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/mutex.c.o
+[43/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/timeout_helper.c.o
+[44/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq.c.o
+[45/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/datetime.c.o
+[46/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/queue.c.o
+[47/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_timer/timer.c.o
+[48/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/pheap.c.o
+[49/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_uart/uart.c.o
+[50/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_vreg/vreg.c.o
+[51/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pll/pll.c.o
+[52/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_ticks/ticks.c.o
+[53/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom_lock.c.o
+[54/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/time.c.o
+[55/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_boot_lock/boot_lock.c.o
+[56/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_watchdog/watchdog.c.o
+[57/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom.c.o
+[58/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_clocks/clocks.c.o
+[59/122] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_divider/divider.S.o
+[60/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xosc/xosc.c.o
+[61/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_flash/flash.c.o
+[62/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_stack_guard.c.o
+[63/122] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_int64_ops/pico_int64_ops_aeabi.S.o
+[64/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime/runtime.c.o
+[65/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_clocks.c.o
+[66/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init.c.o
+[67/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_standard_binary_info/standard_binary_info.c.o
+[68/122] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_crt0/crt0.S.o
+[69/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_malloc/malloc.c.o
+[70/122] Building CXX object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_cxx_options/new_delete.cpp.o
+[71/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_divider/divider_compiler.c.o
+[72/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_unique_id/unique_id.c.o
+[73/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_atomic/atomic.c.o
+[74/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_clib_interface/newlib_interface.c.o
+[75/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_flash/flash.c.o
+[76/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xip_cache/xip_cache.c.o
+[77/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdio/stdio.c.o
+[78/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_dma/dma.c.o
+[79/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_spi/spi.c.o
+[80/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_i2c/i2c.c.o
+[81/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_printf/printf.c.o
+[82/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pio/pio.c.o
+[83/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_device.c.o
+[84/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/rp2040_usb.c.o
+[85/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_rt_device.c.o
+[86/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/dcd_rp2040.c.o
+[87/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_device.c.o
+[88/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_device.c.o
+[89/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/mtp/mtp_device.c.o
+[90/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ecm_rndis_device.c.o
+[91/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ncm_device.c.o
+[92/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/printer/printer_device.c.o
+[93/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_device.c.o
+[94/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/usbtmc/usbtmc_device.c.o
+[95/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_device.c.o
+[96/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c.o
+[97/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/audio/audio_device.c.o
+[98/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/video/video_device.c.o
+[99/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_device.c.o
+[100/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/rp2040_usb_device_enumeration.c.o
+[101/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/hcd_rp2040.c.o
+[102/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_host.c.o
+[103/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_device.c.o
+[104/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_host.c.o
+[105/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/device/usbd.c.o
+[106/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_host.c.o
+[107/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_host.c.o
+[108/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/common/tusb_fifo.c.o
+[109/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/tusb.c.o
+[110/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c.o
+[111/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_host.c.o
+[112/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_host.c.o
+[113/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/usb_crc.c.o
+[114/122] Linking CXX static library runtime/libmm164.a
+[115/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_multicore/multicore.c.o
+[116/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/host/usbh.c.o
+[117/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_device.c.o
+[118/122] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/rp.cpp.o
+[119/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_host.c.o
+[120/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb.c.o
+[121/122] Building CXX object CMakeFiles/crossing.dir/main.cpp.o
+[122/122] Linking CXX executable crossing.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:     2016956 B         2 MB     96.18%
+             RAM:      190088 B       256 KB     72.51%
+       SCRATCH_X:          0 GB         4 KB      0.00%
+       SCRATCH_Y:          0 GB         4 KB      0.00%
+Using PICO_SDK_PATH from environment ('/opt/pico-sdk')
+PICO_SDK_PATH is /opt/pico-sdk
+Target board (PICO_BOARD) is 'yd163'.
+Using board configuration from SCRATCH/R183/work/inputs/R163/yd163.h
+Defaulting platform (PICO_PLATFORM) to 'rp2040' based on PICO_BOARD setting.
+Defaulting compiler (PICO_COMPILER) to 'pico_arm_cortex_m0plus_gcc' since not specified.
+Configuring toolchain based on PICO_COMPILER 'pico_arm_cortex_m0plus_gcc'
+Defaulting PICO_GCC_TRIPLE to 'arm-none-eabi'
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/arm-none-eabi-gcc
+-- The C compiler identification is GNU 12.2.1
+-- The CXX compiler identification is GNU 12.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/arm-none-eabi-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/arm-none-eabi-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+Build type is Release
+-- Found Python3: /usr/bin/python3 (found version "3.11.2") found components: Interpreter
+TinyUSB available at SCRATCH/R183/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040; enabling build support for USB.
+BTstack available at /opt/pico-sdk/lib/btstack
+cyw43-driver available at /opt/pico-sdk/lib/cyw43-driver
+lwIP available at /opt/pico-sdk/lib/lwip
+mbedtls available at /opt/pico-sdk/lib/mbedtls
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R183/work/yd163
+[1/122] Building ASM object pico-sdk/src/rp2040/boot_stage2/CMakeFiles/bs2_default.dir/compile_time_choice.S.o
+[2/122] Linking ASM executable pico-sdk/src/rp2040/boot_stage2/bs2_default.elf
+[3/122] Creating directories for 'pioasmBuild'
+[4/122] Generating bs2_default.bin
+[5/122] No download step for 'pioasmBuild'
+[6/122] Generating bs2_default_padded_checksummed.S
+[7/122] No update step for 'pioasmBuild'
+[8/122] Building ASM object pico-sdk/src/rp2040/boot_stage2/CMakeFiles/bs2_default_library.dir/bs2_default_padded_checksummed.S.o
+[9/122] No patch step for 'pioasmBuild'
+[10/122] Performing configure step for 'pioasmBuild'
+Not searching for unused variables given on the command line.
+loading initial cache file SCRATCH/R183/work/yd163/pico-sdk/src/rp2_common/tinyusb/pioasm/tmp/pioasmBuild-cache-Release.cmake
+-- The CXX compiler identification is GNU 12.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R183/work/yd163/pioasm
+[11/122] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/transport.cpp.o
+[12/122] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/editor.cpp.o
+[13/122] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/record.cpp.o
+[14/122] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/player.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:70,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/mini/sequencer.hpp:8,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/internal.hpp:2,
+                 from SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/player.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {}; _Tp = mini::detail::Tail; _Alloc = std::allocator<mini::detail::Tail>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mini::detail::Tail>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In member function 'std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::emplace_back(_Args&& ...) [with _Args = {}; _Tp = mini::detail::Tail; _Alloc = std::allocator<mini::detail::Tail>]',
+    inlined from 'void mini::Sequencer::push(mini::detail::Tail)' at SCRATCH/R183/work/inputs/R164/runtime/vendor/r160/src/player.cpp:13:64:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:123:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mini::detail::Tail*, std::vector<mini::detail::Tail> >' changed in GCC 7.1
+  123 |           _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[15/122] Linking CXX static library runtime/vendor/r160/libmm160.a
+[16/122] Building CXX object runtime/vendor/r159/CMakeFiles/mm159.dir/engine.cpp.o
+[17/122] Linking CXX static library runtime/vendor/r159/libmm159.a
+[18/122] Building CXX object runtime/CMakeFiles/mm164.dir/surface.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:70,
+                 from SCRATCH/R183/work/inputs/R164/runtime/mobile.hpp:7,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.hpp:5,
+                 from SCRATCH/R183/work/inputs/R164/runtime/surface.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {const mm159::MobileRack::Note&}; _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm159::MobileRack::Note>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/newlib/c++/12.2.1/vector:64:
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr void std::vector<_Tp, _Alloc>::push_back(const value_type&) [with _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1287:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm159::MobileRack::Note*, std::vector<mm159::MobileRack::Note> >' changed in GCC 7.1
+ 1287 |           _M_realloc_insert(end(), __x);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+[19/122] Building CXX object runtime/CMakeFiles/mm164.dir/project.cpp.o
+[20/122] Building CXX object runtime/CMakeFiles/mm164.dir/player.cpp.o
+In file included from /usr/include/newlib/c++/12.2.1/vector:64,
+                 from SCRATCH/R183/work/inputs/R164/runtime/mobile.hpp:7,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.hpp:5,
+                 from SCRATCH/R183/work/inputs/R164/runtime/player.cpp:1:
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr std::vector<_Tp, _Alloc>::iterator std::vector<_Tp, _Alloc>::erase(const_iterator, const_iterator) [with _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1557:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+ 1557 |       erase(const_iterator __first, const_iterator __last)
+      |       ^~~~~
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1557:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::streams(mm164::Byte)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:243:17: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  243 |       hits.erase(std::remove_if(hits.begin(), hits.end(), [i](auto &h){return h.slot==unsigned(i);}),hits.end());
+      |       ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::renderTo(mm164::Frame)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:450:13: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  450 |   hits.erase(std::remove_if(hits.begin(),hits.end(),[](auto &h){return !h.held&&!h.voice.active();}),hits.end());
+      |   ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/newlib/c++/12.2.1/vector:70:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {const mm159::MobileRack::Note&}; _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm159::MobileRack::Note>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h: In member function 'constexpr void std::vector<_Tp, _Alloc>::push_back(const value_type&) [with _Tp = mm159::MobileRack::Note; _Alloc = std::allocator<mm159::MobileRack::Note>]':
+/usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1287:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm159::MobileRack::Note*, std::vector<mm159::MobileRack::Note> >' changed in GCC 7.1
+ 1287 |           _M_realloc_insert(end(), __x);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc: In member function 'constexpr void std::vector<_Tp, _Alloc>::_M_realloc_insert(iterator, _Args&& ...) [with _Args = {mm164::Player::Hit}; _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]':
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:439:7: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::iterator' changed in GCC 7.1
+  439 |       vector<_Tp, _Alloc>::
+      |       ^~~~~~~~~~~~~~~~~~~
+In member function 'constexpr std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::emplace_back(_Args&& ...) [with _Args = {mm164::Player::Hit}; _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]',
+    inlined from 'constexpr void std::vector<_Tp, _Alloc>::push_back(value_type&&) [with _Tp = mm164::Player::Hit; _Alloc = std::allocator<mm164::Player::Hit>]' at /usr/include/newlib/c++/12.2.1/bits/stl_vector.h:1294:21,
+    inlined from 'bool mm164::Player::music(mm164::Byte, const mm164::Event&)' at SCRATCH/R183/work/inputs/R164/runtime/player.cpp:269:21:
+/usr/include/newlib/c++/12.2.1/bits/vector.tcc:123:28: note: parameter passing for argument of type '__gnu_cxx::__normal_iterator<mm164::Player::Hit*, std::vector<mm164::Player::Hit> >' changed in GCC 7.1
+  123 |           _M_realloc_insert(end(), std::forward<_Args>(__args)...);
+      |           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp: In member function 'bool mm164::Player::music(mm164::Byte, const mm164::Event&)':
+SCRATCH/R183/work/inputs/R164/runtime/player.cpp:282:17: note: parameter passing for argument of type 'std::vector<mm164::Player::Hit>::const_iterator' changed in GCC 7.1
+  282 |       hits.erase(std::remove_if(hits.begin(),hits.end(),[i](auto &h){return h.slot==unsigned(i);}),hits.end());
+      |       ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[21/122] Performing build step for 'pioasmBuild'
+[1/12] Building CXX object CMakeFiles/pioasm.dir/hex_output.cpp.o
+[2/12] Building CXX object CMakeFiles/pioasm.dir/json_output.cpp.o
+[3/12] Building CXX object CMakeFiles/pioasm.dir/ada_output.cpp.o
+[4/12] Building CXX object CMakeFiles/pioasm.dir/c_sdk_output.cpp.o
+[5/12] Building CXX object CMakeFiles/pioasm.dir/go_output.cpp.o
+[6/12] Building CXX object CMakeFiles/pioasm.dir/pio_disassembler.cpp.o
+[7/12] Building CXX object CMakeFiles/pioasm.dir/main.cpp.o
+[8/12] Building CXX object CMakeFiles/pioasm.dir/gen/lexer.cpp.o
+[9/12] Building CXX object CMakeFiles/pioasm.dir/python_output.cpp.o
+[10/12] Building CXX object CMakeFiles/pioasm.dir/gen/parser.cpp.o
+[11/12] Building CXX object CMakeFiles/pioasm.dir/pio_assembler.cpp.o
+[12/12] Linking CXX executable pioasm
+[22/122] Performing install step for 'pioasmBuild'
+-- Install configuration: "Release"
+[23/122] Completed 'pioasmBuild'
+[24/122] Generating usb_rx.pio.h
+[25/122] Generating usb_tx.pio.h
+[26/122] Building ASM object CMakeFiles/crossing.dir/media.S.o
+[27/122] Linking CXX static library runtime/libmm164.a
+[28/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdlib/stdlib.c.o
+[29/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2040/pico_platform/platform.c.o
+[30/122] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/device.cpp.o
+[31/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/inputs/external.c.o
+[32/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_platform_panic/panic.c.o
+[33/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/hardware_claim/claim.c.o
+[34/122] Building C object CMakeFiles/crossing.dir/via.c.o
+[35/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_gpio/gpio.c.o
+[36/122] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq_handler_chain.S.o
+[37/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync_spin_lock/sync_spin_lock.c.o
+[38/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync/sync.c.o
+[39/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/lock_core.c.o
+[40/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/critical_section.c.o
+[41/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/sem.c.o
+[42/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/timeout_helper.c.o
+[43/122] Building C object CMakeFiles/crossing.dir/work/inputs/fat/ff.c.o
+[44/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/mutex.c.o
+[45/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq.c.o
+[46/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/datetime.c.o
+[47/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_timer/timer.c.o
+[48/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/queue.c.o
+[49/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_uart/uart.c.o
+[50/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/pheap.c.o
+[51/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pll/pll.c.o
+[52/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_vreg/vreg.c.o
+[53/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_ticks/ticks.c.o
+[54/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/time.c.o
+[55/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom_lock.c.o
+[56/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_boot_lock/boot_lock.c.o
+[57/122] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_divider/divider.S.o
+[58/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom.c.o
+[59/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_watchdog/watchdog.c.o
+[60/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xosc/xosc.c.o
+[61/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_clocks/clocks.c.o
+[62/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_flash/flash.c.o
+[63/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime/runtime.c.o
+[64/122] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_int64_ops/pico_int64_ops_aeabi.S.o
+[65/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_stack_guard.c.o
+[66/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_clocks.c.o
+[67/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init.c.o
+[68/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_standard_binary_info/standard_binary_info.c.o
+[69/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_malloc/malloc.c.o
+[70/122] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_crt0/crt0.S.o
+[71/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_divider/divider_compiler.c.o
+[72/122] Building CXX object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_cxx_options/new_delete.cpp.o
+[73/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_unique_id/unique_id.c.o
+[74/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_atomic/atomic.c.o
+[75/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xip_cache/xip_cache.c.o
+[76/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_clib_interface/newlib_interface.c.o
+[77/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_flash/flash.c.o
+[78/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdio/stdio.c.o
+[79/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_dma/dma.c.o
+[80/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_spi/spi.c.o
+[81/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_i2c/i2c.c.o
+[82/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_printf/printf.c.o
+[83/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pio/pio.c.o
+[84/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_device.c.o
+[85/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_rt_device.c.o
+[86/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/rp2040_usb.c.o
+[87/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_device.c.o
+[88/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_device.c.o
+[89/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/dcd_rp2040.c.o
+[90/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/mtp/mtp_device.c.o
+[91/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ecm_rndis_device.c.o
+[92/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ncm_device.c.o
+[93/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/printer/printer_device.c.o
+[94/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/usbtmc/usbtmc_device.c.o
+[95/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_device.c.o
+[96/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_device.c.o
+[97/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/video/video_device.c.o
+[98/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c.o
+[99/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/audio/audio_device.c.o
+[100/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_device.c.o
+[101/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/hcd_rp2040.c.o
+[102/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/rp2040_usb_device_enumeration.c.o
+[103/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_host.c.o
+[104/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_host.c.o
+[105/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/device/usbd.c.o
+[106/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_device.c.o
+[107/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_host.c.o
+[108/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_host.c.o
+[109/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/tusb.c.o
+[110/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/common/tusb_fifo.c.o
+[111/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c.o
+[112/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_host.c.o
+[113/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/usb_crc.c.o
+[114/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_host.c.o
+[115/122] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_multicore/multicore.c.o
+[116/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/host/usbh.c.o
+[117/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_device.c.o
+[118/122] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/rp.cpp.o
+[119/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_host.c.o
+[120/122] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb.c.o
+[121/122] Building CXX object CMakeFiles/crossing.dir/main.cpp.o
+[122/122] Linking CXX executable crossing.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:     2016940 B         2 MB     96.18%
+             RAM:      190088 B       256 KB     72.51%
+       SCRATCH_X:          0 GB         4 KB      0.00%
+       SCRATCH_Y:          0 GB         4 KB      0.00%
+In file included from runtime/player.hpp:5,
+                 from runtime/banks.hpp:2,
+                 from SCRATCH/R183/card.hpp:2,
+                 from SCRATCH/R183/console.hpp:2,
+                 from build/check.cpp:2:
+runtime/mobile.hpp: In member function ‘mm159::Demand mm159::MobileRack::demand() const’:
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::pages’ [-Wmissing-field-initializers]
+  106 |     Demand d{sizeof(*this), sizeof(Page), sizeof(Note)};
+      |                                                       ^
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::voices’ [-Wmissing-field-initializers]
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::draining’ [-Wmissing-field-initializers]
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::vmVoices’ [-Wmissing-field-initializers]
+runtime/mobile.hpp: In member function ‘mm159::Status mm159::MobileRack::select(unsigned int, const mm159::Patch&, mm159::Mode)’:
+runtime/mobile.hpp:139:20: warning: missing initializer for member ‘mm159::MobileRack::Page::notes’ [-Wmissing-field-initializers]
+  139 |     pages.push_back({copy, s});
+      |     ~~~~~~~~~~~~~~~^~~~~~~~~~~
+In file included from runtime/player.hpp:5,
+                 from runtime/player.cpp:1:
+runtime/mobile.hpp: In member function ‘mm159::Demand mm159::MobileRack::demand() const’:
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::pages’ [-Wmissing-field-initializers]
+  106 |     Demand d{sizeof(*this), sizeof(Page), sizeof(Note)};
+      |                                                       ^
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::voices’ [-Wmissing-field-initializers]
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::draining’ [-Wmissing-field-initializers]
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::vmVoices’ [-Wmissing-field-initializers]
+runtime/mobile.hpp: In member function ‘mm159::Status mm159::MobileRack::select(unsigned int, const mm159::Patch&, mm159::Mode)’:
+runtime/mobile.hpp:139:20: warning: missing initializer for member ‘mm159::MobileRack::Page::notes’ [-Wmissing-field-initializers]
+  139 |     pages.push_back({copy, s});
+      |     ~~~~~~~~~~~~~~~^~~~~~~~~~~
+In file included from runtime/player.hpp:5,
+                 from runtime/project.cpp:1:
+runtime/mobile.hpp: In member function ‘mm159::Demand mm159::MobileRack::demand() const’:
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::pages’ [-Wmissing-field-initializers]
+  106 |     Demand d{sizeof(*this), sizeof(Page), sizeof(Note)};
+      |                                                       ^
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::voices’ [-Wmissing-field-initializers]
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::draining’ [-Wmissing-field-initializers]
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::vmVoices’ [-Wmissing-field-initializers]
+runtime/mobile.hpp: In member function ‘mm159::Status mm159::MobileRack::select(unsigned int, const mm159::Patch&, mm159::Mode)’:
+runtime/mobile.hpp:139:20: warning: missing initializer for member ‘mm159::MobileRack::Page::notes’ [-Wmissing-field-initializers]
+  139 |     pages.push_back({copy, s});
+      |     ~~~~~~~~~~~~~~~^~~~~~~~~~~
+In file included from runtime/player.hpp:5,
+                 from runtime/surface.cpp:1:
+runtime/mobile.hpp: In member function ‘mm159::Demand mm159::MobileRack::demand() const’:
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::pages’ [-Wmissing-field-initializers]
+  106 |     Demand d{sizeof(*this), sizeof(Page), sizeof(Note)};
+      |                                                       ^
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::voices’ [-Wmissing-field-initializers]
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::draining’ [-Wmissing-field-initializers]
+runtime/mobile.hpp:106:55: warning: missing initializer for member ‘mm159::Demand::vmVoices’ [-Wmissing-field-initializers]
+runtime/mobile.hpp: In member function ‘mm159::Status mm159::MobileRack::select(unsigned int, const mm159::Patch&, mm159::Mode)’:
+runtime/mobile.hpp:139:20: warning: missing initializer for member ‘mm159::MobileRack::Page::notes’ [-Wmissing-field-initializers]
+  139 |     pages.push_back({copy, s});
+      |     ~~~~~~~~~~~~~~~^~~~~~~~~~~
+Base and follower simulated admission, TDM pair and codec PCM agree. HAT, host and live SD refused.
+Headless, absent expander, FAT12 through SD, import, checksum refusal, card loss and boot rollback passed.
+Native MIDI/PCM, pedal loss, stale ticket, P85, APC host reconnect, 2 x 55 lamps, bounded host audio and Panic passed.
+LCD tiles, local note, follow 5/9, edit across jump, Panic, panel loss, headless recovery, print, dub, save, reopen and undo passed.
+Both simulated recovery calls reached. No hardware.
+Base and follower simulated admission, TDM pair and codec PCM agree. HAT, host and live SD refused.
+Firmware concert command after 500 quiet ticks, native PCM exact through frame 303999, both takes saved.
+waveshare_rp2040_pizero
+UF2 4050944 bytes 7912 verified ARM pages 09f12c5bf46c45e5c48b7cd815f57697a3e941ec2bee2b8c8a3f2a7e4af253d3
+Flash image 2025460 includes factory FAT12 131072 and writable reserve 1466368 unused after final UF2 page 14751744
+RAM static 202676 player 79160 rig 23568 LCD 2108 stack 32768 gap 34892 largest compiled frame 7872
+Embedded Crossing.mmp, aligned erased ranges, recovery symbols and 424-byte native USB descriptor verified.
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+PiZero HAT interposer model, R146 TDM -> I2S 48+16 frames, cycle, starvation silence, lease loss OK
+RP2040-PiZero 120MHz D+6 UART0 SD18 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+r9_weact
+UF2 3993088 bytes 7799 verified ARM pages 2695450409fbed8e586c226a515e1af9a285da1cbe66c3bb92f7a36da3cf6204
+Flash image 1996464 includes factory FAT12 131072 and writable reserve 1466368 unused after final UF2 page 14780672
+RAM static 179736 player 79160 rig 23568 LCD 2108 stack 32768 gap 319976 largest compiled frame 7872
+Embedded Crossing.mmp, aligned erased ranges, recovery symbols and 424-byte native USB descriptor verified.
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+WeAct-RP2350B 144MHz D+16 UART32 SD10 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+waveshare_rp2040_zero
+UF2 4034048 bytes 7879 verified ARM pages e6ee23846bb609bb632ce406e37d466421d66bfab4ccdc73a3d8ac7dc50cec05
+Flash image 2016956 includes factory FAT12 131072 and writable reserve 1466368 unused after final UF2 page 80128
+RAM static 190088 player 79160 rig 23568 LCD 2108 stack 32768 gap 47480 largest compiled frame 7872
+Embedded Crossing.mmp, aligned erased ranges, recovery symbols and 424-byte native USB descriptor verified.
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+RP2040-Zero 120MHz D+6 UART0 SD10 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+yd163
+UF2 4034048 bytes 7879 verified ARM pages bc6a2715b491f09d6bd9dfa1576a67de5fcbb15d00822cd0672bb9d61b58097b
+Flash image 2016940 includes factory FAT12 131072 and writable reserve 1466368 unused after final UF2 page 80128
+RAM static 190088 player 79160 rig 23568 LCD 2108 stack 32768 gap 47480 largest compiled frame 7872
+Embedded Crossing.mmp, aligned erased ranges, recovery symbols and 424-byte native USB descriptor verified.
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+YD-RP2040 120MHz D+16 UART0 SD10 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+ARM linked concert: 59 exact events, 304000 exact frames and both takes saved, exact 505342 bytes
+Stack touched 10084 of 32768 bytes, no IRQ load
+ARM stopped reopen, exact 48000-frame overdub and 48000-frame Undo from saved flash
+Reopen stack touched 10084 of 32768 bytes, no IRQ load
+Heap span 10316 remaining 24576
+Program 0 peak byte 255
+Program 40 peak byte 255
+Program 128 peak byte 255
+Program 135 peak byte 255
+Linked FAT16 bank, AAEEA, 136 selections, note and mute
+Heap span 10316 remaining 24576
+b'R183 active=0 boot=1 enabled=0 slots=0001 events=0 errors=0 late=0 max_us=0 gaps=0 bank unavailable'
+Heap span 6220 remaining 28672
+b'R183 active=1 boot=1 enabled=0 slots=0001 events=0 errors=0 late=0 max_us=0 gaps=0 ok'
+Heap span 6220 remaining 28672
+ARM linked concert: 59 exact events, 304000 exact frames and both takes saved, exact 505342 bytes
+Stack touched 10092 of 32768 bytes, no IRQ load
+ARM stopped reopen, exact 48000-frame overdub and 48000-frame Undo from saved flash
+Reopen stack touched 10092 of 32768 bytes, no IRQ load
+Heap span 8680 remaining 311296
+Program 0 peak byte 255
+Program 40 peak byte 255
+Program 128 peak byte 255
+Program 135 peak byte 255
+Linked FAT16 bank, AAEEA, 136 selections, note and mute
+Heap span 8680 remaining 311296
+b'R183 active=0 boot=1 enabled=0 slots=0001 events=0 errors=0 late=0 max_us=0 gaps=0 bank unavailable'
+Heap span 4584 remaining 315392
+b'R183 active=1 boot=1 enabled=0 slots=0001 events=0 errors=0 late=0 max_us=0 gaps=0 ok'
+Heap span 4584 remaining 315392
+ARM linked concert: 59 exact events, 304000 exact frames and both takes saved, exact 505342 bytes
+Stack touched 10084 of 32768 bytes, no IRQ load
+ARM stopped reopen, exact 48000-frame overdub and 48000-frame Undo from saved flash
+Reopen stack touched 10084 of 32768 bytes, no IRQ load
+Heap span 6520 remaining 40960
+Program 0 peak byte 255
+Program 40 peak byte 255
+Program 128 peak byte 255
+Program 135 peak byte 255
+Linked FAT16 bank, AAEEA, 136 selections, note and mute
+Heap span 10616 remaining 36864
+b'R183 active=0 boot=1 enabled=0 slots=0001 events=0 errors=0 late=0 max_us=0 gaps=0 bank unavailable'
+Heap span 6520 remaining 40960
+b'R183 active=1 boot=1 enabled=0 slots=0001 events=0 errors=0 late=0 max_us=0 gaps=0 ok'
+Heap span 6520 remaining 40960
+ARM linked concert: 59 exact events, 304000 exact frames and both takes saved, exact 505342 bytes
+Stack touched 10084 of 32768 bytes, no IRQ load
+ARM stopped reopen, exact 48000-frame overdub and 48000-frame Undo from saved flash
+Reopen stack touched 10084 of 32768 bytes, no IRQ load
+Heap span 6520 remaining 40960
+Program 0 peak byte 255
+Program 40 peak byte 255
+Program 128 peak byte 255
+Program 135 peak byte 255
+Linked FAT16 bank, AAEEA, 136 selections, note and mute
+Heap span 10616 remaining 36864
+b'R183 active=0 boot=1 enabled=0 slots=0001 events=0 errors=0 late=0 max_us=0 gaps=0 bank unavailable'
+Heap span 6520 remaining 40960
+b'R183 active=1 boot=1 enabled=0 slots=0001 events=0 errors=0 late=0 max_us=0 gaps=0 ok'
+Heap span 6520 remaining 40960
+PASS
