@@ -1,0 +1,3 @@
+88 3 Held notes · Cable 0 [] · Cable 1 [60] / Split 60 · Sustain · Preset saved
+25 0 Held notes · Cable 0 [] · Cable 1 [60] / Split 60 · Commands · Preset saved
+Labs navigation http://172.28.0.2:8103/minimidi
