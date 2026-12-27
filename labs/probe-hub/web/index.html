@@ -172,6 +172,58 @@ const ProbeSound = (() => {
 <button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
 </div></header>
 <main class="wrap">
+<!-- FW-I08 -->
+<section id="r222" class="panel" aria-labelledby="oled-title">
+<style>
+#r222{margin:22px 0;padding:clamp(16px,3vw,30px);border-top:4px solid var(--teal);scroll-margin-top:85px}
+#r222 h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:8px 0}
+#r222 button{padding:9px 13px;margin:3px 0}
+#r222 button[aria-pressed=true]{background:#114852;color:white}
+#r222 canvas{image-rendering:pixelated;width:100%;display:block;border:9px solid #16373f;border-radius:10px;box-sizing:border-box}
+#r222 figure{margin:0;min-width:0}
+#r222 figcaption,#oled-state{font:13px/1.6 var(--mono);margin:8px 0}
+#r222 .oled-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:18px;margin:12px 0}
+#oled-state{padding:12px;background:#e6f4f1;color:#124942;border-radius:8px}
+</style>
+<span class="label">R222 &nbsp; / &nbsp; FW-I08 &nbsp; / &nbsp; OLED</span>
+<h2 id="oled-title">Pick a sound while another plays</h2>
+<p>Choose Bells to move the cursor while Piano stays live. Switch the source or try Panic. The recovery display has its own memory.</p>
+<div class="oled-grid">
+<figure><figcaption>Main player · 128 × 64</figcaption><canvas width="128" height="64" aria-label="Player display"></canvas></figure>
+<figure><figcaption>BIOS fixture · independent view</figcaption><canvas width="128" height="64" aria-label="BIOS recovery waiting, USB ready"></canvas></figure>
+</div>
+<div id="oled-choice"><button>Piano</button> <button>Choose Bells</button> <button>Switch to Bells</button> <button>Panic</button></div>
+<p><label><input id="oled-manual" type="checkbox"> Step through updates manually</label></p>
+<div id="oled-run"><button>Step 256 pixels</button> <button>Finish update</button> <button>Queue 3 changes</button> <button>Reset</button></div>
+<div id="oled-state" role="status"></div>
+<small>Queue three changes to see the latest selection win. A page already in flight finishes first. Real C output via WebAssembly with R211 Pixel and the R113 font. Simulated status only.</small>
+<script>
+(()=>{
+ const w=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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BUGUA2whACAFQQFqIQVBACEGQQAhCSMAQSBrIgMkAEEBIQQCQCAAQdANaiIARSABQYAUaiIBRXINACADQQI7ARwgA0KAgYCAgJCAIDcCFCADQYAINgIQIAMgATYCDCADQQxqIQIjAEHgAGsiASQAAkAgAEUNACACEAIiBA0AQQEhBCACLQAQQQJLDQBBACEEIAFBFGohCgNAIAZBzABHBEAgBiAKakEAOgAAIAZBAWohBgwBCwsgAUEQaiACQRBqKAIANgIAIAFBCGogAkEIaikCADcDACABIAIpAgA3AwBBACECA0AgAkHgAEcEQCAAIAJqIAEgAmotAAA6AAAgAkEBaiECDAELCyAAQQE7AWIgAEH/AToAYSAAQQE6AGALIAFB4ABqJAAgBA0AQQAhBCAAQQA6AI4DIABBgP4DOwGMAyAAQQA2ApADIABB5AFqIQEDQCAJQQhGDQFBACEAA0AgAEEVRgRAIAFBFWohASAJQQFqIQkMAgUgACABakEgOgAAIABBAWohAAwBCwALAAsACyADQSBqJAAgBEUNAwwEBSAAIAdqQQA6AAAgAEEBaiEADAELAAsACwtBASEIQQQQBQ0AQSIhAANAIABBAWsiAEUNAUHkEBABQQVHDQALQQAQBSEICyAICwvEBQIAQYAIC74BPlFJRT4AQn9AAGJRSUlGIkFJSTYYFBJ/ECdFRUU5PEpJSTABcQkFAzZJSUk2BklJKR5+CQkJfn9JSUk2PkFBQSJ/QUEiHH9JSUlBfwkJCQE+QUlJen8ICAh/AEF/QQAgQEE/AX8IFCJBf0BAQEB/AgwCf38ECBB/PkFBQT5/CQkJBj5BUSFefwkZKUYmSUlJMgEBfwEBP0BAQD8fIEAgH38gGCB/YxQIFGMDBHgEA2FRSUVDCAg+CAgICAgICABB0AkL9wPPBQAAxwYAAOoFAAC7BQAAxwYAAP4FAAC7BgAAmQYAAM8FAADHBgAAEgYAAJMFAADHBgAA/gUAALsGAACZBgAAzwUAAMcGAAASBgAAkwUAAMcGAACnBQAArgYAAIQGAADPBQAAxwYAAHcGAADHBgAAZAYAAMcGAAAmBgAA4wUAAHAFAADHBgAASwYAAMcGAACDBQAAOgYAAMcGAABaBgAAICBCSU9TICAgIFJFQ09WRVJZACAgVVNCICAgICBSRUFEWQAgIFBJQ0sgICAgRFMgIEJFTExTACAgTElWRSAgICBEUyAgQkVMTFMAICAgICAgICAgIERTICBCRUxMUwAgIE1JTklNSURJICAgUExBWUVSACAgU1RPUAAgIFBJQ0sgICAgU0YyIFBJQU5PACAgTElWRSAgICBTRjIgUElBTk8AICAgICAgICAgIFNGMiBQSUFOTwAgIFBSRVNTIFBMQVkgVE8gQVJNACAgQk9PVCAgICBNQU5VQUwAICBTWVNURU0gQ0hFQ0sAICBXQUlUSU5HACAgICBWT0lDRVMgQ0xFQVJFRAAgICAgICAgUEFOSUMAICBQTEFZICAgICAgIEJBUiAwMDkAICBQTEFZICAgICAgIEJBUiAwMDgAICBWT0lDRVMgIDA0ACAgVk9JQ0VTICAwMgBJD3RhcmdldF9mZWF0dXJlcwQrD211dGFibGUtZ2xvYmFscysIc2lnbi1leHQrD3JlZmVyZW5jZS10eXBlcysKbXVsdGl2YWx1ZQ=='),c=>c.charCodeAt(0)))).exports;
+ const root=document.querySelector('#r222'), choices=root.querySelectorAll('#oled-choice button'), manual=root.querySelector('#oled-manual');
+ let count,selection;
+ function draw(){
+  root.querySelectorAll('canvas').forEach((c,i)=>{
+   const ctx=c.getContext('2d'),d=new Uint8Array(w.memory.buffer,w.pixels(i),1024);
+   for(let y=0;y<64;y++)for(let x=0;x<128;x++){
+    ctx.fillStyle=d[(y>>3)*128+x]&(1<<(y%8))?(i?'#dddaca':'#8cfff3'):'#081f29';
+    ctx.fillRect(x,y,1,1);
+   }
+  });
+  choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selection)));
+  const pages=Array.from({length:8},(_,i)=>i).filter(i=>w.info(0)&(1<<i));
+  root.querySelector('#oled-state').textContent='Calls '+count+' · Pages sent '+w.info(1)+' · '+(w.info(3)===8?'No active page':'Page '+w.info(3)+' at '+w.info(2)+'/1024 pixels')+' · Dirty '+(pages.join(', ')||'none');
+ }
+ function pump(n){for(let i=0;i<n;i++){count++;const r=w.tick();if(r===5)break;if(r<5)throw Error('Pixel service '+r)}draw()}
+ function choose(i){selection=i;if(w.select_frame(i))throw Error('Invalid row')}
+ function reset(){if(w.reset())throw Error('Init');count=selection=0;manual.checked=false;pump(40)}
+ choices.forEach((b,i)=>b.onclick=()=>{choose(i);pump(manual.checked?0:40)});
+ const run=[()=>pump(1),()=>pump(40),()=>{manual.checked=true;[1,3,2].forEach(choose);draw()},reset];
+ root.querySelectorAll('#oled-run button').forEach((b,i)=>b.onclick=run[i]);
+ reset();
+})();
+</script>
+</section>
 <!-- FW-E07 -->
 <section id="r218" class="panel" aria-labelledby="d-title">
 <style>

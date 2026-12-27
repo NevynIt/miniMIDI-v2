@@ -1,5 +1,7 @@
 # Pico Debug Hub
 
+[**R222 · Try the OLED player**](https://ai.dweomyr.it/minimidi/probe-hub/#r222) · [Renderer, packing and golden frames](r222/README.md)
+
 [**R218 · Stall the console**](https://ai.dweomyr.it/minimidi/probe-hub/#r218) · [Nonblocking diagnostics provider and tests](r218/README.md)
 
 [**R271 · Scrub the two SRAM timing traces**](https://ai.dweomyr.it/minimidi/probe-hub/#r271) · [Measured paths and offline acceptance](r271/README.md)
