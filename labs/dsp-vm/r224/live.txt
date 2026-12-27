@@ -1,0 +1,12 @@
+360 http://172.28.0.2:8101/values224.html Source    Rev  Colour  Echo    Pan
+Score     2     1200  6000  -6000
+CC74      3     1209  6000  -6000
+Knob      4      400  7200 -10000
+Peer      1     2400  4200      0
+Retry     2      400  7200 -10000
+1280 http://172.28.0.2:8101/values224.html Source    Rev  Colour  Echo    Pan
+Score     2     1200  6000  -6000
+CC74      3     1209  6000  -6000
+Knob      4      400  7200 -10000
+Peer      1     2400  4200      0
+Retry     2      400  7200 -10000

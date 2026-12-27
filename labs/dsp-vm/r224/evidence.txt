@@ -1,0 +1,38 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+out/cortex-m0plus.o  :
+section           size   addr
+.text              916      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     44      0
+Total              999
+
+
+         U mm_reserve
+values.c:20:11:init224	32	static
+values.c:43:11:get224	12	static
+values.c:69:11:set224	56	static
+values.c:89:11:snapshot_get224	20	static
+values.c:102:11:receive224	56	static
+out/cortex-m33.o  :
+section           size   addr
+.text              840      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     52      0
+Total              931
+
+
+         U mm_reserve
+values.c:20:11:init224	32	static
+values.c:43:11:get224	8	static
+values.c:69:11:set224	36	static
+values.c:89:11:snapshot_get224	8	static
+values.c:102:11:receive224	48	static
+20 native/WASM revisions match
+be103c3a47f5fe2f77446f336b64d52560362e7856b75b7879f34fabbef98a0c  out/cortex-m0plus.o
+c353a788b3b7dae1d1674a9fac520a0ddbf40912f80186b74a58c02c83eff97e  out/cortex-m33.o
+0d922d944d3f39be8068034e87122ad18798056dd0cabbf4f4eb19a2ffaa012a  out/synth.wasm
