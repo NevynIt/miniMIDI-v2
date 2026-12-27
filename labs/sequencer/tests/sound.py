@@ -229,7 +229,10 @@ with sync_playwright() as pw:
         if filename == 'index.html':
             page.click('details.night-links summary')
             links = page.locator('.night-links a').evaluate_all('aa=>aa.map(a=>a.getAttribute("href"))')
-            assert set(links) == set(actions) - {'index.html','miniMIDI-sequencer.html'}
+            expected = set(actions) - {'index.html','miniMIDI-sequencer.html'}
+            if (dist / 'clock/index.html').is_file():
+                expected.add('clock/index.html')  # silent infrastructure trace
+            assert set(links) == expected
             page.click('details.night-links summary')
         for w in [320, 390, 600, 790, 960, 1280]:
             page.set_viewport_size({'width': w, 'height': 850})
