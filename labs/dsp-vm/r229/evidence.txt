@@ -1,0 +1,40 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+out/cortex-m0plus.o  :
+section           size   addr
+.text             1064      0
+.data                0      0
+.bss                 0      0
+.rodata           1536      0
+.comment            39      0
+.ARM.attributes     44      0
+Total             2683
+
+
+/mnt/data/Firmware/R208/numeric208.h:30:23:mm208_lookup	0	static
+synth.c:11:6:p229_panic	0	static
+synth.c:18:6:p229_init	16	static
+synth.c:77:10:p229_pb	64	static
+out/cortex-m33.o  :
+section           size   addr
+.text             1012      0
+.data                0      0
+.bss                 0      0
+.rodata           1536      0
+.comment            39      0
+.ARM.attributes     52      0
+Total             2639
+
+
+/mnt/data/Firmware/R208/numeric208.h:30:23:mm208_lookup	0	static
+synth.c:11:6:p229_panic	0	static
+synth.c:18:6:p229_init	16	static
+synth.c:77:10:p229_pb	64	static
+288000 identical native/WASM samples
+out/reference.pcm: OK
+b8234235cfe42db023b5a5baaaebf06bd0c5636f666f40b55be67814cddd82b7  out/cortex-m0plus-fixture.o
+65e47bdea4fb23a873c45f45b4c29e0fd06307323861e185e9b632ff877a7ad8  out/cortex-m0plus.o
+51510d69a14c2eec780e0ed40e2c34d7fc80059d70d3b56fbc438d728cb2e240  out/cortex-m33-fixture.o
+27e7fb220eda130f8f5bd609af7d6375b969122f6beeab0aebf65e058e8f0db9  out/cortex-m33.o
+9454a0fdc642b18133880b9e79b0d6fb6535b46570c5948eedbfeba59b98aa7b  out/synth.wasm
