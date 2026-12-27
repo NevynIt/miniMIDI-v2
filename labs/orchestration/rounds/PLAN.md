@@ -2720,6 +2720,8 @@ Resources bench rp2350
 
 Acceptance · Digital PCM/MIDI/value markers preserve intended frame and ordering; lead and mixed traffic measured; lost/late events diagnosed; no remote shared pointer.
 
+Priority physical acceptance from Jill · Use Alpha RP2350 as controller and Charlie RP2040 as SRAM synth worker. Reuse R37/R42 transport and R281 loading evidence where applicable. After loading, release debugger control. Send timestamped MIDI notes, velocity, note-offs and Panic over one TDM slot and return rendered PCM over a different slot. No worker control, streaming or diagnostics via USB, SWD, UART or another bus during the run. Capture on Alpha. Compare against a deterministic local synth reference including retrigger, silence after release and sustained operation. Report duration, frame latency and variation, dropouts, CPU and SRAM use. Show worker map, vector table, handlers, code, constants, sample data and DMA sources in SRAM with no flash dependence. Distinguish probe-assisted load from Alpha-initiated load and report any missing proof. Marker loopback alone is partial. Publish a playable captured trace with mute.
+
 ## R281 | stack-boot | M | FW-Q09 — Qualify SWD boot of a flashless worker
 
 Requires R254 R236 R205

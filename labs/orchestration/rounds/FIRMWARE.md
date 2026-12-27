@@ -6,6 +6,10 @@
 
 Jill authorized R271 first, then R281, R280, R275, R276 and R284 when ready. One exclusive owner, both reservations, inside four total. Read current BENCH.md and previous handback before access. Verify probe and A/C by UID and SWD topology before driving anything. R271 establish both routes and benchmark both where available. R281 distinguish probe loading from autonomous worker boot. R280 verify actual TDM wiring before enabling one clock master. Record elapsed time, jitter, maxima, duration, failures and safe release. Use silent digital data only. Explicit SRAM-only image and debugger writes, no flash erase/program, backup, restore, probe changes, B/D, SD, USB host, microphones or speaker. Stop on uncertainty and report evidence. Keep independent offline work moving. Before each subsequent bench dispatch check R271 handback and latest release.
 
+### Priority after R271
+
+Dispatch R281 then R280 ahead of other bench work. R281 hands off a reproducible SRAM loader and release procedure for R280. Identify who actually loaded Charlie. Use existing verified paths only. If only probe loading is possible, run the TDM-only synth test that way and report autonomous Alpha loading separately as unresolved. R280 must demonstrate the musical round trip in PLAN.md. Prior R37 and R42 results on three YD boards establish reusable transport evidence only.
+
 ## Coordinator dispatch
 
 Use the [mobile explorer](https://ai.dweomyr.it/minimidi/apc-emulator/firmware/) to preview dependencies. Preview clicks never change claims. For live status use rounds.py. After verifying a completed producer’s source, reusable interface and acceptance results, record the usable scope with `python3 labs/orchestration/rounds/firmware_gate.py accept Rnnn COMMIT "evidence path and verified scope"` from the primary checkout. Check each consumer against that scope. Never accept a missing or incompatible provider. Continue independent branches while reporting the gap. The firmware dispatcher checks reviews against the actual completed claims before starting work. Helpful links are optional.
