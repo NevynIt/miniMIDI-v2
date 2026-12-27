@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One block later · Patchbay</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:970px;padding:24px 5%;font:16px/1.5 system-ui;background:#0d1621;color:#eff4ff}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a,b{color:#77f1ce}header a{display:flex;align-items:center;gap:7px;text-decoration:none;font-size:21px}
+h1{font-size:clamp(38px,7vw,72px);letter-spacing:-.05em;line-height:1;margin:40px 0 10px}
+p,small,footer,header{color:#b4c7df}nav{margin:24px 0}
+button{color:white;background:#20344a;font:inherit;padding:12px;border:1px solid #476078;border-radius:10px;cursor:pointer;flex:1}
+button[aria-pressed=true]{color:#10202a;background:#77f1ce}button:hover{border-color:white}
+section{padding:18px;border-radius:14px;background:#172536;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+article{border:2px solid #344961;border-radius:12px;padding:14px;min-width:0}
+.live{border-color:#77f1ce;background:#163639}
+strong{font-size:1.3rem;color:#ffc17e;display:block}
+input{width:100%;accent-color:#77f1ce;margin:18px 0}
+output{font:600 1.15rem monospace;color:#ffc17e}
+footer{margin-top:24px;font-size:14px}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs"><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg>miniMIDI</a>Patchbay / FW-L01</header>
+<h1>One block later</h1>
+<p>A chord is down. Move MIDI and audio together just before or after the engine takes its snapshot. Who gets C5?</p>
+<nav aria-label="Switch timing"><button>Before snapshot</button><button>After snapshot</button><button>Keep A</button></nav>
+<section>
+<div class="line"><output id="frame"></output><b id="rev"></b></div>
+<input type="range" min="0" max="6" value="2" aria-label="Trace landmark">
+<div class="line"><button id="prev">← Earlier</button><button id="next">Later →</button><button id="end">Chord release</button></div>
+<p id="event" aria-live="polite"></p>
+<div class="grid"><article>Guest A<strong></strong><span></span></article><article>Guest B<strong></strong><span></span></article></div>
+<p id="explain"></p>
+</section>
+<section><b>One PCM buffer · two readers</b><p id="samples"></p><small>These are test ramp values. Guest reads sample 31 while the fixed monitor stays at 0. Both borrow the same memory.</small></section>
+<footer>Silent live WASM replay · 48 kHz · 32 frames per block · seven selected landmarks, uneven time gaps. Held notes come from simple receiver models. No synth or hardware involved.
+<p>miniMIDI · NevynIt, MIT · Patchbay R06 Glasshouse score excerpt and R158 routing policy, Probe Hub R204, Sequencer R206 and Audio Buffers R207. <a id="download" download="binding.csv">Save trace</a> · <a href="../">Workbench</a></p><details><summary>MIT license</summary><pre style="white-space:pre-wrap">MIT License
+
+Copyright (c) 2026 NevynIt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details></footer>
+<script>
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('@@'),c=>c.charCodeAt(0)))).exports
+if(wasm.replay())throw Error('Replay failed')
+const rows=Array.from({length:21},(_,i)=>Array.from(new Int32Array(wasm.memory.buffer,+wasm.rows+44*i,11)))
+const $=id=>document.getElementById(id), slider=document.querySelector('input'), buttons=document.querySelectorAll('nav button')
+let mode=0
+function show(){
+ const index=+slider.value
+ const [,frame,rev,a,m,n,total,x,y,s,t]=rows[mode*7+index]
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',mode===i))
+ $('frame').value='Frame '+frame
+ $('rev').textContent='Revision '+rev
+ $('event').textContent=['A3 + C4 + E4 down','Chord held','PC42 · CC74 · C5 down','Next block','One more block','C5 up','Chord up · A4 down'][index]+' → '+(m?'B':'A')+' · '+n+' messages'
+ document.querySelectorAll('article').forEach((el,i)=>{
+  const mask=i?y:x
+  el.classList.toggle('live',a===i)
+  el.querySelector('strong').textContent=[a===i?'PCM':'',m===i?'MIDI':''].filter(Boolean).join(' + ')||'Unpatched'
+  el.querySelector('span').textContent='Held · '+(['A3','C4','E4','A4','C5'].filter((_,j)=>mask&(1<<[0,3,7,12,15][j])).join(' ')||'none')
+ })
+ $('samples').textContent='Guest '+(a?'B':'A')+' reads '+s+'   /   Monitor reads '+t
+ $('explain').textContent=total+' source messages delivered so far. '+(mode===1&&index===2?'Revision 2 is waiting for frame 288032.':index===6&&mode!==2?'A missed the releases. Pulling a cable sends no cleanup messages.':'The edit itself sends zero messages.')
+}
+buttons.forEach((b,i)=>b.onclick=()=>{mode=i;show()})
+slider.oninput=show
+$('prev').onclick=()=>{slider.stepDown();show()}
+$('next').onclick=()=>{slider.stepUp();show()}
+$('end').onclick=()=>{slider.value=6;show()}
+$('download').href=URL.createObjectURL(new Blob(['mode,frame,revision,audioB,midiB,count,total,heldA,heldB,guest31,monitor0\n'+rows.join('\n')+'\n'],{type:'text/csv'}))
+show()
+</script></html>

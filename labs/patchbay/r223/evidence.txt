@@ -1,0 +1,57 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+PASS full plan, 16 readers x 16 events, bad alternative, type/order, audio/MIDI fan-in, queue, stale timing, lease refusal and recovery
+host bytes plan 83 engine 40 snapshot 48 view 48 graph 199
+PASS native ASan/UBSan 4953 blocks
+PASS WASM golden and embedded page
+c626749a2c75b5f1bfc225b129dc40c295125b0e3ff8bfa7a70cb95185e474f9  demo.wasm
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+cortex-m0plus
+   text	   data	    bss	    dec	    hex	filename
+   1008	      0	      0	   1008	    3f0	binding.o
+         U mm_input
+         U mm_reader
+         U mm_release
+00000084 00000040 B engine
+00000212 00000199 B graph
+00000000 00000083 B plan
+00000124 00000048 B snapshot
+00000172 00000040 B view
+binding.c:45:13:valid	0	static
+binding.c:2:5:l01_prepare	64	static
+binding.c:50:5:l01_start	16	static
+binding.c:64:10:l01_request	8	static
+binding.c:74:5:l01_boundary	48	static
+binding.c:95:5:l01_open	24	static
+binding.c:131:6:l01_close	8	static
+/mnt/data/Firmware/R207/memory.c:37:6:mm_reader	32	static
+/mnt/data/Firmware/R207/memory.c:46:6:mm_release	8	static
+/mnt/data/Firmware/R207/memory.c:63:16:mm_input	0	static
+0391fdf4fae476bdf6bac51e75bc6bbff6f03a621c6d25289efe304d29659014  binding.o
+         U __atomic_compare_exchange_4
+         U __atomic_fetch_sub_4
+         U memset
+cortex-m33
+   text	   data	    bss	    dec	    hex	filename
+    946	      0	      0	    946	    3b2	binding.o
+         U mm_input
+         U mm_reader
+         U mm_release
+00000084 00000040 B engine
+00000212 00000199 B graph
+00000000 00000083 B plan
+00000124 00000048 B snapshot
+00000172 00000040 B view
+binding.c:45:13:valid	0	static
+binding.c:2:5:l01_prepare	56	static
+binding.c:50:5:l01_start	16	static
+binding.c:64:10:l01_request	0	static
+binding.c:74:5:l01_boundary	32	static
+binding.c:95:5:l01_open	24	static
+binding.c:131:6:l01_close	8	static
+/mnt/data/Firmware/R207/memory.c:37:6:mm_reader	12	static
+/mnt/data/Firmware/R207/memory.c:46:6:mm_release	0	static
+/mnt/data/Firmware/R207/memory.c:63:16:mm_input	0	static
+66386d5b6d82417ad0f4202ecfcafad887aeb1a202851fe5a94a722bd126c553  binding.o
+         U memset

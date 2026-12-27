@@ -1,0 +1,73 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+PASS R207 16 x 4, cancellation after eight hot lanes, clips 32/32/0/16, full negative peak 32768
+PASS two known tones 7168/8192, 32-frame ramp, mute advances, wet/dry, pan 128 positions, refusals, host state 736 bytes
+0 0 3fa2a95df4823748fd64cb3dd678283fcaa42fdfe11e3153fe5912458337ab2a
+1 0 0c62a26578f74b535d506aa6c2b1be9864268c298b065e623665b7ec511feb9a
+2 0 4e22284e79728903fb17847de29af450a82530174a9f53b8841cfaec1ad94136
+3 92670 432dc3d3c1844615dffe9118a6811438c804bc051ac9f5ba4490e5a1cfb07a09
+PASS native/wasm 24000 blocks PCM and meters
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+cortex-m0plus
+   text	   data	    bss	    dec	    hex	filename
+    714	      0	      0	    714	    2ca	mix.o
+00000000 00000652 B state
+mix.c:9:5:p03_pan	16	static
+mix.c:20:9:p03_ramp	0	static
+mix.c:23:10:p03_peak	0	static
+mix.c:25:10:p03_process	88	static
+mix.c:81:10:p03_pb	8	static
+ef2f7bd671ca526ec5ab46ce87b0e0c605a14169534a9217baeb112489d6fcc8  mix.o
+         U __aeabi_idiv
+         U __aeabi_uidiv
+
+mix.o:     file format elf32-littlearm
+
+RELOCATION RECORDS FOR [.text.p03_pan]:
+OFFSET   TYPE              VALUE
+00000032 R_ARM_THM_CALL    __aeabi_idiv
+
+
+RELOCATION RECORDS FOR [.text.p03_pb]:
+OFFSET   TYPE              VALUE
+0000001a R_ARM_THM_CALL    p03_process
+
+
+   text	   data	    bss	    dec	    hex	filename
+    592	      0	      0	    592	    250	pb.elf
+20001250 T __bss_end__
+20001250 T __bss_start
+20001250 T __bss_start__
+20001250 T __data_start
+20001250 T __end__
+20001250 T _bss_end__
+20001250 T _edata
+20001250 T _end
+2000022c T p03_pb
+20000000 T p03_process
+00ba86166e84052b91f94cad605d5caf26fcffd1776033716b146e698af28cbb  pb.elf
+cortex-m33
+   text	   data	    bss	    dec	    hex	filename
+    672	      0	      0	    672	    2a0	mix.o
+00000000 00000652 B state
+mix.c:9:5:p03_pan	8	static
+mix.c:20:9:p03_ramp	0	static
+mix.c:23:10:p03_peak	0	static
+mix.c:25:10:p03_process	88	static
+mix.c:81:10:p03_pb	0	static
+d07ed1773fc5c8f674516bfaec2ace51d776f656e1a6fe748f90ac84bd13ce0c  mix.o
+
+mix.o:     file format elf32-littlearm
+
+RELOCATION RECORDS FOR [.text.p03_pb]:
+OFFSET   TYPE              VALUE
+00000012 R_ARM_THM_JUMP24  p03_process
+
+
+   text	   data	    bss	    dec	    hex	filename
+    558	      0	      2	    560	    230	pb.elf
+2000122e T __data_start
+20000214 T p03_pb
+20000000 T p03_process
+f1f9a2caa1c080ffe8c8494a6f43c8c469ad3e430778b04498b1ffe07ebc8343  pb.elf

@@ -1,0 +1,2 @@
+PASS http://172.28.0.2:8109/ muted Chromium, 21 golden rows, 1280/390, 3 modes, keyboard and Labs link
+PASS offline muted Chromium, 21 golden rows, 1280/390, 3 modes, keyboard and Labs link
