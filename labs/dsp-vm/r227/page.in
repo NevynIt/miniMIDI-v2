@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion study · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+canvas{width:100%;height:180px;background:#102537;border-radius:14px}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R227　 /　 FIXED16　 /　 48 kHz</small><h1>Motion study</h1>
+<p>Give a sustained fifth a pulse. Switch to the follower to let a synthetic drum shape the same notes.</p>
+<section><strong>One second · A + E</strong><button id="play">Play tone</button></section>
+<div id="knobs">
+<label>Source<select id="src"><option value="0">Sine</option><option value="1" selected>Pulse</option><option value="2">Envelope</option><option value="3">Drum follower</option></select></label>
+<label>Output<select id="hold"><option value="0">Every sample</option><option value="1">Hold 32</option></select></label>
+<label>Curve<select id="curve"><option value="0">Linear</option><option value="1">Signed square</option></select></label>
+<label>Speed<input id="hz" type="range" min="1" max="32" value="5"><output id="speed"></output></label>
+<label>Slew step<input id="slew" type="range" min="5" max="500" value="40"><output id="delta"></output></label>
+</div>
+<canvas id="wave" width="1600" height="360" aria-label="One second of modulation with a yellow block cursor"></canvas>
+<label>Block<input type="range" id="block" min="0" max="1499" value="0"><output id="index"></output></label>
+<strong id="trace"></strong>
+<canvas id="zoom" width="800" height="130" style="height:100px;margin-top:12px" aria-label="32 modulation samples in selected block"></canvas>
+<p id="range"></p>
+<p>Try Hold 32 at block zero. The first value lasts the entire block. The internal phase advances either way. The gate follows the raw source. The CC74 preview reads the first mapped value of each block.</p>
+<p>R227 · Fixed16 C modulation in WebAssembly with R208 sine table. The drum and MIDI destination are simulated.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('MODULE'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let motion,samples,ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play tone'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const s=source=ctx.createBufferSource(),b=ctx.createBuffer(1,48000,48000)
+ b.copyToChannel(Float32Array.from(samples,x=>x/131072),0);s.buffer=b;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+function draw(){
+ const i=+$('block').value,m=api.memory.buffer
+ $('index').value=i
+ const [phase,gate,cc]=new Uint32Array(m,api.history()+12*i,3)
+ $('trace').textContent='End phase '+(phase/2**32).toFixed(4)+' · gate '+gate+' · CC74 '+cc
+ const z=$('zoom').getContext('2d'),a=motion.slice(i*32,i*32+32)
+ const lo=Math.min(...a),hi=Math.max(...a)
+ $('range').textContent='Block range · '+lo+' to '+hi+' Q15'
+ z.clearRect(0,0,800,130);z.fillStyle='#ffcb62'
+ a.forEach((v,j)=>z.fillRect(j*25,130,22,-12-(v-lo)*110/Math.max(1,hi-lo)))
+ const c=$('wave').getContext('2d')
+ c.clearRect(0,0,1600,360);c.fillStyle='#7ef0ce'
+ for(let x=0;x<1600;x++){
+ const a=motion.subarray(x*30,x*30+30),lo=Math.min(...a)/100,hi=Math.max(...a)/100
+ c.fillRect(x,340-hi,1,1+Math.max(2,hi-lo))}
+ c.fillStyle='#ffcb62';c.fillRect(i*1596/1499,0,4,360)
+}
+function render(){
+ stop()
+ const hz=+$('hz').value,step=+$('slew').value
+ $('speed').textContent=hz+' Hz';$('delta').textContent=step
+ const ptr=api.render(+$('src').value,hz,+$('hold').value,+$('curve').value,step)
+ if(!ptr)throw Error('Rejected settings')
+ motion=new Int16Array(api.memory.buffer,api.values(),48000)
+ samples=new Int16Array(api.memory.buffer,ptr,48000).slice();draw()
+}
+$('knobs').oninput=render
+$('block').oninput=draw;render()
+</script></html>
