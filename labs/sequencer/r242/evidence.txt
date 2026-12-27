@@ -1,0 +1,43 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+PASS capacity 16 + refusal, complete pairs, 44.1k rollover, R209 transfer, R04 seek/Stop spill; state=400 batch=112
+PASS seven golden routes, 21 WASM passes balanced, external clock settles at 100 BPM
+PASS capacity 16 + refusal, complete pairs, 44.1k rollover, R209 transfer, R04 seek/Stop spill; state=400 batch=112
+370b68ab8fc717f804f322b007ed5fd98039da0dbb9d1629247ed157c4df679a  build/timed.wasm
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   2336	      0	      0	   2336	    920	build/cortex-m0plus.o
+timed.c:8:12:clock_ok	0	static
+timed.c:39:13:reserve	40	static
+timed.c:62:13:strike	88	static
+timed.c:12:5:p02_init	24	static
+timed.c:120:5:p02_block	112	static
+         U __aeabi_idiv
+         U __aeabi_idivmod
+         U __aeabi_lmul
+         U __aeabi_uidiv
+         U __aeabi_uidivmod
+         U __aeabi_uldivmod
+         U memcpy
+         U mm_input
+   text	   data	    bss	    dec	    hex	filename
+   3904	      0	      0	   3904	    f40	build/cortex-m0plus.elf
+e5b1628fc5aaab3bad09accc3630bf7844cfa112ead6e3f6e084dbdc136a4f32  build/cortex-m0plus.bin
+   text	   data	    bss	    dec	    hex	filename
+   2226	      0	      0	   2226	    8b2	build/cortex-m33.o
+timed.c:8:12:clock_ok	0	static
+timed.c:39:13:reserve	32	static
+timed.c:62:13:strike	88	static
+timed.c:12:5:p02_init	24	static
+timed.c:120:5:p02_block	88	static
+         U __aeabi_uldivmod
+         U mm_input
+   text	   data	    bss	    dec	    hex	filename
+   3052	      0	      0	   3052	    bec	build/cortex-m33.elf
+37b1e178a7a8f4432b7fdc0af16edfae6f098589bad4cca31ec038f757d0da5d  build/cortex-m33.bin
+PASS existing C++ Sequencer ascending, descending and bounce, 48 exact MIDI deliveries
+PASS menu, identical served page, seven traces, null sink opt-in, mute and stop 320
+PASS menu, identical served page, seven traces, null sink opt-in, mute and stop 1280

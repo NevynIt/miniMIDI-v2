@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame counter · miniMIDI</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(94%,880px);font:16px/1.5 system-ui;background:#111417;color:#fff4e6}
+header,.controls,a{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #485052}
+a{color:inherit;text-decoration:none}strong{font-size:21px}svg,small,#status{color:#74e5be}
+small{letter-spacing:.13em}main{margin:6vh auto}h1{font-size:clamp(36px,7vw,72px);line-height:1.04;margin:14px 0;letter-spacing:-.05em}
+p,details{color:#bec6ca;max-width:70ch}button,select{cursor:pointer;background:#232b30;color:inherit;padding:12px;border:1px solid #55616a;border-radius:10px;font:inherit;max-width:100%}
+button:disabled{opacity:.5}#tick{color:#111417;background:#ffb36b;font-weight:bold}.controls{flex-wrap:wrap;margin:24px 0}
+section{padding:20px;background:#1a2024;border-radius:16px}output{display:block;font:clamp(16px,5.6vw,48px) monospace}
+#bits{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:12px 0}i{height:34px;background:#37434a;border-radius:2px}i.on{background:#ffb36b}i:nth-child(8n){margin-right:2px}
+table{width:100%;text-align:left;font:clamp(11px,2.4vw,16px)/2 monospace;margin:22px 0;border-collapse:collapse}
+th,td{border-bottom:1px solid #37434a}th{color:#bec6ca}td:last-child{color:#74e5be}summary{cursor:pointer}
+@media(max-width:550px){section{padding:12px}td:nth-child(2),th:nth-child(2){display:none}}
+</style>
+<header><a href="/minimidi"><svg aria-hidden="true" viewBox="0 0 42 32" width="32" fill="currentColor"><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M5 15v12M15 6v16M25 12v15M35 3v15"/></svg><strong>miniMIDI</strong></a><a href="../">Sequencer ↗</a></header>
+<main><small>R206 / LIVE WASM TRACE</small>
+<h1>Beyond 32 bits</h1>
+<p>Step twice to see the low counter roll back to zero. The full audio frame keeps climbing. Each tick covers 32 frames, even in silence.</p>
+<div class="controls"><select id="fixture" aria-label="Starting point"><option value="1">32-bit crossing</option><option value="0">Block 100</option><option value="2">64-bit limit</option></select>
+<button id="tick">Next tick +32</button><button id="reset">Restart</button></div>
+<section><small id="meta"></small><output id="frame"></output><div id="bits" aria-hidden="true"></div>
+<div id="status" role="status"></div></section>
+<table><thead><tr><th>Tick</th><th>Block</th><th>First frame</th><th>Low 32</th></tr></thead><tbody></tbody></table>
+<details><summary>How to read this trace</summary><p>The strip shows the least significant 32 bits of the first frame, high bit on the left. Orange means one. At the 64-bit limit the next exclusive end would overflow. The clock refuses that tick and holds the last valid result. Restart reloads the chosen fixture.</p>
+<p>miniMIDI Sequencer · NevynIt, MIT. R206 clock.c compiled to WebAssembly using Probe Hub R204 fw.h v1 (1ce55d19). Inputs from golden.csv. Software only. No audio, wall time or hardware timing measurements.</p></details></main>
+<script>
+const $=id=>document.getElementById(id);
+const c=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),x=>x.charCodeAt(0)))).exports;
+const inputs=INPUTS;
+const rows=document.querySelector('tbody');
+let index,prev;
+function tick(){
+ if(!c.step()){
+   $('status').textContent='Tick refused · 64-bit end would overflow';
+   $('tick').disabled=true;return;
+ }
+ const f=BigInt.asUintN(64,c.first()), low=BigInt.asUintN(32,f);
+ $('meta').textContent='EPOCH '+BigInt.asUintN(64,c.epoch())+' · '+c.rate()+' Hz · '+c.frames()+' FRAMES';
+ $('frame').textContent=f;
+ $('bits').replaceChildren(...Array.from(low.toString(2).padStart(32,'0'),v=>{
+   const el=document.createElement('i');if(v==='1')el.className='on';return el;
+ }));
+ $('status').textContent=(prev!==undefined&&low<prev?'Low word wrapped · ':'')+'Last included frame '+(f+BigInt(c.frames())-1n);
+ prev=low;
+ const row=rows.insertRow(0);
+ for(const value of [index++,f>>5n,f,low])row.insertCell().textContent=value;
+ if(rows.rows.length>8)rows.deleteRow(-1);
+}
+function reset(){
+ const [epoch,first,rate]=inputs[$('fixture').value];
+ if(!c.start(BigInt(epoch),BigInt(first),Number(rate)))throw Error('Invalid clock input');
+ rows.replaceChildren();prev=undefined;index=0;$('tick').disabled=false;tick();
+}
+$('fixture').onchange=reset;$('reset').onclick=reset;$('tick').onclick=tick;reset();
+</script></html>

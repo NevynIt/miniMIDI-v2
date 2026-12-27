@@ -1,0 +1,20 @@
+SHA256SUMS: OK
+PASS native golden, R204 cases 0–4, 134217730 ticks, wrap, refusal, restart
+PASS 6000 blocks with tempo changes, seek, stop and play alongside straight playback
+PASS WASM golden rows including refusal, no imports
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+    148	      0	      0	    148	     94	build/cortex-m0plus.o
+clock.c:3:5:frame_start	12	static
+clock.c:13:5:frame_next	20	static
+fa81215cde87928b5bca558d6b6c66d10c8770fe308797798a33d679e0466c1f  build/cortex-m0plus.bin
+   text	   data	    bss	    dec	    hex	filename
+    148	      0	      0	    148	     94	build/cortex-m33.o
+clock.c:3:5:frame_start	12	static
+clock.c:13:5:frame_next	16	static
+afcb4f5955118460bbf8112e25cf3799dd16765c8349b4b3dd832da23f5ae9d7  build/cortex-m33.bin
+f7e8a282acf1dad7468d5d7e5c0a9aa5e58c1fcee934205653834d328d717165  build/clock.wasm
+PASS R192 Tracks 94 events across 6000 blocks, pattern 2 at 2^32
+PASS R192 Rhythm 94 events across 6000 blocks, pattern 2 at 2^32
+PASS hosted menu, byte match, wrap, block 100, exhaustion and restart 320
+PASS hosted menu, byte match, wrap, block 100, exhaustion and restart 1280

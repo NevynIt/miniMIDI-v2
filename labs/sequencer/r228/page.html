@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transport · miniMIDI</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(94%,880px);font:16px/1.5 system-ui;background:#111417;color:#fff4e6}
+header,.controls,a{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #485052}
+a{color:inherit;text-decoration:none}strong{font-size:21px}svg,small,#status{color:#74e5be}
+small{letter-spacing:.13em}main{margin:6vh auto}h1{font-size:clamp(36px,7vw,72px);line-height:1.04;margin:14px 0;letter-spacing:-.05em}
+p,details{color:#bec6ca;max-width:70ch}button,select{cursor:pointer;background:#232b30;color:inherit;padding:12px;border:1px solid #55616a;border-radius:10px;font:inherit;max-width:100%}
+button:disabled{opacity:.5}#jump{color:#111417;background:#ffb36b;font-weight:bold}.controls{flex-wrap:wrap;margin:24px 0}
+section{padding:20px;background:#1a2024;border-radius:16px}output{display:block;font:clamp(16px,5.6vw,48px) monospace}
+#bits{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:12px 0}i{height:34px;background:#37434a;border-radius:2px}i.on{background:#ffb36b}i:nth-child(8n){margin-right:2px}
+table{width:100%;text-align:left;font:clamp(11px,2.4vw,16px)/2 monospace;margin:22px 0;border-collapse:collapse}
+th,td{border-bottom:1px solid #37434a}th{color:#bec6ca}td:last-child{color:#74e5be}summary{cursor:pointer}
+@media(max-width:550px){section{padding:12px}td:nth-child(2),th:nth-child(2){display:none}}
+</style>
+<header><a href="/minimidi"><svg aria-hidden="true" viewBox="0 0 42 32" width="32" fill="currentColor"><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M5 15v12M15 6v16M25 12v15M35 3v15"/></svg><strong>miniMIDI</strong></a><a href="../">Sequencer ↗</a></header>
+<style>
+.controls{margin:14px 0;gap:8px}button{padding:9px 13px}main{margin:3vh 0}
+#bits{gap:2px}i{height:27px;cursor:pointer}i.applied{background:#74e5be}
+#bits i.on{background:#ffb36b}input{width:100%;accent-color:#ffb36b}
+#read{color:#74e5be;font-size:18px}td{font-variant-numeric:tabular-nums}
+</style>
+<main><small>R228 / TRANSPORT · 48 kHz</small>
+<h1>Skip seven bars.</h1>
+<p>Jump from bar 2 to bar 9. Scrub across the orange frame to see the score move while audio time keeps counting.</p>
+<div class="controls"><button id="jump">Jump 2 → 9</button><button id="loss">Lose clock</button><button id="return">Relock</button><button id="settle">Settle at 100 BPM</button></div>
+<section>
+<small id="meta"></small><output id="score"></output><div id="read"></div>
+<div id="bits" aria-hidden="true"></div>
+<label>Frame inside block <span id="offset"></span><input id="scrub" type="range" min="0" max="31" value="16"></label>
+<div id="status" role="status"></div>
+</section>
+<div class="controls"><button id="start">Start</button><button id="stop">Stop</button><button id="resume">Continue</button><button id="advance">+ ½ second</button>
+<button id="meter">7/8</button><button id="slow">90 BPM</button><button id="next">Next block</button></div>
+<table><thead><tr><th>Audio frame</th><th>Tick</th><th>Bar.beat</th><th>BPM</th></tr></thead><tbody></tbody></table>
+<details><summary>Read the trace</summary><p>Each preset replays a fresh input. Controls below the strip extend it. Start rewinds the score, Stop parks, Continue resumes. The manual tempo takes control. Meter reinterprets the current tick from zero. The table logs each action at its selected frame. Green cells mean running.</p>
+<p>The NIGHT 8 pulse train at 125 BPM drops out, then returns at 100. After 150 ms the last tempo holds. Six intervals restore lock with a gradual tempo change. No automatic downbeat reset.</p>
+<p>Silent software trace · miniMIDI Sequencer / NevynIt, MIT. R228 transport.c with R206 f5dd8a6 and Probe Hub R204 1ce55d19. Scenarios adapted from R03 and R47. No device input or timing qualification.</p></details></main>
+<script>
+const $=id=>document.getElementById(id);
+const c=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),x=>x.charCodeAt(0)))).exports;
+const rows=document.querySelector('tbody'),scrub=$('scrub');
+let action,mark;
+function paint(log=false){
+ const k=Number(scrub.value);
+ const [frame,tick,bar,beat,bpm,sync,run,within]=Array.from({length:8},(_,id)=>Number(c.field(k,id)));
+ $('meta').textContent='FRAME '+frame+' · TICK '+tick;
+ $('score').textContent='Bar '+(bar+1)+' · Beat '+(beat+1);
+ $('read').textContent=(run?'Running':'Parked')+' · '+bpm/1000+' BPM · '+['Internal','Following','Freewheel'][sync];
+ $('offset').textContent=k+' / 31';
+ $('status').textContent=action+' · '+within+' ticks into beat';
+ $('bits').replaceChildren(...Array.from({length:32},(_,i)=>{
+ const bit=document.createElement('i');bit.className=i===mark?'on':c.field(i,6)?'applied':'';
+ bit.onclick=()=>{scrub.value=i;paint()};return bit;
+ }));
+ if(log){
+ const row=rows.insertRow(0);
+ for(const x of [frame,tick,(bar+1)+'.'+(beat+1),bpm/1000])row.insertCell().textContent=x;
+ if(rows.rows.length>6)rows.deleteRow(-1);
+ }
+}
+scrub.oninput=()=>paint();
+function show(id,k){
+ action=$(id).textContent;mark=k;scrub.value=k;paint(true);
+}
+function jump(){
+ rows.replaceChildren();c.reset(48000);c.run(3001,250,0n,0);show('start',0);
+ c.run(1,2,92160000n,16);show('jump',16);
+}
+$('jump').onclick=jump;
+for(const [id,f] of [['loss',365280],['return',380640],['settle',416640]]){
+ $(id).onclick=()=>{rows.replaceChildren();c.night(f);show(id,f%32)};
+}
+for(const [id,op,value=0n,count=1] of [['start',250],['stop',252],['resume',251],['meter',1,1800n],['slow',0,90000n],['advance',255,0n,750],['next',255]]){
+ $(id).onclick=()=>{c.run(count,op,value,0);show(id,0)};
+}
+jump();
+</script></html>

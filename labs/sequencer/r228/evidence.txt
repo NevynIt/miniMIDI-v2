@@ -1,0 +1,39 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+state 104 view 792 event 16 bytes
+PASS native golden, 8-event edges, atomic rejects, ties, seek, meter and 1,920,000 exact frame checks at 44.1/48 kHz
+PASS WASM R47 clock parity ×7, R03 bar 2 → 9 at frame 96048
+3965e658cfd840d5faee591b5d2b465f8acc56db70e22f177cc1af1b4ee1ade1  build/transport.wasm
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   1616	      0	      0	   1616	    650	build/cortex-m0plus.o
+transport.c:3:12:valid	8	static
+transport.c:9:5:p05_init	16	static
+transport.c:80:5:p05_block	96	static
+transport.c:117:11:p05_position	40	static
+transport.c:125:5:p05_due	40	static
+         U __aeabi_idiv
+         U __aeabi_lmul
+         U __aeabi_uidiv
+         U __aeabi_uldivmod
+         U __gnu_thumb1_case_uqi
+         U memcpy
+796ff3ad8aa68edf0721a2bd08439e72d71e108f461f3e12757d68f11f1ec681  build/cortex-m0plus.bin
+   text	   data	    bss	    dec	    hex	filename
+   1388	      0	      0	   1388	    56c	build/cortex-m33.o
+transport.c:3:12:valid	0	static
+transport.c:9:5:p05_init	16	static
+transport.c:80:5:p05_block	64	static
+transport.c:117:11:p05_position	32	static
+transport.c:125:5:p05_due	20	static
+         U __aeabi_uldivmod
+0face3e34e687a56834308a2266289153a4be28e2088658372d9edbe861a3394  build/cortex-m33.bin
+PASS R160 frame snapshot and existing C++ clock: 416672 exact tick, tempo and sync frames
+   text	   data	    bss	    dec	    hex	filename
+   3184	      0	      0	   3184	    c70	build/cortex-m0plus.elf
+c08a5fdb9a8a8679d7aa0021ef16a0139aa7add5c1dac83346b6f78394a127bd  build/cortex-m0plus-linked.bin
+   text	   data	    bss	    dec	    hex	filename
+   2196	      0	      0	   2196	    894	build/cortex-m33.elf
+38bfbbd18808c266a9b757a6ff3c154c8ac84eada1574315dbf84e51381c9016  build/cortex-m33-linked.bin
+PASS menu, served bytes, jump, loss, return, transport and width 320
+PASS menu, served bytes, jump, loss, return, transport and width 1280

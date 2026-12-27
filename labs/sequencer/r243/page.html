@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score player · miniMIDI</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(94%,880px);font:16px/1.5 system-ui;background:#111417;color:#fff4e6}
+header,.controls,a{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #485052}
+a{color:inherit;text-decoration:none}strong{font-size:21px}svg,small,#status{color:#74e5be}
+small{letter-spacing:.13em}main{margin:6vh auto}h1{font-size:clamp(36px,7vw,72px);line-height:1.04;margin:14px 0;letter-spacing:-.05em}
+p,details{color:#bec6ca;max-width:70ch}button,select{cursor:pointer;background:#232b30;color:inherit;padding:12px;border:1px solid #55616a;border-radius:10px;font:inherit;max-width:100%}
+button:disabled{opacity:.5}#play{color:#111417;background:#ffb36b;font-weight:bold}.controls{flex-wrap:wrap;margin:24px 0}
+section{padding:20px;background:#1a2024;border-radius:16px}output{display:block;font:clamp(16px,5.6vw,48px) monospace}
+#bits{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:12px 0}i{height:34px;background:#37434a;border-radius:2px}i.on{background:#ffb36b}i:nth-child(8n){margin-right:2px}
+table{width:100%;text-align:left;font:clamp(11px,2.4vw,16px)/2 monospace;margin:22px 0;border-collapse:collapse}
+th,td{border-bottom:1px solid #37434a}th{color:#bec6ca}td:last-child{color:#74e5be}summary{cursor:pointer}
+@media(max-width:550px){section{padding:12px}td:nth-child(2),th:nth-child(2){display:none}}
+</style>
+<header><a href="/minimidi"><svg aria-hidden="true" viewBox="0 0 42 32" width="32" fill="currentColor"><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M5 15v12M15 6v16M25 12v15M35 3v15"/></svg><strong>miniMIDI</strong></a><a href="../">Sequencer ↗</a><!-- SOUND --></header>
+<style>
+main{margin:4vh auto}.controls{margin:16px 0}.lane{position:relative;height:32px;margin:6px 0;background:#303940;border-radius:4px}
+.lane b{position:absolute;height:100%;width:4px;background:#ffb36b}.lane:nth-child(2) b{background:#a9acf9}.lane:nth-child(3) b{background:#74e5be}
+#lanes{position:relative;padding-right:4px}#head{position:absolute;top:0;bottom:0;background:white;width:2px}
+#log{max-height:300px;overflow:auto}table{margin:0}tr.active{background:#334447}
+@media(max-width:550px){header a:nth-child(2){display:none}header{gap:4px}.controls{gap:6px}button{padding:9px}}
+</style>
+<main><small>R243 / LIVE SCORE TRACE</small>
+<h1>The missing switch</h1>
+<p>Play the loop, then jump past the instrument change. The reply keeps the sound you left behind.</p>
+<div class="controls"><select id="path" aria-label="Score and route"><option>Night shift · loop</option><option>Night shift · jump</option><option>Glasshouse · straight</option><option>Glasshouse · jump to 9</option></select>
+<button id="play">▶ Play</button><button id="stop">■ Stop</button><label><input id="click" type="checkbox" checked> Click</label></div>
+<section><small id="info"></small><output id="voice"></output>
+<div id="lanes"><div class="lane"></div><div class="lane"></div><div class="lane"></div><div id="head"></div></div>
+<div id="status">Notes · actions · beat</div></section>
+<p>Orange marks notes, violet marks changes, green marks real metronome impulses. Every row below comes from the WebAssembly player.</p>
+<div id="log" tabindex="0" aria-label="Delivered events"><table><thead><tr><th>Frame</th><th>Local tick</th><th>Action</th><th>Value</th></tr></thead><tbody></tbody></table></div>
+<details><summary>What is simulated?</summary><p>R243 player.c uses R206 clock, R228 transport and R207 memory. Night shift adapts the R192 bass and reversed reply. Glasshouse projects R04 actions and selected notes. Simple decaying preview tones follow the delivered pitch, velocity and instrument. Click impulses trigger short ticks. The log shows other actions without emulating the rack, held voices or effects. Each preview starts fresh and ends once.</p><p>miniMIDI labs · NevynIt, MIT. Original synthetic scores. No hardware or external samples.</p></details></main>
+<script>
+const $=id=>document.getElementById(id);
+const engine=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),x=>x.charCodeAt(0)))).exports;
+let trace, lengthFrames, pcm, startTime, node, raf, playing=false;
+const rows=document.querySelector('tbody'), lanes=document.querySelectorAll('.lane');
+function load(){
+ stop();
+ const mode=$('path').selectedIndex;
+ lengthFrames=[204000,204000,921600,144000][mode];
+ const n=engine.replay(mode);
+ if(n<0)throw Error('Trace rejected '+n);
+ trace=Array.from({length:n},(_,i)=>Array.from({length:5},(_,k)=>engine.field(i,k)));
+ rows.replaceChildren();lanes.forEach(x=>x.replaceChildren());
+ for(const [f,t,k,d,v] of trace){
+ const tag=['Scene','Instrument','Effect','Route','Parameter '+d,'MIDI','Click'][k];
+ const midi=k===5, status=v>>16, a=v>>8&127;
+ const name=midi?({128:'Off',144:'On',176:'CC '+a,192:'Program'})[status]:tag;
+ const row=rows.insertRow();
+ for(const x of [f,t,name,midi?(status===176?v&127:a):v])row.insertCell().textContent=x;
+ const b=document.createElement('b');b.style.left=100*f/lengthFrames+'%';
+ lanes[k===6?2:midi&&status<160?0:1].append(b);
+ }
+ $('info').textContent=n+' deliveries · 48 kHz · '+(lengthFrames/48000)+' s';
+ paint(0);
+}
+function render(){
+ pcm=new Float32Array(lengthFrames);
+ let glass=false;
+ for(const [f,,k,,v] of trace){
+ if(k===1)glass=v===11;
+ const click=k===6;
+ if(click?!$('click').checked:k!==5||(v>>16)!==144)continue;
+ const freq=click?(v===12000?1560:920):440*2**(((v>>8&127)-69)/12);
+ for(let i=0;i<(click?1400:22000)&&i+f<pcm.length;i++){
+ const phase=i*2*Math.PI*freq/48000;
+ pcm[f+i]+=(Math.sin(phase)+(glass&&!click?.55*Math.sin(phase*3):0))*
+ (click?.12:(v&127)/540)*Math.min(1,i/30)*Math.exp(-i/(click?260:4100));
+ }
+ }
+}
+function paint(f){
+ let voice=10,scene=1;
+ trace.forEach(([at,,k,,v],i)=>{
+ if(at<=f){if(k===1)voice=v;if(k===0)scene=v}
+ rows.rows[i].classList.toggle('active',f>=at&&f-at<6000);
+ });
+ $('head').style.left=100*f/lengthFrames+'%';
+ $('voice').textContent=(voice===10?'Felt':'Glass')+' · Scene '+scene;
+ $('status').textContent='Audio frame '+f;
+}
+function cut(){if(node){node.stop();node.disconnect();node=null}}
+function frame(){return Math.floor((performance.now()-startTime)*48)}
+function listen(){
+ cut();if(!playing||!LabSound.listening)return;
+ const c=LabSound.context(),buf=c.createBuffer(1,pcm.length,48000);
+ buf.copyToChannel(pcm,0);node=c.createBufferSource();node.buffer=buf;
+ node.connect(LabSound.output);node.start(0,Math.min(frame(),pcm.length-1)/48000);
+}
+function stop(){playing=false;cut();cancelAnimationFrame(raf);$('play').disabled=false}
+function animate(){const f=frame();paint(Math.min(f,lengthFrames-1));if(f>=lengthFrames)stop();else raf=requestAnimationFrame(animate)}
+$('play').onclick=()=>{render();startTime=performance.now();playing=true;$('play').disabled=true;listen();animate()};
+$('stop').onclick=stop;$('path').onchange=load;$('click').onchange=()=>{if(playing){render();listen()}};
+LabSound.onMonitor(listen);window.addEventListener('pagehide',stop);load();
+</script></html>

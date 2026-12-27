@@ -1,0 +1,52 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+PASS WASM print and no-input replay 1 0 4c869cdf
+PASS WASM print and no-input replay 2 384000 03eae81d
+PASS WASM print and no-input replay 3 768000 066690ef
+PASS WASM print and no-input replay 2 384000 03eae81d
+PASS WASM print and no-input replay 4 1536000 3a831b74
+PASS native R141 five prints/undo and five input-free replays, 3840000 sample codes
+PASS 45-frame stereo wrap, queue at 64 → dub at 90, undo at 180, starvation at 225
+PASS no phantom first take, signed saturation, failed third pass preserves undo, stop/discard and busy retry
+PASS quotas and leases, 44.1 kHz 32-bit crossing, host state 200 B
+PASS native R141 five prints/undo and five input-free replays, 3840000 sample codes
+PASS 45-frame stereo wrap, queue at 64 → dub at 90, undo at 180, starvation at 225
+PASS no phantom first take, signed saturation, failed third pass preserves undo, stop/discard and busy retry
+PASS quotas and leases, 44.1 kHz 32-bit crossing, host state 200 B
+7a71aca61a222c58d6dd132f8c713df1887c488acef8d51ac9565a606c80cf02  build/tape.wasm
+e4d8bdd675f2bdfe4e12b4434c00a2ce4a0de18c0c814905f8906983f3e6c64e  build/dry.raw
+36698d017820f70aa812fb60e70bdfbc6e954654b50ec25a0b4bf1d129ac13e7  build/gold.raw
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   1352	      0	      0	   1352	    548	build/cortex-m0plus.o
+tape.c:4:12:valid	0	static
+tape.c:9:5:p21_init	32	static
+tape.c:26:17:p21_current	0	static
+tape.c:80:5:p21_block	112	static
+         U __aeabi_idiv
+         U mm_input
+         U mm_output
+         U mm_reserve
+   text	   data	    bss	    dec	    hex	filename
+   1920	      0	      0	   1920	    780	build/cortex-m0plus.elf
+6e70af1fb7c12b837e081d87628c53963b25feea4811c72d9ba29e11bd65463e  build/cortex-m0plus.bin
+   text	   data	    bss	    dec	    hex	filename
+      0	      0	    176	    176	     b0	build/cortex-m0plus-size.o
+   text	   data	    bss	    dec	    hex	filename
+   1252	      0	      0	   1252	    4e4	build/cortex-m33.o
+tape.c:4:12:valid	0	static
+tape.c:9:5:p21_init	24	static
+tape.c:26:17:p21_current	0	static
+tape.c:80:5:p21_block	96	static
+         U mm_input
+         U mm_output
+         U mm_reserve
+   text	   data	    bss	    dec	    hex	filename
+   1348	      0	      0	   1348	    544	build/cortex-m33.elf
+0901d7269c0f0d1e09b709fe139393492852bc777cbed3c1c247e6fd927ffdd3  build/cortex-m33.bin
+   text	   data	    bss	    dec	    hex	filename
+      0	      0	    176	    176	     b0	build/cortex-m33-size.o
+PASS served menu, capture, dub, undo, dropout, retry, mute and stop 320 12000
+PASS served menu, capture, dub, undo, dropout, retry, mute and stop 390 24000
+PASS served menu, capture, dub, undo, dropout, retry, mute and stop 1280 192000

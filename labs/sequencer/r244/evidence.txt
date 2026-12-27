@@ -1,0 +1,40 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+history 3568 + ring 2048 take 2480
+PASS R92 replay, mixed bars, wrap, held state, overflow, short history and key capacity, 44.1 kHz fractional cuts, FIFO, exact Stop, 128/129, invalid block
+history 3568 + ring 2048 take 2480
+3809eac2d24580bddac66d541800c36fe83f232c20240e35ae5e1eccea55f4fb  build/history.wasm
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   1800	      0	      0	   1800	    708	build/cortex-m0plus.o
+history.c:7:6:p07_init	16	static
+history.c:46:5:p07_capture	168	static
+history.c:103:5:p07_keep	48	static
+         U __aeabi_idiv
+         U __aeabi_idivmod
+         U __aeabi_lmul
+         U __aeabi_uidiv
+         U __aeabi_uidivmod
+         U __aeabi_uldivmod
+         U memcpy
+         U memset
+         U mm_reserve
+   text	   data	    bss	    dec	    hex	filename
+   3576	      0	      0	   3576	    df8	build/cortex-m0plus.elf
+74973cd302053b78a7ea3efc3380f9775e05106ae85be930adf3bfc8dc481bd4  build/cortex-m0plus.bin
+   text	   data	    bss	    dec	    hex	filename
+   1596	      0	      0	   1596	    63c	build/cortex-m33.o
+history.c:7:6:p07_init	16	static
+history.c:46:5:p07_capture	136	static
+history.c:103:5:p07_keep	40	static
+         U __aeabi_uldivmod
+         U memcpy
+         U memset
+         U mm_reserve
+   text	   data	    bss	    dec	    hex	filename
+   2868	      0	      0	   2868	    b34	build/cortex-m33.elf
+660178df3c13f9092d183384a51e0b3ddd857978dab02271f94315f818967a2f  build/cortex-m33.bin
+PASS menu, served bytes, five scenarios, null sink opt-in, mute, stop and width 320
+PASS menu, served bytes, five scenarios, null sink opt-in, mute, stop and width 1280
