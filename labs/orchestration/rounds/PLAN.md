@@ -1774,7 +1774,7 @@ Requires R195 R197
 
 Resources offline
 
-Read primary [Circuit programme](CIRCUIT.md). Integrate a local Studio demo with virtual Tracks and Rhythm surfaces and unrestricted miniMIDI. Demonstrate native open, play, edit, fresh save and return via conversion. Expose controller adapter with simulator and explicit opt-in device workflow. Include clear loss preview and manual.
+Read primary [Circuit programme](CIRCUIT.md). Integrate a local Studio demo with virtual Tracks and Rhythm surfaces and unrestricted miniMIDI. Demonstrate native open, play, edit, fresh save and return via conversion. Expose controller adapter with simulator and explicit opt-in device workflow. Include clear loss preview and manual. Deliver the Circuit browser listening test for both full ZIPs per CIRCUIT.md.
 
 ## R199 | virtual-rig | L | Audit interoperability and publish a local review index
 
@@ -1782,7 +1782,7 @@ Requires R198
 
 Resources offline
 
-Read primary [Circuit programme](CIRCUIT.md). Independently replay all Packs and six paths. Test malformed media, transport, 32-frame deadlines and resource bounds. Deliver local index, working examples, compatibility matrix and minimal future hardware exchange protocol. Separate device proof from hypotheses. Publish the hosted Labs showcase per Circuit Web demos. No push.
+Read primary [Circuit programme](CIRCUIT.md). Independently replay all Packs and six paths. Test malformed media, transport, 32-frame deadlines and resource bounds. Deliver local index, working examples, compatibility matrix and minimal future hardware exchange protocol. Separate device proof from hypotheses. Verify all 47 projects in the browser listening test and publish the hosted Labs showcase per Circuit Web demos. No push.
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 

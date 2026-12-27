@@ -18,6 +18,12 @@ R198 investigates integrating [Web Tracks by Namir Sayed-Ahmad Baraza](https://w
 
 R199 publishes the combined hosted Labs showcase, incorporating completed rounds including R187–190 and R194 through the integrated demos. Verify links, independent user files, audio controls and credits, and prepare static gallery entries. Report gaps explicitly. No remote push.
 
+## Browser listening test
+
+R198 owns one hosted Studio playlist for every project from both official demo ZIPs. Let listeners select both local archives together without unpacking, with direct official download links below. Group by Pack and name. Include Play all, individual selection, previous/next, Stop and shared mute. Play each actual arrangement using its own patterns, samples and patches wherever decoded. For looping projects use a clear finite listening pass and allow staying on a favourite. Label approximations, substitutions, missing parts and incomplete arrangement playback per project. Never silently substitute a generic song. Keep archives local and unmodified.
+
+R199 independently verifies the hosted player's browser playback for all 47 projects (Tracks factory 16, DLR 7, Shadow Child 8, Rhythm factory 16). Exclude __MACOSX resource forks. Verify advancing transport and rendered audio per project with output muted, navigation across Packs and end of queue. Report silence, failures and fidelity gaps individually. Link the playlist prominently from the showcase.
+
 ## Sources
 - [Tracks SD](https://support.novationmusic.com/hc/en-gb/articles/360019663719-Manually-setting-up-Circuit-Tracks-SD-card-packs)
 - [Rhythm SD](https://support.novationmusic.com/hc/en-gb/articles/4402771846930-Manually-setting-up-Circuit-Rhythm-SD-card-packs)
