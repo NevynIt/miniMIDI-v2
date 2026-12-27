@@ -1,0 +1,33 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({args:['--mute-audio','--no-sandbox']})
+ try{
+ const p=await b.newPage({viewport:{width:390,height:820}})
+ p.setDefaultTimeout(4000)
+ await p.goto(process.argv[2]||'http://127.0.0.1:8102/')
+ await p.locator('a[href="r216.html"]').click()
+ await p.waitForFunction(()=>document.querySelector('output')?.textContent.includes('COMMISSION'))
+ const click=name=>p.getByRole('button',{name,exact:true}).click()
+ const status=async re=>assert.match(await p.locator('output').textContent(),re)
+ const pixels=()=>p.locator('canvas').evaluate(c=>c.toDataURL())
+ const first=await pixels()
+ await click('Hand off');await status(/blocked/)
+ await click('Next');await status(/Plan 2.*\n.*32\/256/)
+ await click('Press');await status(/READY stopped/)
+ const partial=await pixels()
+ assert.notEqual(first,partial)
+ await click('Hand off');await status(/work 0 B · Releases 1/)
+ for(const name of ['Retry BIOS','Press','Next','One tick','Finish display','Status','Select','Hand off']){
+  await click(name);await status(/Retired · Selected 2\nBIOS work 0 B · Releases 1 · Ticks 9/)
+  assert.equal(await pixels(),partial)
+ }
+ assert.doesNotMatch(await p.locator('pre').textContent(),/FAULT/)
+ await click('Bad profile');await status(/INVALID profile/)
+ await click('Previous');await click('Press');await status(/RP2350/)
+ await click('Disconnect');await click('Next');await status(/refused/)
+ await click('Serial only');await click('Next item');await click('Select');await click('Hand off')
+ await status(/Retired · Selected 2/)
+ assert.equal(await p.locator('a').first().getAttribute('href'),'/minimidi')
+ console.log('Served index, partial OLED, release, late calls, diagnostics, disconnect, serial fallback and Labs link passed')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -53,6 +53,9 @@ def serve():
     for name,mime in [("r144.html","text/html"),("r144.js","text/javascript")]:
         assets["/"+name]=(mime,(quartet/name).read_bytes())
     assets["/quartet.wasm"]=("application/wasm",(quartet/"results/quartet.wasm").read_bytes())
+    assets["/bios216.c"]=("text/plain",(root.parents[1]/"r216/bios.c").read_bytes())
+    for name,mime in [("r216.html","text/html"),("bios216.wasm","application/wasm")]:
+        assets["/"+name]=(mime,(root.parents[1]/"r216"/name).read_bytes())
     assets["/r254.html"]=("text/html",(root.parents[1]/"r254/r254.html").read_bytes())
     assets["/trace254.json"]=("application/json",(root.parents[1]/"r254/trace.json").read_bytes())
     for name,mime in [("r205.html","text/html"),("boot205.wasm","application/wasm"),("boot205.c","text/plain")]:
