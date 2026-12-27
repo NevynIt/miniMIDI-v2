@@ -1,5 +1,7 @@
 # Pico Debug Hub
 
+[**R259 · Edit a moving pattern on the LCD HAT**](https://ai.dweomyr.it/minimidi/probe-hub/#r259) · [Controller, rendering and golden frames](r259/README.md)
+
 [**R222 · Try the OLED player**](https://ai.dweomyr.it/minimidi/probe-hub/#r222) · [Renderer, packing and golden frames](r222/README.md)
 
 [**R218 · Stall the console**](https://ai.dweomyr.it/minimidi/probe-hub/#r218) · [Nonblocking diagnostics provider and tests](r218/README.md)

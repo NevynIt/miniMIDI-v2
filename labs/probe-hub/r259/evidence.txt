@@ -1,0 +1,49 @@
+40 native and WASM states and RGB565 frames identical, 6 golden images, step anchor and refusal passed
+PASS snapshot, geometry, wrong peer/value, duplicate, stale revision, queue full, disconnect, opposing directions, exhaustion. Host controller 148 renderer 2128
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   8555	   2292	 116960	 127807	  1f33f	cortex-m0plus.elf
+200039c0 00000094 d _ZL1c
+20003a84 00000138 b _ZL3hub
+20003180 00000840 d _ZL3lcd
+20004160 0001c200 b _ZL3ram
+tile.hpp:69:8:void lcd259::Tile::box(int, int, int, int, Color)	40	static
+tile.hpp:81:8:void lcd259::Tile::text(int, int, const char*, int, Color)	72	static
+tile.hpp:92:8:void lcd259::Tile::num(int, int, unsigned int, int, Color, int)	56	static
+tile.hpp:98:8:void lcd259::Tile::paint(int, const lcd259::Screen&)	96	static
+hat.cpp:3:6:void lcd259::Controller::message(const char*)	8	static
+hat.cpp:11:6:void lcd259::Controller::focus()	0	static
+hat.cpp:15:6:void lcd259::Controller::head(unsigned int)	8	static
+hat.cpp:19:6:bool lcd259::Controller::sync(const action_state&)	16	static
+hat.cpp:32:6:bool lcd259::Controller::start(action_peer, const action_state&, uint16_t, uint32_t)	192	static
+hat.cpp:44:15:action_status lcd259::Controller::send(action_hub&, unsigned int, unsigned int, unsigned int)	72	static
+hat.cpp:63:6:bool lcd259::Controller::feedback(const action_result&)	16	static
+hat.cpp:80:15:action_status lcd259::Controller::input(const hc_batch&, action_hub&)	56	static
+hat.cpp:144:11:px_result lcd259::Renderer::init(uint8_t*, unsigned int)	32	static
+hat.cpp:149:11:px_result lcd259::Renderer::begin(const lcd259::Screen&)	16	static
+hat.cpp:157:11:px_result lcd259::Renderer::tick()	64	static
+0d3f32adf160394702dbb1350d59038b96ec43a130be8d5f3498e5b8ebcb0d39
+cortex-m0plus 40 linked states and RGB565 frames match
+   text	   data	    bss	    dec	    hex	filename
+   8063	   2292	 116960	 127315	  1f153	cortex-m33.elf
+200037d0 00000094 d _ZL1c
+20003884 00000138 b _ZL3hub
+20002f90 00000840 d _ZL3lcd
+20003f60 0001c200 b _ZL3ram
+tile.hpp:69:8:void lcd259::Tile::box(int, int, int, int, Color)	28	static
+tile.hpp:81:8:void lcd259::Tile::text(int, int, const char*, int, Color)	72	static
+tile.hpp:92:8:void lcd259::Tile::num(int, int, unsigned int, int, Color, int)	40	static
+tile.hpp:98:8:void lcd259::Tile::paint(int, const lcd259::Screen&)	96	static
+hat.cpp:3:6:void lcd259::Controller::message(const char*)	8	static
+hat.cpp:11:6:void lcd259::Controller::focus()	0	static
+hat.cpp:15:6:void lcd259::Controller::head(unsigned int)	0	static
+hat.cpp:19:6:bool lcd259::Controller::sync(const action_state&)	8	static
+hat.cpp:32:6:bool lcd259::Controller::start(action_peer, const action_state&, uint16_t, uint32_t)	192	static
+hat.cpp:44:15:action_status lcd259::Controller::send(action_hub&, unsigned int, unsigned int, unsigned int)	56	static
+hat.cpp:63:6:bool lcd259::Controller::feedback(const action_result&)	16	static
+hat.cpp:80:15:action_status lcd259::Controller::input(const hc_batch&, action_hub&)	40	static
+hat.cpp:144:11:px_result lcd259::Renderer::init(uint8_t*, unsigned int)	32	static
+hat.cpp:149:11:px_result lcd259::Renderer::begin(const lcd259::Screen&)	8	static
+hat.cpp:157:11:px_result lcd259::Renderer::tick()	56	static
+fd8029ce406276cf8e0c6a55b1d9d11eb4a408956e4c255267f7733c98eae969
+cortex-m33 40 linked states and RGB565 frames match
