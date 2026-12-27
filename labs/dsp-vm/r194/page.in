@@ -1,0 +1,70 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Tracks · Listening room</title>
+<style>
+body{background:#101820;color:#eef6fa;font:17px system-ui;max-width:760px;margin:6vh auto;padding:15px}
+header,section{display:flex;align-items:center;gap:15px;flex-wrap:wrap}header{justify-content:space-between}
+a,output{color:#70edca}button,select,input{font:inherit;max-width:100%;padding:10px;border:0;border-radius:8px;accent-color:#70edca}
+button{background:#70edca;color:#101820;cursor:pointer}canvas{width:100%;background:#172a38;border-radius:12px;margin:24px 0}
+p{line-height:1.55;color:#bed1de}h1{margin-bottom:0}small{color:#ffc884}label{display:grid;gap:6px}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a> DSP Lab <button id=sound>Enable sound</button></header>
+<h1>Tracks listening room</h1>
+<p>Two seconds, four notes. Build the sound layer by layer. <small>Approximation · no device reference</small></p>
+<section><label>Local Tracks bank<input id=file type=file accept=".cpb"></label><label>Preset<select id=slot></select></label></section>
+<canvas id=wave width=720 height=140></canvas>
+<section><button id=play>▶ Audition</button><button id=stop>Stop</button>
+<select aria-label="Layers" id=level><option>1 · Oscillators</option><option>2 · Envelopes</option><option>3 · Filter</option><option>4 · LFO + matrix</option><option selected>5 · Macros</option></select></section>
+<p id=report role=status></p>
+<section><label>Macro override<select id=macro><option>Stored</option></select></label><label>Position<input id=knob type=range min=0 max=127 value=64></label><output id=value></output></section>
+<p id=routes></p>
+<small>Macro IDs are provisional. Wavetables use sine. Effects, sync and glide are omitted. Changes update the preview. Audition again to hear them.</small>
+<script>
+const $=id=>document.getElementById(id),api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM'),x=>x.charCodeAt(0)))).exports
+api._initialize()
+let bytes,pcm,ctx,node,on=false
+function stopNow(){if(node){node.stop();node.disconnect();node=null}}
+function set(v){on=v;if(!v)stopNow();$('sound').textContent=v?'Mute sound':'Enable sound'}
+function restore(){try{set(localStorage.getItem('minimidi.sound')==='on')}catch{}}
+restore();onpageshow=restore;onpagehide=stopNow;onstorage=restore
+$('sound').onclick=()=>{set(!on);try{localStorage.setItem('minimidi.sound',on?'on':'off')}catch{}}
+$('stop').onclick=stopNow
+$('play').onclick=()=>{
+ if(!on||!pcm)return
+ stopNow();ctx??=new AudioContext();ctx.resume()
+ const b=ctx.createBuffer(1,pcm.length,48000)
+ b.getChannelData(0).set(Float32Array.from(pcm,x=>x/131072))
+ node=ctx.createBufferSource();node.buffer=b;node.connect(ctx.destination);node.start()
+}
+for(let i=1;i<=8;i++)$('macro').add(new Option('Macro '+i))
+function render(){
+ stopNow();pcm=null
+ let g=$('wave').getContext('2d');g.clearRect(0,0,720,140)
+ $('routes').textContent='';$('play').disabled=true
+ if(!bytes)return
+ let i=$('slot').selectedIndex*512,r=bytes.slice(i,i+340),m=$('macro').selectedIndex,k=+$('knob').value
+ $('value').textContent=k;$('knob').disabled=!m
+ new Uint8Array(api.memory.buffer,api.input(),340).set(r)
+ let ptr=api.play($('level').selectedIndex,m,k)
+ if(!ptr||!r.some(Boolean)){ $('report').textContent='Unrecognized record';return }
+ pcm=new Int16Array(api.memory.buffer,ptr,96000).slice()
+ let peak=pcm.reduce((a,x)=>Math.max(a,Math.abs(x)),0)
+ g.fillStyle='#70edca'
+ for(let j=0;j<720;j++){let h=pcm.subarray(j*133,j*133+133).reduce((a,x)=>Math.max(a,Math.abs(x)),0)*65/(peak||1);g.fillRect(j,70-h,1,1+2*h)}
+ $('play').disabled=!peak
+ $('report').textContent='Waves '+r[36]+' + '+r[45]+' · cutoff '+r[64]+' · '+api.voices()+' voices · '+(peak?'peak '+peak:'silent render')
+ if(m){
+ let b=204+(m-1)*17
+ $('routes').textContent='Stored '+r[b]+' · '+[1,5,9,13].map(x=>'ID '+r[b+x]+' '+({18:'cutoff',20:'resonance',6:'width 1',7:'width 2',27:'attack',28:'decay',29:'sustain'}[r[b+x]]||'ignored')).join(' · ')
+ }
+}
+function load(b){
+ $('slot').replaceChildren();bytes=null
+ if(b.length%512!==340||b.length>3924){render();$('report').textContent='Unknown bank length';return}
+ bytes=b
+ for(let j=0;j<b.length;j+=512)$('slot').add(new Option(j/512+' · '+String.fromCharCode(...b.slice(j,j+16))))
+ render()
+}
+$('file').onchange=async e=>{let f=e.target.files[0];if(f)load(f.size>3924?[]:new Uint8Array(await f.arrayBuffer()))}
+for(let id of ['slot','level','macro','knob'])$(id).oninput=render
+load(new Uint8Array(EXAMPLE))
+</script>
