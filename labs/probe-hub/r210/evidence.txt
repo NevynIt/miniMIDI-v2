@@ -1,0 +1,57 @@
+PASS 25-event release, contacts, deduplication, stale session, bounds and clock errors
+PASS signed delta, full-width axis, calibrated, inverted, clipped, invalid and raw CV
+PASS held-at-boot, bounce, exact 480-frame threshold, simultaneous edges and ambiguous quadrature
+PASS real R204 RR clock 44100 Hz over 2^32. Port=40 bank=136 encoder=8 batch=1008 event=40 bytes
+PASS C++17 consumer and exact native CSV
+PASS 25-event release, contacts, deduplication, stale session, bounds and clock errors
+PASS signed delta, full-width axis, calibrated, inverted, clipped, invalid and raw CV
+PASS held-at-boot, bounce, exact 480-frame threshold, simultaneous edges and ambiguous quadrature
+PASS real R204 RR clock 44100 Hz over 2^32. Port=40 bank=136 encoder=8 batch=1008 event=40 bytes
+PASS ASan/UBSan and exact WASM CSV
+x86_64
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   2452	      0	      0	   2452	    994	build/control.o
+control.c:27:18:emit	24	static
+control.c:35:13:edge	24	dynamic,bounded
+control.c:17:18:check	8	static
+control.c:2:11:hc_attach	8	static
+control.c:60:11:hc_input	64	dynamic,bounded
+control.c:148:11:hc_buttons	72	static
+control.c:180:11:hc_quadrature	40	dynamic,bounded
+control.c:208:11:hc_axis	56	dynamic,bounded
+   text	   data	    bss	    dec	    hex	filename
+   1768	      0	      0	   1768	    6e8	build/cortex-m0plus.o
+         U __aeabi_ldivmod
+         U __aeabi_lmul
+         U __aeabi_uidiv
+         U __aeabi_uidivmod
+         U __gnu_thumb1_case_shi
+         U __gnu_thumb1_case_uqi
+control.c:27:18:emit	40	static
+control.c:35:13:edge	40	static
+control.c:17:18:check	20	static
+control.c:2:11:hc_attach	12	static
+control.c:60:11:hc_input	64	static
+control.c:148:11:hc_buttons	56	static
+control.c:180:11:hc_quadrature	64	static
+control.c:208:11:hc_axis	64	static
+   text	   data	    bss	    dec	    hex	filename
+   1716	      0	      0	   1716	    6b4	build/cortex-m33.o
+         U __aeabi_ldivmod
+control.c:27:18:emit	32	static
+control.c:35:13:edge	40	static
+control.c:17:18:check	12	static
+control.c:2:11:hc_attach	12	static
+control.c:60:11:hc_input	64	static
+control.c:148:11:hc_buttons	56	static
+control.c:180:11:hc_quadrature	56	static
+control.c:208:11:hc_axis	56	static
+3550 build/controls.wasm
+8c8205d3f0e22ffde279570fd86c13dbb9b05f64354ff7b0187b060f31e8e34f  build/control.o
+a4d00eec1390cc00e13cea92dac4b955dc066f59f0a740e6f3afe4f7d8fb9df9  build/cortex-m0plus.o
+688024542f4612af74bfb5088b2983bad5446f80a5a0dece34ad59db8e35fc50  build/cortex-m33.o
+4b2dd9f7115c822bfd4b02856b22e76b0aceabfe1dc6e5f0d187dc1762c0170c  build/replay
+ba8b0c763df568194c998b403d8c36371f4b03b5eeb74ce22d976b9d50be0f59  build/controls.wasm
+134258980590071e0885fb8a6fc65c7c8937952b3fc2471f65083905fc180dd9  golden.csv
