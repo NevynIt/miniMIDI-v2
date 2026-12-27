@@ -91,6 +91,27 @@ class RoundTests(unittest.TestCase):
             plan.write_text(original.replace("Helpful R26 for an independent event trace.", bad))
             self.call("status", ok=False)
 
+    def test_firmware_queue(self):
+        from rounds import read_plan
+        here = Path(__file__).resolve().parent
+        plan = read_plan(here / "PLAN.md")
+        rows = json.loads((here.parents[1] / "firmware-rounds" /
+                           "miniMIDI_v2_lab_rounds.json").read_text())["rounds"]
+        ids = {x["id"]: f"R{i}" for i, x in enumerate(rows, 204)}
+        self.assertEqual(len(ids), 81)
+        self.assertEqual(len({x["unit"] for x in rows if x["unit"]}), 57)
+        self.assertEqual(sum(x["bench"] == "offline" for x in rows), 71)
+        for x in rows:
+            task = plan[ids[x["id"]]]
+            self.assertTrue(task.title.startswith(x["id"] + " — "))
+            self.assertEqual((task.owner, task.size), (x["owner"], x["size"]))
+            self.assertEqual(task.needs, [ids[k] for k in x["requires"]])
+            self.assertEqual(task.helpful, [ids[k] for k in x["helpful"]])
+            self.assertEqual(task.resources, [] if x["bench"] == "offline"
+                             else [x["bench"].split()[0]])
+            if not task.resources:
+                self.assertFalse(any(plan[k].resources for k in task.needs))
+
     def test_offline_preview(self):
         html = self.call("explore", cwd=self.other)
         tasks = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html)[1])
@@ -104,7 +125,8 @@ class RoundTests(unittest.TestCase):
             if key not in required:
                 required.add(key)
                 pending.extend(tasks[key]["needs"])
-        self.assertEqual(required, set(self.ids) - {"R32"})
+        # R186 onward are independent of the legacy rig release.
+        self.assertEqual(required, {f"R{i:02d}" for i in range(1, 186)} - {"R32"})
         self.assertTrue({f"R{i:02d}" for i in range(1, 32)} <= required)
         self.assertEqual(tasks["R30"]["needs"], ["R01"])
         self.assertEqual(tasks["R31"]["needs"], ["R09"])

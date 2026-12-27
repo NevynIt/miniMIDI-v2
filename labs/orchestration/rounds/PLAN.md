@@ -1816,9 +1816,961 @@ Resources offline
 
 Add both original Circuit ZIP formats to R195 alongside existing files/folders. Clearly label choices, progress and errors. Provide refreshed portable companion for Studio owner. Follow [shared behaviour](../../../docs/one-minimidi.md) and Circuit Web demos. Verify visible controls in muted browser with real local official archives, preserve existing formats, report URL, revision and replay evidence. No hardware or push.
 
+## R204 | probe-hub | M | FW-T05 — Freeze the minimal experiment contract and deterministic test runner
+
+Resources offline
+
+[FW-T05](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-t05) · [Reuse, hosted demo and handoff](FIRMWARE.md). Versioned C headers and fixture format, fake 32-frame clock, module-call harness, golden trace comparator, result/footprint template.
+
+Acceptance · A dummy PB, RR and callable entry build independently on native PC; synthetic clock, event window and negative fixture reproduce; consumers can import headers without the full player.
+
+## R205 | stack-boot | M | FW-E01 — Start a minimal bootstrap without a musical engine
+
+Requires R204
+
+Helpful R212
+
+Resources offline
+
+[FW-E01](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e01) · [Reuse, hosted demo and handoff](FIRMWARE.md). Portable boot state machine, fake ROM/HAL, board capability and serial commissioning fixture, stock cross-builds where applicable.
+
+Acceptance · Cold/unconfigured/invalid-plan cases reach explicit recoverable state; no SD-dependent bootstrap circularity; demonstrate no full player dependency.
+
+## R206 | sequencer | S | FW-E02-CLOCK — Prove the absolute audio-frame/block clock
+
+Requires R204
+
+Resources offline
+
+[FW-E02-CLOCK](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e02-clock) · [Reuse, hosted demo and handoff](FIRMWARE.md). 32-frame clock and deterministic tick source; epoch and start-frame fixture.
+
+Acceptance · Exactly 32 frames per tick, stable epoch, wrap/long-run and independent tempo cases; no wall-clock sleeps in tests.
+
+## R207 | audio-buffers | M | FW-E02-MEM — Prove arena, circular windows and publication semantics
+
+Requires R204
+
+Resources offline
+
+[FW-E02-MEM](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e02-mem) · [Reuse, hosted demo and handoff](FIRMWARE.md). Arena/view implementation, 64-byte PCM allocation, history/current/future fixture and publication API.
+
+Acceptance · Wrap and recycle only the intended future cell; writable history preserved; multiple read views and exclusive writer publication tested; no global barrier.
+
+## R208 | dsp-vm | S | FW-E08 — Qualify shared numerical primitives
+
+Requires R204
+
+Resources offline
+
+[FW-E08](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e08) · [Reuse, hosted demo and handoff](FIRMWARE.md). Portable fixed-point/float helpers, saturation/rounding and table fixtures, ARM object audit.
+
+Acceptance · Boundary vectors agree with reference under declared numeric profile; record helper imports and SRAM code/data; no mandatory shared rack.
+
+## R209 | usb-descriptors | M | FW-HAL-COMM — Validate one bidirectional communication-stream contract
+
+Requires R204
+
+Resources offline
+
+[FW-HAL-COMM](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-hal-comm) · [Reuse, hosted demo and handoff](FIRMWARE.md). Fake/native USB MIDI and CDC or UART adapters, distinct MIDI window and byte RX/TX queue fixtures.
+
+Acceptance · Preserve MIDI order and port identity without mandatory event timestamps; byte framing, bounded capacity/BUSY, disconnect and response buffers; no Lua parser in HAL.
+
+## R210 | probe-hub | M | FW-HAL-CONTROL — Normalize physical/virtual control inputs
+
+Requires R204
+
+Resources offline
+
+[FW-HAL-CONTROL](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-hal-control) · [Reuse, hosted demo and handoff](FIRMWARE.md). Button/encoder/axis/contact and gate/CV fixture adapters, event and value schema.
+
+Acceptance · Relative and absolute reports, edges, release/disconnect, ordering and calibrated-value metadata preserved; no musical mapping in HAL.
+
+## R211 | apc-emulator | M | FW-HAL-PIXEL — Unify pixel surfaces without musical feedback logic
+
+Requires R204
+
+Resources offline
+
+[FW-HAL-PIXEL](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-hal-pixel) · [Reuse, hosted demo and handoff](FIRMWARE.md). Packed monochrome, RGB565 and RGB pixel views; simulated OLED, strip/matrix and LCD sink.
+
+Acceptance · Golden frames and geometry/stride/format conversion; independent instances; APC lamp protocol stays MIDI rather than pixels.
+
+## R212 | stack-boot | M | FW-T01 — Compile a small declarative board and performance description
+
+Requires R204
+
+Resources offline
+
+[FW-T01](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-t01) · [Reuse, hosted demo and handoff](FIRMWARE.md). Versioned schemas, parser, fixture descriptors for generic RP2040/RP2350, errors and canonical output.
+
+Acceptance · Valid minimal profiles round-trip; reject unknown resources, invalid sizes and unsupported schema; no linker or device necessary.
+
+## R213 | dsp-vm | M | FW-T02 — Generate and package one actual native module
+
+Requires R204
+
+Helpful R208
+
+Resources offline
+
+[FW-T02](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-t02) · [Reuse, hosted demo and handoff](FIRMWARE.md). Reproducible C/C++ builds for M0+/M33, section/relocation/import metadata, manifest packer and test objects.
+
+Acceptance · Code, rodata, data and BSS plus imports/lifecycle represented; target variants distinct; one package independent of memory profile; reject malformed/unsupported object.
+
+## R214 | virtual-rig | M | FW-E02 — Prove the cooperative per-core scheduler
+
+Requires R207 R206
+
+Helpful R215 R218
+
+Resources offline
+
+[FW-E02](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e02) · [Reuse, hosted demo and handoff](FIRMWARE.md). PB order, per-core RR cursor, inclusive-call budgets, synthetic elapsed-time source, overrun and missed-deadline traces.
+
+Acceptance · All active PB jobs once per 32 frames; one bounded RR turn/core/block; returning PB overrun defers RR without cursor loss; true deadline miss distinct; no same-instance concurrent dispatch.
+
+## R215 | object-store | M | FW-E02-ASYNC — Prove bounded request/completion and ownership
+
+Requires R207
+
+Helpful R206
+
+Resources offline
+
+[FW-E02-ASYNC](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e02-async) · [Reuse, hosted demo and handoff](FIRMWARE.md). Fixed-capacity queue, request token, ready-range publication and deterministic delayed worker.
+
+Acceptance · ACCEPTED/BUSY/ERROR bounded; queue-full and cancellation/retirement tested; no waits or stale completion on reuse; result remains unavailable until published.
+
+## R216 | stack-boot | M | FW-E03 — Prove BIOS boot-only interaction and handoff
+
+Requires R205 R210 R211
+
+Helpful R218 R255
+
+Resources offline
+
+[FW-E03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e03) · [Reuse, hosted demo and handoff](FIRMWARE.md). Minimal BIOS state machine with fake control/OLED/RGB/serial adapters and ownership transition.
+
+Acceptance · Boot state/menu works before complex UI; handoff stops BIOS jobs and releases its working allocation; no automatic reacquire after boot.
+
+## R217 | stack-boot | M | FW-E04 — Discover stable endpoints and stack identities
+
+Requires R204 R209
+
+Helpful R205 R218
+
+Resources offline
+
+[FW-E04](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e04) · [Reuse, hosted demo and handoff](FIRMWARE.md). Capability registry and synthetic device/board tree with attach/detach events.
+
+Acceptance · Duplicate VID/PID separated by path/generation; spacer holes not termination; reconnect lifecycle; bounded update/lookup.
+
+## R218 | probe-hub | S | FW-E07 — Prove nonblocking diagnostics and console transport
+
+Requires R204 R209
+
+Helpful R214
+
+Resources offline
+
+[FW-E07](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e07) · [Reuse, hosted demo and handoff](FIRMWARE.md). Bounded trace ring, counters, sink adapter, command/result queue.
+
+Acceptance · Full log queue returns bounded status; overrun/underrun/IRQ counters recorded; console detach no effect on PB; no blocking printing.
+
+## R219 | audio-buffers | M | FW-HAL-AUDIO — Validate the 32-frame audio endpoint contract
+
+Requires R207 R206
+
+Resources offline
+
+[FW-HAL-AUDIO](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-hal-audio) · [Reuse, hosted demo and handoff](FIRMWARE.md). PCM16 mono source/sink adapter, stereo channel pair, synthetic DMA/readiness model.
+
+Acceptance · Bit-exact digital ramp/impulse over ring wrap; lead, underrun and independent channel ownership explicit; no device calls in PB.
+
+## R220 | apc-emulator | S | FW-I03 — Build one reusable local-panel gesture module
+
+Requires R210
+
+Helpful R223 R224 R240 R211
+
+Resources offline
+
+[FW-I03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i03) · [Reuse, hosted demo and handoff](FIRMWARE.md). RR action/gesture interpreter with fake controls and dummy action sink.
+
+Acceptance · Tap/hold/encoder/modifier traces correct, bounded work per turn, no hardware registers or full UI required.
+
+## R221 | apc-emulator | M | FW-I04 — Project musical state to light surfaces
+
+Requires R211 R209
+
+Helpful R256 R257 R226 R240
+
+Resources offline
+
+[FW-I04](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i04) · [Reuse, hosted demo and handoff](FIRMWARE.md). Reusable Key Lights, palette and LED feedback renderer.
+
+Acceptance · Golden 8x8/strip and independent key geometry; APC-specific output remains MIDI via adapter; no action interpretation required.
+
+## R222 | probe-hub | S | FW-I08 — Render bounded OLED/text status
+
+Requires R211
+
+Helpful R218 R240 R220 R216
+
+Resources offline
+
+[FW-I08](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i08) · [Reuse, hosted demo and handoff](FIRMWARE.md). Monochrome text/status renderer and font/packing fixture.
+
+Acceptance · 128x64 golden frames, page/change coalescing, independent view; verify bounded update and main UI distinct from BIOS.
+
+## R223 | patchbay | M | FW-L01 — Publish a live Patchbay binding revision
+
+Requires R207 R206
+
+Helpful R214 R217 R225 R226
+
+Resources offline
+
+[FW-L01](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-l01) · [Reuse, hosted demo and handoff](FIRMWARE.md). Callable graph/binding API and block-snapshot fixture, prevalidated alternatives.
+
+Acceptance · One source fanout with independent views/no copy; edits coherent at next eligible block; incompatible/invalid order rejected; no synthetic releases on cable edit; mix/merge separate.
+
+## R224 | dsp-vm | M | FW-L02 — Publish a bounded shared parameter bank
+
+Requires R207
+
+Helpful R208 R227
+
+Resources offline
+
+[FW-L02](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-l02) · [Reuse, hosted demo and handoff](FIRMWARE.md). Typed values/units, writer order and snapshot implementation.
+
+Acceptance · Bounded set/get, coherent revision, range checks and remote-ready fixture; no mandatory DSP register lookup per sample.
+
+## R225 | dsp-vm | M | FW-P01 — Transform MIDI windows without owning the Patchbay
+
+Requires R207 R209
+
+Helpful R223 R224
+
+Resources offline
+
+[FW-P01](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p01) · [Reuse, hosted demo and handoff](FIRMWARE.md). Bounded merge/split/transpose/scale/harmony/CC and note-state entry.
+
+Acceptance · Golden ordered events, maximum event/fanout bounds, Note On zero/release, explicit overflow; no timestamp requirement on HAL messages.
+
+## R226 | patchbay | M | FW-P03 — Mix audio blocks as an ordinary processing module
+
+Requires R207 R208
+
+Helpful R223 R224 R219
+
+Resources offline
+
+[FW-P03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p03) · [Reuse, hosted demo and handoff](FIRMWARE.md). Multi-input/output mono PCM mixer, gain/pan/ramp/meter helpers.
+
+Acceptance · Known tones, saturation, mute vs processing, wet/dry and maximum channel count; no graph editing in mixer.
+
+## R227 | dsp-vm | M | FW-P04 — Process modulation using the same buffer ABI
+
+Requires R207 R208
+
+Helpful R224 R228 R225
+
+Resources offline
+
+[FW-P04](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p04) · [Reuse, hosted demo and handoff](FIRMWARE.md). LFO/pulse/envelope/follower/curve/slew kernels.
+
+Acceptance · Known phase and rate, deterministic control and audio-rate output, bounded parameters and reset; optional MIDI mapping tested with stub.
+
+## R228 | sequencer | M | FW-P05 — Map musical transport onto the absolute block clock
+
+Requires R206
+
+Helpful R209 R237 R240
+
+Resources offline
+
+[FW-P05](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p05) · [Reuse, hosted demo and handoff](FIRMWARE.md). Tempo/meter/beat state, Start/Stop/Continue/seek and external-clock conversion fixture.
+
+Acceptance · Exact frame/tick reference, clock loss and jump semantics; independent audio timeline preserved; max input events declared.
+
+## R229 | dsp-vm | M | FW-P08 — Build the independent reference synth
+
+Requires R207 R208
+
+Helpful R213 R252 R224
+
+Resources offline
+
+[FW-P08](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p08) · [Reuse, hosted demo and handoff](FIRMWARE.md). Reusable oscillator/envelope/filter kernels and standalone PB module with local voice state.
+
+Acceptance · 32 samples/call, note/release, maximum voices/events and boundary vectors; no rack/storage/UI; report code/state and compile target fixture.
+
+## R230 | dsp-vm | M | FW-P17 — Prove PCM conversion and resampling primitives
+
+Requires R208 R207
+
+Helpful R219
+
+Resources offline
+
+[FW-P17](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p17) · [Reuse, hosted demo and handoff](FIRMWARE.md). Portable PCM16/24 conversion, bounded ratio/interpolation library and PB entry.
+
+Acceptance · Golden format, phase, pitch/rate and edge tests; max source frames per 32 output frames; no source file dependency.
+
+## R231 | probe-hub | M | FW-P18 — Separate PB metering from bounded analysis work
+
+Requires R207 R208
+
+Helpful R218 R226 R211
+
+Resources offline
+
+[FW-P18](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p18) · [Reuse, hosted demo and handoff](FIRMWARE.md). PB test-source/meter and RR incremental analysis fixture.
+
+Acceptance · Impulse/sweep/peak/RMS golden vectors; FFT/window analysis if selected runs in bounded chunks; no unbounded PB spectrum.
+
+## R232 | sequencer | M | FW-P21 — Capture and replay a bounded SRAM tape loop
+
+Requires R207 R206
+
+Helpful R269 R226 R273 R228
+
+Resources offline
+
+[FW-P21](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p21) · [Reuse, hosted demo and handoff](FIRMWARE.md). PB capture/loop/overdub processor with memory-backed take interface.
+
+Acceptance · Exact capture/play/overdub and undo boundary; wrap and underflow; no disk wait; disk-backed mode tested later with P24.
+
+## R233 | dsp-vm | M | FW-P22 — Map MIDI to normalized CV/gate and back
+
+Requires R210 R209 R207
+
+Helpful R225 R228
+
+Resources offline
+
+[FW-P22](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p22) · [Reuse, hosted demo and handoff](FIRMWARE.md). Musical pitch/gate/clock mapping module, calibrated adapter fixture.
+
+Acceptance · 1 V/octave logical mapping, gate/trigger/release and range fixtures; no claim of electrical calibration until separate hardware test.
+
+## R234 | dsp-vm | M | FW-T02-LINK — Link immutable and mutable-binding native images offline
+
+Requires R213
+
+Helpful R207 R212
+
+Resources offline
+
+[FW-T02-LINK](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-t02-link) · [Reuse, hosted demo and handoff](FIRMWARE.md). Offline linker/packer for explicit copy/zero/bind records, direct/context profiles, small cyclic imports and SRAM port table.
+
+Acceptance · Relocations and Thumb addresses verified against ELF; same package at two placements; cyclic symbols link; initialization order checked separately; mutable port change needs no relink.
+
+## R235 | probe-hub | M | FW-Q06 — Qualify one physical panel adapter without a musical UI
+
+Requires R210 R211
+
+Helpful R220 R259 R222 R216
+
+Resources bench
+
+[FW-Q06](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q06) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Physical button/encoder and selected OLED/RGB/LCD adapter test, normalized events and pixel captures.
+
+Acceptance · Known input gestures and pixel frames match virtual fixture; record electrical/pin conflicts and refresh/IRQ cost; no claim for unfitted variants.
+
+## R236 | stack-boot | M | FW-E02-LOAD — Load and initialize a prepared image
+
+Requires R207 R234
+
+Helpful R205 R214
+
+Resources offline
+
+[FW-E02-LOAD](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e02-load) · [Reuse, hosted demo and handoff](FIRMWARE.md). Portable loader executing explicit copy/zero/bind/init/connect/start plan; actual target byte fixture via emulation.
+
+Acceptance · Two placements, writable state, BSS zero, shared imports and context lifecycle correct; wrong ABI/overlap rejected; no runtime linker or dependency solver.
+
+## R237 | audio-buffers | M | FW-E06 — Replicate shared windows over a virtual TDM link
+
+Requires R207 R206 R219
+
+Helpful R217 R218
+
+Resources offline
+
+[FW-E06](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e06) · [Reuse, hosted demo and handoff](FIRMWARE.md). Typed remote-buffer codec, slot/channel/epoch mapping and virtual wire.
+
+Acceptance · Correct local receive windows and future lead under injected skew/late data; no remote pointer or mandatory global barrier; timed MIDI/values/audio traces.
+
+## R238 | object-store | M | FW-HAL-STORAGE — Validate an asynchronous storage and transfer HAL
+
+Requires R215
+
+Helpful R207
+
+Resources offline
+
+[FW-HAL-STORAGE](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-hal-storage) · [Reuse, hosted demo and handoff](FIRMWARE.md). Memory/file backend with injected stall, read/write/copy/stream completions, SRAM/PSRAM/flash model.
+
+Acceptance · Exact bytes and ranges, READY separate from requested, bounded submit/step, errors, write drain and simulated removal; no storage wait in PB.
+
+## R239 | apc-emulator | M | FW-I05 — Map normalized HID to musical controls
+
+Requires R210 R224
+
+Helpful R227 R260
+
+Resources offline
+
+[FW-I05](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i05) · [Reuse, hosted demo and handoff](FIRMWARE.md). Mouse/touchpad/keyboard/gamepad to values/MIDI mapper.
+
+Acceptance · Relative/absolute axes, scaling/dead zone/center/release, bounded updates; smoothing separate or bounded; no HID descriptor parsing in musical layer.
+
+## R240 | virtual-rig | M | FW-L03 — Prove applied-state and action dispatch independent of UI
+
+Requires R204 R215
+
+Helpful R223 R224
+
+Resources offline
+
+[FW-L03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-l03) · [Reuse, hosted demo and handoff](FIRMWARE.md). Action registry, request/result/revision interface, stub action providers.
+
+Acceptance · Two clients get actual applied state; stale/duplicate request behavior explicit; reconnect does not replay; bounded dispatch or queued work.
+
+## R241 | mmedia | M | FW-L07 — Prepare media using bounded/offline parsers
+
+Requires R204 R230
+
+Helpful R264 R262
+
+Resources offline
+
+[FW-L07](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-l07) · [Reuse, hosted demo and handoff](FIRMWARE.md). SF2/loose DS metadata subset, WAV/PCM and MIDI file codecs, prepared asset/event outputs.
+
+Acceptance · Golden and malformed files, explicit unsupported format reporting; incremental steps or offline-only parser; no PB parsing.
+
+## R242 | sequencer | M | FW-P02 — Generate timed MIDI independently of a song
+
+Requires R207 R206 R228
+
+Helpful R225 R224
+
+Resources offline
+
+[FW-P02](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p02) · [Reuse, hosted demo and handoff](FIRMWARE.md). Arp, autonomous generator and delayed repeats using bounded pending-event state.
+
+Acceptance · Known held chord, tempo/clock input, idle autonomous output, releases and queue maximum; no need for sequencer editor.
+
+## R243 | sequencer | M | FW-P06 — Play prepared score/automation windows only
+
+Requires R207 R228
+
+Helpful R262 R269 R248
+
+Resources offline
+
+[FW-P06](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p06) · [Reuse, hosted demo and handoff](FIRMWARE.md). Bounded PB sequencer player, cue/window and metronome fixture.
+
+Acceptance · Golden looping/jump/scene/action traces, maximum events/block; no file parse or edit on PB; explicit invalid/empty window behavior.
+
+## R244 | sequencer | M | FW-P07 — Capture retrospective MIDI history independently
+
+Requires R207 R228
+
+Helpful R262 R273
+
+Resources offline
+
+[FW-P07](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p07) · [Reuse, hosted demo and handoff](FIRMWARE.md). Circular history and opening-state/Keep 8 extraction fixture.
+
+Acceptance · Wrap, variable bars, held state, capture/replay; bounded PB writes and extraction outside playback.
+
+## R245 | dsp-vm | M | FW-P09 — Build the native FM voice as an independent provider
+
+Requires R208 R229
+
+Helpful R252 R227 R263
+
+Resources offline
+
+[FW-P09](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p09) · [Reuse, hosted demo and handoff](FIRMWARE.md). Two-operator and selected six-operator FM/PM kernel variants, SRAM table/state and test vectors.
+
+Acceptance · Phase/envelope/reference output, max voices/algorithms, actual ARM instruction trace and object sizes; no rack dependency.
+
+## R246 | dsp-vm | M | FW-P10 — Build bounded additive/formant synthesis
+
+Requires R208 R229
+
+Helpful R227 R263
+
+Resources offline
+
+[FW-P10](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p10) · [Reuse, hosted demo and handoff](FIRMWARE.md). Partial-count-limited generator, harmonic/formant profiles and test vectors.
+
+Acceptance · Spectral and phase fixtures, bound maximum partials/voices and report memory/time estimate; no unbounded spectral work.
+
+## R247 | dsp-vm | M | FW-P11 — Play prepared SRAM samples without storage
+
+Requires R230 R207 R208
+
+Helpful R269 R263 R241 R249
+
+Resources offline
+
+[FW-P11](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p11) · [Reuse, hosted demo and handoff](FIRMWARE.md). Sample/GM-zone player, bounded voice slots and prepared memory-bank fixture.
+
+Acceptance · Root/pitch/layers/loops/releases and missing-ready range; no FS or prefetch dependency for preloaded mode; streaming remains separate.
+
+## R248 | dsp-vm | M | FW-P12 — Build one bounded drum/kit processor
+
+Requires R229 R230
+
+Helpful R247 R263 R243
+
+Resources offline
+
+[FW-P12](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p12) · [Reuse, hosted demo and handoff](FIRMWARE.md). GM percussion mapping and sampled/synthetic hit provider.
+
+Acceptance · Choke, trim, note mapping, repeatable seeds and max simultaneous hits; memory-backed kit, no storage/UI.
+
+## R249 | dsp-vm | M | FW-P13 — Share voices and layers through an explicit provider interface
+
+Requires R229 R207
+
+Helpful R245 R247 R248 R226 R263
+
+Resources offline
+
+[FW-P13](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p13) · [Reuse, hosted demo and handoff](FIRMWARE.md). Optional instrument rack, voice allocation/steal and layering interface with dummy and one real provider.
+
+Acceptance · Shared code/multiple state instances, release/tails, bounded voices and activation; standalone P08 still works without P13.
+
+## R250 | dsp-vm | M | FW-P14 — Prove bounded delay and modulated delay family
+
+Requires R207 R208 R230
+
+Helpful R227 R224
+
+Resources offline
+
+[FW-P14](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p14) · [Reuse, hosted demo and handoff](FIRMWARE.md). Delay ring/taps, feedback/interpolation and chorus/flanger variants.
+
+Acceptance · Impulse, feedback wrap/tails, delay-time changes and max history; baseline PB accesses internal SRAM only.
+
+## R251 | dsp-vm | M | FW-P16 — Prove amplitude, nonlinear and dynamics processing
+
+Requires R208 R227
+
+Helpful R226 R224
+
+Resources offline
+
+[FW-P16](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p16) · [Reuse, hosted demo and handoff](FIRMWARE.md). Tremolo/ring/waveshaping/drive and representative dynamics kernel fixtures.
+
+Acceptance · Known transfer curves, attack/release/limit bounds, saturation and silence; measure selected algorithms separately.
+
+## R252 | dsp-vm | L | FW-T02-AUDIT — Audit bounded generated machine-code paths in an emulator
+
+Requires R234
+
+Helpful R208
+
+Resources offline
+
+[FW-T02-AUDIT](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-t02-audit) · [Reuse, hosted demo and handoff](FIRMWARE.md). Target ARM instruction/memory trace, loop/call/workload bound checker, offline instruction cap, browser-compatible path and report schema.
+
+Acceptance · Known bounded test accepted, unbounded loop/recursion/unknown target/flash PB reference rejected or unqualified; instruction counts reproducible; separate measured max from justified cycle bound; verify emulator target coverage.
+
+## R253 | stack-boot | M | FW-T03 — Allocate memory and physical resources offline
+
+Requires R212 R234
+
+Helpful R217 R207
+
+Resources offline
+
+[FW-T03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-t03) · [Reuse, hosted demo and handoff](FIRMWARE.md). Profile/resource allocator, dependency closure and per-node deployment-plan builder.
+
+Acceptance · Detect memory overlap, GPIO/PIO/DMA and missing-provider conflicts; distinct memory profiles from same package; emit explicit placements; no device-side planner.
+
+## R254 | stack-boot | M | FW-E05 — Prepare SWD deployment to three flashless workers without live hardware
+
+Requires R236 R217 R205
+
+Helpful R237 R255
+
+Resources offline
+
+[FW-E05](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e05) · [Reuse, hosted demo and handoff](FIRMWARE.md). Controller/worker commissioning state machine, virtual SWD adapter, per-node load/start plan fixture.
+
+Acceptance · Halt/reset, copy/zero/init/start three simulated workers; failed worker stays invalid; unaffected node isolation; SWD not runtime data plane.
+
+## R255 | stack-boot | M | FW-E09 — Prove performance selection as an explicit lifecycle
+
+Requires R236 R214
+
+Helpful R205 R264 R263 R216
+
+Resources offline
+
+[FW-E09](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-e09) · [Reuse, hosted demo and handoff](FIRMWARE.md). Callable select/stop/load/init/ready/start manager, memory-backed installed plan catalog.
+
+Acceptance · Switch two prepared plans without runtime linking; wrong/missing plan produces explicit result; stopped transition and epoch correct; code not overwritten live.
+
+## R256 | apc-emulator | M | FW-I01 — Drive the APC surface through typed actions
+
+Requires R209 R240
+
+Helpful R223 R224 R243 R221 R217
+
+Resources offline
+
+[FW-I01](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i01) · [Reuse, hosted demo and handoff](FIRMWARE.md). Portable APC key/panel interpreter and feedback projection, virtual device trace.
+
+Acceptance · Separate key/panel cables, 40 pads/knobs/modifiers, bounded dispatch, applied feedback; no direct synth call; physical device optional.
+
+## R257 | p85-wrap | M | FW-I02 — Port P85 Wrap to the same action/buffer contracts
+
+Requires R209 R240
+
+Helpful R225 R242 R243 R248 R221 R263
+
+Resources offline
+
+[FW-I02](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i02) · [Reuse, hosted demo and handoff](FIRMWARE.md). Keyboard/pedal gesture and profile interpreter with existing command chart and fake action sink.
+
+Acceptance · 25–88 key traces, playable middle, split and pedal commands, preset/arp/drum actions; scoped releases and preserved intended behavior.
+
+## R258 | virtual-rig | M | FW-I06 — Expose one applied session to remote/local views
+
+Requires R240 R209
+
+Helpful R268 R263 R273 R274
+
+Resources offline
+
+[FW-I06](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i06) · [Reuse, hosted demo and handoff](FIRMWARE.md). Portable remote surface adapter and two virtual views.
+
+Acceptance · Independent navigation, same applied state and ordered intents, reconnect no replay, bounded polling; transport can be stubbed.
+
+## R259 | probe-hub | M | FW-I07 — Use the LCD HAT as a portable interaction surface
+
+Requires R210 R211 R240
+
+Helpful R220 R243 R262 R263
+
+Resources offline
+
+[FW-I07](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i07) · [Reuse, hosted demo and handoff](FIRMWARE.md). RGB565 controller/renderer and button/stick action fixture.
+
+Acceptance · 240x240 golden frames, navigation/step gestures and action feedback; no SPI/GPIO in module; hardware adapter separate.
+
+## R260 | lua-runtime | M | FW-I09 — Learn and replay bounded control mappings/macros
+
+Requires R224 R240 R210
+
+Helpful R273 R261 R227
+
+Resources offline
+
+[FW-I09](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i09) · [Reuse, hosted demo and handoff](FIRMWARE.md). Typed mapping/learn and ordered macro service with fixture actions.
+
+Acceptance · Learn, range/takeover, recall and bounded step; macro action order and applied feedback explicit; no Lua needed for fixed mapping.
+
+## R261 | lua-runtime | L | FW-I11 — Prove bounded Lua console slices and native bindings
+
+Requires R209 R215 R240
+
+Helpful R223 R224 R264 R218 R252
+
+Resources offline
+
+[FW-I11](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i11) · [Reuse, hosted demo and handoff](FIRMWARE.md). Optional interpreter library, RX/TX adapter, cooperative slice/GC/heap/binding policy and unload fixture.
+
+Acceptance · Infinite loop/large allocation/slow native call handled by bounded step or rejected outside performance; BUSY and completion; interpreter unload leaves prepared music running; if no defensible bound report offline-only.
+
+## R262 | sequencer | M | FW-L04 — Edit and prepare sequencer data without blocking playback
+
+Requires R243 R215
+
+Helpful R244 R264 R241 R269
+
+Resources offline
+
+[FW-L04](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-l04) · [Reuse, hosted demo and handoff](FIRMWARE.md). Score/scene/pattern and recording/edit/undo library, future-window producer.
+
+Acceptance · Edit revision while player reads old valid window; sorted events and explicit cue semantics; bounded callable/continuation; record/export exact event data.
+
+## R263 | mmedia | M | FW-L05 — Select prepared assets and instruments by stable identity
+
+Requires R204 R241
+
+Helpful R264 R269 R247 R255
+
+Resources offline
+
+[FW-L05](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-l05) · [Reuse, hosted demo and handoff](FIRMWARE.md). Catalog/program API with fixture sample bank and prepared module IDs.
+
+Acceptance · Candidate vs active selection, missing asset, generation and readiness; bounded requests and no dependency on full instrument rack.
+
+## R264 | object-store | M | FW-L06 — Prove portable VFS/object handles
+
+Requires R238
+
+Helpful R218
+
+Resources offline
+
+[FW-L06](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-l06) · [Reuse, hosted demo and handoff](FIRMWARE.md). Callable open/read/write/range/replace wrappers using async storage backend.
+
+Acceptance · Handle generation and lifetime, full queue, missing media, range and completion fixtures; no synchronous file operation in a PB caller.
+
+## R265 | dsp-vm | M | FW-P15 — Prove one bounded reverb return
+
+Requires R208 R250
+
+Helpful R226 R223 R224
+
+Resources offline
+
+[FW-P15](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p15) · [Reuse, hosted demo and handoff](FIRMWARE.md). Reusable reverb kernel and prepared SRAM state/return interface.
+
+Acceptance · Impulse/decay, retained tails, bounded work and memory; shared return independent of graph editor.
+
+## R266 | dsp-vm | M | FW-P19 — Qualify optional VM/MSP execution, not a mandatory interpreter
+
+Requires R252 R208
+
+Helpful R225 R267
+
+Resources offline
+
+[FW-P19](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p19) · [Reuse, hosted demo and handoff](FIRMWARE.md). Restricted bytecode validator and bounded interpreter fixture with mixed event inputs.
+
+Acceptance · Instruction/event/state caps, reject unbounded bytecode; parity vs native where feasible; admit PB only with justified bound, otherwise mark unsupported/offline.
+
+## R267 | dsp-vm | M | FW-P20 — Compile a custom mixed-I/O native module
+
+Requires R234 R252 R207
+
+Helpful R236 R225 R227
+
+Resources offline
+
+[FW-P20](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p20) · [Reuse, hosted demo and handoff](FIRMWARE.md). Extension SDK example with MIDI, PCM, values and optional bounded request call.
+
+Acceptance · Actual linked target bytes, two placements/contexts, mixed input/output golden trace and call-closure audit; browser compilation path or explicit backend gap.
+
+## R268 | virtual-rig | M | FW-P23 — Coordinate a network session as a bounded service
+
+Requires R240 R209
+
+Helpful R217 R218 R273
+
+Resources offline
+
+[FW-P23](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p23) · [Reuse, hosted demo and handoff](FIRMWARE.md). Local fake-peer transport adapter and ordered action/reconnect RR state machine.
+
+Acceptance · Delay/drop/duplicate/reconnect fixture, independent local audio, bounded step and queue; no network needed for local player.
+
+## R269 | object-store | M | FW-P24 — Prove autonomous prefetch and drain as a bounded service
+
+Requires R215 R238
+
+Helpful R264 R214
+
+Resources offline
+
+[FW-P24](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-p24) · [Reuse, hosted demo and handoff](FIRMWARE.md). Stream state machine, watermarks and planned SRAM staging; generic memory source plus named-file adapter fixture.
+
+Acceptance · Injected 0–40 ms and longer stalls, wrap, seek, bounded service steps, defined underflow, measured queue/lead requirements; no block wait; RR deferral model.
+
+## R270 | virtual-rig | M | FW-T03-TIME — Validate temporal admission offline
+
+Requires R253 R252 R214
+
+Helpful R271 R275 R269
+
+Resources offline
+
+[FW-T03-TIME](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-t03-time) · [Reuse, hosted demo and handoff](FIRMWARE.md). Per-core budget and service-interval validator, timing-profile schema, strict/unqualified report.
+
+Acceptance · Accept synthetic bounded 32-frame profile; reject oversubscription, unbounded callees, invalid memory path, missing interference bound and insufficient service lead; no synthetic result claimed physical.
+
+## R271 | probe-hub | M | FW-Q01 — Calibrate instruction-path cost in internal SRAM
+
+Requires R252
+
+Helpful R208 R218
+
+Resources rp2350
+
+[FW-Q01](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q01) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Physical microbenchmark harness and target timing profile with opcode/path costs, clock and placement record.
+
+Acceptance · Compare actual linked instruction counts and elapsed cycles for ALU/branch/load-store/helpers and worst bounded workload; record observed maxima/assumptions, no WCET proof from samples alone.
+
+## R272 | mmedia | M | FW-I10 — Browse and audition prepared library assets
+
+Requires R263 R240
+
+Helpful R247 R241 R273 R222 R258
+
+Resources offline
+
+[FW-I10](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-i10) · [Reuse, hosted demo and handoff](FIRMWARE.md). mMedia UI/controller using catalog and action interface.
+
+Acceptance · Search/page/candidate selection, missing asset, cancel and applied state; audition with compatible stub or P11; bounded target UI step.
+
+## R273 | object-store | M | FW-L08 — Persist project state and take references transactionally
+
+Requires R264 R240
+
+Helpful R262 R263 R232 R269 R255
+
+Resources offline
+
+[FW-L08](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-l08) · [Reuse, hosted demo and handoff](FIRMWARE.md). Versioned serialization and asynchronous save/recall service.
+
+Acceptance · Round-trip snapshots/asset refs, incomplete writes and prior committed take recovery, no blocking caller; restore prepared state separately.
+
+## R274 | virtual-rig | L | FW-T04 — Demonstrate the browser Workbench with one editable prepared graph
+
+Requires R270 R236 R212
+
+Helpful R229 R209 R219
+
+Resources offline
+
+[FW-T04](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-t04) · [Reuse, hosted demo and handoff](FIRMWARE.md). Self-contained UI using real portable runner and planner/tool interfaces; module/profile editor, trace and plan export.
+
+Acceptance · Edit one route and per-core budget, reject invalid plan, export reproducible image/plan; run offline, compare native/WASM fixture; label emulator and timing evidence correctly.
+
+## R275 | audio-buffers | M | FW-Q02 — Measure SRAM-bank, other-core, IRQ and DMA interference
+
+Requires R271 R207
+
+Helpful R214 R218
+
+Resources rp2350
+
+[FW-Q02](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q02) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Controlled traffic generator, bank/priority/placement matrix and conservative allowance candidates.
+
+Acceptance · Same PB workload under idle and declared worst traffic combinations; report residual jitter/misses and safe tested envelope; flash/PSRAM paths as separate comparison, not PB admission.
+
+## R276 | usb-descriptors | M | FW-Q03 — Qualify USB device service deadlines on Core 0
+
+Requires R209 R271
+
+Helpful R219 R275 R218
+
+Resources rp2350
+
+[FW-Q03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q03) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Representative composite device (4 bidirectional MIDI, CDC, MSC; separately selected audio variant), IRQ/task service traces.
+
+Acceptance · Enumerate and exchange bounded streams, detach/reattach, active MSC/CDC stress; if audio selected test isochronous lead separately; record actual CPU/service cost with digital PB sink.
+
+## R277 | usb-descriptors | M | FW-Q04 — Qualify native/PIO USB host under competing traffic
+
+Requires R209 R219 R271
+
+Helpful R275 R276
+
+Resources bench
+
+[FW-Q04](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q04) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Host/hub service adapter and trace of selected MIDI/audio/bulk devices.
+
+Acceptance · Actual fitted role/CC/VBUS verified; enumeration/reconnect, bulk stalls, MIDI ordering and optional duplex audio timing; document tested combinations only.
+
+## R278 | audio-buffers | M | FW-Q05 — Qualify one physical audio endpoint and its deadlines
+
+Requires R219 R271
+
+Helpful R275 R237
+
+Resources bench
+
+[FW-Q05](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q05) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. I2S/codec or selected physical digital PCM adapter, clock/slot/DMA trace.
+
+Acceptance · Digital loopback/marker and channel alignment, exact block lead and measured service cost; TLV320AIC3101 only if fitted/assigned; no speaker/mic requirement.
+
+## R279 | object-store | M | FW-Q07 — Measure real storage latency and required SRAM ready windows
+
+Requires R269 R238
+
+Helpful R275 R264
+
+Resources pizero
+
+[FW-Q07](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q07) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. SD/USB storage trace, optional fitted PSRAM transfer trace, read/write/prefetch profile.
+
+Acceptance · Report service latency distribution/max, simultaneous read/write and stalls, buffer lead and underrun outcomes; no PSRAM hardware claim if absent; compare synthetic stall fixture.
+
+## R280 | audio-buffers | M | FW-Q08 — Qualify physical TDM buffer exchange across two nodes
+
+Requires R237 R271
+
+Helpful R275 R278
+
+Resources bench
+
+[FW-Q08](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q08) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Actual TDM lane/clock/IRQ/DMA driver trace and local window mapping profile.
+
+Acceptance · Digital PCM/MIDI/value markers preserve intended frame and ordering; lead and mixed traffic measured; lost/late events diagnosed; no remote shared pointer.
+
+## R281 | stack-boot | M | FW-Q09 — Qualify SWD boot of a flashless worker
+
+Requires R254 R236 R205
+
+Helpful R280 R275
+
+Resources bench
+
+[FW-Q09](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q09) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Measured controller-to-worker halt/load/verify/start procedure and reusable driver fixture.
+
+Acceptance · First prove one worker, then three if fitted/assigned; correct SRAM image, start/ready, failed worker isolation; actual wiring/boot and update route recorded.
+
+## R282 | virtual-rig | M | FW-G01 — Validate one representative local performance slice, not the complete firmware
+
+Requires R214 R236 R255 R274 R229 R223 R220 R269 R209 R219 R210 R211 R238
+
+Helpful R224 R218
+
+Resources offline
+
+[FW-G01](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-g01) · [Reuse, hosted demo and handoff](FIRMWARE.md). Small prepared graph with fake MIDI input, reference synth, editable binding, panel feedback and staged asset, real portable runner.
+
+Acceptance · End-to-end deterministic 32-frame output and block-boundary patch, one RR prefetch step and bounded callable; synthetic overrun defers RR; swap prepared plan; all five HAL contracts used; independently reusable packages unchanged.
+
+## R283 | virtual-rig | M | FW-G02 — Validate the same contract across simulated independent nodes
+
+Requires R282 R237 R254 R225 R226
+
+Helpful R280 R281 R243
+
+Resources offline
+
+[FW-G02](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-g02) · [Reuse, hosted demo and handoff](FIRMWARE.md). Two/three-node prepared plans and virtual TDM/SWD transport with independent clocks/arenas.
+
+Acceptance · Compare local and remote digital traces at declared lead; one affected worker reload; no cross-processor pointer, no global barrier; no full product/UI required.
+
+## R284 | probe-hub | M | FW-G03 — Qualify one selected physical reference schedule with concurrent HAL work
+
+Requires R282 R271 R275 R276
+
+Helpful R277 R278 R279 R280 R281
+
+Resources rp2350
+
+[FW-G03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-g03) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Pinned linked image, actual timing report, digital output trace, core/IRQ/DMA profile and negative admission examples.
+
+Acceptance · Measure worst declared voice/event load, PB and RR/IRQ/service interference, forced returning overrun and fault trace; strict admission only with justified upper bounds, otherwise unqualified; no claim of universal firmware timing.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 R186 R200 R201 R202 R203
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185
 
 Resources bench rp2350
 

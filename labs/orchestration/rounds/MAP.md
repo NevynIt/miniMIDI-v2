@@ -208,6 +208,87 @@ flowchart LR
     R201["R201 · virtual-rig"]
     R202["R202 · mmedia"]
     R203["R203 · apc-emulator"]
+    R204["R204 · probe-hub"]
+    R205["R205 · stack-boot"]
+    R206["R206 · sequencer"]
+    R207["R207 · audio-buffers"]
+    R208["R208 · dsp-vm"]
+    R209["R209 · usb-descriptors"]
+    R210["R210 · probe-hub"]
+    R211["R211 · apc-emulator"]
+    R212["R212 · stack-boot"]
+    R213["R213 · dsp-vm"]
+    R214["R214 · virtual-rig"]
+    R215["R215 · object-store"]
+    R216["R216 · stack-boot"]
+    R217["R217 · stack-boot"]
+    R218["R218 · probe-hub"]
+    R219["R219 · audio-buffers"]
+    R220["R220 · apc-emulator"]
+    R221["R221 · apc-emulator"]
+    R222["R222 · probe-hub"]
+    R223["R223 · patchbay"]
+    R224["R224 · dsp-vm"]
+    R225["R225 · dsp-vm"]
+    R226["R226 · patchbay"]
+    R227["R227 · dsp-vm"]
+    R228["R228 · sequencer"]
+    R229["R229 · dsp-vm"]
+    R230["R230 · dsp-vm"]
+    R231["R231 · probe-hub"]
+    R232["R232 · sequencer"]
+    R233["R233 · dsp-vm"]
+    R234["R234 · dsp-vm"]
+    R235["R235 · probe-hub"]
+    R236["R236 · stack-boot"]
+    R237["R237 · audio-buffers"]
+    R238["R238 · object-store"]
+    R239["R239 · apc-emulator"]
+    R240["R240 · virtual-rig"]
+    R241["R241 · mmedia"]
+    R242["R242 · sequencer"]
+    R243["R243 · sequencer"]
+    R244["R244 · sequencer"]
+    R245["R245 · dsp-vm"]
+    R246["R246 · dsp-vm"]
+    R247["R247 · dsp-vm"]
+    R248["R248 · dsp-vm"]
+    R249["R249 · dsp-vm"]
+    R250["R250 · dsp-vm"]
+    R251["R251 · dsp-vm"]
+    R252["R252 · dsp-vm"]
+    R253["R253 · stack-boot"]
+    R254["R254 · stack-boot"]
+    R255["R255 · stack-boot"]
+    R256["R256 · apc-emulator"]
+    R257["R257 · p85-wrap"]
+    R258["R258 · virtual-rig"]
+    R259["R259 · probe-hub"]
+    R260["R260 · lua-runtime"]
+    R261["R261 · lua-runtime"]
+    R262["R262 · sequencer"]
+    R263["R263 · mmedia"]
+    R264["R264 · object-store"]
+    R265["R265 · dsp-vm"]
+    R266["R266 · dsp-vm"]
+    R267["R267 · dsp-vm"]
+    R268["R268 · virtual-rig"]
+    R269["R269 · object-store"]
+    R270["R270 · virtual-rig"]
+    R271["R271 · probe-hub"]
+    R272["R272 · mmedia"]
+    R273["R273 · object-store"]
+    R274["R274 · virtual-rig"]
+    R275["R275 · audio-buffers"]
+    R276["R276 · usb-descriptors"]
+    R277["R277 · usb-descriptors"]
+    R278["R278 · audio-buffers"]
+    R279["R279 · object-store"]
+    R280["R280 · audio-buffers"]
+    R281["R281 · stack-boot"]
+    R282["R282 · virtual-rig"]
+    R283["R283 · virtual-rig"]
+    R284["R284 · probe-hub"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -569,6 +650,178 @@ flowchart LR
     R199 --> R201
     R199 --> R202
     R199 --> R203
+    R204 --> R205
+    R204 --> R206
+    R204 --> R207
+    R204 --> R208
+    R204 --> R209
+    R204 --> R210
+    R204 --> R211
+    R204 --> R212
+    R204 --> R213
+    R207 --> R214
+    R206 --> R214
+    R207 --> R215
+    R205 --> R216
+    R210 --> R216
+    R211 --> R216
+    R204 --> R217
+    R209 --> R217
+    R204 --> R218
+    R209 --> R218
+    R207 --> R219
+    R206 --> R219
+    R210 --> R220
+    R211 --> R221
+    R209 --> R221
+    R211 --> R222
+    R207 --> R223
+    R206 --> R223
+    R207 --> R224
+    R207 --> R225
+    R209 --> R225
+    R207 --> R226
+    R208 --> R226
+    R207 --> R227
+    R208 --> R227
+    R206 --> R228
+    R207 --> R229
+    R208 --> R229
+    R208 --> R230
+    R207 --> R230
+    R207 --> R231
+    R208 --> R231
+    R207 --> R232
+    R206 --> R232
+    R210 --> R233
+    R209 --> R233
+    R207 --> R233
+    R213 --> R234
+    R210 --> R235
+    R211 --> R235
+    R207 --> R236
+    R234 --> R236
+    R207 --> R237
+    R206 --> R237
+    R219 --> R237
+    R215 --> R238
+    R210 --> R239
+    R224 --> R239
+    R204 --> R240
+    R215 --> R240
+    R204 --> R241
+    R230 --> R241
+    R207 --> R242
+    R206 --> R242
+    R228 --> R242
+    R207 --> R243
+    R228 --> R243
+    R207 --> R244
+    R228 --> R244
+    R208 --> R245
+    R229 --> R245
+    R208 --> R246
+    R229 --> R246
+    R230 --> R247
+    R207 --> R247
+    R208 --> R247
+    R229 --> R248
+    R230 --> R248
+    R229 --> R249
+    R207 --> R249
+    R207 --> R250
+    R208 --> R250
+    R230 --> R250
+    R208 --> R251
+    R227 --> R251
+    R234 --> R252
+    R212 --> R253
+    R234 --> R253
+    R236 --> R254
+    R217 --> R254
+    R205 --> R254
+    R236 --> R255
+    R214 --> R255
+    R209 --> R256
+    R240 --> R256
+    R209 --> R257
+    R240 --> R257
+    R240 --> R258
+    R209 --> R258
+    R210 --> R259
+    R211 --> R259
+    R240 --> R259
+    R224 --> R260
+    R240 --> R260
+    R210 --> R260
+    R209 --> R261
+    R215 --> R261
+    R240 --> R261
+    R243 --> R262
+    R215 --> R262
+    R204 --> R263
+    R241 --> R263
+    R238 --> R264
+    R208 --> R265
+    R250 --> R265
+    R252 --> R266
+    R208 --> R266
+    R234 --> R267
+    R252 --> R267
+    R207 --> R267
+    R240 --> R268
+    R209 --> R268
+    R215 --> R269
+    R238 --> R269
+    R253 --> R270
+    R252 --> R270
+    R214 --> R270
+    R252 --> R271
+    R263 --> R272
+    R240 --> R272
+    R264 --> R273
+    R240 --> R273
+    R270 --> R274
+    R236 --> R274
+    R212 --> R274
+    R271 --> R275
+    R207 --> R275
+    R209 --> R276
+    R271 --> R276
+    R209 --> R277
+    R219 --> R277
+    R271 --> R277
+    R219 --> R278
+    R271 --> R278
+    R269 --> R279
+    R238 --> R279
+    R237 --> R280
+    R271 --> R280
+    R254 --> R281
+    R236 --> R281
+    R205 --> R281
+    R214 --> R282
+    R236 --> R282
+    R255 --> R282
+    R274 --> R282
+    R229 --> R282
+    R223 --> R282
+    R220 --> R282
+    R269 --> R282
+    R209 --> R282
+    R219 --> R282
+    R210 --> R282
+    R211 --> R282
+    R238 --> R282
+    R282 --> R283
+    R237 --> R283
+    R254 --> R283
+    R225 --> R283
+    R226 --> R283
+    R282 --> R284
+    R271 --> R284
+    R275 --> R284
+    R276 --> R284
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -673,11 +926,6 @@ flowchart LR
     R146 --> R32
     R171 --> R32
     R185 --> R32
-    R186 --> R32
-    R200 --> R32
-    R201 --> R32
-    R202 --> R32
-    R203 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -866,7 +1114,7 @@ flowchart LR
 | R183 Refresh the four existing RP releases from Android 1.5 | R178 R179 | — | R185 | — |
 | R184 Finish the Waveshare headless Crossing 1.5 release | R177 R178 R179 | — | R185 | — |
 | R185 Compare ten Crossing 1.5 targets with the Android reference | R180 R181 R182 R183 R184 | — | R32 | — |
-| R186 Recover the Linux Zero image and boot straight into headless play | R180 | — | R32 | — |
+| R186 Recover the Linux Zero image and boot straight into headless play | R180 | — | — | — |
 | R187 Preserve both SD Pack trees | — | — | R191 R193 R195 | — |
 | R188 Read and edit Tracks sessions | — | — | R191 R192 R196 | — |
 | R189 Read and edit Rhythm sessions | — | — | R191 R192 R193 R196 | — |
@@ -880,8 +1128,89 @@ flowchart LR
 | R197 Exchange projects across all six directions | R191 R192 R193 R194 R196 | — | R198 | — |
 | R198 Play and edit in three Studio modes | R195 R197 | — | R199 | — |
 | R199 Audit interoperability and publish a local review index | R198 | — | R200 R201 R202 R203 | — |
-| R200 Correct Circuit Studio sample retriggers | R199 | — | R32 | — |
-| R201 Clarify Circuit showcase imports | R199 | — | R32 | — |
-| R202 Open original Circuit ZIPs in Recorder | R199 | — | R32 | — |
-| R203 Open original Circuit ZIPs in Circuit Duet | R199 | — | R32 | — |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 R186 R200 R201 R202 R203 | — | — | — |
+| R200 Correct Circuit Studio sample retriggers | R199 | — | — | — |
+| R201 Clarify Circuit showcase imports | R199 | — | — | — |
+| R202 Open original Circuit ZIPs in Recorder | R199 | — | — | — |
+| R203 Open original Circuit ZIPs in Circuit Duet | R199 | — | — | — |
+| R204 FW-T05 — Freeze the minimal experiment contract and deterministic test runner | — | — | R205 R206 R207 R208 R209 R210 R211 R212 R213 R217 R218 R240 R241 R263 | — |
+| R205 FW-E01 — Start a minimal bootstrap without a musical engine | R204 | R212 | R216 R254 R281 | R217 R236 R255 |
+| R206 FW-E02-CLOCK — Prove the absolute audio-frame/block clock | R204 | — | R214 R219 R223 R228 R232 R237 R242 | R215 |
+| R207 FW-E02-MEM — Prove arena, circular windows and publication semantics | R204 | — | R214 R215 R219 R223 R224 R225 R226 R227 R229 R230 R231 R232 R233 R236 R237 R242 R243 R244 R247 R249 R250 R267 R275 | R234 R238 R253 |
+| R208 FW-E08 — Qualify shared numerical primitives | R204 | — | R226 R227 R229 R230 R231 R245 R246 R247 R250 R251 R265 R266 | R213 R224 R252 R271 |
+| R209 FW-HAL-COMM — Validate one bidirectional communication-stream contract | R204 | — | R217 R218 R221 R225 R233 R256 R257 R258 R261 R268 R276 R277 R282 | R228 R274 |
+| R210 FW-HAL-CONTROL — Normalize physical/virtual control inputs | R204 | — | R216 R220 R233 R235 R239 R259 R260 R282 | — |
+| R211 FW-HAL-PIXEL — Unify pixel surfaces without musical feedback logic | R204 | — | R216 R221 R222 R235 R259 R282 | R220 R231 |
+| R212 FW-T01 — Compile a small declarative board and performance description | R204 | — | R253 R274 | R205 R234 |
+| R213 FW-T02 — Generate and package one actual native module | R204 | R208 | R234 | R229 |
+| R214 FW-E02 — Prove the cooperative per-core scheduler | R207 R206 | R215 R218 | R255 R270 R282 | R218 R223 R236 R269 R275 |
+| R215 FW-E02-ASYNC — Prove bounded request/completion and ownership | R207 | R206 | R238 R240 R261 R262 R269 | R214 |
+| R216 FW-E03 — Prove BIOS boot-only interaction and handoff | R205 R210 R211 | R218 R255 | — | R222 R235 R255 |
+| R217 FW-E04 — Discover stable endpoints and stack identities | R204 R209 | R205 R218 | R254 | R223 R237 R253 R256 R268 |
+| R218 FW-E07 — Prove nonblocking diagnostics and console transport | R204 R209 | R214 | — | R214 R216 R217 R222 R231 R237 R261 R264 R268 R271 R275 R276 R282 |
+| R219 FW-HAL-AUDIO — Validate the 32-frame audio endpoint contract | R207 R206 | — | R237 R277 R278 R282 | R226 R230 R274 R276 |
+| R220 FW-I03 — Build one reusable local-panel gesture module | R210 | R223 R224 R240 R211 | R282 | R222 R235 R259 |
+| R221 FW-I04 — Project musical state to light surfaces | R211 R209 | R256 R257 R226 R240 | — | R256 R257 |
+| R222 FW-I08 — Render bounded OLED/text status | R211 | R218 R240 R220 R216 | — | R235 R272 |
+| R223 FW-L01 — Publish a live Patchbay binding revision | R207 R206 | R214 R217 R225 R226 | R282 | R220 R225 R226 R240 R256 R261 R265 |
+| R224 FW-L02 — Publish a bounded shared parameter bank | R207 | R208 R227 | R239 R260 | R220 R225 R226 R227 R229 R240 R242 R250 R251 R256 R261 R265 R282 |
+| R225 FW-P01 — Transform MIDI windows without owning the Patchbay | R207 R209 | R223 R224 | R283 | R223 R227 R233 R242 R257 R266 R267 |
+| R226 FW-P03 — Mix audio blocks as an ordinary processing module | R207 R208 | R223 R224 R219 | R283 | R221 R223 R231 R232 R249 R251 R265 |
+| R227 FW-P04 — Process modulation using the same buffer ABI | R207 R208 | R224 R228 R225 | R251 | R224 R239 R245 R246 R250 R260 R267 |
+| R228 FW-P05 — Map musical transport onto the absolute block clock | R206 | R209 R237 R240 | R242 R243 R244 | R227 R232 R233 |
+| R229 FW-P08 — Build the independent reference synth | R207 R208 | R213 R252 R224 | R245 R246 R248 R249 R282 | R274 |
+| R230 FW-P17 — Prove PCM conversion and resampling primitives | R208 R207 | R219 | R241 R247 R248 R250 | — |
+| R231 FW-P18 — Separate PB metering from bounded analysis work | R207 R208 | R218 R226 R211 | — | — |
+| R232 FW-P21 — Capture and replay a bounded SRAM tape loop | R207 R206 | R269 R226 R273 R228 | — | R273 |
+| R233 FW-P22 — Map MIDI to normalized CV/gate and back | R210 R209 R207 | R225 R228 | — | — |
+| R234 FW-T02-LINK — Link immutable and mutable-binding native images offline | R213 | R207 R212 | R236 R252 R253 R267 | — |
+| R235 FW-Q06 — Qualify one physical panel adapter without a musical UI | R210 R211 | R220 R259 R222 R216 | — | — |
+| R236 FW-E02-LOAD — Load and initialize a prepared image | R207 R234 | R205 R214 | R254 R255 R274 R281 R282 | R267 |
+| R237 FW-E06 — Replicate shared windows over a virtual TDM link | R207 R206 R219 | R217 R218 | R280 R283 | R228 R254 R278 |
+| R238 FW-HAL-STORAGE — Validate an asynchronous storage and transfer HAL | R215 | R207 | R264 R269 R279 R282 | — |
+| R239 FW-I05 — Map normalized HID to musical controls | R210 R224 | R227 R260 | — | — |
+| R240 FW-L03 — Prove applied-state and action dispatch independent of UI | R204 R215 | R223 R224 | R256 R257 R258 R259 R260 R261 R268 R272 R273 | R220 R221 R222 R228 |
+| R241 FW-L07 — Prepare media using bounded/offline parsers | R204 R230 | R264 R262 | R263 | R247 R262 R272 |
+| R242 FW-P02 — Generate timed MIDI independently of a song | R207 R206 R228 | R225 R224 | — | R257 |
+| R243 FW-P06 — Play prepared score/automation windows only | R207 R228 | R262 R269 R248 | R262 | R248 R256 R257 R259 R283 |
+| R244 FW-P07 — Capture retrospective MIDI history independently | R207 R228 | R262 R273 | — | R262 |
+| R245 FW-P09 — Build the native FM voice as an independent provider | R208 R229 | R252 R227 R263 | — | R249 |
+| R246 FW-P10 — Build bounded additive/formant synthesis | R208 R229 | R227 R263 | — | — |
+| R247 FW-P11 — Play prepared SRAM samples without storage | R230 R207 R208 | R269 R263 R241 R249 | — | R248 R249 R263 R272 |
+| R248 FW-P12 — Build one bounded drum/kit processor | R229 R230 | R247 R263 R243 | — | R243 R249 R257 |
+| R249 FW-P13 — Share voices and layers through an explicit provider interface | R229 R207 | R245 R247 R248 R226 R263 | — | R247 |
+| R250 FW-P14 — Prove bounded delay and modulated delay family | R207 R208 R230 | R227 R224 | R265 | — |
+| R251 FW-P16 — Prove amplitude, nonlinear and dynamics processing | R208 R227 | R226 R224 | — | — |
+| R252 FW-T02-AUDIT — Audit bounded generated machine-code paths in an emulator | R234 | R208 | R266 R267 R270 R271 | R229 R245 R261 |
+| R253 FW-T03 — Allocate memory and physical resources offline | R212 R234 | R217 R207 | R270 | — |
+| R254 FW-E05 — Prepare SWD deployment to three flashless workers without live hardware | R236 R217 R205 | R237 R255 | R281 R283 | — |
+| R255 FW-E09 — Prove performance selection as an explicit lifecycle | R236 R214 | R205 R264 R263 R216 | R282 | R216 R254 R263 R273 |
+| R256 FW-I01 — Drive the APC surface through typed actions | R209 R240 | R223 R224 R243 R221 R217 | — | R221 |
+| R257 FW-I02 — Port P85 Wrap to the same action/buffer contracts | R209 R240 | R225 R242 R243 R248 R221 R263 | — | R221 |
+| R258 FW-I06 — Expose one applied session to remote/local views | R240 R209 | R268 R263 R273 R274 | — | R272 |
+| R259 FW-I07 — Use the LCD HAT as a portable interaction surface | R210 R211 R240 | R220 R243 R262 R263 | — | R235 |
+| R260 FW-I09 — Learn and replay bounded control mappings/macros | R224 R240 R210 | R273 R261 R227 | — | R239 |
+| R261 FW-I11 — Prove bounded Lua console slices and native bindings | R209 R215 R240 | R223 R224 R264 R218 R252 | — | R260 |
+| R262 FW-L04 — Edit and prepare sequencer data without blocking playback | R243 R215 | R244 R264 R241 R269 | — | R241 R243 R244 R259 R273 |
+| R263 FW-L05 — Select prepared assets and instruments by stable identity | R204 R241 | R264 R269 R247 R255 | R272 | R245 R246 R247 R248 R249 R255 R257 R258 R259 R273 |
+| R264 FW-L06 — Prove portable VFS/object handles | R238 | R218 | R273 | R241 R255 R261 R262 R263 R269 R279 |
+| R265 FW-P15 — Prove one bounded reverb return | R208 R250 | R226 R223 R224 | — | — |
+| R266 FW-P19 — Qualify optional VM/MSP execution, not a mandatory interpreter | R252 R208 | R225 R267 | — | — |
+| R267 FW-P20 — Compile a custom mixed-I/O native module | R234 R252 R207 | R236 R225 R227 | — | R266 |
+| R268 FW-P23 — Coordinate a network session as a bounded service | R240 R209 | R217 R218 R273 | — | R258 |
+| R269 FW-P24 — Prove autonomous prefetch and drain as a bounded service | R215 R238 | R264 R214 | R279 R282 | R232 R243 R247 R262 R263 R270 R273 |
+| R270 FW-T03-TIME — Validate temporal admission offline | R253 R252 R214 | R271 R275 R269 | R274 | — |
+| R271 FW-Q01 — Calibrate instruction-path cost in internal SRAM | R252 | R208 R218 | R275 R276 R277 R278 R280 R284 | R270 |
+| R272 FW-I10 — Browse and audition prepared library assets | R263 R240 | R247 R241 R273 R222 R258 | — | — |
+| R273 FW-L08 — Persist project state and take references transactionally | R264 R240 | R262 R263 R232 R269 R255 | — | R232 R244 R258 R260 R268 R272 |
+| R274 FW-T04 — Demonstrate the browser Workbench with one editable prepared graph | R270 R236 R212 | R229 R209 R219 | R282 | R258 |
+| R275 FW-Q02 — Measure SRAM-bank, other-core, IRQ and DMA interference | R271 R207 | R214 R218 | R284 | R270 R276 R277 R278 R279 R280 R281 |
+| R276 FW-Q03 — Qualify USB device service deadlines on Core 0 | R209 R271 | R219 R275 R218 | R284 | R277 |
+| R277 FW-Q04 — Qualify native/PIO USB host under competing traffic | R209 R219 R271 | R275 R276 | — | R284 |
+| R278 FW-Q05 — Qualify one physical audio endpoint and its deadlines | R219 R271 | R275 R237 | — | R280 R284 |
+| R279 FW-Q07 — Measure real storage latency and required SRAM ready windows | R269 R238 | R275 R264 | — | R284 |
+| R280 FW-Q08 — Qualify physical TDM buffer exchange across two nodes | R237 R271 | R275 R278 | — | R281 R283 R284 |
+| R281 FW-Q09 — Qualify SWD boot of a flashless worker | R254 R236 R205 | R280 R275 | — | R283 R284 |
+| R282 FW-G01 — Validate one representative local performance slice, not the complete firmware | R214 R236 R255 R274 R229 R223 R220 R269 R209 R219 R210 R211 R238 | R224 R218 | R283 R284 | — |
+| R283 FW-G02 — Validate the same contract across simulated independent nodes | R282 R237 R254 R225 R226 | R280 R281 R243 | — | — |
+| R284 FW-G03 — Qualify one selected physical reference schedule with concurrent HAL work | R282 R271 R275 R276 | R277 R278 R279 R280 R281 | — | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 | — | — | — |
