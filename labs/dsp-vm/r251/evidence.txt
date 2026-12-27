@@ -1,0 +1,36 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+    328	      0	      0	    328	    148	out/cortex-m0plus.o
+         U curve227
+         U slew227
+level.c:6:10:pb251	32	static
+   text	   data	    bss	    dec	    hex	filename
+    520	     20	     64	    604	    25c	out/cortex-m0plus.elf
+   text	   data	    bss	    dec	    hex	filename
+    316	      0	      0	    316	    13c	out/cortex-m33.o
+         U curve227
+         U slew227
+level.c:6:10:pb251	32	static
+   text	   data	    bss	    dec	    hex	filename
+    488	     20	     64	    572	    23c	out/cortex-m33.elf
+cortex-m0plus 2.1.4 tremolo 848 instructions 40 stack bytes 258 data accesses in SRAM only, fixture PCM matches
+cortex-m33 2.1.4 tremolo 682 instructions 32 stack bytes 252 data accesses in SRAM only, fixture PCM matches
+cortex-m0plus 2.1.4 ring 913 instructions 40 stack bytes 259 data accesses in SRAM only, fixture PCM matches
+cortex-m33 2.1.4 ring 842 instructions 32 stack bytes 252 data accesses in SRAM only, fixture PCM matches
+cortex-m0plus 2.1.4 shape 773 instructions 40 stack bytes 199 data accesses in SRAM only, fixture PCM matches
+cortex-m33 2.1.4 shape 696 instructions 32 stack bytes 187 data accesses in SRAM only, fixture PCM matches
+cortex-m0plus 2.1.4 drive 729 instructions 40 stack bytes 225 data accesses in SRAM only, fixture PCM matches
+cortex-m33 2.1.4 drive 674 instructions 32 stack bytes 190 data accesses in SRAM only, fixture PCM matches
+cortex-m0plus 2.1.4 compress 1876 instructions 40 stack bytes 398 data accesses in SRAM only, fixture PCM matches
+cortex-m33 2.1.4 compress 1481 instructions 32 stack bytes 318 data accesses in SRAM only, fixture PCM matches
+Native/WASM matched 960000 samples and 30000 blocks
+out/reference.pcm: OK
+12.2.1
+1ba3c71a1c81247ea1f8662fb9caacfcb7aaf992651a17078c26e0666674f56e  out/cortex-m0plus.bin
+065b4bf15512a1afeb482e74674e83cb4251a78b470409074a7675123c532fe0  out/cortex-m33.bin
+9882f76925d9f7a9eca8737ed97434f91d01ab0f8a2cea48240b888a38a98a4c  out/cortex-m0plus.o
+f7856a89c49a01b258c53ddf46f291d6248b60bb3f00696a24998678bc969a6a  out/cortex-m33.o
+73c09078eef28581599a1169e63038c83e47dc105c141f96b527df2d3ebc0dbe  out/synth.wasm
