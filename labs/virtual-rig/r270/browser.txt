@@ -1,0 +1,10 @@
+Alpha cortex-m0plus · 1806 instructions · observed maximum 1818 · audit cap 5280
+Delta cortex-m33 · 1304 instructions · observed maximum 1308 · audit cap 4236
+Rejected · bus bound
+Rejected · voice memory
+Rejected · core 0 interference and budget fields
+Rejected · core 0 RR reservation exceeded
+pb 81000 Rejected · core 1 period exceeded
+pb 80000 Synthetic profile fits
+frames 135 Rejected · insufficient service lead
+frames 136 Synthetic profile fits

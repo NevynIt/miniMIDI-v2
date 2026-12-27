@@ -1,0 +1,17 @@
+{
+  "format":"miniMIDI.TIME/1",
+  "mode":"synthetic",
+  "node":"Alpha",
+  "image":"5bee3fb56ed49fdfe67ec29eac1737726735e8bd32eea297fb63bc075fef1009",
+  "frames":32, "rate":48000, "hz":150000000, "events":4,
+  "cores":[
+    {"pb":0,"rr":30000,"service":6000,"irq":4000,"contention":2000,"dispatch":2000,"margin":6000},
+    {"pb":60000,"rr":0,"service":6000,"irq":4000,"contention":2000,"dispatch":2000,"margin":6000}
+  ],
+  "jobs":{
+    "bus":{"self":3000,"memory":"sram","calls":{}},
+    "panel":{"self":17000,"memory":"bounded","calls":{"bus":2}},
+    "voice":{"self":50000,"memory":"sram","calls":{"bus":1}}
+  },
+  "service":{"deferrals":1,"waitFrames":32,"jitterFrames":8,"leadFrames":160}
+}

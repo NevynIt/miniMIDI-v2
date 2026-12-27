@@ -35,6 +35,12 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
         if (round==='r116') files.set('/r116/STAGE.HTM',page)
         if (round==='r21') files.set('/Stack.html',page)
       }
+      const admission=new URL('../r270/index.html',import.meta.url)
+      if (existsSync(admission)) {
+        const file={mime:mime.html,body:readFileSync(admission)}
+        files.set('/r270/',file)
+        files.set('/r270/index.html',file)
+      }
       const timing=new URL('../r214/index.html',import.meta.url)
       if (existsSync(timing)) {
         const file={mime:mime.html,body:readFileSync(timing)}
@@ -59,6 +65,8 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
       }
       for (const name of assets) {
         let body=readFileSync(new URL('../../web/'+name,import.meta.url))
+        if (name==='index.html' && existsSync(admission))
+          body=Buffer.from(body.toString().replace('</nav>','<a href="r270/">Admission</a></nav>'))
         if (name==='index.html' && existsSync(timing))
           body=Buffer.from(body.toString().replace('</nav>','<a href="r214/">Core timing</a></nav>'))
         if (name==='index.html' && existsSync(circuit))
