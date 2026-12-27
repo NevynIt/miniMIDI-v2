@@ -2,7 +2,7 @@
   "schema": "minimidi.contract-design/1",
   "baseline": "3a51b7210ce367162545fa09c0f0e715133535c8",
   "evidence_snapshot": "b24cc980418aaf04cda4b92ff6c2e797a6c0dfd2",
-  "status": "Proposed campaign; register against the current primary Labs plan and obtain authorization before dispatch",
+  "status": "Fresh API campaign. Retired CD assignments supply no approvals.",
   "counts": {
     "contracts": 12,
     "design_assignments": 84,
@@ -34,7 +34,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client. Cover both Circuit profiles per PLAN.md."
     },
     {
       "id": "D01-planner-1",
@@ -52,9 +52,10 @@
       "helpful": [],
       "artifact": "contracts/D01/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D01-runtime-1",
@@ -72,9 +73,10 @@
       "helpful": [],
       "artifact": "contracts/D01/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D01-refine",
@@ -98,7 +100,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D01-planner-2",
@@ -116,9 +118,10 @@
       "helpful": [],
       "artifact": "contracts/D01/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D01-runtime-2",
@@ -136,9 +139,10 @@
       "helpful": [],
       "artifact": "contracts/D01/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D01-final",
@@ -164,7 +168,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D02-draft",
@@ -187,7 +191,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client. Cover both Circuit profiles per PLAN.md."
     },
     {
       "id": "D02-planner-1",
@@ -205,9 +209,10 @@
       "helpful": [],
       "artifact": "contracts/D02/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D02-runtime-1",
@@ -225,9 +230,10 @@
       "helpful": [],
       "artifact": "contracts/D02/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D02-refine",
@@ -251,7 +257,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D02-planner-2",
@@ -269,9 +275,10 @@
       "helpful": [],
       "artifact": "contracts/D02/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D02-runtime-2",
@@ -289,9 +296,10 @@
       "helpful": [],
       "artifact": "contracts/D02/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D02-final",
@@ -317,7 +325,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D03-draft",
@@ -341,7 +349,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client. Cover both Circuit profiles per PLAN.md."
     },
     {
       "id": "D03-planner-1",
@@ -359,9 +367,10 @@
       "helpful": [],
       "artifact": "contracts/D03/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D03-runtime-1",
@@ -379,9 +388,10 @@
       "helpful": [],
       "artifact": "contracts/D03/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D03-refine",
@@ -405,7 +415,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D03-planner-2",
@@ -423,9 +433,10 @@
       "helpful": [],
       "artifact": "contracts/D03/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D03-runtime-2",
@@ -443,9 +454,10 @@
       "helpful": [],
       "artifact": "contracts/D03/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D03-final",
@@ -471,7 +483,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D04-draft",
@@ -495,7 +507,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D04-planner-1",
@@ -513,9 +525,10 @@
       "helpful": [],
       "artifact": "contracts/D04/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D04-runtime-1",
@@ -533,9 +546,10 @@
       "helpful": [],
       "artifact": "contracts/D04/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D04-refine",
@@ -559,7 +573,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D04-planner-2",
@@ -577,9 +591,10 @@
       "helpful": [],
       "artifact": "contracts/D04/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D04-runtime-2",
@@ -597,9 +612,10 @@
       "helpful": [],
       "artifact": "contracts/D04/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D04-final",
@@ -625,7 +641,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D05-draft",
@@ -649,7 +665,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D05-planner-1",
@@ -667,9 +683,10 @@
       "helpful": [],
       "artifact": "contracts/D05/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D05-runtime-1",
@@ -687,9 +704,10 @@
       "helpful": [],
       "artifact": "contracts/D05/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D05-refine",
@@ -713,7 +731,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D05-planner-2",
@@ -731,9 +749,10 @@
       "helpful": [],
       "artifact": "contracts/D05/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D05-runtime-2",
@@ -751,9 +770,10 @@
       "helpful": [],
       "artifact": "contracts/D05/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D05-final",
@@ -779,7 +799,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D06-draft",
@@ -804,7 +824,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D06-planner-1",
@@ -822,9 +842,10 @@
       "helpful": [],
       "artifact": "contracts/D06/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D06-runtime-1",
@@ -842,9 +863,10 @@
       "helpful": [],
       "artifact": "contracts/D06/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D06-refine",
@@ -868,7 +890,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D06-planner-2",
@@ -886,9 +908,10 @@
       "helpful": [],
       "artifact": "contracts/D06/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D06-runtime-2",
@@ -906,9 +929,10 @@
       "helpful": [],
       "artifact": "contracts/D06/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D06-final",
@@ -934,7 +958,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D07-draft",
@@ -958,7 +982,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D07-planner-1",
@@ -976,9 +1000,10 @@
       "helpful": [],
       "artifact": "contracts/D07/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D07-runtime-1",
@@ -996,9 +1021,10 @@
       "helpful": [],
       "artifact": "contracts/D07/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D07-refine",
@@ -1022,7 +1048,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D07-planner-2",
@@ -1040,9 +1066,10 @@
       "helpful": [],
       "artifact": "contracts/D07/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D07-runtime-2",
@@ -1060,9 +1087,10 @@
       "helpful": [],
       "artifact": "contracts/D07/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D07-final",
@@ -1088,7 +1116,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D08-draft",
@@ -1114,7 +1142,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D08-planner-1",
@@ -1132,9 +1160,10 @@
       "helpful": [],
       "artifact": "contracts/D08/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D08-runtime-1",
@@ -1152,9 +1181,10 @@
       "helpful": [],
       "artifact": "contracts/D08/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D08-refine",
@@ -1178,7 +1208,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D08-planner-2",
@@ -1196,9 +1226,10 @@
       "helpful": [],
       "artifact": "contracts/D08/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D08-runtime-2",
@@ -1216,9 +1247,10 @@
       "helpful": [],
       "artifact": "contracts/D08/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D08-final",
@@ -1244,7 +1276,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D09-draft",
@@ -1270,7 +1302,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D09-planner-1",
@@ -1288,9 +1320,10 @@
       "helpful": [],
       "artifact": "contracts/D09/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D09-runtime-1",
@@ -1308,9 +1341,10 @@
       "helpful": [],
       "artifact": "contracts/D09/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D09-refine",
@@ -1334,7 +1368,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D09-planner-2",
@@ -1352,9 +1386,10 @@
       "helpful": [],
       "artifact": "contracts/D09/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D09-runtime-2",
@@ -1372,9 +1407,10 @@
       "helpful": [],
       "artifact": "contracts/D09/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D09-final",
@@ -1400,7 +1436,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D10-draft",
@@ -1426,7 +1462,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D10-planner-1",
@@ -1444,9 +1480,10 @@
       "helpful": [],
       "artifact": "contracts/D10/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D10-runtime-1",
@@ -1464,9 +1501,10 @@
       "helpful": [],
       "artifact": "contracts/D10/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D10-refine",
@@ -1490,7 +1528,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D10-planner-2",
@@ -1508,9 +1546,10 @@
       "helpful": [],
       "artifact": "contracts/D10/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D10-runtime-2",
@@ -1528,9 +1567,10 @@
       "helpful": [],
       "artifact": "contracts/D10/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D10-final",
@@ -1556,7 +1596,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D11-draft",
@@ -1582,7 +1622,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D11-planner-1",
@@ -1600,9 +1640,10 @@
       "helpful": [],
       "artifact": "contracts/D11/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D11-runtime-1",
@@ -1620,9 +1661,10 @@
       "helpful": [],
       "artifact": "contracts/D11/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D11-refine",
@@ -1646,7 +1688,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D11-planner-2",
@@ -1664,9 +1706,10 @@
       "helpful": [],
       "artifact": "contracts/D11/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D11-runtime-2",
@@ -1684,9 +1727,10 @@
       "helpful": [],
       "artifact": "contracts/D11/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D11-final",
@@ -1712,7 +1756,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D12-draft",
@@ -1738,7 +1782,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D12-planner-1",
@@ -1756,9 +1800,10 @@
       "helpful": [],
       "artifact": "contracts/D12/reviews/planner-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D12-runtime-1",
@@ -1776,9 +1821,10 @@
       "helpful": [],
       "artifact": "contracts/D12/reviews/runtime-1",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D12-refine",
@@ -1802,7 +1848,7 @@
         "responses.md",
         "examples.cpp"
       ],
-      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "D12-planner-2",
@@ -1820,9 +1866,10 @@
       "helpful": [],
       "artifact": "contracts/D12/reviews/planner-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D12-runtime-2",
@@ -1840,9 +1887,10 @@
       "helpful": [],
       "artifact": "contracts/D12/reviews/runtime-2",
       "files": [
-        "review.md"
+        "review.md",
+        "client.cpp"
       ],
-      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API."
     },
     {
       "id": "D12-final",
@@ -1868,7 +1916,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client."
     },
     {
       "id": "V01",
@@ -2085,7 +2133,7 @@
         "README.md",
         "CHECKS.md"
       ],
-      "brief": "Compose a small PC/WASM slice: shared windows, MIDI source, one voice kernel with multiple contexts, callable routing, RR interaction, asynchronous prefetch and prepared offline plan. Add a second virtual node with explicit lead and optional prepared deployment. Verify exact trace parity, simple manifests, no unnecessary copies, no dropped admitted PB jobs, clear faults and clean teardown. Optional V05/V06/V07 evidence can inform a later physical deployment; never gate the offline slice on missing hardware or Lua. No full firmware/release."
+      "brief": "Compose a small PC/WASM slice: shared windows, MIDI source, one voice kernel with multiple contexts, callable routing, RR interaction, asynchronous prefetch and prepared offline plan. Add a second virtual node with explicit lead and optional prepared deployment. Verify exact trace parity, simple manifests, no unnecessary copies, no dropped admitted PB jobs, clear faults and clean teardown. Optional V05/V06/V07 evidence can inform a later physical deployment; never gate the offline slice on missing hardware or Lua. No full firmware/release. Run the required Circuit replay in PLAN.md V08."
     }
   ]
 }
