@@ -1,0 +1,4 @@
+0 Finish BUSY READY 64 B ACCEPTED —
+1 Abort BUSY CANCELLED 0 B ACCEPTED —
+2 Finish BUSY FAILED 0 B ACCEPTED —
+PASS Labs origin, mobile layout, home link, three outcomes, reuse, Circuit route

@@ -178,6 +178,12 @@ for key, value in tokens.items():
 
 import runpy
 page = runpy.run_path("../r197/build.py")["integrate"](page)
+page = runpy.run_path("../r215/embed.py")["integrate"](page)
+page = runpy.run_path("../r238/embed.py")["integrate"](page)
+page = runpy.run_path("../r269/embed.py")["integrate"](page)
+page = runpy.run_path("../r264/embed.py")["integrate"](page)
+page = runpy.run_path("../r273/embed.py")["integrate"](page)
+page = runpy.run_path("../r279/embed.py")["integrate"](page)
 out = Path('build')
 out.mkdir(exist_ok=True)
 icon = 'data:image/svg+xml;base64,' + enc(Path('mark.svg').read_bytes())

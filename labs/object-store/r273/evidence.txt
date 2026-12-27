@@ -1,0 +1,124 @@
+PASS native and WASM 3 restart traces
+1585b51de6f22b8a11374a9fb90f6145bf2f0b0c1f36f44d6584cd521f1118a0  golden.csv
+b7e99dd97cdc762d238783b0ca958777af2734f43cf5016912e59cbc5048648e  replay.wasm
+PASS prepared ID reorder, isolated epoch, 321 prefixes, 320 single-byte faults, missing/changed/version/corrupt, 400 stalled polls, file restart byte match
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+00000000 00001184 B service_bytes
+<refs_ok>: .rodata.str1.1
+<close_handle>: vf_close
+<raw>: st_flush
+<raw>: st_submit
+<raw>: st_step
+<raw>: st_poll
+<raw>: st_retire
+<transfer>: vf_replace
+<transfer>: st_step
+<transfer>: vf_collect
+<transfer>: vf_write
+<transfer>: vf_read
+<open_obj>: vf_open
+<sealed>: l08_crc
+<l08_begin>: memset
+<l08_save>: action_read
+<l08_step>: memset
+<l08_step>: vf_define
+<l08_step>: l08_crc
+<l08_step>: vf_stat
+<l08_step>: .rodata.str1.1
+<l08_prepare>: action_init
+   text	   data	    bss	    dec	    hex	filename
+   2713	      0	      0	   2713	    a99	cortex-m0plus.o
+         U action_init
+         U action_read
+         U memset
+         U st_flush
+         U st_poll
+         U st_retire
+         U st_step
+         U st_submit
+         U vf_close
+         U vf_collect
+         U vf_define
+         U vf_open
+         U vf_read
+         U vf_replace
+         U vf_stat
+         U vf_write
+project273.c:10:17:get	0	static
+project273.c:14:13:put	0	static
+project273.c:19:17:update	16	static
+project273.c:62:13:refs_ok	32	static
+project273.c:157:13:close_handle	8	static
+project273.c:177:13:raw	56	static
+project273.c:201:13:transfer	64	static
+project273.c:167:13:open_obj	16	static
+project273.c:118:13:online.isra	0	static
+project273.c:27:10:l08_crc	8	static
+project273.c:57:13:sealed	16	static
+project273.c:86:13:decode	40	static
+project273.c:121:6:l08_busy	0	static
+project273.c:124:6:l08_begin	16	static
+project273.c:130:6:l08_recall	8	static
+project273.c:139:6:l08_save	40	static
+project273.c:252:11:l08_step	72	static
+project273.c:350:6:l08_prepare	152	static
+8e1e3ec243ffa057e6bc2c886e7b17e775eda66f94a5de9f19555f5f07ae9d24  cortex-m0plus.o
+00000000 00001184 B service_bytes
+<refs_ok>: .rodata.str1.1
+<close_handle>: vf_close
+<raw>: st_flush
+<raw>: st_submit
+<raw>: st_step
+<raw>: st_poll
+<raw>: st_retire
+<transfer>: vf_replace
+<transfer>: st_step
+<transfer>: vf_collect
+<transfer>: vf_read
+<transfer>: vf_write
+<open_obj>: vf_open
+<sealed>: l08_crc
+<l08_begin>: memset
+<l08_save>: action_read
+<l08_step>: vf_define
+<l08_step>: l08_crc
+<l08_step>: vf_stat
+<l08_step>: .rodata.str1.1
+<l08_prepare>: action_init
+   text	   data	    bss	    dec	    hex	filename
+   2589	      0	      0	   2589	    a1d	cortex-m33.o
+         U action_init
+         U action_read
+         U memset
+         U st_flush
+         U st_poll
+         U st_retire
+         U st_step
+         U st_submit
+         U vf_close
+         U vf_collect
+         U vf_define
+         U vf_open
+         U vf_read
+         U vf_replace
+         U vf_stat
+         U vf_write
+project273.c:10:17:get	0	static
+project273.c:14:13:put	0	static
+project273.c:19:17:update	12	static
+project273.c:62:13:refs_ok	20	static
+project273.c:157:13:close_handle	8	static
+project273.c:177:13:raw	64	static
+project273.c:201:13:transfer	64	static
+project273.c:167:13:open_obj	16	static
+project273.c:118:13:online.isra	0	static
+project273.c:27:10:l08_crc	8	static
+project273.c:57:13:sealed	8	static
+project273.c:86:13:decode	24	static
+project273.c:121:6:l08_busy	0	static
+project273.c:124:6:l08_begin	16	static
+project273.c:130:6:l08_recall	8	static
+project273.c:139:6:l08_save	40	static
+project273.c:252:11:l08_step	56	static
+project273.c:350:6:l08_prepare	160	static
+3c2c02d55bee18d8eecf3aef7f3b8ca6da8e02b933d8850814bb71b15b66fb4e  cortex-m33.o

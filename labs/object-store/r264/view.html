@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pinned revisions · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{background:#101923;color:#f1f3ef;font:17px/1.5 system-ui;max-width:950px;padding:24px;margin:auto}a{color:#8ce7d1}header{display:flex;justify-content:space-between}header a{font-size:20px;text-decoration:none;font-weight:bold}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;margin-bottom:0}section{border:1px solid #485568;border-radius:14px;padding:16px;margin:18px 0;background:#192739}button,select{font:inherit;background:#24354a;border:1px solid #65758b;color:inherit;padding:8px;border-radius:7px;cursor:pointer}input{accent-color:#8ce7d1;vertical-align:middle}label{display:inline-block;margin:5px 12px 5px 0}#line{display:flex;gap:3px;margin:20px 0}#line button{padding:0;flex:1;min-width:0;height:65px;font:14px monospace}#line [aria-pressed=true]{outline:3px solid white;outline-offset:1px}#line .stage{background:#f9c478;color:#1b2232}#line .ready{background:#8ce7d1;color:#101923}#line .error{background:#b44e64}strong{color:#8ce7d1}small{color:#bfced9}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}dd{margin:0;color:#8ce7d1;font:bold 17px monospace}dt{font-size:14px}#detail{min-height:3em}summary{cursor:pointer}
+</style>
+<body><header><a href="/minimidi" aria-label="miniMIDI Labs index">▥ miniMIDI</a><small>Object Store · R264</small></header>
+<h1>Which version opens?</h1>
+<p>Keep a reader open on <strong>Song/Keys</strong>. Save a 128-byte replacement in a second bank. Move through the worker turns and compare what the first reader and a new reader can see.</p>
+<section><label>Outcome <select id=mode><option>Replace</option><option>Flush fails</option><option>Remove media</option><option>Cancel write</option></select></label>
+<label>Delay per transfer <input type=range id=delay min=0 max=30 value=3> <output id=count></output> turns</label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div>First reader<p id=old></p></div><div>Fresh open<p id=fresh></p></div></div>
+<label style="display:block">Trace position <input type=range style="width:100%" min=0 id=cursor></label>
+<button id=back>← Previous</button> <button id=next>Next →</button> <button id=end>Last turn</button>
+<div aria-live=polite><p id=stamp></p><dl id=fields></dl><div id=detail></div></div></section>
+<details><summary>What the trace checks</summary><p>On each turn the C provider polls one ticket, checks the pinned handle, tries a fresh open and rejects a close from an expired generation. A write acknowledgement allows a flush request. Collecting a successful flush switches the in-memory catalog. Power-loss recovery is outside this test.</p>
+<p>The fixture runs the provider in WebAssembly over simulated SRAM. One turn per 32 frames at 48 kHz. No files or hardware are accessed. © NevynIt 2026 MIT · Object Store R264, <a href="?storage">R238 storage</a>, <a href="?async">R215 queue</a>, R207 Audio Buffers, R204 Probe Hub.</p></details>
+<script>
+(()=>{
+const $=id=>document.getElementById(id)
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('@TRACE@'),c=>c.charCodeAt(0)))).exports
+const actions=['Idle','Take','Delay','Stage','Post','Pending','Publish','Fail']
+const statuses=['OK','Busy','Invalid','Missing','Offline','Stale','Range','Denied','Accepted','Ready','Failed','Cancelled']
+let rows
+function paint(id,n){
+ const el=$(id)
+ el.style.cssText='padding:16px;border-radius:10px;font-weight:bold;color:#101923;background:'+['#ff9393','#88dfcf','#ffbf69'][n]
+ el.textContent=n?'Revision '+n+' · bank '+(n===1?'A':'B'):'Offline'
+}
+function show(i){
+ $('cursor').value=i
+ const [f,op,a,s,old,opened,n,stale]=rows[i]
+ paint('old',old);paint('fresh',opened)
+ $('stamp').textContent='Turn '+(i+1)+' of '+rows.length+' · frame '+f+' · '+(f/48).toFixed(2)+' ms'
+ $('fields').replaceChildren()
+ for(const [key,val] of Object.entries({Operation:op?'Flush':'Write',Worker:actions[a],Collect:statuses[s],Acknowledged:n+' B','Expired close':statuses[stale]})){
+  const box=document.createElement('div')
+  for(const [tag,v] of [['dt',key],['dd',val]]){
+    const el=document.createElement(tag);el.textContent=v;box.append(el)
+  }
+  $('fields').append(box)
+ }
+ $('detail').textContent=opened===2?'New readers see B. The first handle keeps A pinned until close.':
+ !old?'Media removed. Neither reader has a valid range.':
+ s===10||s===11?'Candidate discarded. The catalog still selects A.':
+ n?'Write complete. Bank B still needs a successful flush.':'The new version remains private.'
+ $('back').disabled=i===0;$('next').disabled=i===rows.length-1
+}
+function replay(){
+ const d=+$('delay').value,m=$('mode').selectedIndex
+ $('count').textContent=d
+ const n=x.replay(d,m)
+ if(n<1)throw Error('Replay failed')
+ rows=Array.from({length:n},(_,i)=>Array.from(new Int32Array(x.memory.buffer,+x.rows+32*i,8)))
+ $('cursor').max=n-1;show(m<2?d+3:n-2)
+}
+$('delay').oninput=$('mode').onchange=replay
+$('cursor').oninput=()=>show(+$('cursor').value)
+$('next').onclick=()=>show(+$('cursor').value+1)
+$('back').onclick=()=>show(+$('cursor').value-1)
+$('end').onclick=()=>show(rows.length-1)
+replay()
+})()
+</script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>When is it ready? · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{background:#101923;color:#f1f3ef;font:17px/1.5 system-ui;max-width:950px;padding:24px;margin:auto}a{color:#8ce7d1}header{display:flex;justify-content:space-between}header a{font-size:20px;text-decoration:none;font-weight:bold}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;margin-bottom:0}section{border:1px solid #485568;border-radius:14px;padding:16px;margin:18px 0;background:#192739}button,select{font:inherit;background:#24354a;border:1px solid #65758b;color:inherit;padding:8px;border-radius:7px;cursor:pointer}input{accent-color:#8ce7d1;vertical-align:middle}label{display:inline-block;margin:5px 12px 5px 0}#line{display:flex;gap:3px;margin:20px 0}#line button{padding:0;flex:1;min-width:0;height:65px;font:14px monospace}#line [aria-pressed=true]{outline:3px solid white;outline-offset:1px}#line .stage{background:#f9c478;color:#1b2232}#line .ready{background:#8ce7d1;color:#101923}#line .error{background:#b44e64}strong{color:#8ce7d1}small{color:#bfced9}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}dd{margin:0;color:#8ce7d1;font:bold 17px monospace}dt{font-size:14px}#detail{min-height:3em}summary{cursor:pointer}
+</style>
+<body><header><a href="/minimidi" aria-label="miniMIDI Labs index">▥ miniMIDI</a><small>Object Store · R215</small></header>
+<h1>When is it ready?</h1>
+<p>Four requests fill the queue. Follow slot 0 from a worker’s private copy to a readable range. Try cancelling just before publication.</p>
+<section><label>Worker delay <input type=range id=delay min=0 max=24 value=4> <output id=count></output> turns</label>
+<label>Outcome <select id=mode><option>Success</option><option>Cancel after staging</option><option>Transfer failure</option></select></label>
+<div id=line aria-label="Trace blocks"></div>
+<small>One tile per 32 frames at 48 kHz. Amber means staged. Green means readable. Red means discarded.</small>
+<p><button id=back>← Previous</button> <button id=next>Next →</button> <button id=jump>Go to reuse</button></p>
+<div aria-live=polite><strong id=stamp></strong><dl id=fields></dl><div id=detail></div></div></section>
+<details><summary>Read the trace</summary><p>Each block records one submission attempt after the worker turn, then a poll of slot 0 and any retirement or stale completion. At reuse, the worker takes slot 1 while the client queues generation 2 in slot 0. The final tile follows the worker on slot 1. This short trace ends with pending work.</p><p>Compiled C11 provider and delayed worker running in WebAssembly. Time is simulated. No device or audio connection. miniMIDI © NevynIt 2026 MIT, Object Store R215 with Audio Buffers R207 86442b88 and Probe Hub R204 1ce55d19.</p></details>
+<script>
+(()=>{
+const $=id=>document.getElementById(id)
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('@TRACE@'),c=>c.charCodeAt(0)))).exports
+const actions=['Idle','Take','Defer','Stage','Finish','Abort'],status=['ACCEPTED','BUSY','ERROR','READY','CANCELLED','FAILED']
+let rows,i,d
+function show(j){
+ i=j
+ const [frame,a,s,p,n,r,late,g]=rows[i]
+ $('stamp').textContent='Frame '+frame+' · '+(frame/48).toFixed(2)+' ms · slot 0 / generation '+g
+ $('fields').replaceChildren()
+ for(const [key,val] of Object.entries({Worker:actions[a],Submit:status[s],Poll:status[p],Readable:n+' B',Retire:status[r]||'—','Late finish':status[late]||'—'})){
+  const box=document.createElement('div')
+  for(const [tag,v] of [['dt',key],['dd',val]]){
+    const el=document.createElement(tag);el.textContent=v;box.append(el)
+  }
+  $('fields').append(box)
+ }
+ $('detail').textContent=late===2?'Old token rejected. Its completion cannot publish into the new generation.':
+ n?'Session 7 · bytes [128, 192) were available at poll. Retirement ends the borrow.':
+ p>=4?'No bytes published to the client. The worker has released its buffer.':
+ i===d+2?'64 bytes copied. Early retirement is refused because the worker still owns them.':
+ 'Queue full. Slot 0 has no readable bytes.'
+ $('back').disabled=i===0;$('next').disabled=i===rows.length-1
+ Array.from($('line').children).forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)))
+}
+function replay(){
+ d=Number($('delay').value);$('count').textContent=d
+ const n=x.replay(d,$('mode').selectedIndex)
+ rows=Array.from({length:n},(_,k)=>Array.from(new Int32Array(x.memory.buffer,+x.rows+k*32,8)))
+ $('line').replaceChildren()
+ rows.forEach(([frame,a,s,p],k)=>{
+  const el=document.createElement('button')
+  el.title='Frame '+frame+' · '+actions[a]+' · '+status[p]
+  el.setAttribute('aria-label',el.title)
+  el.className=p===3?'ready':p>3?'error':a===3?'stage':''
+  el.textContent=k===d+4?'↻':k===d+3?'◆':''
+  el.onclick=()=>show(k);$('line').append(el)
+ })
+ show(d+2)
+}
+$('delay').oninput=$('mode').onchange=replay
+$('jump').onclick=()=>show(d+4)
+$('next').onclick=()=>show(i+1)
+$('back').onclick=()=>show(i-1)
+replay()
+})()
+</script></body></html>

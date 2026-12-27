@@ -1,0 +1,87 @@
+PASS native and WASM 8640 scenarios
+350e589a8f2cd6e3409a4a49143b5b02f0c00ee1cffbe24a19c4943ca72d043b  golden.csv
+ac813fbaaa82c7241364821f905ee1b3f647ce4cffd1eb154646d8dbf3fda258  replay.wasm
+PASS Wood.wav read-only, prime/arm, 37-block ring vs 50-block loop, 5 wraps, withheld file ACK, seek to 49 and wrap
+PASS T05 four empty blocks, hold cursor, exact resume, EOF, missed arm and removal
+PASS early stop, partial drain, 2496 exact bytes and flush failure. Host descriptor 88 B
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+00000000 00000080 B stream_bytes
+<p24_open>: memset
+<p24_stop>: st_cancel
+<p24_service>: st_cancel
+<p24_service>: st_step
+<p24_service>: st_poll
+<p24_service>: st_retire
+<p24_service>: st_flush
+<p24_service>: st_submit
+   text	   data	    bss	    dec	    hex	filename
+   1264	      0	      0	   1264	    4f0	cortex-m0plus.o
+         U memset
+         U st_cancel
+         U st_flush
+         U st_poll
+         U st_retire
+         U st_step
+         U st_submit
+stream269.c:8:13:mounted	0	static
+stream269.c:11:13:fail	0	static
+stream269.c:12:6:p24_open	40	static
+stream269.c:39:6:p24_arm	24	static
+stream269.c:46:6:p24_stop	8	static
+stream269.c:57:6:p24_seek	24	static
+stream269.c:109:6:p24_service	56	static
+stream269.c:151:6:p24_block	32	static
+e22bf4746abaa4b503499047683e1f536cc9bdf69fbc5de163342f1e8a379c87  cortex-m0plus.o
+00000000 00000080 B stream_bytes
+<p24_open>: memset
+<p24_stop>: st_cancel
+<p24_service>: st_cancel
+<p24_service>: st_step
+<p24_service>: st_poll
+<p24_service>: st_retire
+<p24_service>: st_flush
+<p24_service>: st_submit
+   text	   data	    bss	    dec	    hex	filename
+   1220	      0	      0	   1220	    4c4	cortex-m33.o
+         U memset
+         U st_cancel
+         U st_flush
+         U st_poll
+         U st_retire
+         U st_step
+         U st_submit
+stream269.c:8:13:mounted	0	static
+stream269.c:11:13:fail	0	static
+stream269.c:12:6:p24_open	48	static
+stream269.c:39:6:p24_arm	16	static
+stream269.c:46:6:p24_stop	8	static
+stream269.c:57:6:p24_seek	16	static
+stream269.c:109:6:p24_service	56	static
+stream269.c:151:6:p24_block	16	static
+b44d276ab68d113fe2389f3c854353382cd0b2106b75ceaef17d50ef44cf5f0e  cortex-m33.o
+Smallest ring in blocks at 0, 8, 32 deferred ticks (- means none through 256)
+read 0 32 48 64
+read 15 48 48 80
+read 30 64 64 96
+read 45 80 80 112
+read 60 96 96 128
+read 61 96 96 128
+read 90 128 128 160
+read 120 160 160 192
+write 0 32 48 64
+write 15 48 48 80
+write 30 64 64 96
+write 45 80 80 112
+write 60 96 96 128
+write 61 96 96 128
+write 90 128 128 160
+write 120 160 160 192
+slow 0 112 128 144
+slow 15 128 128 160
+slow 30 144 144 160
+slow 45 160 160 176
+slow 60 160 176 192
+slow 61 160 176 192
+slow 90 192 192 224
+slow 120 208 224 240
+PASS two-turn reserve rule across 5760 trials
