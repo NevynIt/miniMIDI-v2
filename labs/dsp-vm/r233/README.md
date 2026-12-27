@@ -1,0 +1,17 @@
+# R233 · Voltage ladder · FW-P22 v1
+
+[Play the trace](https://ai.dweomyr.it/minimidi/dsp-vm/cv233.html). Choose High run, frame 36000. MIDI 127 clamps to 120 at +5 V with zero set to 60. Move zero to 72 to recover 127 at +4.583 V. Audio is a triangle preview of the recovered note. The ADC and DAC are simulations of the A0 design ranges in firmware/inventory/05-evidence.md and firmware/modules/cv_gate.
+
+## Import
+
+Take cv.c and cv.h. Include R204/include (1ce55d19b137), R207 (86442b88bbe4), R209/include (d1f718a124df) and R210/include (93ae95b3a0d2). pins locks staged manifests. Use one fw.h. The kernel consumes the types directly. test.c uses real R209 comm.c with synthetic USB packets. take.c uses R210 control.c with fake ADC and edge reports.
+
+- Zero a cv233 per mono path, set zero to the MIDI note for 0 V, bind in to one R209 window. Call pb233 with a matching empty R204 block at 48 kHz. Up to 16 ordered events. Optional borrowed offset bytes 0…31, default all at frame zero because R209 carries window time only. Returns 32 or rejects before mutation with zero.
+- Cable 0, channel 1, last note wins. Pitch holds after release. Each semitone is 512 counts, 6144 per volt, clamped to ±30720. Three separate logical lanes use 0/32767 for gate, trigger and clock. Trigger and F8 pulses last 48 frames across windows. Close notes restart the pulse, overlapping pulses merge. Matching release including velocity zero cuts gate and trigger. No fallback stack. CC120/123 and system reset clear outputs. Clear state on detach. The two physical digital lines would need a choice of lanes.
+- Outside PB, dac233 linearly maps pitch to ordered 16-bit endpoint codes. Invalid endpoints return zero and must never enable output. Example ±5 V codes 1536…62976. Synthetic ±10 V ADC codes 768…64768. Initialize reverse233 with pitch and zero equal. Deliver ordered R210 calibrated CV 0 before gate 0 and independent clock gate 1. back233 rounds to nearest semitone, clamps MIDI, samples at gate rise, remembers that note for release and sends F8 on clock rise. Fixed velocity 100. Pass a fresh output window with matching clock and 16 offsets. Returns 1 appended, 0 consumed or −1 rejected. Drain and retry a full window before further input.
+
+## Replay
+
+Run bash build.sh with /mnt/data/Firmware siblings or set FIRMWARE. Requires Arm GCC, host GCC, Unicorn 2.1.4, emcc and Node. Run node browser.cjs with Playwright for muted hosted checks. An alternate Labs base URL may be supplied. Native UBSan checks 128 forward notes, 104 four-note runs, release ownership, pulse wrap, bad offsets, uncalibrated input, range, panic and output overflow. Golden bytes contain four 32-frame cells then three 48000-sample previews, each followed by six signed 16-bit fields per frame (pitch, gate, trigger, clock, returned note or −1, DAC minus 32256). WASM matches all three.
+
+Keep PB code, state, inputs, offsets and stack in SRAM per ram.ld. Arm descriptor is 272 bytes including four cells. No heap or waiting. M0+ and M33 linked PB fixtures occupy 688/600 text bytes with 272 data and zero BSS. Observed stacks 56/48 bytes, 2667/1340 emulated instructions on the four-event fixture. M0+ integer division helpers for reverse and DAC adapters stay outside PB. See evidence.txt for flags' resulting hashes and build.sh for options. Recheck both targets and browser on adoption. No physical voltage calibration, clock jitter, hardware transport, cycle or WCET qualification.

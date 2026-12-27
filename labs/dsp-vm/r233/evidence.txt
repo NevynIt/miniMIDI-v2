@@ -1,0 +1,30 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+   1004	      0	      0	   1004	    3ec	out/cortex-m0plus.o
+         U __aeabi_idiv
+         U __aeabi_uidiv
+cv.c:5:10:pb233	48	static
+cv.c:53:10:dac233	16	static
+cv.c:58:5:back233	40	static
+   text	   data	    bss	    dec	    hex	filename
+    688	    272	      0	    960	    3c0	out/cortex-m0plus.elf
+   text	   data	    bss	    dec	    hex	filename
+    820	      0	      0	    820	    334	out/cortex-m33.o
+cv.c:5:10:pb233	48	static
+cv.c:53:10:dac233	0	static
+cv.c:58:5:back233	20	static
+   text	   data	    bss	    dec	    hex	filename
+    600	    272	      0	    872	    368	out/cortex-m33.elf
+cortex-m0plus 2.1.4 cv 2667 instructions 56 stack bytes 1136 data accesses in SRAM only, fixture PCM matches
+cortex-m33 2.1.4 cv 1340 instructions 48 stack bytes 505 data accesses in SRAM only, fixture PCM matches
+Native/WASM matched 144000 samples and six trace fields per frame
+out/reference.pcm: OK
+12.2.1
+e4e57cb3008a5cf4d402133ed0e184beed7ec2e7cacc56285be3bded69b5b673  out/cortex-m0plus.bin
+b143e1b997927cd9494f469cfb74e72687cd6ff87f1feeb4b9a4ba928179b2b5  out/cortex-m33.bin
+daeca7a8362affcb8d76ac9b174fe9dd33896a9f7c4ffedf817ce12402d134cb  out/cortex-m0plus.o
+25e0f21ccb4079102fed6f96530909e41d2977ab1d33b2db2763d1b6b7f8d6dc  out/cortex-m33.o
+d93f80d65602b7593ecaa4d78f3e63c057863e36c7534dbc1654de5dbf05e17e  out/synth.wasm
