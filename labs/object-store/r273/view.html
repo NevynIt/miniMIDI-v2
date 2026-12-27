@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recover a take · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{background:#101923;color:#f1f3ef;font:17px/1.5 system-ui;max-width:950px;padding:24px;margin:auto}a{color:#8ce7d1}header{display:flex;justify-content:space-between}header a{font-size:20px;text-decoration:none;font-weight:bold}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;margin-bottom:0}section{border:1px solid #485568;border-radius:14px;padding:16px;margin:18px 0;background:#192739}button,select{font:inherit;background:#24354a;border:1px solid #65758b;color:inherit;padding:8px;border-radius:7px;cursor:pointer}input{accent-color:#8ce7d1;vertical-align:middle}label{display:inline-block;margin:5px 12px 5px 0}#line{display:flex;gap:3px;margin:20px 0}#line button{padding:0;flex:1;min-width:0;height:65px;font:14px monospace}#line [aria-pressed=true]{outline:3px solid white;outline-offset:1px}#line .stage{background:#f9c478;color:#1b2232}#line .ready{background:#8ce7d1;color:#101923}#line .error{background:#b44e64}strong{color:#8ce7d1}small{color:#bfced9}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}dd{margin:0;color:#8ce7d1;font:bold 17px monospace}dt{font-size:14px}#detail{min-height:3em}summary{cursor:pointer}
+</style>
+<body><header><a href="/minimidi" aria-label="miniMIDI Labs index">▥ miniMIDI</a><small>Object Store · R273</small></header>
+<h1>Which take survives?</h1>
+<p>Take 2 is saved at level 65. Capture a snapshot of take 3 at level 89, then move the live control to 111. Interrupt the save at any turn to see what a fresh reader recovers.</p>
+<section><label>Save attempt <select id=mode><option>Normal</option><option>Body flush fails</option><option>Final flush fails</option></select></label>
+<label style="display:block">Restart after turn <input type=range style="width:100%" min=0 id=cursor></label>
+<button id=back>← Previous</button> <button id=next>Next →</button> <button id=end>Last turn</button>
+<div aria-live=polite><h2 id=stamp></h2>
+<p>Live controls <strong id=live></strong></p><progress id=a max=127 style="width:100%"></progress>
+<p>Prepared after restart <strong id=restored></strong></p><progress id=b max=127 style="width:100%;accent-color:#ffbf69"></progress>
+<p id=ack></p><p id=detail></p></div></section>
+<details><summary>How to read this experiment</summary>
+<p>Turn 51 still recovers take 2. Turn 52 completes the commit record in simulated SRAM. A final flush can fail after those bytes have arrived. In that case the caller sees an error and must reopen the store. A physical device can lose unflushed data.</p>
+<p>The C service captures applied controls, checks the immutable kit, current and undo take references, then writes the inactive bank. Each point runs a fresh recovery against the bytes at that turn. Recall leaves live controls alone. This is a muted WebAssembly trace with synthetic data.</p>
+<p>© NevynIt 2026 MIT · Object Store R273, <a href="?objects">R264 handles</a>, <a href="?storage">R238 storage</a>, R215, Virtual Rig R240, Audio Buffers R207 and Probe Hub R204.</p></details>
+<script>
+(()=>{
+const $=id=>document.getElementById(id)
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('@TRACE@'),c=>c.charCodeAt(0)))).exports
+const phase=['Idle','Scan A','Scan B','Choose','Recall','Check reference','Read reference','Reserve bank','Clear marker','Flush marker','Write snapshot','Flush snapshot','Write commit record','Final flush','Empty','Prepared','Saved','I/O error']
+let rows
+function show(i){
+ $('cursor').value=i
+ const [turn,op,state,ack,recovered,level,take,live]=rows[i]
+ $('stamp').textContent='Turn '+turn+' · '+phase[op]
+ $('live').textContent='Level '+live
+ $('restored').textContent='Take '+take+' · level '+level
+ $('a').value=live;$('b').value=level
+ $('ack').textContent='Last acknowledged generation '+ack+' · recovered generation '+recovered
+ $('detail').textContent=state===17?(recovered===3?'Final flush failed. The complete candidate survived here. Reopen to resolve the outcome.':'Flush failed before commit. The previous take remains available.'):state===16?'Commit acknowledged. The later live edit stays separate.':recovered>ack?'A complete record is readable. Its final flush is still pending.':'The new record is incomplete. Keep the prior take.'
+ $('back').disabled=i===0;$('next').disabled=i===rows.length-1
+}
+function replay(){
+ const mode=$('mode').selectedIndex,n=x.replay(mode)
+ if(n<1)throw Error('Replay failed')
+ rows=Array.from({length:n},(_,i)=>Array.from(new Int32Array(x.memory.buffer,+x.rows+32*i,8)))
+ $('cursor').max=n-1;show(mode?n-1:51)
+}
+$('mode').onchange=replay
+$('cursor').oninput=()=>show(+$('cursor').value)
+$('next').onclick=()=>show(+$('cursor').value+1)
+$('back').onclick=()=>show(+$('cursor').value-1)
+$('end').onclick=()=>show(rows.length-1)
+replay()
+})()
+</script></body></html>
