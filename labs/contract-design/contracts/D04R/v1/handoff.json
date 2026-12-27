@@ -1,0 +1,10 @@
+{
+  "stage": "D04R-draft",
+  "outcome": "ready",
+  "inputs": {
+    "D03R-final": "cdcf44caa919773c02e4480f445d1b9b5e8014ed",
+    "D01-final": "1849d20afadfa6b5a44754b4488567036c44d024",
+    "D03-audit": "358866cc21ad0c46d3907133539fc1e47bf44939",
+    "D04-final": "13ef941f50d5c3601c42f372e410c6282d2c9d72"
+  }
+}
