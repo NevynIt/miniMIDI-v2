@@ -1,0 +1,305 @@
+{
+  "abi": "AAPCS32-soft-Thumb-LE",
+  "binding": "offline-REL",
+  "format": "miniMIDI.T02/1",
+  "fw": 1,
+  "lifecycle": {
+    "init": "init213",
+    "pb": "pulse213",
+    "stop": "stop213"
+  },
+  "limits": {
+    "calls": 1,
+    "events": 4,
+    "frames": 32,
+    "heap": 0,
+    "qualified": false,
+    "voices": 1
+  },
+  "module": "pulse213",
+  "requires": {
+    "envelope": "R35/1"
+  },
+  "state": {
+    "align": 4,
+    "bytes": 140
+  },
+  "variants": {
+    "cortex-m0plus": {
+      "envelope": {
+        "exports": {
+          "envelope": {
+            "bytes": 70,
+            "offset": 0,
+            "section": ".entry.amp",
+            "thumb": true
+          }
+        },
+        "imports": [],
+        "object_sha256": "7e11176a1c5f8f4cf6e6ce41d94b29abc5faa8a4153fe441417bb1ccf25ea636",
+        "relocations": [],
+        "sections": {
+          ".entry.amp": {
+            "align": 2,
+            "bytes": 70,
+            "flags": 6,
+            "hex": "80238268f0b51b0115009c4644688035c7682368002f11d02033634501d980231b0100268f5f23607b431768db12fb1808c202319542ebd12020f0bd1f007e1eb741db1bede7"
+          }
+        }
+      },
+      "isa": "v6S-M",
+      "voice": {
+        "exports": {
+          "blocks213": {
+            "bytes": 4,
+            "offset": 0,
+            "section": ".bss",
+            "thumb": false
+          },
+          "init213": {
+            "bytes": 20,
+            "offset": 24,
+            "section": ".text",
+            "thumb": true
+          },
+          "pulse213": {
+            "bytes": 224,
+            "offset": 44,
+            "section": ".text",
+            "thumb": true
+          },
+          "step213": {
+            "bytes": 4,
+            "offset": 0,
+            "section": ".data",
+            "thumb": false
+          },
+          "stop213": {
+            "bytes": 24,
+            "offset": 0,
+            "section": ".text",
+            "thumb": true
+          },
+          "wave213": {
+            "bytes": 16,
+            "offset": 0,
+            "section": ".rodata",
+            "thumb": false
+          }
+        },
+        "imports": [
+          "envelope"
+        ],
+        "object_sha256": "17268b25aed406721c048d7292a9eb36acda8b0f314c2ef5de849070db79304a",
+        "relocations": [
+          {
+            "addend": -4,
+            "offset": 32,
+            "section": ".text",
+            "symbol": "stop213",
+            "type": "R_ARM_THM_CALL"
+          },
+          {
+            "addend": 0,
+            "offset": 40,
+            "section": ".text",
+            "symbol": ".bss",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": -4,
+            "offset": 238,
+            "section": ".text",
+            "symbol": "envelope",
+            "type": "R_ARM_THM_CALL"
+          },
+          {
+            "addend": 0,
+            "offset": 256,
+            "section": ".text",
+            "symbol": ".data",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": 0,
+            "offset": 260,
+            "section": ".text",
+            "symbol": ".rodata",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": 0,
+            "offset": 264,
+            "section": ".text",
+            "symbol": ".bss",
+            "type": "R_ARM_ABS32"
+          }
+        ],
+        "sections": {
+          ".bss": {
+            "align": 4,
+            "bytes": 4,
+            "flags": 3,
+            "hex": null
+          },
+          ".data": {
+            "align": 4,
+            "bytes": 4,
+            "flags": 3,
+            "hex": "01000000"
+          },
+          ".rodata": {
+            "align": 2,
+            "bytes": 16,
+            "flags": 2,
+            "hex": "0000b80b7017b80b000048f490e848f4"
+          },
+          ".text": {
+            "align": 4,
+            "bytes": 268,
+            "flags": 6,
+            "hex": "002302008360436003600c328c30824200d1704708c2fae7002210b5024b1a60fff7feff10bdc04600000000f0b503009fb000285dd0081e5bd0ca680020202a57d14c69042c54d8844202d00a6982424fd02b4a1e0012680c3603921a68029604920eaa01921a008c3205920022049f150010e00869844603206843604486780078b4460f26b043902834d16046461eb04198600135ac42ecd80020944200d3a01a7d0612186d0f16486d00285a019d28800020029d01c5039802953f1801980230019005988542d2d1039a049952015218190004c11a000c329b6809920a4a0a931368089101330ea907a81360fff7feff1fb0f0bd8028ccd10020c9e7c046000000000000000000000000"
+          }
+        }
+      }
+    },
+    "cortex-m33": {
+      "envelope": {
+        "exports": {
+          "envelope": {
+            "bytes": 64,
+            "offset": 0,
+            "section": ".entry.amp",
+            "thumb": true
+          }
+        },
+        "imports": [],
+        "object_sha256": "581adafca7f59b51a0754c7675e8147009fa16549af94888a92f0aa2fcab1c5c",
+        "relocations": [],
+        "sections": {
+          ".entry.amp": {
+            "align": 2,
+            "bytes": 64,
+            "flags": 6,
+            "hex": "70b5d0e901640239221f7c34c568336895b12033b3f5006f28bf4ff4006331f9025f33605d4352f8043f03ebe52394421360ebd1202070bd002bf0d0013beee7"
+          }
+        }
+      },
+      "isa": "v8-M.mainline",
+      "voice": {
+        "exports": {
+          "blocks213": {
+            "bytes": 4,
+            "offset": 0,
+            "section": ".bss",
+            "thumb": false
+          },
+          "init213": {
+            "bytes": 18,
+            "offset": 26,
+            "section": ".text",
+            "thumb": true
+          },
+          "pulse213": {
+            "bytes": 220,
+            "offset": 44,
+            "section": ".text",
+            "thumb": true
+          },
+          "step213": {
+            "bytes": 4,
+            "offset": 0,
+            "section": ".data",
+            "thumb": false
+          },
+          "stop213": {
+            "bytes": 26,
+            "offset": 0,
+            "section": ".text",
+            "thumb": true
+          },
+          "wave213": {
+            "bytes": 16,
+            "offset": 0,
+            "section": ".rodata",
+            "thumb": false
+          }
+        },
+        "imports": [
+          "envelope"
+        ],
+        "object_sha256": "9714180540003b37ab48d499009b8ee46b3c5d13e2e1fbaa62752373aee84922",
+        "relocations": [
+          {
+            "addend": -4,
+            "offset": 34,
+            "section": ".text",
+            "symbol": "stop213",
+            "type": "R_ARM_THM_CALL"
+          },
+          {
+            "addend": 0,
+            "offset": 40,
+            "section": ".text",
+            "symbol": ".bss",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": -4,
+            "offset": 228,
+            "section": ".text",
+            "symbol": "envelope",
+            "type": "R_ARM_THM_CALL"
+          },
+          {
+            "addend": 0,
+            "offset": 252,
+            "section": ".text",
+            "symbol": ".data",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": 0,
+            "offset": 256,
+            "section": ".text",
+            "symbol": ".rodata",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": 0,
+            "offset": 260,
+            "section": ".text",
+            "symbol": ".bss",
+            "type": "R_ARM_ABS32"
+          }
+        ],
+        "sections": {
+          ".bss": {
+            "align": 4,
+            "bytes": 4,
+            "flags": 3,
+            "hex": null
+          },
+          ".data": {
+            "align": 4,
+            "bytes": 4,
+            "flags": 3,
+            "hex": "01000000"
+          },
+          ".rodata": {
+            "align": 2,
+            "bytes": 16,
+            "flags": 2,
+            "hex": "0000b80b7017b80b000048f490e848f4"
+          },
+          ".text": {
+            "align": 4,
+            "bytes": 264,
+            "flags": 6,
+            "hex": "00220346c0e9012243f80c2b8c30834200d1704743f8042bf9e7002208b5024b1a60fff7feff08bd000000002de9f04f03469bb000285fd000295dd0ca68202a5ad14c69042c57d814b1086900284bd02a4a1d46d2f800900aaa0192002255f8086b9246b44603f1880b104614e0d1f81080d1f810e000eb4007b8441ef8077098f8028007f0f007902f30d1b8f1000718bf01279f6001308442e8d8a01a944238bf0020164f0244ccf3021037f81000019f45f804af27f8020b5d450197cc44d3d11a4606eb491642f8046b049203f10c0205929b680b4a069313680aa9013303a81360fff7feff1bb0bde8f08f802f08bfc3f808a0cee70020f5e7000000000000000000000000"
+          }
+        }
+      }
+    }
+  }
+}

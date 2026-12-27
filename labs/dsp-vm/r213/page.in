@@ -1,0 +1,45 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pulse • miniMIDI</title>
+<style>
+body{background:#101820;color:#eef6fa;font:16px/1.5 system-ui;max-width:760px;margin:4vh auto;padding:16px}
+a,output,b{color:#70edca} select,button{padding:10px;font:inherit;background:#70edca;border:0;border-radius:8px}
+section{padding:16px;background:#1a2934;border-radius:14px;margin:16px 0}
+canvas,input{width:100%;accent-color:#70edca}td{padding:4px;font:14px monospace}small{color:#ffcb86}
+</style>
+<a href="/minimidi">▥ miniMIDI</a>　 DSP Lab / R213
+<h1>One pulse, two chips</h1>
+<label>Inspect an Arm object <select id=cpu><option value=cortex-m0plus>Cortex-M0+</option><option value=cortex-m33>Cortex-M33</option></select></label>
+<section><b id=sizes></b><p id=ram></p>
+<table><caption>Relocations within .text</caption><tbody id=rel></tbody></table></section>
+<h2>Attack → release</h2>
+<p>Drag through four blocks. The note ends at frame 64. The envelope keeps ringing.</p>
+<section><canvas id=plot width=720 height=176></canvas>
+<input type=range aria-label="Frame" min=0 max=127 value=64 id=cursor>
+<output id=value></output></section>
+<button id=replay>Run WASM again</button> <span id=result></span>
+<p><small>Silent trace · 48 kHz · 32 frames per block</small></p>
+The selector shows cross-compiled object metadata. The waveform runs the same C++ source in WebAssembly. Arm timing and placement remain unqualified. Built from the R204 runner and R35 envelope.
+<script>
+const pkg=PACKAGE,expected=GOLDEN,$=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('MODULE'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+function show(){
+ const {voice:v,envelope:e}=pkg.variants[$('cpu').value],s=v.sections
+ $('sizes').textContent=s['.text'].bytes+' B voice + '+e.sections['.entry.amp'].bytes+' B envelope code'
+ $('ram').textContent=s['.rodata'].bytes+' B constants · '+s['.data'].bytes+' B initialized · '+s['.bss'].bytes+' B zeroed · '+pkg.state.bytes+' B caller state'
+ $('rel').innerHTML=v.relocations.map(r=>'<tr><td>+'+r.offset+'</td><td>'+r.type.slice(6)+'</td><td>'+r.symbol+'</td></tr>').join('')
+}
+let pcm
+function draw(){
+ const n=+$('cursor').value,g=$('plot').getContext('2d')
+ g.clearRect(0,0,720,176)
+ pcm.forEach((v,i)=>{g.fillStyle=i<64?'#70edca':'#ffcb86';g.fillRect(5+i*5.55,88,4,-v/80)})
+ g.fillStyle='white';g.fillRect(6+n*5.55,0,2,176)
+ $('value').textContent='Frame '+n+' · block '+(n>>5)+' + '+(n%32)+' · PCM '+pcm[n]
+}
+function run(){
+ pcm=new Int32Array(api.memory.buffer,api.replay(),128)
+ $('result').textContent=pcm.every((x,i)=>x===expected[i])?'128 / 128 exact':'Mismatch'
+ draw()
+}
+$('cpu').onchange=show;$('cursor').oninput=draw;$('replay').onclick=run;show();run()
+</script></html>

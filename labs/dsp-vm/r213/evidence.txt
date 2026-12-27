@@ -1,0 +1,13 @@
+SHA256SUMS: OK
+truncated rejected ELF32 ARM EABI5 REL
+machine rejected ELF32 ARM EABI5 REL
+unsupported REL rejected relocation type
+out of bounds rejected site
+modified text rejected unreviewed object or ISA
+wrong CPU rejected unreviewed object or ISA
+cortex-m0plus [('.text', 268), ('.data', 4), ('.bss', 4), ('.rodata', 16), ('.entry.amp', 70)]
+cortex-m33 [('.text', 264), ('.data', 4), ('.bss', 4), ('.rodata', 16), ('.entry.amp', 64)]
+package 7bcdd2db84f3343bfcd218162df9d0d105132d91420e2827fa5997e402883846
+WASM replay x2 exact
+360 passed
+1280 passed
