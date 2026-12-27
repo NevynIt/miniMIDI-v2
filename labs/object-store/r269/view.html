@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lead time · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{background:#101923;color:#f1f3ef;font:17px/1.5 system-ui;max-width:950px;padding:24px;margin:auto}a{color:#8ce7d1}header{display:flex;justify-content:space-between}header a{font-size:20px;text-decoration:none;font-weight:bold}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;margin-bottom:0}section{border:1px solid #485568;border-radius:14px;padding:16px;margin:18px 0;background:#192739}button,select{font:inherit;background:#24354a;border:1px solid #65758b;color:inherit;padding:8px;border-radius:7px;cursor:pointer}input{accent-color:#8ce7d1;vertical-align:middle}label{display:inline-block;margin:5px 12px 5px 0}#line{display:flex;gap:3px;margin:20px 0}#line button{padding:0;flex:1;min-width:0;height:65px;font:14px monospace}#line [aria-pressed=true]{outline:3px solid white;outline-offset:1px}#line .stage{background:#f9c478;color:#1b2232}#line .ready{background:#8ce7d1;color:#101923}#line .error{background:#b44e64}strong{color:#8ce7d1}small{color:#bfced9}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}dd{margin:0;color:#8ce7d1;font:bold 17px monospace}dt{font-size:14px}#detail{min-height:3em}summary{cursor:pointer}
+</style>
+<body><header><a href="/minimidi" aria-label="miniMIDI Labs index">▥ miniMIDI</a><small>Object Store · R269</small></header>
+<h1>How much lead is enough?</h1>
+<p>One block carries 32 mono frames. Try a 40 ms stall, then change the SRAM budget or skip a few service turns. The line shows buffered blocks after each turn.</p>
+<section><label>Service <select id=mode><option>Playback · 2 turns</option><option>Record · 2 turns</option><option>Playback · 1 turn</option></select></label>
+<label>Skip after stall <select id=skip><option value=0>None</option><option value=8>8 blocks</option><option value=32>32 blocks</option></select></label>
+<div><label>Stall <input type=range id=gap min=0 max=120 value=60> <output id=wait></output></label>
+<label>SRAM <input type=range id=cap min=32 max=256 step=16 value=80> <output id=bytes></output></label></div>
+<canvas id=plot width=1024 height=260 style="width:100%;background:#101923" aria-label="Buffered blocks over time. Slider below gives exact values."></canvas>
+<small>Amber · delay　 Purple · skipped　 Red · silence or abort　 Dashed · service threshold</small>
+<p aria-live=polite id=result></p><button id=fit>Try first passing size</button>
+<label style="display:block">Inspect block <input type=range min=0 max=511 value=84 id=cursor style="width:100%"></label>
+<div id=detail></div></section>
+<details><summary>Test conditions and credits</summary>
+<p>512 audio blocks at 48 kHz. Playback primes to capacity. The first 16 blocks open space for a 1 KiB refill or start the first write. The delay applies once. Each granted service turn can stage at most 64 bytes. Playback silences a missed block and holds its source position. A full recorder aborts the candidate. A successful recording includes a separate final drain and flush after this chart.</p>
+<p>The size search checks 2–16 KiB in 1 KiB steps for this run. One turn per block cannot sustain the stream indefinitely. The graph replays C code compiled to WebAssembly. Simulated turns give no physical timing guarantee.</p>
+<p>© NevynIt 2026 MIT · Object Store R269, <a href="?storage">R238 storage</a>, <a href="?async">R215 queue</a>, R207 Audio Buffers and R204 Probe Hub.</p></details>
+<script>
+(()=>{
+const $=id=>document.getElementById(id)
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('@TRACE@'),c=>c.charCodeAt(0)))).exports
+const ctx=$('plot').getContext('2d')
+let rows,c,g,d,m,best
+function draw(){
+ const t=+$('cursor').value
+ const h=v=>250-240*v/c
+ ctx.clearRect(0,0,1024,260)
+ ctx.fillStyle='#ffbf6933';ctx.fillRect(32,0,g*2,260)
+ ctx.fillStyle='#ad81ff66';ctx.fillRect(32+2*g,0,d*2,260)
+ ctx.strokeStyle='#ffbf69';ctx.setLineDash([8,8]);ctx.beginPath()
+ ctx.moveTo(0,h(m===1?16:c-16));ctx.lineTo(1024,h(m===1?16:c-16));ctx.stroke()
+ ctx.setLineDash([]);ctx.beginPath()
+ for(let i=0;i<512;i++){
+  const r=rows[i]
+  if(r[4]>(i?rows[i-1][4]:0)||r[6]>=6){ctx.fillStyle='#cc374e';ctx.fillRect(2*i,0,2,260)}
+  ctx.lineTo(i*2,h(r[1]))
+ }
+ ctx.strokeStyle='#8ce7d1';ctx.lineWidth=3;ctx.stroke()
+ ctx.fillStyle='white';ctx.fillRect(2*t,0,2,260)
+ const [frame,used,pending,pos,misses,turns,state]=rows[t]
+ $('detail').textContent='Block '+t+' · '+(frame/48).toFixed(2)+' ms · '+used+' buffered · '+pending+' in flight · cursor '+pos+' · '+misses+' misses · '+turns+' grants · '+['prime','ready','armed','live','drain','done','aborting','failed'][state]
+}
+function replay(){
+ c=+$('cap').value;g=+$('gap').value;d=+$('skip').value;m=$('mode').selectedIndex
+ $('bytes').textContent=c/16+' KiB';$('wait').textContent=(g*2/3).toFixed(2)+' ms'
+ best=0
+ for(let k=32;k<=256;k+=16)if(x.replay(k,g,d,m)===0){best=k;break}
+ const n=x.replay(c,g,d,m)
+ if(n<0)throw Error('Replay mismatch')
+ rows=Array.from({length:512},(_,i)=>Array.from(new Int32Array(x.memory.buffer,+x.rows+28*i,7)))
+ $('result').textContent=(m===1?(n?'Take aborted':'Take flushed'):n+' silent blocks')+' · '+(best?'First pass at '+best/16+' KiB':'No pass up to 16 KiB')
+ $('fit').disabled=!best
+ draw()
+}
+for(const id of ['cap','gap','skip','mode'])$(id).oninput=replay
+$('fit').onclick=()=>{$('cap').value=best;replay()}
+$('cursor').oninput=draw
+replay()
+})()
+</script></body></html>
