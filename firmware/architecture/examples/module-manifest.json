@@ -12,33 +12,104 @@
   "resident_layout": {
     "allocation_unit_bytes": 2048,
     "sections": [
-      {"name": ".text", "offset": 0, "size_bytes": 1024, "alignment": 4, "initialization": "copy"},
-      {"name": ".rodata", "offset": 1024, "size_bytes": 256, "alignment": 4, "initialization": "copy"},
-      {"name": ".data", "offset": 1280, "size_bytes": 128, "alignment": 4, "initialization": "copy"},
-      {"name": ".bss", "offset": 1408, "size_bytes": 400, "alignment": 4, "initialization": "zero"}
+      {
+        "name": ".text",
+        "offset": 0,
+        "size_bytes": 1024,
+        "alignment": 4,
+        "initialization": "copy"
+      },
+      {
+        "name": ".rodata",
+        "offset": 1024,
+        "size_bytes": 256,
+        "alignment": 4,
+        "initialization": "copy"
+      },
+      {
+        "name": ".data",
+        "offset": 1280,
+        "size_bytes": 128,
+        "alignment": 4,
+        "initialization": "copy"
+      },
+      {
+        "name": ".bss",
+        "offset": 1408,
+        "size_bytes": 400,
+        "alignment": 4,
+        "initialization": "zero"
+      }
     ],
     "resident_bytes_before_unit_rounding": 1808,
     "copied_payload_bytes": 1408,
     "allocation_units": 1,
-    "separately_budgeted": ["caller stack", "shared wavetable", "audio regions"]
+    "separately_budgeted": [
+      "caller stack",
+      "shared wavetable",
+      "audio regions"
+    ]
   },
   "requires": [
-    {"capability": "engine.lifecycle", "abi": "illustrative-v1"}
+    {
+      "capability": "engine.lifecycle",
+      "abi": "illustrative-v1"
+    }
   ],
   "imports": [
-    {"symbol": "mm_wave", "kind": "resource-address"},
-    {"symbol": "mm_modulation", "kind": "resource-address"},
-    {"symbol": "mm_output", "kind": "resource-address"}
+    {
+      "symbol": "mm_wave",
+      "kind": "resource-address"
+    },
+    {
+      "symbol": "mm_modulation",
+      "kind": "resource-address"
+    },
+    {
+      "symbol": "mm_output",
+      "kind": "resource-address"
+    }
   ],
   "resources": [
-    {"name": "mm_wave", "format": "pcm16-mono-table", "size_bytes": 512, "access": "read", "preferred_memory": "sram"},
-    {"name": "mm_modulation", "format": "pcm16-mono-block", "size_bytes": 64, "access": "read"},
-    {"name": "mm_output", "format": "pcm16-mono-block", "size_bytes": 64, "access": "write"}
+    {
+      "name": "mm_wave",
+      "format": "pcm16-mono-table",
+      "size_bytes": 512,
+      "access": "read",
+      "preferred_memory": "sram",
+      "required_memory": "sram",
+      "binding": "immutable-for-this-example"
+    },
+    {
+      "name": "mm_modulation",
+      "format": "pcm16-mono-block",
+      "size_bytes": 64,
+      "access": "read",
+      "required_memory": "sram",
+      "binding": "immutable-for-this-example"
+    },
+    {
+      "name": "mm_output",
+      "format": "pcm16-mono-block",
+      "size_bytes": 64,
+      "access": "write",
+      "required_memory": "sram",
+      "binding": "immutable-for-this-example"
+    }
   ],
   "entries": {
-    "init": {"section": ".text", "offset": 0},
-    "process": {"section": ".text", "offset": 128},
-    "shutdown": {"section": ".text", "offset": 768}
+    "init": {
+      "section": ".text",
+      "offset": 0
+    },
+    "process": {
+      "section": ".text",
+      "offset": 128
+    },
+    "shutdown": {
+      "section": ".text",
+      "offset": 768
+    }
   },
   "entry_address_rule": "Offsets identify code locations; target-specific callable-address encoding is applied by the linker",
   "illustrative_relocation": {
@@ -52,7 +123,42 @@
   "performance_contract": {
     "baseline_sample_rate": 48000,
     "frames_per_block": 32,
-    "code_and_bindings_fixed_while_active": true,
-    "numerical_equivalence": "best-effort"
+    "numerical_equivalence": "best-effort",
+    "immutable_direct_bindings_fixed_while_active": true,
+    "mutable_route_policy": "RAM views published at block boundary; this example uses immutable direct bindings",
+    "per_block_memory_requirement": "internal SRAM including transitive callees, literals, tables, stack, state and accessed buffers"
+  },
+  "family": "Processing",
+  "timing_contract": {
+    "status": "illustrative-unqualified; not measured or a WCET certificate",
+    "profile": {
+      "processor": "rp2350-arm",
+      "clock_hz": 150000000,
+      "sample_rate": 48000,
+      "frames_per_block": 32,
+      "placement": "internal-sram",
+      "qualification": "not-run"
+    },
+    "entries": [
+      {
+        "entry": "init",
+        "mode": "startup-maintenance"
+      },
+      {
+        "entry": "process",
+        "mode": "per-block",
+        "frames": 32,
+        "max_workload": {
+          "instances": 1,
+          "frames": 32
+        },
+        "illustrative_inclusive_bound_cycles": 12000
+      },
+      {
+        "entry": "shutdown",
+        "mode": "startup-maintenance"
+      }
+    ],
+    "notes": "Actual build must supply justified bounds, stack/state/port limits, transitive call and memory audit, final image hash and interference assumptions."
   }
 }

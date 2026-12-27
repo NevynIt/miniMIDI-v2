@@ -40,6 +40,8 @@ Names and field encodings above are proposals, not existing commands to send to 
 
 Request/completion regions are **static shared allocations**. They are not automatically cleared by the rotating audio-ring clock. A single producer/consumer queue is a simple initial implementation. Multiple request producers can be serialized by the engine's control owner or assigned separate queues. Avoid adding a per-sample global service lock.
 
+Callable storage APIs return within a declared bound, including queue-full BUSY or error handling. They do not wait for media or DMA. P24 (stream and prefetch) advances independently as a bounded Round Robin or reserved mandatory service job. Account for worst supported service interval, deferred turns, storage stalls and sustained bandwidth when sizing ready windows; reject configurations whose required lead cannot be supported. No assumption that a completed request is immediately usable before the publication rule. See [timing contracts](08-module-execution-and-timing.md).
+
 ## Streaming example: a WAV into track 5
 
 The desired request is conceptually:
@@ -105,7 +107,7 @@ A rough capacity condition for one stream is:
 
 This ignores competing streams, conversion work, storage overhead, the next refill and safety margin. Sustained service bandwidth must also exceed sustained consumption. Buffering hides a bounded gap; it cannot repair a permanent bandwidth deficit or guarantee survival of an unbounded device stall.
 
-The selected policy is flexible: small SRAM windows for real-time I/O; optional larger PSRAM prefetch; full preload for unpredictable/random-access content when appropriate. Keep the memory costs visible in the offline plan. Do not create an invisible second cache budget inside every service.
+The selected policy requires SRAM working windows for all baseline MCU Per Block access; optional larger PSRAM prefetch and full preload for unpredictable/random-access content are preparation choices. Keep the memory costs visible in the offline plan. Do not create an invisible second cache budget inside every service.
 
 ## Output streaming and recording
 
@@ -127,7 +129,7 @@ A `READY` byte range is not yet a running module. Activation occurs only when al
 |---|---|---|
 | Flash → SRAM | Small hot wavetable or native direct image | Plan and finish before use; flash reads can contend with XIP code |
 | Flash → PSRAM | Larger sample bank or working set | Volatile destination; RAM bindings differ from installed flash addresses |
-| PSRAM → SRAM | Explicit read-ahead window | Not obligatory for all PSRAM access |
+| PSRAM → SRAM | Explicit read-ahead window | Required before baseline Per Block consumption; other qualified entries may access PSRAM directly |
 | SRAM → PSRAM | Long recording/history or prepared output | Publish completion before another core/device uses the range |
 | SRAM/PSRAM → flash | Installation, saved content | Erase/program operation, not a normal memcpy |
 | File → arena | Stream or preload | I/O latency and source-format handling remain explicit |

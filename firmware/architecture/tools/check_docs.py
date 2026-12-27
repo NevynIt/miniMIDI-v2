@@ -133,6 +133,18 @@ def check_examples(root: Path) -> None:
     zero = next(op for op in plan['loading_operations'] if op['op'] == 'zero_range')
     assert int(zero['destination'], 16) == int(plan['modules'][0]['base'], 16) + 1408
     assert zero['size_bytes'] == 400
+    # Synthetic timing example: arithmetic, never a WCET qualification.
+    timing = module['timing_contract']
+    assert timing['profile']['frames_per_block'] == 32
+    assert timing['profile']['qualification'] == 'not-run'
+    schedule = plan['schedule']
+    assert schedule['period_cycles'] == schedule['clock_hz'] * schedule['frames_per_block'] // schedule['sample_rate'] == 100000
+    for core in schedule['cores']:
+        assert sum(core[k] for k in ('per_block_reserved_cycles', 'round_robin_reserved_cycles',
+                   'mandatory_service_and_irq_cycles', 'dispatch_and_margin_cycles')) <= schedule['period_cycles']
+        assert sum(j['illustrative_inclusive_bound_cycles'] for j in core['per_block_jobs']) <= core['per_block_reserved_cycles']
+    assert plan['runtime_policy']['per_block_memory'] == 'internal-sram-only'
+
     assert sum([513, 675, 188, 137, 93, 16]) == 1622
     assert 2048 - (1961 - 1622) == 1709
 

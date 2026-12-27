@@ -2,7 +2,7 @@
 
 [Inventory](README.md) · [Detailed capability catalogue](02-hal-catalogue.md) · [Shared memory and clock](../architecture/02-memory-buffers-and-clock.md)
 
-**Agreed refinement, 26 December 2026.** Classify devices by the **protocol and memory representation exposed to the Engine**, not by physical connector, transport, driver, or device appearance. This is the normative high-level grouping for the five device-facing contracts. Detailed binary layouts remain to be specified. Earlier inventories and lab reports retain their implementation evidence; where they suggest a different default interface, this refinement takes precedence for the new architecture.
+**Current baseline, 27 December 2026.** Classify devices by the **protocol and memory representation exposed to the Engine**, not by physical connector, transport, driver, or device appearance. This is the normative high-level grouping for the five device-facing contracts. Detailed binary layouts remain to be specified. Earlier inventories and lab reports retain their implementation evidence; where they suggest a different default interface, this refinement takes precedence for the new architecture.
 
 ## One exchange mechanism
 
@@ -14,7 +14,7 @@ The hardware may operate on a clock (audio, TDM, USB), without requiring synchro
 flowchart TB
   E[Portable Engine and Native Modules]
   subgraph A[Shared memory arenas]
-    M[MIDI event buffers]
+    M[Communication streams: MIDI windows / byte RX-TX]
     S[Audio sample rings]
     C[Normalized control values and events]
     P[Pixel surfaces]
@@ -25,7 +25,7 @@ flowchart TB
   E <--> C
   E --> P
   E <--> F
-  M <--> HM[MIDI I/O adapters]
+  M <--> HM[Communication adapters]
   S <--> HS[Audio I/O adapters]
   C <--> HC[Control I/O adapters]
   P --> HP[Pixel output adapters]
@@ -36,7 +36,7 @@ flowchart TB
 
 | Family | Devices and virtual equivalents | Engine-visible shared memory |
 | --- | --- | --- |
-| 1. MIDI I/O | USB MIDI host/device, DIN/TRS MIDI, BLE MIDI (including wireless controllers), RTP-MIDI, OS/browser virtual MIDI, APC Key 25 feedback and keybed, MIDI keyboards/pedals | Ordered MIDI message buffers for each direction; implicit time from the buffer/window or delivery cycle, no mandatory individual event timestamp |
+| 1. Communication Streams | USB MIDI host/device, DIN/TRS MIDI, BLE/RTP MIDI, virtual MIDI, APC feedback and keybed, MIDI keyboards/pedals; generic UART, USB CDC and selected network/virtual byte streams | Ordered MIDI message windows and generic RX/TX byte queues with distinct protocols. MIDI time implicit in the delivery window; no mandatory per-event timestamp. |
 | 2. Audio I/O | ADC, DAC, I²S codecs, multiple codecs, USB Audio host/device, microphones, line/headphone/speaker paths, native OS and browser audio, test PCM sources/sinks | Circular sample buffers, baseline 32-frame PCM16 mono blocks; stereo/multichannel via channel allocations |
 | 3. Control I/O | Buttons, encoders, potentiometers, analog/digital joysticks, non-MIDI pedals, mouse, computer keyboard, touchpad, gamepad, CV and gate/trigger/clock, virtual controls | Normalized values and ordered control events, including relative/absolute axes, buttons, contacts, and output values where appropriate |
 | 4. Pixel Output | OLED, LCD/TFT, RGB strips, RGB matrices, simple status LEDs, optional display expansion, virtual surfaces | Pixel buffer(s) with geometry and pixel format; device-specific transfer/refresh performed by HAL |
@@ -49,6 +49,8 @@ These are five protocol families, not five driver binaries. A single physical US
 A MIDI message arriving in the current exchange window is delivered through that window; the basic HAL-to-Engine record does **not** require a timestamp field for every event. The same applies in the output direction. Preserve source/port identity and message order. The exact window, publication/cursor rules and behavior at boundaries remain contract work. This baseline does not promise original sub-block arrival-time precision. Musical scheduling, sequencer event positions, recordings and explicitly scheduled future windows can still use the common audio timeline. Diagnostic captures or external transport protocols may retain timestamps internally; they are not mandatory fields of the basic MIDI endpoint record. Historical timestamped lab fixtures remain valid evidence of their own formats.
 
 APC lights are MIDI feedback: a dedicated APC driver/adapter encodes the controller-specific palette, RGB or SysEx messages and sends them via the MIDI output path. Do not treat those lamps as a framebuffer endpoint. Musical page behavior and mapping remain portable modules; only device-specific protocol handling belongs to the adapter.
+
+Generic serial/console streams use the same shared-buffer exchange mechanism with their own byte protocol, capacity, framing and overflow/backpressure rules. A command input buffer and response output buffer are sufficient at this boundary. Lua or a diagnostic console interprets bytes above HAL; HAL does not know Lua. MIDI keeps its own message/order/timing semantics. Network transports can provide compatible streams or typed packet adapters; do not silently reinterpret arbitrary bytes as MIDI.
 
 ### Audio and controls
 
@@ -71,6 +73,8 @@ The profile specifies width, height, format, stride/packing and relevant geometr
 ### Storage: same asynchronous principle
 
 A producer places a read/write/copy/stream request in shared memory and returns. HAL services it when resources permit and publishes readiness/completion. Prefetch fills the allocated destination ahead of the playhead; a writer drains prepared data. The real-time Engine consumes only the ready range. See [storage and streaming](../architecture/04-storage-and-streaming.md) for the existing prepare/ready/start model. SRAM, mapped PSRAM and readable XIP flash remain directly accessible where appropriate; a copy request is not required for every ordinary memory load. Flash erase/program is still an explicit installation/storage operation.
+
+All synchronous HAL entry points and performance-time service steps must return within declared bounds; device completion may be later. PIO/DMA/IRQ-driven TDM, I2S and USB Audio still have physical service deadlines. The planner assigns hardware work and interrupt budgets per core; slow storage requests never block a Per Block job. The MCU Per Block baseline uses internal SRAM for all accessed code/data; stage external data before publication. See [execution and timing](../architecture/08-module-execution-and-timing.md).
 
 ## Infrastructure is not another musical endpoint
 

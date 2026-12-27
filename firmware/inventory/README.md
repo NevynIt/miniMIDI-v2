@@ -1,6 +1,6 @@
 # miniMIDI v2 — Firmware Capability Inventory
 
-**Inventory baseline: 26 December 2026.** This is the companion to the [consolidated firmware architecture](../architecture/README.md). It is a census and proposed interface boundary, not a prioritized development roadmap or a declaration of completed drivers.
+**Inventory baseline: 27 December 2026.** This is the companion to the [consolidated firmware architecture](../architecture/README.md). It is a census and proposed interface boundary, not a prioritized development roadmap or a declaration of completed drivers.
 
 Start here, then read the catalogue for the work you need:
 
@@ -11,11 +11,16 @@ Start here, then read the catalogue for the work you need:
 | [03 · Portable module catalogue](03-module-catalogue.md) | Resident mechanisms, standard/native modules, musical functions, surfaces, storage services and computer tools. |
 | [04 · Dependency and test map](04-dependencies.md) | Contract boundaries, PC-first conformance fixtures, cross-platform development handoffs. No development order is imposed. |
 | [05 · Evidence and coverage register](05-evidence.md) | Pinned repositories, previous lab/board/module coverage and direct evidence links; gaps are explicit. |
-| [06 · The five HAL device families](06-hal-device-families.md) | Agreed Engine-visible device protocols and asynchronous shared-memory model; takes precedence over earlier interface sketches. |
+| [06 · The five HAL device families](06-hal-device-families.md) | Communication Streams, Audio, Control, Pixels and Storage; shared-memory interfaces. |
+| [07 · Binary module plan](07-binary-module-plan.md) | Five software families, 57 development units, complete 90-capability coverage, essential/optimal dependencies and representative PC-first slices. |
 
 ## Five HAL device families
 
-The agreed Engine-facing classification is **MIDI I/O, Audio I/O, Control I/O, Pixel Output and Storage I/O**. All exchange data asynchronously through designated shared-memory buffers. MIDI uses ordered messages without a mandatory per-event timestamp; pixel surfaces share a memory model, while APC feedback uses its MIDI path. See [06 · The five HAL device families](06-hal-device-families.md) for the controlling refinement. Platform and transport/deployment mechanisms are separate supporting infrastructure.
+The agreed Engine-facing classification is **Communication Streams, Audio I/O, Control I/O, Pixel Output and Storage I/O**. All exchange data asynchronously through designated shared-memory buffers. Communication Streams includes distinct MIDI messages and generic RX/TX byte protocols (UART, USB CDC, etc.). MIDI uses ordered messages without a mandatory per-event timestamp; pixel surfaces share a memory model, while APC feedback uses its MIDI path. See [06 · The five HAL device families](06-hal-device-families.md) for the controlling refinement. Platform and transport/deployment mechanisms are separate supporting infrastructure.
+
+## Five software families
+
+Processing (46 capabilities / 24 units), Interaction (12 / 11), Libraries (13 / 8), Engine (14 / 9), PC Tools (5 / 5). Control/configuration APIs are callable libraries except autonomous progress and Engine deployment. Execution modes are independent: Per Block, Round Robin, Callable and startup/maintenance. See [the full mapping](07-binary-module-plan.md) and [timing contracts](../architecture/08-module-execution-and-timing.md).
 
 ## Three boundaries, one performance
 
@@ -25,9 +30,9 @@ flowchart TB
   P[Prepared per-processor performance plans]
   W --> P --> K[Resident kernel: startup, load, time, dispatch]
   subgraph Runtime[Selected native modules]
-    M[Patchbay, mixer, instruments, effects, sequencer, tape]
-    U[APC, P85, panel and HID-to-modulation modules]
-    S[Session, asset and asynchronous services, optional Lua]
+    M[Processing: mixer, instruments, effects, sequencer, tape]
+    U[Interaction: APC, P85, panel, HID and optional Lua]
+    S[Callable libraries: Patchbay, session, assets; RR services]
   end
   K --> Runtime
   M <--> A[Shared SRAM / optional PSRAM / read-only flash arenas]

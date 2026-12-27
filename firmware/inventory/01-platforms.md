@@ -56,6 +56,10 @@ A generic Pico W/Pico 2 W or other RP board is a possible extra Board Profile, n
 
 The two base variants with root mux use the selected branch and strapped height; the compact base uses independent buses. Address identity includes path, not only I²C address. UI/LED are end modules; spacers consume height. Audio line jacks do not imply eight simultaneous independent codec channels. The codec's actual converter and analog-routing capabilities, clock mode and slot map determine what is available; each Audio board receives an explicit configuration. Multiple codec transmitters must not drive the same bus slot simultaneously.
 
+## Execution and timing profile
+
+The Board/Memory Profile is paired with a timing profile: CPU/ISA and frequency, qualified executable and data regions, allowed SRAM banks/bus/DMA/IRQ assumptions, each core's Per Block/RR/service budget, job affinity, and maximum service intervals. Baseline MCU Per Block execution is internal SRAM-only for the complete hot path. The default two-core split reserves Core 0 for HAL and services and Core 1 for musical processing; other qualified splits and single-core execution are supported. PC and browser fixtures exercise the same 32-frame contract without implying OS/browser hard-real-time qualification. See [execution and timing](../architecture/08-module-execution-and-timing.md).
+
 ## Board Profile semantic example
 
 ```yaml

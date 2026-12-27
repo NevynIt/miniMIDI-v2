@@ -1,5 +1,7 @@
 # 04 · Dependency and validation map (not a roadmap)
 
+The [current 57-unit package plan](07-binary-module-plan.md) supplies primary ownership and essential/optimal development and runtime dependencies. This chapter retains the cross-capability contract and test map; its graph is not a mandatory link graph.
+
 [Inventory](README.md) · [HAL](02-hal-catalogue.md) · [Native modules](03-module-catalogue.md) · [Evidence](05-evidence.md)
 
 ## Dependency groups
@@ -57,9 +59,10 @@ The graph is a contract dependency view, not a mandatory call path. The hot DSP 
 | Target and profile | ISA/ABI, board capabilities, memory map/attributes, GPIO/PIO/DMA and transport resources, real/virtual identity | Workbench, HAL, loader |
 | Shared memory | 64-byte units, named region handles, static/ring semantics, alignment, frame labels, visibility and lifetime | HAL, DSP, mixer, recorder, service worker |
 | Time | absolute audio frame/epoch, stable block reference, implicit MIDI delivery window and order (no mandatory per-event timestamp), musical scheduling distinct from USB/OS timing | Scheduler, transport, USB/TDM, sequencer, DSP |
-| Events and ports | endpoint/cable IDs, connection generation, direction, ordered MIDI, normalized control axes/buttons/contacts, mono PCM and pixel surfaces; see [five device families](06-hal-device-families.md) | HAL, Patchbay, surface modules, MSP |
+| Events and ports | endpoint/cable IDs, connection generation, direction, ordered MIDI and distinct generic byte streams, normalized control axes/buttons/contacts, mono PCM and pixel surfaces; see [five device families](06-hal-device-families.md) | HAL, Patchbay, surface modules, MSP |
 | Services | requests/completions, source and destination ranges, storage handle, valid/ready range, stop/retire, publication | HAL storage, stream, recorder, loader |
-| Modules | target-specific ABI, sections/relocations, direct/context bindings, state and lifecycle, resource requirements, imports/exports | Module packer, linker, kernel, engine |
+| Modules | target ABI, sections/relocations, direct/context and mutable block bindings, state, lifecycle, resources, imports/exports | Module packer, linker, kernel, engine |
+| Timing | per-entry inclusive upper bounds and workload limits, SRAM closure, per-core admission, service cadence, IRQ/DMA assumptions, overrun and qualification evidence | All runtime entries, HAL, compiler/emulator, planner |
 | Applied state | typed control requests, applied result, session revision, independent view projection and feedback | UI surfaces, Lua, engine, network |
 | Project and catalog | stable identities, asset references, schema/version, prepared images and load operations, deployment generation | Editor, file service, loader, persistence |
 | Distributed transport | channel format, writer/time slot, epoch and effective frame, payload ordering/lead and failure semantics | TDM HAL, remote endpoints, controller/workers |
@@ -84,6 +87,8 @@ flowchart LR
 ```
 
 Use the native executable as the fast reference runner; WASM for portability and UI; cross-compilation/link audits for capacity/ABI; emulation for actual target instructions; physical hardware only where its physical properties matter. None establishes everything. The previous R164/R178 common player is a useful starting reference, not a requirement to retain its exact internal layout. Keep the 32-frame architecture baseline distinct from older lab fixtures with 48/64/480-frame jobs.
+
+For timing, begin with a reference Per Block job, a bounded Round Robin job and callable library stub. Inject returning overruns, queue-full results, service deferrals and true missed deadlines; test independent core lists, coherent block bindings and no hidden blocking. Audit actual target binaries, bound loops/workload/call closure, emulate instruction paths and calibrate conservative target bounds with real IRQ/DMA/bank contention. A synthetic host clock or instruction count is not physical hard-real-time proof. [Execution and timing](../architecture/08-module-execution-and-timing.md).
 
 ## Deterministic fixtures by capability
 

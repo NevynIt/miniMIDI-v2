@@ -9,8 +9,16 @@
     "catalog_identity": "example-catalog-generation-1"
   },
   "memory": {
-    "sram_shared": {"base": "0x20010000", "size_bytes": 65536, "block_bytes": 64},
-    "native_pool": {"base": "0x20030000", "size_bytes": 16384, "unit_bytes": 2048},
+    "sram_shared": {
+      "base": "0x20010000",
+      "size_bytes": 65536,
+      "block_bytes": 64
+    },
+    "native_pool": {
+      "base": "0x20030000",
+      "size_bytes": 16384,
+      "unit_bytes": 2048
+    },
     "note": "These regions do not account for the complete processor memory map; kernel, HAL, stacks and other reservations must also be planned"
   },
   "modules": [
@@ -21,24 +29,105 @@
       "resident_bytes": 1808,
       "binding_model": "direct-linked",
       "bindings": {
-        "mm_wave": {"arena": "sram_shared", "block_id": 32, "size_bytes": 512, "address": "0x20010800"},
-        "mm_modulation": {"arena": "sram_shared", "block_id": 25, "size_bytes": 64, "address": "0x20010640"},
-        "mm_output": {"arena": "sram_shared", "block_id": 8, "size_bytes": 64, "address": "0x20010200"}
+        "mm_wave": {
+          "arena": "sram_shared",
+          "block_id": 32,
+          "size_bytes": 512,
+          "address": "0x20010800"
+        },
+        "mm_modulation": {
+          "arena": "sram_shared",
+          "block_id": 25,
+          "size_bytes": 64,
+          "address": "0x20010640"
+        },
+        "mm_output": {
+          "arena": "sram_shared",
+          "block_id": 8,
+          "size_bytes": 64,
+          "address": "0x20010200"
+        }
       }
     }
   ],
   "loading_operations": [
-    {"op": "copy_range", "source": "linked-image:example.sine", "destination": "0x20030000", "size_bytes": 1408},
-    {"op": "zero_range", "destination": "0x20030580", "size_bytes": 400},
-    {"op": "copy_range", "source": "asset:shared-sine-256", "destination": "0x20010800", "size_bytes": 512},
-    {"op": "initialize", "module": "example.sine"},
-    {"op": "connect", "module": "example.sine"},
-    {"op": "start_at_frame", "epoch": "chosen-at-load", "frame": 3200}
+    {
+      "op": "copy_range",
+      "source": "linked-image:example.sine",
+      "destination": "0x20030000",
+      "size_bytes": 1408
+    },
+    {
+      "op": "zero_range",
+      "destination": "0x20030580",
+      "size_bytes": 400
+    },
+    {
+      "op": "copy_range",
+      "source": "asset:shared-sine-256",
+      "destination": "0x20010800",
+      "size_bytes": 512
+    },
+    {
+      "op": "initialize",
+      "module": "example.sine"
+    },
+    {
+      "op": "connect",
+      "module": "example.sine"
+    },
+    {
+      "op": "start_at_frame",
+      "epoch": "chosen-at-load",
+      "frame": 3200
+    }
   ],
-  "schedule": {"frames_per_block": 32, "ordered_jobs": ["example.sine"]},
+  "schedule": {
+    "frames_per_block": 32,
+    "ordered_jobs": [
+      "example.sine"
+    ],
+    "sample_rate": 48000,
+    "clock_hz": 150000000,
+    "period_cycles": 100000,
+    "status": "synthetic allocation only; not target-qualified",
+    "cores": [
+      {
+        "core": 0,
+        "per_block_reserved_cycles": 0,
+        "round_robin_reserved_cycles": 30000,
+        "mandatory_service_and_irq_cycles": 60000,
+        "dispatch_and_margin_cycles": 10000,
+        "per_block_jobs": [],
+        "round_robin_jobs": [],
+        "note": "Illustrative hardware/service allocation; real HAL deadline and IRQ profile required"
+      },
+      {
+        "core": 1,
+        "per_block_reserved_cycles": 60000,
+        "round_robin_reserved_cycles": 30000,
+        "mandatory_service_and_irq_cycles": 0,
+        "dispatch_and_margin_cycles": 10000,
+        "per_block_jobs": [
+          {
+            "package_id": "example.sine@1.0.0",
+            "entry": "process",
+            "illustrative_inclusive_bound_cycles": 12000
+          }
+        ],
+        "round_robin_jobs": [],
+        "note": "Unused RR capacity; no RR job selected in this minimal example"
+      }
+    ],
+    "overrun_policy": "On returning PB overrun defer RR on affected core; finish all admitted PB jobs if possible, report deadline misses and service deferrals"
+  },
   "runtime_policy": {
     "planner_present_on_mcu": false,
     "lua_required_to_load": false,
-    "code_replacement_while_active": false
+    "code_replacement_while_active": false,
+    "mutable_bindings": "allowed prepared revisions at block boundary",
+    "performance_calls": "bounded nonblocking response, async completion",
+    "per_block_memory": "internal-sram-only",
+    "strict_admission": "requires qualified timing evidence; this example is not qualified"
   }
 }

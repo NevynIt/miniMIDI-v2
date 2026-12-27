@@ -2,9 +2,11 @@
 
 ## Consolidated architecture
 
-Start with the **[Consolidated Firmware Architecture](architecture/README.md)** for the design agreed on 26 December 2026: browser-side planning/linking, a small resident kernel, native engine/custom modules, shared SRAM/PSRAM/flash arenas, asynchronous services and SWD-deployed coprocessors. It includes progressive reading paths, diagrams, source references and an **[interactive HTML explorer](architecture/explorer.html)**. Download/open the HTML to run it; GitHub's file viewer shows its source.
+Start with the **[Consolidated Firmware Architecture](architecture/README.md)** for the current design baseline of 27 December 2026: browser-side planning/linking, a small resident kernel, native engine/custom modules, shared SRAM/PSRAM/flash arenas, asynchronous services and SWD-deployed coprocessors. It includes progressive reading paths, diagrams, source references and an **[interactive HTML explorer](architecture/explorer.html)**. Download/open the HTML to run it; GitHub's file viewer shows its source.
 
 This is the intended architecture, not a claim that the existing firmware already implements every contract. The earlier briefs and experiments below remain historical context and implementation evidence.
+
+The current [module execution and timing contracts](architecture/08-module-execution-and-timing.md) define five software families, Per Block and Round Robin jobs, bounded callable entries, per-core timing admission, SRAM-only Per Block execution and block-level routing. The [57-unit binary package plan](inventory/07-binary-module-plan.md) maps all 90 logical capabilities. Earlier briefs are implementation evidence, not competing current architecture.
 
 ## Capability inventory and platform coverage
 

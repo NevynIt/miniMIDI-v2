@@ -50,7 +50,7 @@ The flash was using conservative `03h` serial reads with QMI divider 12, not an 
 
 R16's `results/psram.csv` is a model using assumed copy rates of 10, 20 and 40 MB/s. It is not a physical PSRAM measurement. External [RP2350 PSRAM benchmark source](sources.md#h-psram-benchmark) is a useful reproduction candidate, but no external throughput number is adopted here as a latency guarantee.
 
-The architecture therefore allows direct PSRAM access with explicit optional staging. It does not choose a mandatory software cache or promise that any arbitrary reverb fits its deadline in external memory.
+The architecture retains directly addressable PSRAM for qualified slower entries and explicit staging; the baseline MCU Per Block path is internal SRAM-only, including accessed state, stack, tables and helpers. External-memory Per Block use requires later qualification. R16 is evidence for that decision, not a universal WCET bound.
 
 ## Native-code evidence and its limits
 
@@ -59,6 +59,10 @@ R17's reported swap workload reached 30 voices with a 561 µs peak whole job; th
 R35 reported small standalone FM bodies—176 B for its two-operator kernel, and 468/504/664 B for the tested six-operator algorithms—alongside shared tables and envelope code. Its packed first six components used 2,908 B. Those are tightly scoped kernels, not complete polyphonic instruments with every control and state allocation. [R35/R36](sources.md#r-native-pool).
 
 R132 illustrates why shared code and tables should be charged once. Its program library uses common resources rather than duplicating an entire engine for each sound. R159 demonstrates useful fixed-point digital parity fixtures. Neither is evidence that all future Faust programs or C++ engine modules fit one 2 KiB unit. [Later native studies](sources.md#r-native-later).
+
+## Timing qualification
+
+The current [execution and timing contract](08-module-execution-and-timing.md) requires bounded synchronous entry durations for Per Block, RR and callable paths. The planner validates core allocations, timing profiles, mandatory service intervals and SRAM-only Per Block paths. R35's actual ARM emulator instruction hooks are useful code-path measurements (FM2 1,942 vs 8,185; FM1 5,014 vs 11,315 native vs VM, plus 279 host hooks in each measured path); these are instruction counts from a specific block, not cycle bounds. [R35 source](sources.md#r-native-pool). Static bounded-work analysis and calibrated target measurements are complementary. Test cold/hot paths, maximum legal events/voices, cross-core bank conflicts, DMA and IRQ bursts, and deliberate budget violations. Verify a returning PB overrun defers RR while all admitted PB jobs finish when possible; detect true misses and service starvation separately. No new timing measurements or certified bounds are asserted here.
 
 ## Crossing 1.5 footprint baseline
 
@@ -133,10 +137,10 @@ The chosen direction does not depend on first solving all possible optimization 
 
 ## Documentation and visualizer checks
 
-The included HTML demos are educational models: memory arithmetic, physical ring-slot rotation, address binding, prefetch depletion and deployment stages. They are not emulators, performance benchmarks, hardware configuration utilities or a production linker.
+The included HTML demos are educational models: memory arithmetic, physical ring-slot rotation, address binding, prefetch depletion, timing admission/overrun deferral arithmetic and deployment stages. They are not emulators, performance benchmarks, hardware configuration utilities or a production linker.
 
 Run `python3 tools/check_docs.py` from this directory to validate local links, anchors, JSON examples and allocation arithmetic. Optional browser interaction tests are documented beside the script. Tests do not connect to USB, use microphones, emit audio or modify firmware.
 
 ## What this baseline supersedes
 
-The final contract moves system planning from on-device Lua to the computer; treats PSRAM as directly addressable memory rather than mandatory staged storage; uses multi-block circular tracks rather than generic double buffering; makes native-pool capacities configurable; and makes bit identity a best-effort goal. Historical labs remain intact as evidence, including their different block sizes and protection policies. They are not silently reclassified as implementations of these newer decisions.
+The current contract moves system planning to the computer, uses directly addressable PSRAM for qualified non-Per-Block work with SRAM staging for baseline Per Block execution, uses multi-block circular tracks, keeps pool sizes configurable, and makes bit identity best effort. Functional families are separate from execution modes; control/configuration are mainly callable libraries. It replaces earlier immutable-route-only sketches with allowed block-boundary binding revisions and adds cooperative per-core timing admission. Historical labs remain intact as evidence, including their different block sizes and protection policies. They are not silently reclassified as implementations of these newer decisions.

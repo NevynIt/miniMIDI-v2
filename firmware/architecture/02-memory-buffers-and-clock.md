@@ -9,7 +9,7 @@
 | SRAM Shared Arena | I/O blocks, modulation, MIDI, requests, small shared state | Native reads/writes; DMA where appropriate | Prepared performance; some persistent regions may survive a plan change by explicit choice |
 | PSRAM Extended Arena | Long delay lines, samples, loopers, large tables, prefetch | Direct memory access on supported hardware; optional staged transfers | Until reset/reconfiguration; volatile |
 | Flash Asset Arena | Immutable waveforms, sample data, presets and prepared assets | Direct XIP reads; explicit installation operations for writes | Installed catalog generation |
-| Native Module pool | Code, local constants and private state for loaded modules | Executable SRAM by default; optional PSRAM; XIP code has a distinct installed reservation | Active performance |
+| Native Module pool | Code, local constants and private state for loaded modules | Per Block code in internal SRAM; other qualified entries may use PSRAM; XIP code has a distinct installed reservation | Active performance |
 
 These are logical ownership/placement regions. A flash chip can contain bootstrap, catalog, assets, saved plans and context-linked XIP code. Those reservations must not overlap. The flash asset arena does not make flash writable by ordinary CPU stores. The native pool does not create extra RAM beyond the physical budget.
 
@@ -80,6 +80,8 @@ The scheduling model is cooperative and defined, without forcing a global lock/b
 
 Keep synchronization at handoff/block boundaries where possible: publish completed regions, use stable references and retire work before reuse. No mandatory bounds checks, reader locks or descriptor lookup per sample are introduced by this architecture.
 
+For mutable connections, the Patchbay library prepares a coherent RAM binding revision and the Engine publishes it at the appropriate block boundary. Each Per Block job resolves input/output views once, then performs ordinary native linear accesses. Multiple readers can share a valid region with independent views; multiple writers require explicit merge/mix or ownership. Fixed immutable references remain eligible for direct linking. Publication and buffer lifetime must be defined across cores and DMA.
+
 ## Time: one audio timeline per processor
 
 The local clock counts **audio frames**. Where TDM provides timing, count shared frame-sync pulses and establish a common start epoch. Every processor then assigns the same frame number to the same pulse. One baseline block consists of 32 frames; `block = frame >> 5` and `within_block = frame & 31`.
@@ -124,7 +126,7 @@ Audio, MIDI, control data and modulation all fit the abstraction, but **wire cap
 
 On RP2350, appropriately configured QMI PSRAM is memory-mapped and accessible by ordinary code. The hardware supports instruction fetch through XIP as well as data access; permission/configuration and memory-device compatibility still apply. The HAL initializes it, but a request/copy through SRAM is **not mandatory for every access**. [RP2350 memory system](sources.md#h-rp2350), [SDK APIs](sources.md#h-sdk).
 
-The selected policy is direct access **plus optional explicit prefetch/copy**. Prefer SRAM for hot code, small state, I/O handoffs and frequently accessed tiny tables. PSRAM is a natural home for long histories, samples and bulk working data. A module author or planner may move selected windows into SRAM when measurement shows that necessary.
+The selected policy retains direct access for qualified non-Per-Block work, plus explicit asynchronous prefetch/copy. The initial MCU Per Block baseline requires internal SRAM for the complete accessed code/data path, including stack, state, tables, samples and history windows. PSRAM is a natural home for long histories, sample banks and bulk preparation data; a planned SRAM working window or full preload is required before Per Block use. A random-access algorithm that cannot satisfy this must be changed, omitted or separately qualified in a future profile. See [execution and timing](08-module-execution-and-timing.md).
 
 Flash and PSRAM share external-interface/cache resources on a typical RP2350 QMI arrangement. Cache misses, transaction sizes and concurrent CPU/DMA traffic make latency variable. DMA transfers are not free: they consume bus capacity and can affect execution. Cache maintenance and cached/uncached aliases are HAL concerns; mixing aliases without a defined publication rule can give stale data. No single bandwidth figure is a worst-case latency guarantee.
 
@@ -140,7 +142,7 @@ These use the entire allocation for samples. Ring history/future reservations, m
 
 ## Flash as an asset arena
 
-Flash assets are shared immutable data during performance. Wavetables, sample arrays, precomputed functions and presets can be bound directly or explicitly copied into SRAM/PSRAM. A sample is not automatically an oscillator wavetable: rate, channel layout, length, loop points, interpolation and intended access pattern remain metadata.
+Flash assets are shared immutable data during performance. Wavetables, sample arrays, precomputed functions and presets can be bound directly by qualified non-Per-Block work or explicitly copied into SRAM/PSRAM. All data read by baseline MCU Per Block jobs must already be in SRAM. A sample is not automatically an oscillator wavetable: rate, channel layout, length, loop points, interpolation and intended access pattern remain metadata.
 
 Large streaming samples can benefit from windowed prefetch. A periodically traversed or randomly accessed wavetable may be better copied entirely; a sequential prefetch window cannot guarantee arbitrary phase jumps. Shared copies may be reused by several synths as long as their lifetime and format agree.
 

@@ -26,15 +26,17 @@ A module that needs 10 KiB cannot fit in a 2 KiB pool. That is a resource failur
 | Property | Direct-linked | Context-linked |
 |---|---|---|
 | Main purpose | Specialize hot execution for known placement and resources | Reuse immutable code across different performance bindings |
-| Typical code placement | SRAM; optionally executable PSRAM | Flash XIP; also usable from RAM |
+| Typical code placement | Internal SRAM for Per Block; other qualified memory for slower entries | SRAM for Per Block; flash XIP or other memory for qualified non-Per-Block entries |
 | Resource addresses | Incorporated into linked code/literal words where useful | Stored in a RAM context or associated binding table |
-| Code changes when bindings change | Relink/reload the image | Rebuild the context while stopped; code can remain unchanged |
+| Code changes when bindings change | Relink/reload only truly immutable direct addresses; mutable port table can be read once per block | Code unchanged; publish allowed mutable data-port views at block boundaries; stopped transition for placement/provider changes |
 | Internal state | Allocated and initialized according to the package | Explicit writable state separate from immutable code |
 | Reuse across instances | Specialized copies or an explicitly designed shared-state interface | Shared code plus a context for each instance |
 
 These are **binary profiles**, not two necessarily different source codebases. An SDK can expose the same named resources through external symbols for a direct build and context fields for a context build. Producing both is a toolchain feature to validate, not an automatic property of arbitrary C++ source.
 
 Context-linked code is still native code. An indirect pointer does not turn it into a VM. Frequently used pointers can be loaded once per processing block and retained in registers; their per-sample cost can then match a direct build. XIP memory stalls and function-call indirection are separate effects.
+
+For Patchbay-editable data ports, use a RAM binding view resolved once per 32-frame block. A direct-linked SRAM image can still read a mutable binding table at block entry; it does not need a distinct XIP binary model to do this. Immutable table/region addresses can remain directly linked. Per Block admission requires all transitive code, literals, helpers, stack, state and accessed data to be in internal SRAM on MCU targets; qualify exceptions separately. [Timing and routing rules](08-module-execution-and-timing.md).
 
 ### Context-linked does not automatically mean position-independent
 
@@ -149,7 +151,7 @@ extern "C" void module_process(ModuleContext*, uint32_t frames);
 extern "C" void module_shutdown(ModuleContext*);
 ```
 
-Not every module needs every entry. A service-only module can export functions without an audio callback. The exact context layout, status codes, registry ownership and lifecycle signature are specification work still outstanding.
+Not every module needs every entry. A service-only library can export bounded callable functions without a scheduled callback. Processing and Interaction packages may provide Per Block and/or RR entries; Engine components may expose startup, service or callable entries. Every performance-time entry has an inclusive timing contract; requests can complete later. The illustrative process signature above must receive exactly 32 frames in the baseline. The exact context layout, status codes, registry ownership and lifecycle signature are specification work still outstanding.
 
 A function-table entry can point to an engine module rather than resident kernel code. The loader populates the table before activation and retains providers for the consumers' lifetimes. Compatibility should include ABI version and required table extent/capabilities. Required entries must exist before running; optional services use explicitly agreed behavior. Appending entries is compatible only while the previous signatures and layout remain unchanged.
 
@@ -194,6 +196,7 @@ The [illustrative manifest](examples/module-manifest.json) records:
 - Imports, exports, dependencies and lifecycle offsets.
 - Named resources, size/format/mutability/placement requirements.
 - Relocations or explicitly supported specialization records.
+- Functional family, per-entry execution mode, bounded workload and inclusive timing contract, timing-evidence identity and allowed memory/call dependencies. The final plan adds core affinity, order, reserved budgets, service intervals, IRQ/interference assumptions and qualification status.
 
 The [performance plan](examples/performance-plan.json) adds concrete placement, resource addresses, selected implementations, copy/zero/bind operations and schedule. Its JSON is an explanatory representation. The eventual binary encoding should be compact and versioned; IDs, magic values, hashes and exact table widths are not frozen here.
 

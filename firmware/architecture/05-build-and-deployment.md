@@ -17,9 +17,9 @@ flowchart TB
   T --> R
   M --> R
   R --> A[Allocate code, state, arenas and transport channels]
-  A --> L[Link direct images and prepare XIP contexts]
+  A --> L[Link SRAM paths and prepare context / XIP bindings]
   L --> C[Emit manifests, section copies, init order and schedule]
-  C --> S[Rehearse with simulated HAL and inspect budgets]
+  C --> S[Emulate target paths, validate memory and timing budgets]
   S --> D[Deployment bundle + saved performance plans]
   D --> F[Install catalog / assets / XIP code when required]
   D --> P[Load prepared performance without reflashing]
@@ -87,12 +87,16 @@ A sample bank, table or module need not be duplicated for every saved plan. Seve
 3. **Allocate.** Place code, constants, contexts, per-instance state, stacks and shared regions; reserve HAL/DMA resources.
 4. **Bind.** Resolve imports/exports, arena symbols and resource references. Determine direct branches or permitted veneers/table calls.
 5. **Produce images.** Apply relocations for the fixed plan; leave only explicitly supported simple load operations/context initialization on the device.
-6. **Schedule and connect.** Emit local job order, event destinations, TDM maps, storage priming and start epochs.
+6. **Schedule and connect.** Allocate Per Block/RR/mandatory service budgets per core; bind mutable route views, check ordered dependencies, event destinations, TDM lead, storage priming and start epochs. Validate target-specific inclusive timing bounds against the full selected profile before strict admission.
 7. **Record evidence.** Save versions, build options, memory map, symbol map, source identities and tests alongside the plan.
 
 Link cycles do not require modules to be copied in dependency order: addresses are assigned first. Initialization order and signal-feedback timing are different questions. [Chapter 03](03-native-modules-and-linking.md#dependencies-and-cycles) covers these distinctions.
 
 Browser-hosted compilation is a goal with concrete precedents, not a claim that a prebuilt Faust browser package automatically emits RP2350 ELF. A browser compiler bundle still needs the target backends, headers, runtime helper libraries, linker and packer. A native computer build can produce identical artifacts while that packaging is being completed.
+
+## Workbench timing admission
+
+The browser Workbench includes a timing profile editor/database, per-core capacity planner, workload-bound and placement checks, target-code inspection and emulator-based instruction/path tests, and an admission report. User-selected core budgets are independent of functional families. Match the exact CPU, clocks, compiler, linked image, RAM bank/placement, event/voice limits, IRQ/service allowances and DMA/other-core interference assumptions. Reject unsupported/unbounded strict configurations; measured maxima and instruction counts alone are not proof. Emit explicit per-core schedules and qualified limits alongside existing memory and deployment plans. The same toolchain can run natively on PC while browser packaging matures. [Timing contracts and overrun policy](08-module-execution-and-timing.md).
 
 ## What the MCU actually executes at load time
 
@@ -130,7 +134,7 @@ The controller's SWD engine is not an implicit runtime remote-memory API. Runtim
 
 Once deployment has installed the content and plans, a user can select a performance from the startup UI, PC app, serial interface or stored boot preference. A plan may live on SD or flash and refer to sources on either. The controller can load the entire stack without invoking a compiler or dependency planner.
 
-During performance, parameters and patterns remain editable, and prepared routes/modules can be enabled or disabled. Loading a new configuration is an explicit lifecycle transition. No requirement for seamless held-note preservation, on-the-fly compaction, arbitrary live relinking or automatic voice migration is included in the baseline.
+During performance, parameters and patterns remain editable, and prepared routes/modules can be enabled or disabled. Permitted mutable binding/schedule revisions are published at block boundaries; the planner prevalidates alternatives and timing. No general live linker is required. Loading a new configuration is an explicit lifecycle transition. No requirement for seamless held-note preservation, on-the-fly compaction, arbitrary live relinking or automatic voice migration is included in the baseline.
 
 ## Debugging and reproducibility
 

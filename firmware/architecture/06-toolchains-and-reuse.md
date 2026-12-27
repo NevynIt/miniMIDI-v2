@@ -135,6 +135,8 @@ Numerical equality is a **best-effort goal**. For fixed-point paths, define widt
 
 Event frame positions, ordering, source rate and block scheduling must also match before a sample comparison means anything. Compare the digital engine output before browser/OS resampling or analog conversion. No universal cross-platform bit-perfect requirement is imposed on every future module.
 
+Target-code validation is also a build deliverable. A restricted generated module must have bounded loops, workload, calls and memory access; inspect final linked machine code and use compatible ARM emulation to count executed instructions and exercise paths with an offline execution cap. Calibrate cycle bounds on actual hardware with simultaneous DMA/IRQ/other-core traffic. Do not equate emulator instructions with cycles or finite observed maxima with a proven WCET. Every frontend (C/C++, Faust or another selected generator) must satisfy the same [timing admission contract](08-module-execution-and-timing.md); the toolchain rejects or marks unqualified unsupported cases rather than inserting per-sample runtime metering.
+
 ## Reuse and licensing ledger
 
 Keep a per-package record of original project, source revision, compiler version, generated-code provenance and applicable notices. The compiler's license, its support runtime, the DSP source libraries and the architecture wrapper can have different terms. Faust's [FAQ](sources.md#d-faust-license) explicitly distinguishes the compiler from the generated program; that is not permission to discard licenses on input algorithms or wrapper code.

@@ -39,11 +39,11 @@ The shared architecture is a specification and small common implementation surfa
 
 ### Portable Engine
 
-The engine owns Patchbay behavior, sequencer and looper logic, instrument/voice policies, automation, Lua integration when requested, and standard synth/FX building blocks. Basic oscillators and simple effects belong to the standard module library and should be easy to include in a default profile. “Available by default” does not mean “all permanently resident in every coprocessor kernel”.
+The portable runtime is composed of Processing, Interaction and Libraries plus independently developed Engine components. Patchbay and sequencer editing are callable libraries, sequencer/looper playback and instruments/FX are Processing, and optional Lua console is Interaction. Autonomous streaming/prefetch and network services are Processing with a less frequent service cadence. Basic oscillators and simple effects belong to the standard module library and should be easy to include in a default profile. “Available by default” does not mean “all permanently resident in every coprocessor kernel”.
 
 Portable C++ source must not depend on GPIO numbers, USB-controller registers, board-specific filesystem objects or a particular QMI setup. It sees prepared memory views, timestamps and service contracts. A native module may implement a synth, MIDI transformer, recorder, alternative sequencer, parameter processor or orchestration feature; audio ports are optional.
 
-Scheduling has two levels. The resident runtime dispatches prepared jobs and advances local audio time. Musical scheduling—tempo, notes, loops, scenes—belongs to engine modules. A small kernel does not need to understand a score to call a sequencer's block entry.
+Scheduling has two levels. The modular runtime dispatches the prepared Per Block chain every 32 frames, then one bounded Round Robin step per assigned core when it fits, and advances local audio time. Musical scheduling belongs to Processing and its callable editing/transport providers. A small kernel need not understand a score. All performance-time entries have declared inclusive execution bounds; see [execution and timing](08-module-execution-and-timing.md).
 
 ### Platform HAL
 
@@ -81,6 +81,10 @@ flowchart LR
 
 The “one UF2 per architecture” distribution goal applies within a documented compatibility envelope. The bootstrap must already work with the board's boot flash, clocks and USB electrical setup before a stored GPIO profile can be read. Runtime GPIO configuration cannot repair an incompatible boot flash protocol or make an unsupported pin multiplexer connection possible. Unsupported boards may need another bootstrap variant. [UF2](sources.md#h-uf2) is a transfer format, not a hardware-compatibility guarantee.
 
+## Core profiles and admission
+
+The initial dual-core MCU profile assigns hardware IRQs/services, USB, TDM/I2S, storage and DMA coordination to Core 0, and the musical Per Block chain in SRAM to Core 1. Each may have an independent, explicitly assigned Round Robin list. Deadline-bearing HAL services retain their required cadence and allowances. The user can select single-core, split or dual-processing profiles; the Workbench admits them only against the qualified timing and memory assumptions. No shared work-stealing queue or preemptive module threading. A returning overrun first defers Round Robin; a missed block deadline remains a fault. See [timing contracts](08-module-execution-and-timing.md).
+
 ## Flashless compute extension
 
 The agreed compute-board arrangement is **one flash-equipped RP2350 controller plus three flashless RP2350 workers**. The controller may also do musical processing. The main miniMIDI base communicates with the controller; the controller owns the SWD deployment links to its peers.
@@ -112,7 +116,7 @@ This distinction is especially important for an LFO that modulates synths on sev
 
 All code and resources required by a saved performance are planned beforehand. A loaded module can be inactive until the Patchbay or musical controls enable it. Whether inactive state freezes, continues silently or is reset is a module contract—not something the loader guesses.
 
-Changing parameters, note data, patterns, gains or selection among prepared routes is normal runtime work. Changing a module's direct buffer address, moving executable code, changing a required table's size or replacing a dependency requires a new prepared plan or an explicit stopped reconfiguration. A preallocated routing module can provide switchable paths without rewriting synth machine code.
+Changing parameters, note data, patterns, gains or selection among prepared routes is normal runtime work. Changing a module's direct buffer address, moving executable code, changing a required table's size or replacing a dependency requires a new prepared plan or an explicit stopped reconfiguration. Mutable route bindings default to RAM views resolved once per block, with coherent publication and prepared execution order; optional routing/merge/mix processors handle actual data transformations. No rewriting synth code for permitted live switches.
 
 ## Development handoffs
 

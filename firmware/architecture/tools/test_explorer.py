@@ -9,7 +9,7 @@ import shutil
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-SECTIONS = ['overview', 'memory', 'ring', 'linker', 'stream', 'deployment', 'footprint']
+SECTIONS = ['overview', 'memory', 'ring', 'linker', 'stream', 'deployment', 'timing', 'footprint']
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -84,6 +84,16 @@ def main():
         assert 'TDM active' in page.locator('#transport-state').inner_text()
         page.select_option('#performance', 'looper')
         assert page.evaluate('mmArchitectureDemo.deploymentStage()') == 0
+        section('timing')
+        assert page.evaluate('mmArchitectureDemo.timing(60000,30000,10000,0,4).runRR')
+        assert not page.evaluate('mmArchitectureDemo.timing(60000,30000,10000,15000,4).runRR')
+        assert page.evaluate('mmArchitectureDemo.timing(60000,30000,10000,40000,4).miss')
+        slide('timing-extra', 15000)
+        assert 'RR deferred' in page.locator('#timing-outcome').inner_text()
+        slide('timing-extra', 0)
+        slide('timing-pb', 80000)
+        assert 'Reject' in page.locator('#timing-admission').inner_text()
+        slide('timing-pb', 60000)
         section('footprint')
         assert '87 KiB' in page.locator('#flash-free').inner_text()
         page.select_option('#asset-scenario', 'external')
@@ -100,7 +110,7 @@ def main():
         assert page.locator('#overview').is_visible()
         browser.close()
     assert not errors, errors
-    print('PASS: offline models, interactions, ring wrap, linking, readiness, deployment and 7 views at 3 viewport widths')
+    print('PASS: offline models, interactions, ring wrap, linking, readiness, deployment and 8 views at 3 viewport widths')
 
 if __name__ == '__main__':
     main()
