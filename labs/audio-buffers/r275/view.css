@@ -1,0 +1,8 @@
+#r275 {padding:clamp(16px,3vw,34px);margin:3rem 0;background:#142b25;color:#fafaf2;border-radius:20px}
+#r275 small {display:block;font:13px/1.5 var(--mono);color:#bfdbcb;margin:12px 0}
+#r275 .loads {display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:20px 0}
+#r275 select {display:block;font:inherit;color:var(--ink);background:var(--paper);border-radius:8px;padding:6px}
+#r275 input {accent-color:#cafa81}
+#r275 input[type=range] {width:75%;vertical-align:middle;margin:16px}
+#r275 svg {width:100%;display:block;background:#0b1c19;margin:14px 0}
+#r275 details {color:inherit}

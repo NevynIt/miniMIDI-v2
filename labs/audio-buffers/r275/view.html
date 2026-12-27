@@ -1,0 +1,18 @@
+<section id="r275">
+<small>R275 &nbsp; / &nbsp; ALPHA · RP2350 · 144 MHz</small>
+<h2>Who finishes first?</h2>
+<p>Give the synth priority and it can finish sooner while DMA takes longer. Compare the same 32-frame Pulse call under different loads. Each column is one measured trial.</p>
+<div class="loads">
+<label>Other core<select><option>Halted</option><option selected>Busy</option></select></label>
+<label>DMA destination<select><option>Bank 4</option><option>Bank 5</option><option>Bank 6</option><option>Bank 7</option></select></label>
+<label>Bus priority<select><option>Equal</option><option selected>Core 0</option><option>DMA</option></select></label>
+<label><input type="checkbox" checked> Bulk DMA</label>
+<label><input type="checkbox" checked> DMA interrupt</label>
+</div>
+<svg viewBox="0 0 640 150" role="img" aria-label="32 measurements. Green shows the synth call, blue shows elapsed time through completion."></svg>
+<p role="status"></p>
+<label>Trial <input aria-label="Trial" type="range" min="1" max="32" value="1"></label>
+<p class="sample"></p>
+<small>Audio Buffers · Physical SysTick trace · Scale 0–18,000 cycles · 96,000 cycles per block</small>
+<details><summary>What is included?</summary><p>The green interval covers the synth call. Blue starts before transfer setup and ends once the call and all requested transfers and handlers have finished. The intervals overlap. The IRQ counter reports how often the handler had yet to finish at the post-call check.</p><p>Bulk DMA repeatedly reads bank 4 and writes the selected bank. The busy peer also targets bank 4. The interrupt uses a separate 256-word transfer. All 2,048 calls returned the expected samples. The observed peaks apply only to this fixture.</p></details>
+</section>
