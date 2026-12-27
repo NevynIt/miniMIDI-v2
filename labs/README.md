@@ -1,6 +1,6 @@
 # miniMIDI Labs
 
-[**▶ Open the browser gallery**](https://nevynit.github.io/miniMIDI-v2/) · [**Start Studio**](https://nevynit.github.io/miniMIDI-v2/studio/) · [Pico and Pico 2 downloads](#uf2-downloads) · [Experiment briefs](#experiments)
+[**▶ Open the browser gallery**](https://nevynit.github.io/miniMIDI-v2/) · [**Start Studio**](https://nevynit.github.io/miniMIDI-v2/studio/) · [**Contract Design — headers and examples (Labs login)**](https://ai.dweomyr.it/minimidi/apc-emulator/contracts/) · [Pico and Pico 2 downloads](#uf2-downloads) · [Experiment briefs](#experiments)
 
 Press **Simulate Pico** in Studio to play without hardware. The [public gallery](https://nevynit.github.io/miniMIDI-v2/) runs static builds of the musical workbenches and Probe Hub simulator. The physical bench and server tools stay behind the Labs login. [How to refresh the site](../docs/showcase/README.md)
 
