@@ -1,0 +1,51 @@
+PASS native + WASM mode 0
+PASS native + WASM mode 1
+PASS native + WASM mode 2
+PASS native + WASM mode 3
+10582ed130f11154c798153abe61a38beab6766b1972bb6d64d63308f854958c
+   text	   data	    bss	    dec	    hex	filename
+     24	      0	      0	     24	     18	build/cortex-m0plus-0.elf
+20000000 00000018 T job
+00000000 <meta>:
+   0:	2010      	movs	r0, #16
+   text	   data	    bss	    dec	    hex	filename
+     56	      0	      0	     56	     38	build/cortex-m0plus-1.elf
+20000000 00000038 T job
+00000000 <meta>:
+   0:	2020      	movs	r0, #32
+   text	   data	    bss	    dec	    hex	filename
+    616	      0	      0	    616	    268	build/cortex-m0plus-2.elf
+2000014c 00000048 T __atomic_compare_exchange_4
+20000194 0000002c T __atomic_fetch_sub_4
+20000000 00000082 T job
+200001c0 000000a6 T memset
+00000000 <meta>:
+   0:	2018      	movs	r0, #24
+   text	   data	    bss	    dec	    hex	filename
+    432	      0	      0	    432	    1b0	build/cortex-m0plus-3.elf
+2000013c 00000048 T __atomic_compare_exchange_4
+20000184 0000002c T __atomic_fetch_sub_4
+20000000 00000072 T job
+00000000 <meta>:
+   0:	2018      	movs	r0, #24
+   text	   data	    bss	    dec	    hex	filename
+     24	      0	      0	     24	     18	build/cortex-m33-0.elf
+20000000 00000018 T job
+00000000 <meta>:
+   0:	2010      	movs	r0, #16
+   text	   data	    bss	    dec	    hex	filename
+     46	      0	      2	     48	     30	build/cortex-m33-1.elf
+20000000 0000002e T job
+00000000 <meta>:
+   0:	2020      	movs	r0, #32
+   text	   data	    bss	    dec	    hex	filename
+    492	      0	      0	    492	    1ec	build/cortex-m33-2.elf
+20000000 00000082 T job
+20000144 000000a8 T memset
+00000000 <meta>:
+   0:	2018      	movs	r0, #24
+   text	   data	    bss	    dec	    hex	filename
+    306	      0	      2	    308	    134	build/cortex-m33-3.elf
+20000000 00000070 T job
+00000000 <meta>:
+   0:	2018      	movs	r0, #24
