@@ -1,0 +1,871 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice slots & processing jobs · D03R · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f6f5ee;color:#112932;font:17px/1.58 system-ui;overflow-wrap:anywhere}header,section,nav,footer{margin:0 4%;padding:22px 0;border-bottom:1px solid #becbc6}
+header,nav,.links{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}header{justify-content:space-between}a{color:#006557;text-underline-offset:4px}header a{font-size:22px;font-weight:800;text-decoration:none}small,summary,nav{font-weight:650}h1,h2,h3{line-height:1.1;letter-spacing:-.03em}h1{font-size:clamp(2rem,5vw,3.8rem);margin:.3em 0}h2{font-size:1.65rem;margin:1.4em 0 .6em}p,li{max-width:80ch}li{margin-bottom:12px}
+.hero{background:#10222b;color:#effaf8;display:grid;grid-template-columns:42% 58%;align-items:center;margin-top:24px;border-radius:20px;overflow:hidden}.story{padding:8%}.story small{color:#75edcd}iframe{display:block;width:100%;height:28rem;border:0}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;padding:24px 0}.flow b{padding:14px;background:#e1ece5;border-radius:10px;text-align:center}.lanes{display:grid;gap:4px}.lanes b{padding:5px 16px;background:#ffe2a6}
+pre{overflow:auto;max-height:70vh;background:#10222b;color:#effaf8;padding:16px;border-radius:10px}code{font:15px/1.55 ui-monospace,monospace}details{margin:14px 0}summary{cursor:pointer;padding:12px;background:#e1ece5;border-radius:8px}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:left;padding:9px;border-bottom:1px solid #bdcbc6;vertical-align:top}td:first-child,th:first-child{width:30%}.links a{padding:6px 11px;background:white;border-radius:6px}a:focus-visible,summary:focus-visible{outline:3px solid #cb5900}
+@media(max-width:780px){.hero{display:block;border-radius:0}.story{padding:18px 16px 0}iframe{height:34rem}.flow{flex-direction:column}.flow span{transform:rotate(90deg)}.lanes{display:flex}.lanes b{padding:6px}td,th{padding:5px;font-size:15px}}
+</style></head><body>
+<header><a aria-label="miniMIDI Labs index" href="/minimidi">◈ miniMIDI</a><small>CONTRACTS / D03R</small></header>
+<nav aria-label="Sections"><a href="#listen">Listen</a><a href="#guide">Use the API</a><a href="#source">Source</a><a href="#decisions">Five tests</a><a href="#build">Build</a></nav>
+<main><div class="hero" id="listen"><div class="story"><small>PROCESSING JOBS · C++17</small><h1>One kernel, three voices</h1><p>Each voice keeps its own state. Hear what happens when three simultaneous notes compete for one slot.</p></div>
+<iframe title="Hear one or three voice slots" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Voice stealing · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} output{color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;Which notes survive?&lt;/h1&gt;
+&lt;p&gt;Each pulse strikes three notes, low to high. With one slot the last note takes over. Switch to three to hear the chord.&lt;/p&gt;
+&lt;label&gt;Voice slots &lt;select id=&quot;slots&quot;&gt;&lt;option&gt;1&lt;/option&gt;&lt;option selected&gt;3&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;p&gt;Listen for the top line as the harmony changes. The C++ player turns MIDI events into 32-frame blocks. Web Audio loops two seconds of that sound at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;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&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ statusText.value=(muted?&#x27;Muted&#x27;:&#x27;Pulse&#x27;)+&#x27; &#x27;+(1+Math.floor(t*2))+&#x27; / 4&#x27;
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+"></iframe></div>
+<section id="guide"><h2>Processing jobs and voice slots</h2>
+<div class="flow" aria-label="Ordered MIDI enters one job. Three contexts share a kernel and mix into one PCM window."><b>D02 MIDI</b><span>→</span><b>Job · 32 frames</b><span>→</span><div class="lanes"><b>Slot 1</b><b>Slot 2</b><b>Slot 3</b></div><span>→</span><b>D01 PCM</b></div><p><a href="player.html">Standalone player</a> · <a href="contract.hpp">Header</a> · <a href="examples.cpp">Consumer</a> · <a href="CHECKS.md">Build and verify</a> · <a href="DECISIONS.md">Decisions</a> · <a href="coverage.csv">Coverage</a></p>
+<p>Press <strong>Play</strong> with three slots, then select one. The same ordered attacks arrive at each pulse. With one slot the final note replaces the two lower notes. Switch back to hear the chord. The preview uses synthetic phase increments, not concert MIDI tuning.</p>
+<p>Use one <code>minimidi::processing::Job&lt;P&gt;</code> per instance. Code and read-only tables can serve many instances. Each job owns a small copy of its setup, its processor state and one active flag. The optional <code>Voices&lt;N&gt;</code> tracks occupied slots and their relative age. The processor supplies the sound and decides who may take a slot.</p>
+<h2>Define the provider</h2>
+<p>Include <code>contract.hpp</code> in C++17. Keep D01 and D02 in sibling final folders as shown in <a href="CHECKS.md">the build guide</a>. Use this revision in its own build. The original D03 and D04 remain together in their approved build. This revision changes source declarations and removes the concrete processors they shared.</p>
+<ol>
+<li>Give P a public <code>static constexpr Work work</code>. In order supply maximum voice lanes, PCM inputs, PCM outputs, MIDI inputs, MIDI outputs, <code>Entries::pb</code>, <code>Entries::rr</code> or <code>Entries::both</code>, and optionally the prepared rate in Hz (default 48000). One PCM port is one 32-sample D01 window. One MIDI port is one D02 window, including all its routes. RR alone has zero block ports. Portless PB is legal.</li>
+<li>Define a small <code>P::Setup</code> and <code>static bool valid(const Setup&amp;)</code>. Keep shared immutable tables and pinned arenas behind pointers. Put mutable counters and kernel contexts in P or in exclusively bound storage. Setup and P must value-initialize and assign without throwing. Reset any external mutable state before prepare. Validation is read-only.</li>
+<li>For PB define <code>P::Ports</code> and <code>Result process(const Setup&amp;, Block, const Ports&amp;)</code>. Bind typed inputs as const views, exclusive destinations as writable views, parameters as a coherent snapshot. For RR define <code>Result step(const Setup&amp;)</code>. Supply only selected methods. No exceptions, allocation, blocking, unbounded iteration or retained block views.</li>
+<li>Instantiate a live aligned job. Check <code>prepare(setup)</code> while stopped. Invalid bindings or a second live prepare return invalid. On success P is fresh. Serialize all access including RR. Call <code>pb(block,ports)</code> once per admitted absolute block in plan order and <code>rr()</code> once per granted service turn. The owner checks sequence, placement, schema, aliases, rates, bounds and deadlines. Job checks active state and block range. It stores no previous block or port list.</li>
+<li>Quiesce and call <code>stop()</code> before retirement or rebinding. It clears the setup and leaves state storage until reset. Old state, including destructors, must never dereference retired assets. Preserve pending note obligations outside anything that a reset can destroy.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ok (0)</td>
+<td>Complete block including silence, or one completed step</td>
+</tr>
+<tr>
+<td>idle (1)</td>
+<td>RR only, no progress</td>
+</tr>
+<tr>
+<td>invalid (2)</td>
+<td>Reject before mutation. Correct or retire the binding</td>
+</tr>
+<tr>
+<td>stopped (3)</td>
+<td>No active job</td>
+</tr>
+<tr>
+<td>fault (4)</td>
+<td>Partial mutation possible. Job deactivates. Resolve notes, stop, reset resources and prepare afresh</td>
+</tr>
+</tbody>
+</table>
+<p>On <strong>any unsuccessful PB</strong>, suppress every use through retirement or call <code>discard</code> on each owned output before readers, transfers or clock advance, including delayed readers. PCM becomes zero and MIDI becomes logically empty. Repair other side effects separately. Never retry a partially rendered block. In-place writing requires final use of the original. Use separate storage for originals that must survive failure.</p>
+<h2>Share a kernel</h2>
+<p>Keep N private mono contexts beside one optional <code>Voices&lt;N&gt;</code>. On each action ask <code>vacant()</code> for the first free index. If full, <code>oldest(predicate)</code> selects within a consumer-defined eligible set. Both return <code>none</code> (N) for no match. Resolve previous ownership, call <code>start(i)</code> and initialize the chosen context. A directed attack can name i directly. Rank zero means vacant or out of range. Ranks 1 through occupied count are oldest to newest. A release can keep the slot sounding and refresh its age with start without touching its kernel. Call <code>finish(i)</code> only when actually retired. Invalid start or absent finish returns false unchanged. Pass representable Count values and a pure bounded predicate. Pass a small predicate with reference captures where appropriate. oldest takes it by value.</p>
+<p>A slot index or rank cannot identify an old note after reuse. Keep source, channel, key, pending strikes, pedal and tail policy in the consumer. Apply all tied events in D02 order before their sample, including stale releases. Walk the input once per batch. Do not copy events into each voice. A fixed-lane processor can omit the index altogether.</p>
+<h2>Native modules</h2>
+<p>In one provider translation unit use a concrete job alias J and <code>MINIMIDI_JOB_V1(prefix,J,both)</code>, substituting pb or rr for a single entry. Mode must match work. Bind prefix_prepare, prefix_stop and selected prefix_pb or prefix_rr using Prepare, Stop, Process and Service. Calls use C linkage and fixed status numbers. Null required arguments return invalid and null stop does nothing. No runtime type check. The loader must match target ABI, object construction, size, alignment, setup and port layouts, exact build and entry set. Distinct prefixes per provider. The function signatures persist across revisions. Rebuild bindings and contexts. There is no binary layout promise for a C++ job.</p>
+<h2>Follow the consumer</h2>
+<p><a href="examples.cpp">examples.cpp</a> wires the reusable processors in <a href="support.hpp">support.hpp</a>. Follow Solo and Trio through admission, a fourth attack, a stale release and a live release. Soften preserves event order, Blend combines PCM, Echo borrows its history and Polarity reports through service. The drum lane cuts its predecessor even when a flipped sample is unavailable. The independent Tracks chord keeps its own slots.</p>
+<p><a href="listen.cpp">listen.cpp</a> uses the same Player template. It renders 3000 blocks into 96000 mono floats at 48 kHz. The <a href="player.html">player</a> instantiates the embedded WASM module and copies the result to Web Audio for looping. The position follows the audio clock. Mute leaves time running. Stop disconnects playback and resets the indicator. The preview array and browser copy belong to audition only.</p></section><section id="source"><h2>Source and downloads</h2><div class="links"><a href="contract.hpp" download>contract.hpp</a><a href="examples.cpp" download>examples.cpp</a><a href="support.hpp" download>support.hpp</a><a href="listen.cpp" download>listen.cpp</a><a href="player.html" download>player.html</a><a href="verify.py" download>verify.py</a><a href="README.md" download>README.md</a><a href="DECISIONS.md" download>DECISIONS.md</a><a href="CHECKS.md" download>CHECKS.md</a><a href="acceptance.md" download>acceptance.md</a><a href="coverage.csv" download>coverage.csv</a><a download="D01.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlIDxjc3RkaW50PgojaW5jbHVkZSA8Y3N0ZGRlZj4KI2luY2x1ZGUgPHR5cGVfdHJhaXRzPgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKc3RydWN0IFBjbSB7CiAgICBzdGQ6OmludDE2X3Qgc2FtcGxlWzMyXTsKICAgIC8vIEV4cGxpY2l0IHNhdHVyYXRpbmcgbWl4LiBBcyBmb3IgaW5kZXhpbmcsIGZyYW1lIG11c3QgYmUgYmVsb3cgMzIuCiAgICB2b2lkIGFkZCh1bnNpZ25lZCBmcmFtZSwgc3RkOjppbnQxNl90IHNpZ25hbCkgbm9leGNlcHQgewogICAgICAgIGNvbnN0IGF1dG8gc3VtID0gc3RkOjppbnQzMl90KHNhbXBsZVtmcmFtZV0pICsgc2lnbmFsOwogICAgICAgIHNhbXBsZVtmcmFtZV0gPSBzdW0gPiAzMjc2NyA/IDMyNzY3IDogc3VtIDwgLTMyNzY4ID8gLTMyNzY4IDogc3VtOwogICAgfQp9OwpzdGF0aWNfYXNzZXJ0KHNpemVvZihQY20pID09IDY0KTsKCnVzaW5nIEJsb2NrID0gc3RkOjp1aW50NjRfdDsgLy8gYWJzb2x1dGUgZnJhbWUgLyAzMiB3aXRoaW4gb25lIHBlcmZvcm1hbmNlCmNvbnN0ZXhwciBCbG9jayBsYXN0X2Jsb2NrID0gVUlOVDY0X01BWCA+PiA1OwoKLy8gT25lIG93bmVyIGNhbGxzIGFsbCBtZXRob2RzLiBFeHRlcm5hbCBhZ2VudHMgcmVjZWl2ZSBvbmx5IGRhdGEgYW5kCi8vIGVjaG8gYSB0aWNrZXQuIExvY2FsIHZpZXdzIGV4cGlyZSBiZWZvcmUgYWR2YW5jZSBvciB0cmFuc2ZlciBzdWJtaXNzaW9uLgovLyBXaW5kb3d7fSBtdXN0IHJlcHJlc2VudCBhIHNpbGVudC9lbXB0eSBpbnRlcnZhbC4KdGVtcGxhdGU8Y2xhc3MgV2luZG93LCBzdGQ6OnNpemVfdCBTbG90cywgc3RkOjpzaXplX3QgRnV0dXJlPgpjbGFzcyBUcmFjayB7CiAgICBzdGF0aWNfYXNzZXJ0KFNsb3RzICYmICEoU2xvdHMgJiAoU2xvdHMtMSkpICYmIEZ1dHVyZSA8IFNsb3RzKTsKICAgIHN0YXRpY19hc3NlcnQoU2xvdHMgPD0gSU5UMzJfTUFYICYmIHNpemVvZihXaW5kb3cpJTY0ID09IDApOwogICAgc3RhdGljX2Fzc2VydChzdGQ6OmlzX3RyaXZpYWxfdjxXaW5kb3c+ICYmIHN0ZDo6aXNfY29weV9hc3NpZ25hYmxlX3Y8V2luZG93Pik7CiAgICBCbG9jayBub3cgPSAwOwogICAgQmxvY2sgc2VyaWFsID0gMDsKICAgIFdpbmRvdyogYmFzZSA9IG51bGxwdHI7CiAgICBXaW5kb3cqIGJ1c3kgPSBudWxscHRyOwogICAgYm9vbCByZWNlaXZpbmcgPSBmYWxzZTsKCiAgICBXaW5kb3cqIGNlbGwoQmxvY2sgYikgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gYmFzZSArIChiICYgKFNsb3RzLTEpKTsgfQogICAgV2luZG93KiBsb2NhdGUoc3RkOjppbnQ2NF90IGRlbHRhKSBjb25zdCBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFiYXNlIHx8IGRlbHRhIDwgLWhpc3RvcnkgfHwgZGVsdGEgPiBzdGQ6OmludDY0X3QoRnV0dXJlKSkgcmV0dXJuIG51bGxwdHI7CiAgICAgICAgcmV0dXJuIGNlbGwobm93ICsgQmxvY2soZGVsdGEpKTsKICAgIH0KcHVibGljOgogICAgc3RhdGljIGNvbnN0ZXhwciBzdGQ6OnNpemVfdCBzbG90cyA9IFNsb3RzLCBmdXR1cmUgPSBGdXR1cmU7CiAgICBzdGF0aWMgY29uc3RleHByIHN0ZDo6aW50NjRfdCBoaXN0b3J5ID0gU2xvdHMtMS1GdXR1cmU7CiAgICBUcmFjaygpID0gZGVmYXVsdDsKICAgIFRyYWNrKGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CiAgICBUcmFjayYgb3BlcmF0b3I9KGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CgogICAgLy8gU2V0dXAgb25jZSB3aXRoIGV4Y2x1c2l2ZWx5IHJlc2VydmVkIGxpdmUgc3RvcmFnZS4gQmVmb3JlIGVwb2NoLAogICAgLy8gbmVnYXRpdmUgaGlzdG9yeSBpcyBzaWxlbnQgcGFkZGluZywgYWxzbyBhdmFpbGFibGUgZm9yIHByZS1yb2xsLgogICAgW1tub2Rpc2NhcmRdXSBib29sIHByZXBhcmUoV2luZG93ICgmc3RvcmFnZSlbU2xvdHNdLCBCbG9jayBzdGFydCA9IDApIG5vZXhjZXB0IHsKICAgICAgICBpZiAoYmFzZSB8fCBzdGFydCA+IGxhc3RfYmxvY2stRnV0dXJlKSByZXR1cm4gZmFsc2U7CiAgICAgICAgZm9yIChhdXRvJiB3IDogc3RvcmFnZSkgdyA9IFdpbmRvd3t9OwogICAgICAgIGJhc2UgPSBzdG9yYWdlOwogICAgICAgIG5vdyA9IHN0YXJ0OwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQogICAgQmxvY2sgY3VycmVudCgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIG5vdzsgfQogICAgLy8gUmVzb2x2ZSBvbmNlIHBlciBqb2IgcGVyIHBvcnQuIE51bGwgbWVhbnMgdW5hdmFpbGFibGUuCiAgICBjb25zdCBXaW5kb3cqIHJlYWQoc3RkOjppbnQ2NF90IGRlbHRhID0gMCkgY29uc3Qgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGxvY2F0ZShkZWx0YSk7CiAgICAgICAgcmV0dXJuIHJlY2VpdmluZyAmJiBwID09IGJ1c3kgPyBudWxscHRyIDogcDsKICAgIH0KICAgIFdpbmRvdyogZWRpdChzdGQ6OmludDY0X3QgZGVsdGEgPSAwKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICByZXR1cm4gcCA9PSBidXN5ID8gbnVsbHB0ciA6IHA7CiAgICB9CiAgICAvLyBSZWNvbmNpbGUgdG8gYSBjbG9jayBzbmFwc2hvdC4gRmFpbHVyZSBsZWF2ZXMgYWxsIHNsb3RzIGludGFjdC4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBhZHZhbmNlKEJsb2NrIHRhcmdldCkgbm9leGNlcHQgewogICAgICAgIGlmICghYmFzZSB8fCB0YXJnZXQgPCBub3cgfHwgdGFyZ2V0ID4gbGFzdF9ibG9jay1GdXR1cmUpIHJldHVybiBmYWxzZTsKICAgICAgICBjb25zdCBCbG9jayBlbGFwc2VkID0gdGFyZ2V0LW5vdzsKICAgICAgICBjb25zdCBCbG9jayBjb3VudCA9IGVsYXBzZWQgPCBTbG90cyA/IGVsYXBzZWQgOiBTbG90czsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICBjb25zdCBhdXRvIGZpcnN0ID0gKG5vdytGdXR1cmUrMSkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGNvbnN0IGF1dG8gZGlzdGFuY2UgPSAoc3RkOjpzaXplX3QoYnVzeS1iYXNlKS1maXJzdCkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGlmIChkaXN0YW5jZSA8IGNvdW50KSByZXR1cm4gZmFsc2U7CiAgICAgICAgfQogICAgICAgIGZvciAoQmxvY2sgaT0wOyBpPGNvdW50OyArK2kpICpjZWxsKG5vdytGdXR1cmUrMStpKSA9IFdpbmRvd3t9OwogICAgICAgIG5vdyA9IHRhcmdldDsKICAgICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KCiAgICBzdHJ1Y3QgVGlja2V0IHsgY29uc3QgVHJhY2sqIG93bmVyOyBCbG9jayBpZDsgfTsKICAgIHRlbXBsYXRlPGNsYXNzIFQ+IHN0cnVjdCBUcmFuc2ZlciB7IFQqIGRhdGE7IFRpY2tldCB0aWNrZXQ7IH07CiAgICAvLyBBdCBtb3N0IG9uZSB0cmFuc2ZlciBwZXIgdHJhY2ssIGV2ZW4gZm9yIGRpc2pvaW50IHNsb3RzLiBOdWxsIGRhdGEKICAgIC8vIG1lYW5zIG5vIHN1Ym1pc3Npb24uIEJvcnJvdyBwZXJtaXRzIGNvbmN1cnJlbnQgcmVhZHMgb25seS4KICAgIC8vIFBsYW4gcmV0aXJlbWVudCAoaW5jbHVkaW5nIHNlcnZpY2UgYW5kIHJldHVybiBwdWJsaWNhdGlvbikgYmVmb3JlCiAgICAvLyB0aGUgbmV4dCBzdWJtaXNzaW9uLCBjb25mbGljdGluZyBhY2Nlc3Mgb3IgYWR2YW5jZSB0byBib3Jyb3dlZAogICAgLy8gYmxvY2sgKyBoaXN0b3J5ICsgMS4gT24gYSBtaXNzIHNraXAgYWZmZWN0ZWQgd29yayBhbmQgY2F0Y2ggdXAgbGF0ZXIuCiAgICAvLyBTeW5jaHJvbml6ZSBwdWJsaWNhdGlvbiBpbiBib3RoIGRpcmVjdGlvbnMuIEVjaG8gdGlja2V0cyB1bmNoYW5nZWQuCiAgICAvLyBEcmFpbiBldmVyeSBjYWxsYmFjayBpbmNsdWRpbmcgZHVwbGljYXRlcyBiZWZvcmUgdHJhY2sgYWRkcmVzcyByZXVzZS4KICAgIFRyYW5zZmVyPGNvbnN0IFdpbmRvdz4gYm9ycm93KHN0ZDo6aW50NjRfdCBkZWx0YSkgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGJlZ2luKGRlbHRhLGZhbHNlKTsKICAgICAgICByZXR1cm4ge3Ase3RoaXMscCA/IHNlcmlhbCA6IDB9fTsKICAgIH0KICAgIC8vIEV4Y2x1c2l2ZSByZXBsYWNlbWVudC4gUmV0aXJlIGJlZm9yZSBmaXJzdCByZWFkLiBTdWNjZXNzIHJlcXVpcmVzCiAgICAvLyBldmVyeSBsb2dpY2FsIGZpZWxkIHZhbGlkIChwYWQgc2hvcnQgUENNIHdpdGggc2lsZW5jZSwgc2V0IGV2ZW50CiAgICAvLyBjb3VudHMpIG9yIHJlcG9ydCBmYWlsdXJlLiBObyBpbml0aWFsIGNsZWFyLiBVc2UgZWRpdCBmb3Igb3ZlcmxheXMuCiAgICBUcmFuc2ZlcjxXaW5kb3c+IHJlY2VpdmUoc3RkOjppbnQ2NF90IGRlbHRhKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gYmVnaW4oZGVsdGEsdHJ1ZSk7CiAgICAgICAgcmV0dXJuIHtwLHt0aGlzLHAgPyBzZXJpYWwgOiAwfX07CiAgICB9CiAgICAvLyBPbmx5IGFmdGVyIGNvbmZpcm1lZCBxdWllc2NlbmNlLCBldmVuIG9uIGNhbmNlbGxhdGlvbi4gUmV0dXJucwogICAgLy8gdGlja2V0IGFjY2VwdGFuY2UgcmVnYXJkbGVzcyBvZiBzdWNjZXNzLiBGYWlsZWQgaW5wdXQgYmVjb21lcyBlbXB0eS4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBjb21wbGV0ZShUaWNrZXQgdCwgYm9vbCBzdWNjZXNzKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFidXN5IHx8IHQub3duZXIgIT0gdGhpcyB8fCB0LmlkICE9IHNlcmlhbCkgcmV0dXJuIGZhbHNlOwogICAgICAgIGlmIChyZWNlaXZpbmcgJiYgIXN1Y2Nlc3MpICpidXN5ID0gV2luZG93e307CiAgICAgICAgYnVzeSA9IG51bGxwdHI7CiAgICAgICAgcmVjZWl2aW5nID0gZmFsc2U7CiAgICAgICAgcmV0dXJuIHRydWU7CiAgICB9CnByaXZhdGU6CiAgICBXaW5kb3cqIGJlZ2luKHN0ZDo6aW50NjRfdCBkZWx0YSwgYm9vbCBpbnB1dCkgbm9leGNlcHQgewogICAgICAgIGlmIChidXN5IHx8IHNlcmlhbCA9PSBVSU5UNjRfTUFYKSByZXR1cm4gbnVsbHB0cjsKICAgICAgICBidXN5ID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICArK3NlcmlhbDsKICAgICAgICAgICAgcmVjZWl2aW5nID0gaW5wdXQ7CiAgICAgICAgfQogICAgICAgIHJldHVybiBidXN5OwogICAgfQp9Owp9IC8vIG5hbWVzcGFjZSBtaW5pbWlkaQo=">D01 dependency</a><a download="D02.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlICIuLi8uLi9EMDEvZmluYWwvY29udHJhY3QuaHBwIgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKdXNpbmcgQnl0ZSA9IHN0ZDo6dWludDhfdDsKCi8vIENvbXBpbGUtdGltZSBNSURJIHBvc2l0aW9ucywgQzQgPSA2MC4gTm8gdHVuaW5nIG9yIG9zY2lsbGF0b3IgcG9saWN5LgplbnVtIGNsYXNzIFBpdGNoIDogQnl0ZSB7IEMsIENzLCBELCBEcywgRSwgRiwgRnMsIEcsIEdzLCBBLCBBcywgQiB9Owp0ZW1wbGF0ZTxQaXRjaCBQLCBpbnQgT2N0YXZlPgpjb25zdGV4cHIgQnl0ZSBub3RlKCkgbm9leGNlcHQgewogICAgc3RhdGljX2Fzc2VydChPY3RhdmUgPj0gLTEgJiYgT2N0YXZlIDw9IDkgJiYgQnl0ZShQKSA8IDEyKTsKICAgIGNvbnN0ZXhwciBpbnQga2V5ID0gKE9jdGF2ZSsxKSoxMiArIEJ5dGUoUCk7CiAgICBzdGF0aWNfYXNzZXJ0KGtleSA8PSAxMjcpOwogICAgcmV0dXJuIEJ5dGUoa2V5KTsKfQoKLy8gU2V0dXAgb25seS4gVmFsaWRhdGUgdGhlIG9yaWdpbmFsIGluZGV4IGJlZm9yZSBwYXNzaW5nIGEgQnl0ZSB0byBhcHBlbmQsCi8vIHNlbGVjdCBvciBzY2hlZHVsZS4gQXNzaWduIGF0IG1vc3QgMjU2IGRpc3RpbmN0IGxpdmUgYmluZGluZ3MgcGVyIGdyYXBoLgpbW25vZGlzY2FyZF1dIGNvbnN0ZXhwciBib29sIHByZXBhcmVQb3J0KHN0ZDo6dWludDY0X3QgaW5kZXgsIEJ5dGUmIHBvcnQpIG5vZXhjZXB0IHsKICAgIGlmIChpbmRleCA+IDI1NSkgcmV0dXJuIGZhbHNlOwogICAgcG9ydCA9IEJ5dGUoaW5kZXgpOwogICAgcmV0dXJuIHRydWU7Cn0KCi8vIENvbXBsZXRlIE1JREkgMS4wIHNob3J0IG1lc3NhZ2UuIE9taXR0ZWQgYnl0ZXMgYXJlIHplcm8sIG5ldmVyIHJ1bm5pbmcgc3RhdHVzLgpzdHJ1Y3QgTWVzc2FnZSB7CiAgICBCeXRlIHN0YXR1cywgYSwgYjsKICAgIGNvbnN0ZXhwciB1bnNpZ25lZCBsZW5ndGgoKSBjb25zdCBub2V4Y2VwdCB7CiAgICAgICAgaWYgKHN0YXR1cyA8IDB4ODApIHJldHVybiAwOwogICAgICAgIGlmIChzdGF0dXMgPCAweGYwKSByZXR1cm4gc3RhdHVzID49IDB4YzAgJiYgc3RhdHVzIDwgMHhlMCA/IDIgOiAzOwogICAgICAgIHN3aXRjaCAoc3RhdHVzKSB7CiAgICAgICAgICAgIGNhc2UgMHhmMjogcmV0dXJuIDM7CiAgICAgICAgICAgIGNhc2UgMHhmMTogY2FzZSAweGYzOiByZXR1cm4gMjsKICAgICAgICAgICAgY2FzZSAweGY2OiBjYXNlIDB4Zjg6IGNhc2UgMHhmYTogY2FzZSAweGZiOiBjYXNlIDB4ZmM6CiAgICAgICAgICAgIGNhc2UgMHhmZTogY2FzZSAweGZmOiByZXR1cm4gMTsKICAgICAgICAgICAgZGVmYXVsdDogcmV0dXJuIDA7IC8vIHJlc2VydmVkIG9yIFN5c0V4IGZyYW1pbmcKICAgICAgICB9CiAgICB9CiAgICBjb25zdGV4cHIgYm9vbCB2YWxpZCgpIGNvbnN0IG5vZXhjZXB0IHsKICAgICAgICBjb25zdCBhdXRvIG4gPSBsZW5ndGgoKTsKICAgICAgICByZXR1cm4gbiAmJiBhIDwgMTI4ICYmIGIgPCAxMjggJiYgKG4gPj0gMiB8fCAhYSkgJiYgKG4gPT0gMyB8fCAhYik7CiAgICB9CiAgICAvLyBOb3RlIHJlbGVhc2VzIG9ubHkuIEFsc28gYnVkZ2V0IHBlZGFsLXVwIGFuZCBvdGhlciBjb250cm9sbGVyIGNoYW5nZXMuCiAgICBjb25zdGV4cHIgYm9vbCByZWxlYXNlKCkgY29uc3Qgbm9leGNlcHQgewogICAgICAgIHJldHVybiAoc3RhdHVzID4+IDQpID09IDggfHwgKChzdGF0dXMgPj4gNCkgPT0gOSAmJiBiID09IDApOwogICAgfQp9OwoKLy8gUG9ydCBpbmRleGVzIGEgcHJlcGFyZWQgcm91dGUuIEEgSEFMIGJhdGNoIG5lZWRzIG5vIGNsb2NrIGFyZ3VtZW50LgovLyBMb2NhbGx5IHNjaGVkdWxlZCBldmVudHMgdXNlIG9mZnNldHMgMC4uMzEgZnJvbSB0aGUgYmxvY2sgc3RhcnQuCnN0cnVjdCBFdmVudCB7IE1lc3NhZ2UgbWVzc2FnZTsgQnl0ZSBwb3J0LCBvZmZzZXQ7IH07CmVudW0gY2xhc3MgRGVsaXZlcnkgeyBvaywgaW52YWxpZCwgdW5vcmRlcmVkLCBmdWxsLCB1bmF2YWlsYWJsZSB9OwoKLy8gVmFsdWUtaW5pdGlhbGl6ZSB3aXRoIHt9LiBPd25lciB3cml0ZXMsIHRoZW4gc2hhcmVzIGNvbnN0IHJlZmVyZW5jZXMuCi8vIE9uZSB3aW5kb3cgcGVyIGJsb2NrLiBBIHJlamVjdGlvbiBsZWF2ZXMgdGhlIGRlc3RpbmF0aW9uIHVuY2hhbmdlZC4KY2xhc3MgTWlkaVdpbmRvdyB7CnB1YmxpYzoKICAgIHN0YXRpYyBjb25zdGV4cHIgdW5zaWduZWQgY2FwYWNpdHkgPSA1MTsKICAgIC8vIE9mZmxpbmUgd29yc3QgY2FzZXMgaW5jbHVkZSBwZW5kaW5nIHJlbGVhc2VzLCByZXBlYXRzIGFuZCBzdXN0YWluLgogICAgLy8gUmVqZWN0IG92ZXJsb2FkIGJlZm9yZSBhY2NlcHRpbmcgYXR0YWNrcyBhdCBhIHNoYXJlZCBvcmRlcmVkIHNpbmsuCiAgICBzdGF0aWMgY29uc3RleHByIGJvb2wgZml0cyh1bnNpZ25lZCBsZWZ0LCB1bnNpZ25lZCByaWdodCkgbm9leGNlcHQgewogICAgICAgIHJldHVybiBsZWZ0IDw9IGNhcGFjaXR5ICYmIHJpZ2h0IDw9IGNhcGFjaXR5LWxlZnQ7CiAgICB9CiAgICB1bnNpZ25lZCBzaXplKCkgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gdXNlZDsgfQogICAgdW5zaWduZWQgcm9vbSgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIGNhcGFjaXR5IC0gdXNlZDsgfQogICAgY29uc3QgRXZlbnQmIG9wZXJhdG9yW10odW5zaWduZWQgaSkgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gZXZlbnRzW2ldOyB9IC8vIGkgPCBzaXplKCkKICAgIHZvaWQgY2xlYXIoKSBub2V4Y2VwdCB7IHVzZWQgPSAwOyB9CgogICAgW1tub2Rpc2NhcmRdXSBEZWxpdmVyeSBhcHBlbmQoQnl0ZSBwb3J0LCBNZXNzYWdlIG0sIHVuc2lnbmVkIG9mZnNldCA9IDApIG5vZXhjZXB0IHsKICAgICAgICBpZiAoIW0udmFsaWQoKSB8fCBvZmZzZXQgPj0gMzIpIHJldHVybiBEZWxpdmVyeTo6aW52YWxpZDsKICAgICAgICBpZiAodXNlZCAmJiBldmVudHNbdXNlZC0xXS5vZmZzZXQgPiBvZmZzZXQpIHJldHVybiBEZWxpdmVyeTo6dW5vcmRlcmVkOwogICAgICAgIGlmICghcm9vbSgpKSByZXR1cm4gRGVsaXZlcnk6OmZ1bGw7CiAgICAgICAgZXZlbnRzW3VzZWQrK10gPSB7bSxwb3J0LEJ5dGUob2Zmc2V0KX07CiAgICAgICAgcmV0dXJuIERlbGl2ZXJ5OjpvazsKICAgIH0KCiAgICAvLyBPbiBvdmVyZmxvdyBwcmVzZXJ2ZSBhbGwgdGhyZWUgd2luZG93cy4gRG8gbm90IHB1Ymxpc2ggc3RhbGUgb3V0cHV0CiAgICAvLyBvciBjb25jYXRlbmF0ZSBpbnB1dHMgYXMgYSBmYWxsYmFjayBmb3IgYSBzaW5nbGUgb3JkZXJlZCBzaW5rLgogICAgLy8gUmVwbGFjZSBhIHNlcGFyYXRlIG91dHB1dC4gRm9yIGVxdWFsIG9mZnNldHMgdGhlIGxlZnQgaW5wdXQgZ29lcyBmaXJzdC4KICAgIFtbbm9kaXNjYXJkXV0gRGVsaXZlcnkgbWVyZ2UoY29uc3QgTWlkaVdpbmRvdyYgbGVmdCwgY29uc3QgTWlkaVdpbmRvdyYgcmlnaHQpIG5vZXhjZXB0IHsKICAgICAgICBpZiAodGhpcyA9PSAmbGVmdCB8fCB0aGlzID09ICZyaWdodCkgcmV0dXJuIERlbGl2ZXJ5OjppbnZhbGlkOwogICAgICAgIGlmIChsZWZ0LnNpemUoKSArIHJpZ2h0LnNpemUoKSA+IGNhcGFjaXR5KSByZXR1cm4gRGVsaXZlcnk6OmZ1bGw7CiAgICAgICAgc3RkOjp1aW50MTZfdCBpPTAsIGo9MDsKICAgICAgICB3aGlsZSAoaSA8IGxlZnQuc2l6ZSgpIHx8IGogPCByaWdodC5zaXplKCkpIHsKICAgICAgICAgICAgY29uc3QgYm9vbCB0YWtlTGVmdCA9IGogPT0gcmlnaHQuc2l6ZSgpIHx8CiAgICAgICAgICAgICAgICAoaSA8IGxlZnQuc2l6ZSgpICYmIGxlZnRbaV0ub2Zmc2V0IDw9IHJpZ2h0W2pdLm9mZnNldCk7CiAgICAgICAgICAgIGNvcHkoZXZlbnRzW2kral0sIHRha2VMZWZ0ID8gbGVmdFtpXSA6IHJpZ2h0W2pdKTsKICAgICAgICAgICAgaWYgKHRha2VMZWZ0KSArK2k7CiAgICAgICAgICAgIGVsc2UgKytqOwogICAgICAgIH0KICAgICAgICB1c2VkID0gQnl0ZShpK2opOwogICAgICAgIHJldHVybiBEZWxpdmVyeTo6b2s7CiAgICB9CgogICAgLy8gUmVwbGFjZSBhIHNlcGFyYXRlIHJvdXRlZCBvdXRwdXQuIEZhbm91dCB3aXRob3V0IGZpbHRlcmluZyBqdXN0IHNoYXJlcyBhIGNvbnN0IHZpZXcuCiAgICBbW25vZGlzY2FyZF1dIERlbGl2ZXJ5IHNlbGVjdChjb25zdCBNaWRpV2luZG93JiBzb3VyY2UsIEJ5dGUgcG9ydCkgbm9leGNlcHQgewogICAgICAgIGlmICgmc291cmNlID09IHRoaXMpIHJldHVybiBEZWxpdmVyeTo6aW52YWxpZDsKICAgICAgICBjbGVhcigpOwogICAgICAgIGZvciAoc3RkOjp1aW50MTZfdCBpPTA7IGk8c291cmNlLnNpemUoKTsgKytpKQogICAgICAgICAgICBpZiAoc291cmNlW2ldLnBvcnQgPT0gcG9ydCkgY29weShldmVudHNbdXNlZCsrXSxzb3VyY2VbaV0pOwogICAgICAgIHJldHVybiBEZWxpdmVyeTo6b2s7CiAgICB9CnByaXZhdGU6CiAgICAvLyBBdm9pZCBhIHBlci1ldmVudCBtZW1jcHkgY2FsbCBmb3IgdW5hbGlnbmVkIGZpdmUtYnl0ZSByZWNvcmRzIG9uIE0wKy4KICAgIHN0YXRpYyB2b2lkIGNvcHkoRXZlbnQmIGRzdCwgY29uc3QgRXZlbnQmIHNyYykgbm9leGNlcHQgewogICAgICAgIGRzdC5tZXNzYWdlLnN0YXR1cyA9IHNyYy5tZXNzYWdlLnN0YXR1czsKICAgICAgICBkc3QubWVzc2FnZS5hID0gc3JjLm1lc3NhZ2UuYTsKICAgICAgICBkc3QubWVzc2FnZS5iID0gc3JjLm1lc3NhZ2UuYjsKICAgICAgICBkc3QucG9ydCA9IHNyYy5wb3J0OwogICAgICAgIGRzdC5vZmZzZXQgPSBzcmMub2Zmc2V0OwogICAgfQogICAgQnl0ZSB1c2VkOwogICAgRXZlbnQgZXZlbnRzW2NhcGFjaXR5XTsKfTsKc3RhdGljX2Fzc2VydChzaXplb2YoRXZlbnQpPT01ICYmIHNpemVvZihNaWRpV2luZG93KT09MjU2KTsKc3RhdGljX2Fzc2VydChzdGQ6OmlzX3RyaXZpYWxfdjxNaWRpV2luZG93Pik7CgovLyBBcHBlbmQgaW4gcHJlcGFyZWQgZnJhbWUgb3JkZXIsIG5ldmVyIGZvbGQgYW4gZXhwaXJlZCBjdWUgaW50byBhbm90aGVyIHR1cm4uCnRlbXBsYXRlPHN0ZDo6c2l6ZV90IE4sIHN0ZDo6c2l6ZV90IEY+Cltbbm9kaXNjYXJkXV0gRGVsaXZlcnkgc2NoZWR1bGUoVHJhY2s8TWlkaVdpbmRvdyxOLEY+JiB0cmFjaywgc3RkOjp1aW50NjRfdCBmcmFtZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBCeXRlIHBvcnQsIE1lc3NhZ2UgbSkgbm9leGNlcHQgewogICAgY29uc3QgQmxvY2sgYmxvY2sgPSBmcmFtZSA+PiA1OwogICAgaWYgKGJsb2NrIDwgdHJhY2suY3VycmVudCgpIHx8IGJsb2NrLXRyYWNrLmN1cnJlbnQoKSA+IEYpIHJldHVybiBEZWxpdmVyeTo6dW5hdmFpbGFibGU7CiAgICBhdXRvKiBvdXQgPSB0cmFjay5lZGl0KGJsb2NrLXRyYWNrLmN1cnJlbnQoKSk7CiAgICByZXR1cm4gb3V0ID8gb3V0LT5hcHBlbmQocG9ydCxtLGZyYW1lICYgMzEpIDogRGVsaXZlcnk6OnVuYXZhaWxhYmxlOwp9CgovLyBTaW5nbGUgb3duZXIuIFJhdyBieXRlcywgaW5jbHVkaW5nIE5VTC4gRXhhY3Qgd3JpdGVzIGFuZCByZWFkcywgbm8gcGFydGlhbCBjb25zdW1wdGlvbi4KLy8gQ2FsbGVyIHN1cHBsaWVzIGRpc2pvaW50IGFycmF5cyBvZiBhdCBsZWFzdCBjb3VudCBieXRlcy4KY2xhc3MgQnl0ZVN0cmVhbSB7CiAgICBCeXRlIGRhdGFbNjRde307CiAgICBCeXRlIGhlYWQgPSAwLCBjb3VudCA9IDA7CnB1YmxpYzoKICAgIHVuc2lnbmVkIHNpemUoKSBjb25zdCBub2V4Y2VwdCB7IHJldHVybiBjb3VudDsgfQogICAgdW5zaWduZWQgcm9vbSgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIDY0LWNvdW50OyB9CiAgICBbW25vZGlzY2FyZF1dIGJvb2wgd3JpdGUoY29uc3QgQnl0ZSogc3JjLCB1bnNpZ25lZCBuKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFzcmMgfHwgbiA+IHJvb20oKSkgcmV0dXJuIGZhbHNlOwogICAgICAgIGZvciAoc3RkOjp1aW50MTZfdCBpPTA7IGk8bjsgKytpKSBkYXRhWyhoZWFkK2NvdW50K2kpJjYzXSA9IHNyY1tpXTsKICAgICAgICBjb3VudCArPSBuOwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQogICAgW1tub2Rpc2NhcmRdXSBib29sIHJlYWQoQnl0ZSogZHN0LCB1bnNpZ25lZCBuKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFkc3QgfHwgbiA+IGNvdW50KSByZXR1cm4gZmFsc2U7CiAgICAgICAgZm9yIChzdGQ6OnVpbnQxNl90IGk9MDsgaTxuOyArK2kpIGRzdFtpXSA9IGRhdGFbKGhlYWQraSkmNjNdOwogICAgICAgIGhlYWQgPSAoaGVhZCtuKSY2MzsKICAgICAgICBjb3VudCAtPSBuOwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQp9OwoKc3RydWN0IFNlc3Npb24geyBzdGQ6OnVpbnQzMl90IGlkLCBnZW5lcmF0aW9uOyB9OwoKLy8gU3RhYmxlIG5vbnplcm8gcmVnaXN0cnkgSUQgcGVyIGRldGFjaGFibGUgZnVuY3Rpb24uIFVzZSBNaWRpV2luZG93IG9yIEJ5dGVTdHJlYW0uCi8vIEFsbCBjYWxscyBhbmQgdmlld3Mgc2VyaWFsaXplZCBieSB0aGUgb3duZXIuIEVuZCB2aWV3cyBhbmQgcXVpZXNjZSBhZGFwdGVycwovLyBiZWZvcmUgZGV0YWNoLiBOZXZlciByZWN5Y2xlIGFuIElEL2dlbmVyYXRpb24gd2hpbGUgc3RhbGUgd29yayBjYW4gZXhpc3QuCnRlbXBsYXRlPGNsYXNzIFN0cmVhbT4KY2xhc3MgRW5kcG9pbnQgewpwdWJsaWM6CiAgICAvLyBFbmdpbmUgcmVhZHMgUlggYW5kIHdyaXRlcyBUWC4gUHVibGlzaCBlYWNoIE1JREkgZGlyZWN0aW9uIGV4YWN0bHkKICAgIC8vIG9uY2UgcGVyIGJsb2NrIChldmVuIGVtcHR5KSwgdGhlbiBjbGVhciBhZnRlciBpdHMgbGFzdCByZWFkZXIuCiAgICAvLyBCeXRlIHF1ZXVlcyBwZXJzaXN0IGFjcm9zcyBibG9ja3MgdW50aWwgY29uc3VtZWQgb3IgZGV0YWNoZWQuCiAgICBzdHJ1Y3QgUGFpciB7IFN0cmVhbSByeCwgdHg7IH07CiAgICBleHBsaWNpdCBFbmRwb2ludChzdGQ6OnVpbnQzMl90IGlkKSBub2V4Y2VwdCA6IGlkXyhpZCkge30KICAgIEVuZHBvaW50KGNvbnN0IEVuZHBvaW50JikgPSBkZWxldGU7CiAgICBFbmRwb2ludCYgb3BlcmF0b3I9KGNvbnN0IEVuZHBvaW50JikgPSBkZWxldGU7CgogICAgW1tub2Rpc2NhcmRdXSBTZXNzaW9uIGF0dGFjaCgpIG5vZXhjZXB0IHsKICAgICAgICBpZiAoIWlkXyB8fCBsaXZlIHx8IGdlbmVyYXRpb24gPT0gVUlOVDMyX01BWCkgcmV0dXJuIHt9OwogICAgICAgIGxpdmUgPSB0cnVlOwogICAgICAgIHJldHVybiB7aWRfLCsrZ2VuZXJhdGlvbn07CiAgICB9CiAgICAvLyBOb24tY29uc3VtaW5nLiBTZXNzaW9uIGNoZWNrcyBjYW5ub3QgcmV2b2tlIHJldHVybmVkIHBvaW50ZXJzLgogICAgUGFpciogYWNjZXNzKFNlc3Npb24gcykgbm9leGNlcHQgewogICAgICAgIHJldHVybiBsaXZlICYmIHMuaWQgPT0gaWRfICYmIHMuZ2VuZXJhdGlvbiA9PSBnZW5lcmF0aW9uID8gJnBhaXIgOiBudWxscHRyOwogICAgfQogICAgLy8gQmVmb3JlIGRldGFjaCBmaW5pc2ggdmlld3MgYW5kIHF1aWVzY2UgZGV2aWNlcyBpbmNsdWRpbmcgRDAxIGJvcnJvd3MuCiAgICAvLyBCZWZvcmUgcG9ydCByZXVzZSByZXRpcmUgb3IgaW52YWxpZGF0ZSBzdGFnZWQvZnV0dXJlIGV2ZW50cyBhbmQgcmVsZWFzZQogICAgLy8gdGhlIG9sZCBvd25lcidzIG5vdGVzLiBEZXRhY2ggYWxvbmUgb25seSBkaXNjYXJkcyB0aGlzIHBhaXIuCiAgICBbW25vZGlzY2FyZF1dIGJvb2wgZGV0YWNoKFNlc3Npb24gcykgbm9leGNlcHQgewogICAgICAgIGlmICghYWNjZXNzKHMpKSByZXR1cm4gZmFsc2U7CiAgICAgICAgbGl2ZSA9IGZhbHNlOwogICAgICAgIHBhaXIgPSB7fTsKICAgICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KcHJpdmF0ZToKICAgIFBhaXIgcGFpcnt9OwogICAgY29uc3Qgc3RkOjp1aW50MzJfdCBpZF87CiAgICBzdGQ6OnVpbnQzMl90IGdlbmVyYXRpb24gPSAwOwogICAgYm9vbCBsaXZlID0gZmFsc2U7Cn07Cn0gLy8gbmFtZXNwYWNlIG1pbmltaWRpCg==">D02 dependency</a></div><p>Save each dependency as contract.hpp in its own final folder. See <a href="#build">build instructions</a>.</p><details><summary>contract.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &quot;../../D02/final/contract.hpp&quot;
+
+namespace minimidi {
+namespace processing {
+using Sample = std::int16_t;
+using Count = std::uint16_t;
+enum class Result : std::uint32_t { ok=0, idle=1, invalid=2, stopped=3, fault=4 };
+
+// Owner recovery for each exclusive failed PB destination, before any
+// reader, transfer or clock advance. Does not discharge note obligations.
+inline void discard(Pcm&amp; output) noexcept { output=Pcm{}; }
+inline void discard(MidiWindow&amp; output) noexcept { output.clear(); }
+
+// Offline dimensions per job. One MIDI port here means one D02 window,
+// potentially carrying many local route IDs. Count every selected job.
+enum class Entries : Byte { pb, rr, both };
+struct Work {
+    static constexpr unsigned frames=32;
+    Count voices, audioIn, audioOut, midiIn, midiOut;
+    Entries entries;
+    unsigned rate=48000; // selected build profile, frames per second
+    constexpr unsigned maxEvents() const { return midiIn * MidiWindow::capacity; }
+};
+
+namespace detail {
+template&lt;class P, Entries = P::work.entries&gt;
+struct PortType { using type = typename P::Ports; };
+template&lt;class P&gt;
+struct PortType&lt;P,Entries::rr&gt; { struct type {}; };
+}
+
+// Provider contract for typed and native calls. Serialize PB, RR and lifecycle.
+// Setup is value-initializable and copy-assignable. Keep it small. Processor
+// is value-initializable and assignable from a fresh value. prepare checks
+// static valid(config), copies Setup and resets state while stopped. Pin
+// referenced assets through stop. Never touch retired assets from old state.
+// Supply constexpr Work work, process(setup,block,ports) for PB and
+// step(setup) for RR. No throws. PB returns ok (including silence), invalid before
+// any mutation, or fault after a possible partial update. RR may also return
+// idle for no progress. Job returns stopped when inactive.
+template&lt;class Processor&gt;
+class Job {
+public:
+    using Setup = typename Processor::Setup;
+    using Ports = typename detail::PortType&lt;Processor&gt;::type;
+    static constexpr Work work = Processor::work;
+    static_assert(work.rate &amp;&amp; (work.entries==Entries::pb || work.entries==Entries::both ||
+        (work.entries==Entries::rr &amp;&amp; !work.audioIn &amp;&amp; !work.audioOut &amp;&amp;
+         !work.midiIn &amp;&amp; !work.midiOut)), &quot;invalid rate or entry dimensions&quot;);
+    Job() = default;
+    Job(const Job&amp;) = delete;
+    Job&amp; operator=(const Job&amp;) = delete;
+
+    [[nodiscard]] Result prepare(const Setup&amp; config) noexcept {
+        if (active || !Processor::valid(config)) return Result::invalid;
+        setup=config;
+        state=Processor{};
+        active=true;
+        return Result::ok;
+    }
+    // Owner supplies one coherent block in order. Ports expire on return.
+    // No rollback: on any non-ok PB result discard each exclusively owned
+    // output before further use, including delayed taps, or suppress every
+    // use through retirement. Never replay a faulted block. Clean up note
+    // ownership and prepare afresh. Use separate storage if originals must
+    // survive. In-place requires the last use of the original input.
+    [[nodiscard]] Result pb(Block block, const Ports&amp; ports) noexcept {
+        if (!active) return Result::stopped;
+        static_assert(work.entries!=Entries::rr, &quot;no PB entry&quot;);
+        if (block&gt;last_block) return Result::invalid;
+        const auto result=state.process(static_cast&lt;const Setup&amp;&gt;(setup),block,ports);
+        if (result==Result::fault) active=false;
+        return result;
+    }
+    [[nodiscard]] Result rr() noexcept {
+        if (!active) return Result::stopped;
+        static_assert(work.entries!=Entries::pb, &quot;no RR entry&quot;);
+        const auto result=state.step(static_cast&lt;const Setup&amp;&gt;(setup));
+        if (result==Result::fault) active=false;
+        return result;
+    }
+    // Quiesce first. Clears Setup, retains state storage until reset.
+    // Resources may retire after stop. No reset/destructor may access them.
+    void stop() noexcept { active=false; setup={}; }
+private:
+    Setup setup{};
+    Processor state{};
+    bool active=false;
+};
+
+// Native v1. The loader supplies an aligned live Job and matching schemas.
+// Non-null pointers of the wrong type are outside this trusted ABI.
+extern &quot;C&quot; {
+    typedef std::uint32_t Prepare(void*,const void*);
+    typedef std::uint32_t Process(void*,std::uint64_t,const void*);
+    typedef std::uint32_t Service(void*);
+    typedef void Stop(void*);
+}
+
+// Emit once in a provider translation unit, passing a concrete Job alias.
+// Mode is the lowercase token pb, rr or both. An rr-only provider needs
+// neither Ports nor process. The selected entry set must match Work.
+// Separate symbols avoid a selector or extra dispatch on the PB path.
+#define MINIMIDI_JOB_V1(name, Type, mode) \
+static_assert(Type::work.entries==minimidi::processing::Entries::mode, &quot;entry mismatch&quot;); \
+extern &quot;C&quot; std::uint32_t name##_prepare(void* j,const void* s) { \
+    if (!j || !s) return std::uint32_t(minimidi::processing::Result::invalid); \
+    return std::uint32_t(static_cast&lt;Type*&gt;(j)-&gt;prepare(*static_cast&lt;const Type::Setup*&gt;(s))); \
+} \
+extern &quot;C&quot; void name##_stop(void* j) { if (j) static_cast&lt;Type*&gt;(j)-&gt;stop(); } \
+MINIMIDI_DETAIL_##mode(name, Type)
+
+#define MINIMIDI_DETAIL_pb(name, Type) \
+extern &quot;C&quot; std::uint32_t name##_pb(void* j,std::uint64_t b,const void* p) { \
+    if (!j || !p) return std::uint32_t(minimidi::processing::Result::invalid); \
+    return std::uint32_t(static_cast&lt;Type*&gt;(j)-&gt;pb(b,*static_cast&lt;const Type::Ports*&gt;(p))); \
+}
+
+#define MINIMIDI_DETAIL_rr(name, Type) \
+extern &quot;C&quot; std::uint32_t name##_rr(void* j) { \
+    if (!j) return std::uint32_t(minimidi::processing::Result::invalid); \
+    return std::uint32_t(static_cast&lt;Type*&gt;(j)-&gt;rr()); \
+}
+
+#define MINIMIDI_DETAIL_both(name, Type) \
+MINIMIDI_DETAIL_pb(name, Type) \
+MINIMIDI_DETAIL_rr(name, Type)
+
+// Optional stable slots. Keep kernels and note ownership outside this index.
+// Ranks are dense from 1 (oldest) to used. Zero means vacant. No age wrap.
+template&lt;Count N&gt;
+class Voices {
+    static_assert(N&gt;0, &quot;empty voice bank&quot;);
+    Count order[N]{};
+    Count used=0;
+public:
+    static constexpr Count none=N;
+    constexpr Count rank(Count i) const noexcept { return i&lt;N ? order[i] : 0; }
+
+    // Use vacancy first unless the caller directs a particular slot.
+    constexpr Count vacant() const noexcept {
+        for (Count i=0;i&lt;N;++i) if (!order[i]) return i;
+        return none;
+    }
+    // A non-mutating predicate selects eligible victims, e.g. tails.
+    template&lt;class Eligible&gt;
+    constexpr Count oldest(Eligible eligible) const noexcept {
+        Count best=none;
+        for (Count i=0;i&lt;N;++i)
+            if (order[i] &amp;&amp; (best==none || order[i]&lt;order[best]) &amp;&amp; eligible(i))
+                best=i;
+        return best;
+    }
+    [[nodiscard]] constexpr bool finish(Count i) noexcept {
+        const Count old=rank(i);
+        if (!old) return false;
+        for (auto&amp; r:order) if (r&gt;old) --r;
+        order[i]=0;
+        --used;
+        return true;
+    }
+    // Start, explicitly replace, or refresh age on a transition.
+    // Caller resolves ownership before replacement. Never moves DSP state.
+    [[nodiscard]] constexpr bool start(Count i) noexcept {
+        if (i&gt;=N) return false;
+        if (order[i]) (void)finish(i);
+        order[i]=++used;
+        return true;
+    }
+};
+} // namespace processing
+} // namespace minimidi
+</code></pre></details><details><summary>examples.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+#include &lt;cassert&gt;
+#include &lt;cstdio&gt;
+#include &lt;initializer_list&gt;
+using namespace studio;
+using Solo = Job&lt;Player&lt;1&gt;&gt;;
+using Trio = Job&lt;Player&lt;3&gt;&gt;;
+using Meter = Job&lt;Polarity&gt;;
+MINIMIDI_JOB_V1(solo, Solo, pb)
+MINIMIDI_JOB_V1(trio, Trio, pb)
+MINIMIDI_JOB_V1(meter, Meter, both)
+
+static void hit(MidiWindow &amp;w, Byte key, unsigned frame, Byte velocity = 100) {
+  assert(w.append(0, {0x90, key, velocity}, frame) == Delivery::ok);
+}
+int main() {
+  Pcm tone{}, flip{}, a{}, b{}, mix{};
+  for (auto &amp;x : tone.sample)
+    x = 127;
+  for (auto &amp;x : flip.sample)
+    x = -127;
+  Bank bank{&amp;tone, &amp;flip};
+  constexpr Work budget{3, 2, 1, 1, 1, Entries::both};
+  Solo one;
+  Trio three;
+  assert(admit(three, bank, Solo::work) == Result::invalid);
+  assert(admit(three, bank, budget) == Result::ok);
+  assert(admit(one, bank, budget) == Result::ok);
+  MidiWindow notes{}, soft{};
+  for (Byte k = 60; k &lt; 64; ++k)
+    hit(notes, k, k - 60);
+  hit(notes, 60, 4, 0); // stolen
+  hit(notes, 61, 5, 0);
+  Job&lt;Soften&gt; limiter;
+  assert(admit(limiter, {}, budget) == Result::ok);
+  assert(limiter.pb(0, {notes, soft}) == Result::ok);
+  assert(soft[0].message.b == 64 &amp;&amp; soft[4].message.release());
+  Solo::Ports ports{soft, a};
+  assert(solo_pb(&amp;one, 0, &amp;ports) == 0);
+  assert(three.pb(0, {soft, b}) == Result::ok);
+  assert(a.sample[5] == 127 &amp;&amp; b.sample[0] == 127 &amp;&amp; b.sample[2] == 381 &amp;&amp;
+         b.sample[4] == 381 &amp;&amp; b.sample[5] == 254);
+  Job&lt;Blend&gt; mixer;
+  assert(admit(mixer, {}, budget) == Result::ok);
+  assert(mixer.pb(0, {a, b, mix}) == Result::ok &amp;&amp; mix.sample[2] == 254);
+  Job&lt;Echo&gt; delay;
+  static Pcm history[1500]{};
+  assert(admit(delay, {history, 1501}, budget) == Result::invalid);
+  assert(admit(delay, {history, 1500}, budget) == Result::ok);
+  Pcm silent{}, wet{};
+  for (unsigned i = 0; i &lt;= 1500; ++i) {
+    assert(delay.pb(i, {i ? silent : mix, wet}) == Result::ok);
+    assert(wet.sample[2] == (i == 0 ? 254 : i == 1500 ? 127 : 0));
+  }
+  delay.stop();
+  mixer.stop();
+  limiter.stop();
+  one.stop();
+  three.stop();
+
+  Job&lt;Player&lt;1, true&gt;&gt; kit;
+  MidiWindow beat{};
+  hit(beat, 60, 0);
+  hit(beat, 60, 2);
+  hit(beat, 61, 7);
+  hit(beat, 60, 8, 0);
+  assert(beat.append(0, {0xb0, 7, 32}, 10) == Delivery::ok);
+  tone.sample[0] = 200;
+  for (bool missing : {false, true}) {
+    assert(admit(kit, {&amp;tone, missing ? nullptr : &amp;flip}, budget) ==
+           Result::ok);
+    assert(kit.pb(0, {beat, a}) == Result::ok);
+    assert(a.sample[1] == 127 &amp;&amp; a.sample[2] == 200 &amp;&amp; a.sample[6] == 127 &amp;&amp;
+           a.sample[7] == (missing ? 0 : -127) &amp;&amp; a.sample[8] == a.sample[7] &amp;&amp;
+           a.sample[10] == (missing ? 0 : -32));
+    kit.stop();
+  }
+  tone.sample[0] = 127;
+  Meter meter;
+  std::int64_t reading = 0;
+  assert(admit(meter, nullptr, budget) == Result::invalid);
+  assert(admit(meter, &amp;reading, budget) == Result::ok);
+  assert(meter.rr() == Result::idle);
+  assert(meter.pb(0, {tone, flip}) == Result::ok);
+  assert(meter.rr() == Result::ok &amp;&amp; reading == -516128);
+  meter.stop();
+  assert(meter.rr() == Result::stopped);
+  assert(admit(meter, &amp;reading, budget) == Result::ok);
+  assert(meter.pb(1, {tone, tone}) == Result::ok);
+  assert(meter.rr() == Result::ok &amp;&amp; reading == 516128);
+  meter.stop();
+  a.sample[0] = 999;
+  assert(one.pb(1, ports) == Result::stopped);
+  discard(a);
+  for (auto x : a.sample)
+    assert(!x);
+  assert(admit(one, bank, budget) == Result::ok);
+  MidiWindow empty{};
+  assert(one.pb(2, {empty, a}) == Result::ok &amp;&amp; !a.sample[0]);
+  one.stop();
+  std::printf(
+      &quot;ok solo=%zu trio=%zu slots=%zu/%zu mixer=%zu echo=%zu meter=%zu\n&quot;,
+      sizeof one, sizeof three, sizeof(Voices&lt;1&gt;), sizeof(Voices&lt;3&gt;),
+      sizeof mixer, sizeof delay, sizeof meter);
+}
+</code></pre></details><details><summary>support.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &quot;contract.hpp&quot;
+
+namespace studio {
+using namespace minimidi;
+using namespace minimidi::processing;
+
+// One prepared route per window. Keys identify distinct live obligations.
+// A missing drum hit still chokes its predecessor.
+struct Bank {
+  const Pcm *tone;
+  const Pcm *flip;
+};
+struct Lane {
+  Byte key;
+  unsigned phase;
+  const Pcm *wave;
+  Sample tick(unsigned gain, bool loop) noexcept {
+    if (!wave || (!loop &amp;&amp; phase &gt;= 32))
+      return 0;
+    auto sample = wave-&gt;sample[loop ? (phase &gt;&gt; 8) &amp; 31 : phase];
+    phase += loop ? 64 + key : 1;
+    return int(sample) * int(gain) / 127;
+  }
+};
+template &lt;Count N, bool drums = false&gt; struct Player {
+  static_assert(!drums || N == 1);
+  static constexpr Work work{N, 0, 1, 1, 0, Entries::pb};
+  using Setup = Bank;
+  static bool valid(const Setup &amp;b) noexcept { return b.tone; }
+  struct Ports {
+    const MidiWindow &amp;notes;
+    Pcm &amp;out;
+  };
+  Voices&lt;N&gt; slots;
+  Lane lanes[N];
+  Byte gain = 127;
+  Result process(const Setup &amp;b, Block, const Ports &amp;p) noexcept {
+    unsigned e = 0;
+    discard(p.out);
+    for (unsigned f = 0; f &lt; 32; ++f) {
+      while (e &lt; p.notes.size() &amp;&amp; p.notes[e].offset == f) {
+        auto m = p.notes[e++].message;
+        if (m.status == 0xb0 &amp;&amp; m.a == 7)
+          gain = m.b;
+        if (m.status != 0x80 &amp;&amp; m.status != 0x90)
+          continue;
+        for (Count i = 0; i &lt; N; ++i)
+          if (slots.rank(i) &amp;&amp; lanes[i].key == m.a)
+            (void)slots.finish(i);
+        if (m.release())
+          continue;
+        auto i = slots.vacant();
+        if (i == N)
+          i = slots.oldest([](Count) { return true; });
+        lanes[i] = {m.a, 0, drums &amp;&amp; m.a == 61 ? b.flip : b.tone};
+        if (!slots.start(i))
+          return Result::fault;
+      }
+      for (Count i = 0; i &lt; N; ++i)
+        if (slots.rank(i)) {
+          p.out.add(f, lanes[i].tick(gain, !drums));
+          if (drums &amp;&amp; lanes[i].phase == 32)
+            (void)slots.finish(i);
+        }
+    }
+    return Result::ok;
+  }
+};
+
+struct Fixed {
+  struct Setup {};
+  static bool valid(Setup) noexcept { return true; }
+};
+struct Soften : Fixed {
+  static constexpr Work work{0, 0, 0, 1, 1, Entries::pb};
+  struct Ports {
+    const MidiWindow &amp;in;
+    MidiWindow &amp;out;
+  };
+  Result process(Setup, Block, const Ports &amp;p) noexcept {
+    if (&amp;p.in == &amp;p.out)
+      return Result::invalid;
+    p.out.clear();
+    for (unsigned i = 0; i &lt; p.in.size(); ++i) {
+      auto e = p.in[i];
+      if (e.message.status == 0x90 &amp;&amp; e.message.b &gt; 64)
+        e.message.b = 64;
+      if (p.out.append(e.port, e.message, e.offset) != Delivery::ok)
+        return Result::fault;
+    }
+    return Result::ok;
+  }
+};
+struct Blend : Fixed {
+  static constexpr Work work{0, 2, 1, 0, 0, Entries::pb};
+  struct Ports {
+    const Pcm &amp;a;
+    const Pcm &amp;b;
+    Pcm &amp;out;
+  };
+  Result process(Setup, Block, const Ports &amp;p) noexcept {
+    for (unsigned i = 0; i &lt; 32; ++i)
+      p.out.sample[i] = (int(p.a.sample[i]) + p.b.sample[i]) / 2;
+    return Result::ok;
+  }
+};
+struct Echo {
+  static constexpr Work work{0, 1, 1, 0, 0, Entries::pb};
+  struct Setup {
+    Pcm *history;
+    unsigned blocks;
+  };
+  static bool valid(Setup s) noexcept {
+    return s.history &amp;&amp; s.blocks &amp;&amp; s.blocks &lt;= 1500;
+  }
+  struct Ports {
+    const Pcm &amp;in;
+    Pcm &amp;out;
+  };
+  unsigned cursor;
+  Result process(Setup s, Block, const Ports &amp;p) noexcept {
+    auto &amp;past = s.history[cursor];
+    for (unsigned i = 0; i &lt; 32; ++i) {
+      auto dry = p.in.sample[i];
+      p.out.sample[i] = dry;
+      p.out.add(i, past.sample[i] / 2);
+      past.sample[i] = dry;
+    }
+    if (++cursor == s.blocks)
+      cursor = 0;
+    return Result::ok;
+  }
+};
+// Publish the latest signed stereo correlation numerator once per service.
+struct Polarity {
+  static constexpr Work work{0, 2, 0, 0, 0, Entries::both};
+  using Setup = std::int64_t *;
+  static bool valid(Setup s) noexcept { return s; }
+  struct Ports {
+    const Pcm &amp;left;
+    const Pcm &amp;right;
+  };
+  std::int64_t sum;
+  bool pending;
+  Result process(Setup, Block, const Ports &amp;p) noexcept {
+    sum = 0;
+    for (unsigned i = 0; i &lt; 32; ++i)
+      sum += std::int64_t(p.left.sample[i]) * p.right.sample[i];
+    pending = true;
+    return Result::ok;
+  }
+  Result step(Setup s) noexcept {
+    if (!pending)
+      return Result::idle;
+    *s = sum;
+    pending = false;
+    return Result::ok;
+  }
+};
+template &lt;class P&gt;
+Result admit(Job&lt;P&gt; &amp;j, const typename P::Setup &amp;setup, Work budget) {
+  constexpr auto w = P::work;
+  if (w.rate != budget.rate || w.voices &gt; budget.voices ||
+      w.audioIn &gt; budget.audioIn || w.audioOut &gt; budget.audioOut ||
+      w.midiIn &gt; budget.midiIn || w.midiOut &gt; budget.midiOut ||
+      (budget.entries != Entries::both &amp;&amp; w.entries != budget.entries))
+    return Result::invalid;
+  return j.prepare(setup);
+}
+} // namespace studio
+</code></pre></details><details><summary>listen.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+using namespace studio;
+
+// Four half-second pulses. Key numbers are phase increments above a
+// 375 Hz base, so 0, 16, 32 form a just major triad in this instrument.
+static float loop[96000];
+template &lt;Count N&gt; static float *phrase() {
+  Pcm wave{}, block{};
+  for (int i = 0; i &lt; 32; ++i)
+    wave.sample[i] = 400 * (i &lt; 8 ? i : i &lt; 24 ? 16 - i : i - 32);
+  Job&lt;Player&lt;N&gt;&gt; job;
+  if (admit(job, {&amp;wave, nullptr}, Player&lt;N&gt;::work) != Result::ok)
+    return nullptr;
+  constexpr Byte keys[][3] = {
+      {0, 16, 32}, {8, 26, 44}, {16, 32, 56}, {8, 26, 44}};
+  for (unsigned b = 0; b &lt; 3000; ++b) {
+    MidiWindow notes{};
+    unsigned beat = b / 750, t = b % 750;
+    if (t == 0 || t == 749) {
+      for (auto key : keys[beat]) {
+        if (notes.append(0, {0x90, key, Byte(t ? 0 : 100)}) != Delivery::ok) {
+          job.stop();
+          return nullptr;
+        }
+      }
+    }
+    if (job.pb(b, {notes, block}) != Result::ok) {
+      discard(block);
+      job.stop();
+      return nullptr;
+    }
+    for (unsigned i = 0; i &lt; 32; ++i) {
+      unsigned f = t * 32 + i;
+      float attack = f &lt; 240 ? f / 240.f : 1.f;
+      float decay = f &lt; 23968 ? (23968 - f) / 23968.f : 0.f;
+      loop[32 * b + i] = block.sample[i] * (attack * decay * decay / 32768.f);
+    }
+  }
+  job.stop();
+  return loop;
+}
+extern &quot;C&quot; float *render(int voices) {
+  return voices == 1 ? phrase&lt;1&gt;() : voices == 3 ? phrase&lt;3&gt;() : nullptr;
+}
+</code></pre></details><details><summary>player.html</summary><pre tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Voice stealing · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} output{color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;Which notes survive?&lt;/h1&gt;
+&lt;p&gt;Each pulse strikes three notes, low to high. With one slot the last note takes over. Switch to three to hear the chord.&lt;/p&gt;
+&lt;label&gt;Voice slots &lt;select id=&quot;slots&quot;&gt;&lt;option&gt;1&lt;/option&gt;&lt;option selected&gt;3&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;p&gt;Listen for the top line as the harmony changes. The C++ player turns MIDI events into 32-frame blocks. Web Audio loops two seconds of that sound at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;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&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ statusText.value=(muted?&#x27;Muted&#x27;:&#x27;Pulse&#x27;)+&#x27; &#x27;+(1+Math.floor(t*2))+&#x27; / 4&#x27;
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+</code></pre></details><details><summary>verify.py</summary><pre tabindex="0"><code>&quot;&quot;&quot;Run beside player.html. Check the embedded module against the fresh build.&quot;&quot;&quot;
+from pathlib import Path
+import base64
+import re
+from playwright.sync_api import sync_playwright
+
+html = Path(&quot;player.html&quot;).read_text()
+payload = base64.b64encode(Path(&quot;loop.wasm&quot;).read_bytes()).decode()
+assert re.search(r&quot;atob\(&#x27;([^&#x27;]+)&#x27;&quot;, html)[1] == payload
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(offline=True, viewport={&quot;width&quot;: 320, &quot;height&quot;: 600})
+    page.goto(Path(&quot;player.html&quot;).resolve().as_uri())
+    assert page.evaluate(&quot;document.documentElement.scrollWidth &lt;= innerWidth&quot;)
+    page.click(&quot;#play&quot;)
+    page.wait_for_function(&quot;source &amp;&amp; bar.value &gt; 0&quot;)
+    page.evaluate(&quot;&quot;&quot;() =&gt; {
+        window.monitor = ctx.createAnalyser()
+        gain.connect(monitor)
+        window.peak = () =&gt; {
+            const data = new Float32Array(monitor.fftSize)
+            monitor.getFloatTimeDomainData(data)
+            return Math.max(...data.map(Math.abs))
+        }
+    }&quot;&quot;&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    chord = page.evaluate(&quot;source.buffer.getChannelData(0).slice(0,512).join()&quot;)
+    page.select_option(&quot;select&quot;, &quot;1&quot;)
+    assert chord != page.evaluate(&quot;source.buffer.getChannelData(0).slice(0,512).join()&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;peak() === 0 &amp;&amp; muted &amp;&amp; source !== null&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#stop&quot;)
+    page.wait_for_function(&quot;peak() === 0 &amp;&amp; !source &amp;&amp; bar.value === 0&quot;)
+    print(&quot;offline ok: chord != solo, signal, mute, resume, stop&quot;)
+    browser.close()
+</code></pre></details></section><section id="decisions"><h2>Five acceptance decisions</h2><p>Three independent approvals selected the exact revision 2 interface and second consumer. <a href="CHECKS.md">Build and revision pins</a> · <a href="acceptance.md">Reviewed answers</a> · <a href="coverage.csv">Unit crosswalk</a></p>
+<h2>1. Independent extension</h2>
+<p>Pass. Planner Watch snapshots a scalar in a portless block job and publishes 23 on service. Fault stopped publication until reset. Runtime deliberately changed the first sample to 2 with the last still 1, then discarded the destination and resumed from fresh state. The independent Polarity consumer rejected null setup, reported −516128, stopped and recovered at +516128. The first two results come from the pinned reviews. The consumer ran again at assembly. A service-only job can continue when another job fails.</p>
+<h2>2. Remove examples</h2>
+<p>Pass. Only D02 and transitive D01 are needed. Replacing the former service flag with three entry sets resolves the ambiguity between no block ports and no block call. The checked repeated token lets native modules omit unused symbols. Each provider owns its kernels, setup validation and output policy. D04 still uses the original sample types. Keep that pair intact pending separate D04R migration.</p>
+<h2>3. Coverage</h2>
+<p>Pass for interface coverage. The unchanged audit CSV records original D03 evidence across 57 units and 90 capabilities. Its two gap rows P23 and P24 now have executable RR-only exports. The table below applies revision findings to all 24 processing units and their 46 capabilities. Tests cover shapes. Other capabilities remain inspection.</p>
+<table>
+<thead>
+<tr>
+<th>Units</th>
+<th>Evidence and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P01–07</td>
+<td>Velocity limiting, blending and portless reporting ran. Generation, transport and recording compose ordered windows with owner state. Bound every output burst and pending release.</td>
+</tr>
+<tr>
+<td>P08–13</td>
+<td>Solo and trio share a table. Fourth attack steals oldest. A distinct stale off leaves 381 and live release gives 254. FM, partials and layers require separate bounds.</td>
+</tr>
+<tr>
+<td>P14–18</td>
+<td>Echo returns half amplitude after 1500 blocks. Meter uses PB and RR. Conversion, taps and kernels need their own arithmetic proofs.</td>
+</tr>
+<tr>
+<td>P19–22</td>
+<td>Native mixed calls work. Reject backends unable to carry admitted events. VM, Lua, capture retirement and electrical deadlines require separate evidence.</td>
+</tr>
+<tr>
+<td>P23–24</td>
+<td>Room and refill can export service alone. Scheduling still has to guarantee sufficient cadence.</td>
+</tr>
+<tr>
+<td>I01–11, L01–08, E01–09, T01–05</td>
+<td>Surface feedback may use service. Libraries charge callers. Engine and tools own loading, exchange, scheduling and offline validation.</td>
+</tr>
+</tbody>
+</table>
+<p>Tracks and Rhythm fixtures cover frame 2 retrigger, frame 7 replacement or missing cut, stale release at 8 and gain at 10. Independent Tracks chords use separate voices. The fixtures assume distinct overlapping keys. Same-key FIFO, pedal, tail policy and full V08 repeated flips with sustained lane B over 24000 frames and compensated delivery remain separate obligations. No device or file-format parity claim.</p>
+<h2>4. Planner uniformity</h2>
+<p>Pass for dimensional checks. The same admission rule rejects Trio against a solo budget and admits Trio and Polarity individually with wider bounds. Echo rejects 1501 blocks for its 96000-byte arena. Before deployment verify true extent, lifetime, aliases, entry schemas, ABI, rate, 51 events per MIDI input and output expansion. Charge shared code and tables once per copy, each live context and arena separately. At 48 kHz fit inclusive PB, bounded RR, mandatory service, IRQ, bus and scheduler margin into 666.67 microseconds. Require baseline MCU SRAM closure and reject missing proofs.</p>
+<h2>5. Unused cost</h2>
+<p>Pass. Host Blend occupies 3 bytes without voice metadata. Solo and Trio use 56 and 88 bytes including 4 and 8 bytes of ranks. One trio call visits up to 96 voice frames versus three solo entries and additional routing and mixing. Rank lookup is constant. Each selection or retirement scans at most N slots plus predicate work. Refreshing all N can cost N² visits. Fixed lanes can omit ranks. The optional three-slot replacement probe adds 8 bytes of state and 68 or 72 text bytes on M0+ or M33. These are relocatable object differences.</p>
+<p>Keep fixed-point PCM and constrained arithmetic in target kernels. Polarity's 64-bit inner accumulation is a host diagnostic. Select and qualify arithmetic, rounding, helper closure and memory independently on RP2040, RP2350, Pi, desktop, mobile and WASM. No physical deadlines established.</p></section><section id="build"><h2>Build and verification</h2><p>Canonical destination <a href="https://ai.dweomyr.it/minimidi/contracts/D03R/">miniMIDI Contracts / D03R</a>. Local release candidate only. Authenticated deployment, hosted checks and index update pending coordinator verification.</p>
+<h2>Exact inputs</h2>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Commit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D03R v2 contract.hpp and acceptance.md</td>
+<td>ec162891b90ba722e8bab6e0e0d4f1d51ec1dd71</td>
+</tr>
+<tr>
+<td>Planner approval</td>
+<td>b25dc33f744afca4cc5311deb4b643993fe0142a</td>
+</tr>
+<tr>
+<td>Runtime approval</td>
+<td>e48a5b8b2e44709ad36e1d4d711c3909b3d7165e</td>
+</tr>
+<tr>
+<td>Consumer approval, examples.cpp, support.hpp, listen.cpp, player.html and verify.py</td>
+<td>d4acdf0610fddeca409197b426f76d48073d85ce</td>
+</tr>
+<tr>
+<td>D03 audit coverage.csv</td>
+<td>358866cc21ad0c46d3907133539fc1e47bf44939</td>
+</tr>
+<tr>
+<td>D01 final</td>
+<td>1849d20afadfa6b5a44754b4488567036c44d024</td>
+</tr>
+<tr>
+<td>D02 final</td>
+<td>29dfd601b3bfb0fe36403539b1da50f6165921b1</td>
+</tr>
+</tbody>
+</table>
+<p>Verified 38 predecessor commits through handoffs and compared copied bytes. The immutable <a href="acceptance.md">acceptance record</a> includes historical first-pass probes and repository links intended for the source checkout. Use the instructions below for this edition.</p>
+<h2>Build from downloads</h2>
+<p>Place this page's files in D03R/final. Save the two dependency downloads as D01/final/contract.hpp and D02/final/contract.hpp under the same parent as D03R. For a repository checkout the sibling headers already exist. Run in D03R/final with GCC 12.2, Emscripten 3.1.64 and Python Playwright with Chromium installed.</p>
+<pre><code class="language-bash">set -e
+tmp=$(mktemp -d)
+flags=&quot;-std=c++17 -Wall -Wextra -Werror -O2&quot;
+echo '#include &quot;contract.hpp&quot;' | g++ $flags -x c++ -fsyntax-only -
+g++ $flags examples.cpp -o &quot;$tmp/check&quot;
+&quot;$tmp/check&quot;
+cp player.html verify.py &quot;$tmp&quot;
+em++ $flags -Oz --no-entry -sSTANDALONE_WASM -sEXPORTED_FUNCTIONS=_render listen.cpp -o &quot;$tmp/loop.wasm&quot;
+(cd &quot;$tmp&quot; &amp;&amp; python3 verify.py)
+</code></pre>
+<p>Expected and observed on x86-64 with assertions enabled</p>
+<pre><code class="language-text">ok solo=56 trio=88 slots=4/8 mixer=3 echo=24 meter=32
+offline ok: chord != solo, signal, mute, resume, stop
+</code></pre>
+<p>The standalone test compares rebuilt module bytes with the embedded payload and checks the digital gain output in offline Chromium at 320 CSS pixels. It requires different first 512 samples between modes, peak above 0.01 during playback and after unmute, zero on mute and stop, and reset progress. This measures the signal before device output.</p>
+<h2>Local page checks</h2>
+<p>Served just the final folder on an ephemeral loopback port. Chromium checked the standalone player and the embedded player with device output muted. Both started stopped, advanced progress after Play, changed PCM on slot selection, muted to zero, resumed and stopped at zero with progress reset. The embedded page also passed from a local file with networking disabled. At 320, 390 and 1280 CSS pixels the document and player fit the viewport horizontally, including with source panels open on the main page.</p>
+<p>Compared all 12 public file responses with local bytes. Opened all six source panels and checked exact text. Downloaded all 11 relative files including examples.cpp and both embedded dependency headers and compared their bytes. The top-left link targets /minimidi. Authenticated navigation and origin policy remain hosted checks.</p>
+<p>To repeat, serve the folder with <code>python3 -m http.server 0 --bind 127.0.0.1</code> and open the printed port. Run the interaction sequence in verify.py on player.html and in the iframe of index.html. Inspect the gain output with the same analyser, expand each source panel, and compare downloads against the pinned files. The player source is embedded verbatim as the iframe document. The standalone file enables independent checking.</p></section></main><footer><a href="#listen">Back to the player ↑</a></footer></body></html>
