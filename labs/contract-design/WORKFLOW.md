@@ -2,6 +2,8 @@
 
 [Coordinator entry](README.md) · [Contract goals and experiments](PLAN.md) · [Deliverable template](TEMPLATE.md)
 
+From D03 final onward apply the [Circuit compatibility assessment](PLAN.md#circuit-compatibility). Include relevant Tracks and Rhythm cases in remaining drafts, reviews and final explanations. Record a short rationale where unaffected. Preserve approved semantics and review isolation. V08 includes the required offline Circuit replay.
+
 ## Three permanent roles
 
 | Owner / seat | Responsibility | Must not do |

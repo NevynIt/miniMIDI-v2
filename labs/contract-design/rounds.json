@@ -471,7 +471,7 @@
         "CHECKS.md",
         "index.html"
       ],
-      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D04-draft",
@@ -495,7 +495,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D04-planner-1",
@@ -649,7 +649,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D05-planner-1",
@@ -804,7 +804,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D06-planner-1",
@@ -958,7 +958,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D07-planner-1",
@@ -1114,7 +1114,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D08-planner-1",
@@ -1270,7 +1270,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D09-planner-1",
@@ -1426,7 +1426,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D10-planner-1",
@@ -1582,7 +1582,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D11-planner-1",
@@ -1738,7 +1738,7 @@
         "analysis.md",
         "examples.cpp"
       ],
-      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics."
     },
     {
       "id": "D12-planner-1",
@@ -2085,7 +2085,7 @@
         "README.md",
         "CHECKS.md"
       ],
-      "brief": "Compose a small PC/WASM slice: shared windows, MIDI source, one voice kernel with multiple contexts, callable routing, RR interaction, asynchronous prefetch and prepared offline plan. Add a second virtual node with explicit lead and optional prepared deployment. Verify exact trace parity, simple manifests, no unnecessary copies, no dropped admitted PB jobs, clear faults and clean teardown. Optional V05/V06/V07 evidence can inform a later physical deployment; never gate the offline slice on missing hardware or Lua. No full firmware/release."
+      "brief": "Compose a small PC/WASM slice: shared windows, MIDI source, one voice kernel with multiple contexts, callable routing, RR interaction, asynchronous prefetch and prepared offline plan. Add a second virtual node with explicit lead and optional prepared deployment. Verify exact trace parity, simple manifests, no unnecessary copies, no dropped admitted PB jobs, clear faults and clean teardown. Optional V05/V06/V07 evidence can inform a later physical deployment; never gate the offline slice on missing hardware or Lua. No full firmware/release. Run the required Circuit replay in PLAN.md V08."
     }
   ]
 }
