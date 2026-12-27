@@ -1,0 +1,9 @@
+{
+  "stage": "D03R-refine",
+  "outcome": "ready",
+  "inputs": {
+    "D03R-planner-1": "da844fd4f89405829b26459eb04893ea4da9bb58",
+    "D03R-runtime-1": "ed892eb8b08b855573b1a615f87104d339990fcd",
+    "D03R-consumer-1": "020b1c4d08d9758fde8ba3af270794b857f0e114"
+  }
+}
