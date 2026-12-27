@@ -46,6 +46,14 @@ function route(){
   const results=location.hash==='#results', timing=location.hash==='#r38';
   const fromTiming=!$('#releaseView').hidden;
   $('#r111').hidden=timing;
+  $('#r204').hidden=timing||results;
+  $('#r210').hidden=timing||results;
+  $('#r271').hidden=timing||results;
+  $('#r218').hidden=timing||results;
+  $('#r222').hidden=timing||results;
+  $('#r259').hidden=timing||results;
+  $('#r231').hidden=timing||results;
+  $('#r284').hidden=timing||results;
   $('#r113').hidden=timing;
   $('#r95').hidden=timing;
   $('#benchView').hidden=results||timing;
@@ -56,6 +64,14 @@ function route(){
   $('nav a[href="'+(timing?'#r38':results?'#results':'#bench')+'"]').setAttribute('aria-current','page');
   if(location.hash==='#r131') $('#r95').scrollIntoView();
   else if(location.hash==='#r113') $('#r113').scrollIntoView();
+  else if(location.hash==='#r111') $('#r111').scrollIntoView();
+  else if(location.hash==='#r204') $('#r204').scrollIntoView();
+  else if(location.hash==='#r271') $('#r271').scrollIntoView();
+  else if(location.hash==='#r218') $('#r218').scrollIntoView();
+  else if(location.hash==='#r222') $('#r222').scrollIntoView();
+  else if(location.hash==='#r259') $('#r259').scrollIntoView();
+  else if(location.hash==='#r231') $('#r231').scrollIntoView();
+  else if(location.hash==='#r284') $('#r284').scrollIntoView();
   else window.scrollTo(0,0);
   if(fromTiming&&!timing)refresh();
 }

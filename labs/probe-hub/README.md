@@ -1,5 +1,21 @@
 # Pico Debug Hub
 
+[**R284 · Alpha timing replay**](https://ai.dweomyr.it/minimidi/probe-hub/#r284) · [Measured interference and silent recovery](r284/README.md)
+
+[**R231 · Meter a live block against a frozen spectrum**](https://ai.dweomyr.it/minimidi/probe-hub/#r231) · [Provider, golden vectors and limits](r231/README.md)
+
+[**R259 · Edit a moving pattern on the LCD HAT**](https://ai.dweomyr.it/minimidi/probe-hub/#r259) · [Controller, rendering and golden frames](r259/README.md)
+
+[**R222 · Try the OLED player**](https://ai.dweomyr.it/minimidi/probe-hub/#r222) · [Renderer, packing and golden frames](r222/README.md)
+
+[**R218 · Stall the console**](https://ai.dweomyr.it/minimidi/probe-hub/#r218) · [Nonblocking diagnostics provider and tests](r218/README.md)
+
+[**R271 · Scrub the two SRAM timing traces**](https://ai.dweomyr.it/minimidi/probe-hub/#r271) · [Measured paths and offline acceptance](r271/README.md)
+
+[**R210 · Unplug a virtual controller**](https://ai.dweomyr.it/minimidi/probe-hub/#r210) · [Control input contract, tests and wiring-independent examples](r210/README.md)
+
+[**R204 · Try the 32-frame trace**](https://ai.dweomyr.it/minimidi/probe-hub/#r204) · [FW-T05 contract and PC replay](r204/README.md)
+
 [**R162 · LCD HAT player and controls**](r162/README.md) · [Zero header wiring](r162/WIRING.md) · Offline adapters, six display captures and player replay. The RP2040-PiZero needs an isolated adapter.
 
 **[Use the wired R9 bench](../environment/BENCH.md)** · The shared guide has the port map, console checks, Delta updater and handoff commands.

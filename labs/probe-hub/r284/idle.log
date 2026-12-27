@@ -1,0 +1,13 @@
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x472625a0
+0x20000378 True
+0x20000ea4 True
+0x20009434 True
+0x2000fd04 True
+mode 0 dma 0x0 reset 0x0
+changed depth 240
+(12, 60008, 0, 60074, 0, 2552148677, 0, 1)
+idle

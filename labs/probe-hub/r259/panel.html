@@ -1,0 +1,73 @@
+<section id="r259" class="panel" aria-labelledby="hat-title">
+<style>
+#r259{margin:22px 0;padding:clamp(16px,3vw,30px);border-top:4px solid var(--teal);scroll-margin-top:85px}
+#r259 h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:8px 0}
+#r259 button{padding:10px 11px;margin:3px 0;min-height:42px}
+#r259 .hat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));align-items:center;gap:22px;margin:18px 0}
+#r259 canvas{image-rendering:pixelated;width:100%;max-width:400px;display:block;margin:auto;border:10px solid #16373f;border-radius:15px;box-sizing:border-box}
+#hat-trace{background:#102e36;color:#b5ffdf;border-radius:10px;font:14px/1.6 var(--mono);padding:14px;margin:10px 0}
+#hat-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#hat-pad button:first-child,#hat-pad button:last-child{grid-column:2}
+#hat-pad button:nth-child(2){grid-column:1}
+#hat-pad button:nth-child(3){background:#124942;color:white}
+#r259 input{width:100%;accent-color:var(--teal)}
+</style>
+<span class="label">R259 &nbsp; / &nbsp; FW-I07 &nbsp; / &nbsp; LCD HAT</span>
+<h2 id="hat-title">Edit a step while the pattern moves</h2>
+<p>Explore the recorded gestures or take over with the controls. Up and Down change views. In Steps and Pattern, Center toggles the step where you pressed, even if the playhead moves before release.</p>
+<div class="hat-grid">
+<canvas width="240" height="240" aria-label="LCD HAT 240 by 240 display"></canvas>
+<div>
+<div id="hat-pad"><button>Up</button><button>Left</button><button>Center</button><button>Right</button><button>Down</button></div>
+<div id="hat-keys"><button>1 · Part</button> <button>2 · Play / stop</button> <button>3 · Panic</button></div>
+<div id="hat-ops"><button>Hold center</button> <button>Advance head</button> <button>Apply queued</button></div>
+<div id="hat-trace" role="status"></div>
+<small>Part and transport change model state only. The test accepts note triggers on channel 1 and refuses other channels. No hardware or sound.</small>
+</div></div>
+<label for="hat-range">Replay gesture <span id="hat-label"></span></label>
+<input id="hat-range" type="range" min="1" max="40" value="37">
+<div id="hat-jumps"><button>Start</button> <button>Channel refusal</button> <button>Step 32</button> <button>Held edit</button> <button>Result</button> <button>Panic</button></div>
+<small>R162 screen and gestures · R210 controls · R240 actions · R211 RGB565 pixel sink. WebAssembly runs the same code as the native trace.</small>
+<script>
+(()=>{
+ const w=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('HAT_BYTES'),c=>c.charCodeAt(0)))).exports;
+ const root=document.querySelector('#r259'),q=id=>root.querySelector('#hat-'+id),slider=q('range');
+ const actions=[HAT_ACTIONS], f=i=>w.field(i)>>>0;
+ const names=['Idle','Queued','Applied','Unchanged','Stale','Duplicate','Offline','Unknown','Refused','Busy','Exhausted','Error'];
+ let held=false,last=0;
+ function step(a){
+  if(a<256)held=!!(a&128);
+  last=a===257?(w.advance(),0):a===256?w.apply_one():w.sample(a);
+ }
+ function show(){
+  const p=w.paint();if(!p)throw Error('LCD render');
+  const bytes=new Uint8Array(w.memory.buffer,p,115200);
+  const c=root.querySelector('canvas'),ctx=c.getContext('2d'),img=ctx.createImageData(240,240);
+  for(let i=0;i<57600;i++){
+    const v=bytes[i*2]*256+bytes[i*2+1];
+    img.data.set([(v>>11)*255/31,((v>>5)&63)*255/63,(v&31)*255/31,255],4*i);
+  }
+  ctx.putImageData(img,0,0);
+  q('ops').children[0].textContent=held?'Release center':'Hold center';
+  const state=['Play','Channel','Steps','Pattern'][f(0)]+' · Step '+(f(1)+1)+' · Revision '+f(3)+' · '+names[last||f(4)]+' · Hits '+f(2).toString(16).padStart(8,'0');
+  q('trace').textContent=state;
+  c.setAttribute('aria-label',state+' · Channel '+(f(9)+1)+' · Note '+f(10));
+ }
+ function replay(n){
+  if(!w.start())throw Error('LCD start');
+  slider.value=n;q('label').textContent=n+' / '+actions.length;
+  actions.slice(0,n).forEach(step);show();
+ }
+ function live(fn){q('label').textContent='· manual';fn();show()}
+ function tap(bit){
+  const keep=held&&bit!==128?128:0;
+  step(bit|keep);step(keep);if(f(5))step(256);
+ }
+ slider.oninput=()=>replay(+slider.value);
+ [...q('jumps').children].forEach((b,i)=>b.onclick=()=>replay([1,18,27,35,37,40][i]));
+ [...q('pad').children,...q('keys').children].forEach((b,i)=>b.onclick=()=>live(()=>tap([8,32,128,64,16,1,2,4][i])));
+ [...q('ops').children].forEach((b,i)=>b.onclick=()=>live(()=>step([held?0:128,257,256][i])));
+ replay(37);
+})();
+</script>
+</section>

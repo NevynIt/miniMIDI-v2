@@ -1,0 +1,43 @@
+R110 rev=6 uid=A1257247063E2178 audio_oe=0 sd_oe=0 mhz=144
+BAND library=0 page=0 flash=1 verified=0 usb=0 romhits=109 usbhits=0 playing=0 show=0 frame=768000 done=1 crc=2e57a821 held=0 active=0 reject=0 epoch=0
+ISO mode=0 alt=0 expired=0 closefail=0 mute=1 frames=0 sof=0 elapsed=0 gap=0/0 misses=0 cost=0 tx=0 z=0 l=0 r=0 music=0 hash=00000000 under=0 dma=0 depth=0 low=0 rx=0 bytes=0 sizes=0/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=0
+
+LINK 1.0 chip=RP2040 uid=50447350C057631C via=usb tx=0 rx=1 ms=460339508 build=R95net
+pong r280 50447350C057631C usb
+
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259b
+0x2007bcd0 0x0
+0x40050000 0x80000001
+0x40050008 0x78
+0x4005000c 0x52000
+0x4001003c 0x1
+0x40010040 0x10000
+0x40010044 0x2
+0xe000e100 0x4008
+0xe000e104 0x0
+0x50110040 0x1
+0x5011004c 0x20010000
+0x50110074 0x9
+0x50110078 0xc
+0x50110090 0x1d010
+10 0x0 0x1f
+11 0x0 0x1f
+12 0x0 0x1f
+13 0x0 0x1f
+16 0x0 0x1f
+17 0x0 0x1f
+18 0x0 0x1f
+19 0x0 0x1f
+20 0x0 0x1f
+21 0x0 0x1f
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+idle

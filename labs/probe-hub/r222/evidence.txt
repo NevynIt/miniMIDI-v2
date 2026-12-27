@@ -1,0 +1,58 @@
+0 27 6 5d642095a4b23ebdefbf2bbc51db5b33d5641c65854985966fcd86935130bd90
+1 9 8 992eda18ac60739fae2da42bad751b1e72b0a96505d06be20af206d57aa1aaeb
+2 13 11 960ca3be8ad4fd6e459953f6fe1df395dfd004c75722e3be59add46b24362b72
+3 25 17 298b6754e55261e6091ec0c8730e9e22a97599fa6294b8744813ec0eaa764c20
+PASS refusals, wrap, immutable page, burst, revert, isolation. oled=416 bytes
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   2451	      0	      1	   2452	    994	cortex-m0plus.elf
+20000828 T memset
+2000004c T oled_init
+200000a8 T oled_line
+20000150 T oled_step
+2000042a T px_check
+200004b8 T px_init
+200005c8 T px_service
+2000053c T px_submit
+oled.c:4:23:glyph	0	static
+oled.c:11:11:oled_init	40	static
+oled.c:26:11:oled_line	32	static
+oled.c:45:11:oled_step	72	static
+pixel.c:21:17:address	8	static
+pixel.c:35:17:read_rgb	24	static
+pixel.c:47:13:write_rgb	40	static
+pixel.c:3:11:px_check	16	static
+pixel.c:66:11:px_get	32	static
+pixel.c:77:11:px_put	40	static
+pixel.c:86:11:px_init	56	static
+pixel.c:116:11:px_submit	16	static
+pixel.c:136:11:px_service	48	static
+pixel.c:165:6:px_cancel	8	static
+2cb80b6d5bcc9186cebe644bb6fb3e3efbf4bf88ecee27acf2a28fcca56601ae
+cortex-m0plus PASS linked Thumb 5 frames
+   text	   data	    bss	    dec	    hex	filename
+   2007	      0	      1	   2008	    7d8	cortex-m33.elf
+2000066c T memset
+20000050 T oled_init
+200000a2 T oled_line
+2000013e T oled_step
+20000404 T px_check
+20000482 T px_init
+20000590 T px_service
+2000050e T px_submit
+oled.c:4:23:glyph	0	static
+oled.c:11:11:oled_init	40	static
+oled.c:26:11:oled_line	32	static
+oled.c:45:11:oled_step	64	static
+pixel.c:21:17:address	0	static
+pixel.c:35:17:read_rgb	16	static
+pixel.c:47:13:write_rgb	32	static
+pixel.c:3:11:px_check	16	static
+pixel.c:66:11:px_get	24	static
+pixel.c:77:11:px_put	32	static
+pixel.c:86:11:px_init	56	static
+pixel.c:116:11:px_submit	24	static
+pixel.c:136:11:px_service	56	static
+pixel.c:165:6:px_cancel	8	static
+cbb1418d8e83923e7f908ce611a3cfdbcf735fa24ba92cbbef8467e7b1d9767d
+cortex-m33 PASS linked Thumb 5 frames

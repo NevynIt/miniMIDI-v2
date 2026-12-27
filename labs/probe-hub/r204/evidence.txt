@@ -1,0 +1,74 @@
+PASS 44.1 kHz, 32-bit rollover, ordering, empty block, 4x4 cap, 12 atomic refusals
+PASS standalone PB, RR, Callable, header import, exact PC trace and deliberate mismatch
+PASS 44.1 kHz, 32-bit rollover, ordering, empty block, 4x4 cap, 12 atomic refusals
+PASS ASan/UBSan and exact WASM trace
+x86_64
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+      6	      0	      0	      6	      6	build/cortex-m0plus/call.o
+     76	      0	      0	     76	     4c	build/cortex-m0plus/pb.o
+     14	      0	      0	     14	      e	build/cortex-m0plus/rr.o
+    508	      0	      0	    508	    1fc	build/cortex-m0plus/runner.o
+
+build/cortex-m0plus/call.o:
+
+build/cortex-m0plus/pb.o:
+
+build/cortex-m0plus/rr.o:
+
+build/cortex-m0plus/runner.o:
+examples/call.c:2:10:dummy_call	0	static
+examples/pb.c:3:10:dummy_pb	20	static
+examples/rr.c:2:10:dummy_rr	0	static
+runner.c:2:16:fw_run	112	static
+8fd09275324db4215a5453145730991a8fb018032689b2adaa13dc38517c4c8a  build/cortex-m0plus/call.o
+025b90aa019d22a2ac4048188fbea16451e9af41dddda66a455e6c8ff935ca14  build/cortex-m0plus/pb.o
+5f8de8ef076f81fe87555561ee6582ff3224edcdf309175283494c6ee94081b5  build/cortex-m0plus/rr.o
+23ce5058b873ca5605799f020a1e1398f4991f5475b234d1358fa866bdf8462c  build/cortex-m0plus/runner.o
+   text	   data	    bss	    dec	    hex	filename
+      6	      0	      0	      6	      6	build/cortex-m33/call.o
+     76	      0	      0	     76	     4c	build/cortex-m33/pb.o
+     12	      0	      0	     12	      c	build/cortex-m33/rr.o
+    474	      0	      0	    474	    1da	build/cortex-m33/runner.o
+
+build/cortex-m33/call.o:
+
+build/cortex-m33/pb.o:
+
+build/cortex-m33/rr.o:
+
+build/cortex-m33/runner.o:
+examples/call.c:2:10:dummy_call	0	static
+examples/pb.c:3:10:dummy_pb	20	static
+examples/rr.c:2:10:dummy_rr	0	static
+runner.c:2:16:fw_run	96	static
+cb2d202540071ec7a7fcc85a0a175fb89f681e428a5f842350125deb83d8bce9  build/cortex-m33/call.o
+9ee199c4bcafc60e8838d101b030888afda629cdc1646234467ee65ec839bc46  build/cortex-m33/pb.o
+3ba86c13982f5e4c36f6c76cc569acf7b5f3a2479480f5f3a20340dfba81598a  build/cortex-m33/rr.o
+360d711481e7670189fba22ce3280f01eae55e94f4939856c74173fd69fe057e  build/cortex-m33/runner.o
+   text	   data	    bss	    dec	    hex	filename
+    667	      0	      0	    667	    29b	build/runner.o
+    137	      0	      0	    137	     89	build/pb.o
+     61	      0	      0	     61	     3d	build/rr.o
+     56	      0	      0	     56	     38	build/call.o
+   5283	    624	    256	   6163	   1813	build/replay
+runner.c:2:16:fw_run	128	static
+examples/pb.c:3:10:dummy_pb	8	static
+examples/rr.c:2:10:dummy_rr	8	static
+examples/call.c:2:10:dummy_call	8	static
+demo.c:8:10:replay.part.0	304	static
+demo.c:8:10:replay	8	static
+demo.c:21:10:blocks	8	static
+demo.c:22:10:field	8	static
+demo.c:49:5:main	64	static
+1925 build/trace.wasm
+88b0abd8a5da7e8200487027fabae8d691d77e7797105cf7fc9718faeae8adba  build/runner.o
+9de3e1bae9e707d6e54873373575cff1eba1e892c4dd1f9a51e7e1b213408c7d  build/pb.o
+9e97caa7074653e39a039e516ade2261e35c2f734a59520ba0f9cc1621d9b059  build/rr.o
+ab70fc542dcabb7e8f1e6d55458934dc75fae70ac219afa27528df092e3039da  build/call.o
+0fd59572d288b5465b24966a7a1ef750b98b256ea9f38a1dca059e41bb362f15  build/replay
+31b421535e73c23e1121f28bcda65fa4a98b6f3b8590b661d11a77c6498b01e8  build/trace.wasm
+e91b6d8914bce06ccfd8b9e2bfccddb259f2365958895e2a70ed989a96cfd98a  golden.csv
+360 px · all 8 golden cases, 31→32, reset and Labs link passed
+1280 px · all 8 golden cases, 31→32, reset and Labs link passed

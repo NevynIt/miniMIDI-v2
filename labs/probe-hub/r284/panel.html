@@ -1,0 +1,36 @@
+<section id="r284" class="panel" aria-labelledby="gate-title">
+<style>
+#r284{margin:22px 0;padding:clamp(16px,3vw,30px);border-top:4px solid #c7652b;scroll-margin-top:85px}
+#r284 h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:8px 0}
+#r284 button{padding:10px;margin:3px 0}
+#r284 input{width:100%;accent-color:var(--teal)}
+#gate-data{background:#102e36;color:#b5ffdf;border-radius:12px;padding:16px;margin:12px 0;font:14px/1.6 var(--mono)}
+#gate-data svg{width:100%;height:145px}
+</style>
+<span class="label">R284 &nbsp; / &nbsp; FW-G03 &nbsp; / &nbsp; ALPHA · 144 MHz</span>
+<h2 id="gate-title">How much time does a busy bus cost?</h2>
+<p>On Alpha the longest ordinary block grew from 2,721 to 10,250 cycles with both cores, DMA and interrupts active. All 96 blocks met the 96,000-cycle deadline. Each run deliberately exceeds the processing budget once.</p>
+<label>Recorded load <select id="gate-load"><option value="idle">Idle</option><option value="peer">Second core</option><option value="mixed" selected>Second core + DMA + IRQ</option></select></label>
+<p>Compare the same block across loads. At block 16 the player keeps the samples and skips the peak meter. Step to 17 to see it recover.</p>
+<div id="gate-data"><div role="status" id="gate-read"></div><svg viewBox="0 0 640 160" preserveAspectRatio="none" aria-label="32 signed output samples"></svg></div>
+<label>Block index <input id="gate-slider" type="range" min="0" max="31" value="16"></label>
+<div id="gate-controls"><button>R282 opening</button> <button>Four attacks</button> <button>Late return</button> <button>Recovery</button></div>
+<p>Measured M33 cycles · PCM reconstructed from the linked image and checked against device hashes · 48 kHz reference · One voice · No device controls or audio. The repaired image has no measured interference bound. Strict admission denied.</p>
+<details><summary>Earlier pilot fault and recovery</summary><p>A 12-byte offset error overwrote the return breakpoint in simulation. After a hardware fault, Alpha recovered by SWD reset. All runs above use the corrected buffer.</p><pre id="gate-fault"></pre></details>
+<script>
+(()=>{
+ const d=TRACE284,el=id=>document.getElementById('gate-'+id),slider=el('slider'),load=el('load');
+ el('fault').textContent=d.pilot.overwrites.map(([a,v])=>a+' ← '+v).join('\n')+'\nStore failed at '+d.pilot.pc;
+ function draw(){
+  const r=d.trace[+slider.value];
+  el('read').textContent='Block '+r.block+' · Events '+r.events+' · '+(r.deferred?'Meter deferred':'Peak '+Math.max(...r.pcm.map(Math.abs)))+' · Hash '+r.hash.toString(16);
+  const [late,pb,rr,end,irq]=d.runs[load.value][+slider.value];
+  el('read').textContent+=' · '+end+' / 96000 cycles · Processing '+pb+' / 57600 · Meter '+rr+' · IRQ body '+irq+' · Start delay '+late;
+  el('data').querySelector('svg').innerHTML='<path d="M0 80H640" stroke="#719c98"/>'+r.pcm.map((x,i)=>'<rect x="'+(i*20+1)+'" width="17" y="'+(80-Math.max(x,0)/60)+'" height="'+Math.max(1,Math.abs(x)/60)+'" fill="'+(r.deferred?'#ffc067':'#63d6bf')+'"/>').join('');
+ }
+ load.onchange=slider.oninput=draw;
+ [...el('controls').children].forEach((b,i)=>b.onclick=()=>{slider.value=[0,4,16,17][i];draw()});
+ draw();
+})();
+</script>
+</section>

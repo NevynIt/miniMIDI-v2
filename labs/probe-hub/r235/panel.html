@@ -1,0 +1,34 @@
+<section id="r235" class="panel" style="padding:22px;scroll-margin-top:90px">
+<span class="label">R235 · Alpha OLED · 128 × 64</span>
+<h2>From Stop to Panic and back</h2>
+<p>Inspect three snapshots from Alpha. The display is reconstructed from the captured state. The bottom eight rows match the device’s last transmit buffer byte for byte.</p>
+<canvas width="128" height="64" style="width:min(100%,480px);image-rendering:pixelated;display:block;margin:16px 0" aria-label="Reconstructed OLED"></canvas>
+<button>Stopped</button> <button>Panic</button> <button>Unlocked</button>
+<p role="status"></p>
+<details><summary>Button and encoder · virtual input only</summary><p>No physical controls verified. These normalized R210 fixtures have independent sample clocks.</p><ol></ol></details>
+<small>R110 rev 6 · R113/R135 renderer · R211 Pixel · R210 Control · Silent replay</small>
+<script>
+(()=>{
+const d=TRACE235,s=document.querySelector('#r235'),c=s.querySelector('canvas').getContext('2d');
+function show(i){
+ const f=d.frames[i];
+ for(let j=0;j<1024;j++){
+  const b=parseInt(f.data.slice(j*2,j*2+2),16);
+  for(let k=0;k<8;k++){
+   c.fillStyle=b&(1<<k)?'#a8ffe9':'#072337';
+   c.fillRect(j%128,8*Math.floor(j/128)+k,1,1);
+  }
+ }
+ s.querySelector('[role=status]').textContent='Frame '+f.n+' · '+f.w+' cumulative writes · '+f.us+' µs to final submission · '+['Camera baseline','622 camera pixels changed','616 changed, zero differences from baseline'][i];
+ s.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+}
+s.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i));
+for(const e of d.events){
+ const li=document.createElement('li');
+ li.textContent='Frame '+e.frame+' · '+(e.kind==='2'?'Encoder '+e.x+' ticks':e.x==='1'?'Button down':'Button up');
+ s.querySelector('ol').append(li);
+}
+show(1);
+})();
+</script>
+</section>

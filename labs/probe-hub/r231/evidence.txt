@@ -1,0 +1,40 @@
+meter=296 source=16 level=12
+Native and WASM match independent PCM, peak, RMS, rails, 390 bins and 3120 RR slices
+PASS short arena, no table, saturation, wrap, 520 interleaved meters, frozen window, rearm and guard
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   2172	      0	    640	   2812	    afc	cortex-m0plus.elf
+200018c4 0000000c b level
+200018e0 00000120 b m
+20000224 000000a4 T meter_generate
+200001ec 00000038 T meter_init
+200002c8 000000bc T meter_pb
+20000468 00000014 T meter_rearm
+20000384 000000e4 T meter_rr
+200018d0 00000010 b s
+2000047c 00000400 r wave
+meter.c:2:6:meter_init	16	static
+meter.c:14:6:meter_generate	40	static
+meter.c:34:14:meter_pb	56	static
+meter.c:53:14:meter_rr	48	static
+meter.c:73:6:meter_rearm	0	static
+a94be9d9d7896e64482734b0df1d248f6a41a1881d1a39241d01a4023805d20e
+cortex-m0plus PASS linked PCM, levels, spectrum and interleaving
+   text	   data	    bss	    dec	    hex	filename
+   2064	      0	    640	   2704	    a90	cortex-m33.elf
+20001884 0000000c b level
+200018a0 00000120 b m
+2000020c 00000090 T meter_generate
+200001d6 00000036 T meter_init
+2000029c 000000a0 T meter_pb
+200003fa 00000016 T meter_rearm
+2000033c 000000be T meter_rr
+20001890 00000010 b s
+20000410 00000400 r wave
+meter.c:2:6:meter_init	16	static
+meter.c:14:6:meter_generate	28	static
+meter.c:34:14:meter_pb	36	static
+meter.c:53:14:meter_rr	32	static
+meter.c:73:6:meter_rearm	0	static
+12bcfa0d45cbb09fef7b6bac2372758cf6c241c3de3c72bdb7531804fc253db2
+cortex-m33 PASS linked PCM, levels, spectrum and interleaving

@@ -1,0 +1,89 @@
+<section id="r210" class="panel" aria-labelledby="hc-title">
+<style>
+#r210{margin-top:22px;padding:clamp(15px,3vw,28px);border-top:4px solid var(--teal)}
+#r210 h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.9px;margin:6px 0}
+#r210 .hc-grid{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2fr);gap:22px;margin:20px 0 12px}
+#r210 label{display:block;font:600 12px var(--mono);letter-spacing:.04em}
+#r210 select{font:inherit;background:white;color:var(--ink);border:1px solid #a6babb;padding:9px;width:100%;border-radius:8px;margin:8px 0 17px}
+#r210 input{width:100%;accent-color:var(--teal);margin:10px 0}
+#r210 .hc-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#hc-log{background:#102a31;border-radius:10px;padding:16px;color:#dcf4f4;min-height:248px}
+#hc-log b{color:#76e5c4}#hc-log em{color:#ffcf74;font-style:normal}
+#hc-rows{max-height:250px;overflow:auto;margin-top:12px}
+#hc-rows div{display:grid;grid-template-columns:58px 1fr 1.65fr;gap:6px;font:13px/1.5 var(--mono);border-top:1px solid #37545a;padding:5px 0}
+#hc-rows span:first-child{color:#9bc0c6}
+#hc-log .hc-banner{font:12px/1.6 var(--mono);margin-top:6px;color:#e2ecec}
+#hc-rows strong{font-weight:500;overflow-wrap:anywhere}
+#hc-rows [data-new]{background:#1b444a}
+@media(max-width:740px){#r210 .hc-grid{grid-template-columns:1fr;gap:14px}#hc-log{padding:10px}#hc-rows div{font-size:11px;grid-template-columns:40px 1fr 1.35fr}}
+</style>
+<span class="label">FIRMWARE LAB &nbsp; / &nbsp; R210 &nbsp; / &nbsp; FW-HAL-CONTROL</span>
+<h2 id="hc-title">What happens when you unplug?</h2>
+<p>Step through a virtual panel report by report. Watch the control adapter release every held input before it retires the device.</p>
+<div class="hc-grid"><div>
+<label for="hc-pick">INPUT SEQUENCE</label>
+<select id="hc-pick">
+<option>HAT buttons</option><option>Encoder, mouse and axis</option><option>Gate and CV</option><option selected>Disconnect and reconnect</option>
+</select>
+<div id="hc-cal" hidden><label for="hc-adc">ADC SAMPLE &nbsp; <output id="hc-value">2100</output></label>
+<input id="hc-adc" type="range" min="0" max="4500" step="1" value="2100"></div>
+<label for="hc-at">REPORT &nbsp; <output id="hc-index"></output></label>
+<input id="hc-at" type="range" min="1" max="9" value="5">
+<div class="hc-nav"><button type="button" class="primary" id="hc-next">Disconnect</button>
+<button type="button" id="hc-all">Run all</button><button type="button" id="hc-reset">Reset</button></div>
+<p id="hc-help"></p>
+</div>
+<div id="hc-log"><div id="hc-status" role="status">Loading adapter…</div>
+<div class="hc-banner">FRAME &nbsp; / &nbsp; CONTROL &nbsp; / &nbsp; EVENT AND VALUE</div>
+<div id="hc-rows" tabindex="0" role="region" aria-label="Ordered control trace"></div></div></div>
+<p>Silent C adapter · 48 kHz frame clock · WebAssembly replay · R162 button filter and R186 HAT sequence · miniMIDI MIT</p>
+<script>
+(async()=>{
+ const $=s=>document.getElementById('hc-'+s),pick=$('pick'),at=$('at'),adc=$('adc'),log=$('rows');
+ try{
+ const {instance:{exports:api}}=await WebAssembly.instantiate(Uint8Array.from(atob('@@CONTROL@@'),c=>c.charCodeAt(0)));
+ const kind=['','Button','Encoder','Pointer','Axis','Contact','Gate','CV','Device'];
+ const action=['','Press','Release','Delta','Value','Move','Disconnect'];
+ const hints=['The HAT starts released. Each report samples a mask twice, 480 frames apart. Center is button 7.',
+ 'A four-transition detent gives one tick. Relative motion keeps its sign. An absolute axis gives a position from 0 to 65535.',
+ 'Calibration 7 maps counts 100–4100 to −5 V through +5 V. Move the sample beyond either end to see clipping. The last report uses raw counts only.',
+ 'Report 6 disconnects with four inputs held. Report 8 starts session 2. A late release from session 1 must be refused.'];
+ function paint(){
+   const id=pick.selectedIndex,n=api.length(id),end=+at.value;
+   $('cal').hidden=id!==2;$('value').value=adc.value;
+   $('help').textContent=hints[id];$('index').value=end+' / '+n;
+   $('next').textContent=end===n?'Restart':id===3&&end===5?'Disconnect':'Next report';
+   api.begin();
+   let html='',count=0,rejected=0,rc=0,synthetic=0;
+   for(let i=0;i<end;i++){
+     rc=api.step(id,i,+adc.value);
+     if(rc)rejected++;
+     for(let j=0;j<api.size();j++){
+       const [frame,device,session,k,key,a,unit,x,y,raw,cal,clip,synth]=Array.from({length:13},(_,c)=>api.field(j,c));
+       count++;synthetic+=synth;
+       const name=k===8?'Device '+device:kind[k]+' '+key;
+       let v=a===3?(x>0?'+':'')+x+(unit===2?' ticks':' counts'):action[a];
+       if(k===5)v+=' ('+x+', '+y+')';
+       if(k===4)v='Absolute '+x+' · raw '+raw;
+       if(k===7)v=cal?(x/1e6)+' V · ADC '+raw+' · cal '+cal+(clip?' · clipped':''):'Raw ADC '+raw;
+       if(synth)v='<em>'+v+' · synthetic</em>';
+       html+='<div '+(i===end-1?'data-new':'')+'><span>'+frame+'</span><span>'+name+'</span><strong>'+v+'</strong></div>';
+     }
+   }
+   $('status').innerHTML='<b>'+count+' events · '+synthetic+' synthetic</b> &nbsp; '+(rc===2?'<em>Stale session refused</em>':id===3&&end===8?'Session 2 attached':rejected+' refused');
+   log.innerHTML=html||'Waiting for the first transition';
+   log.scrollTop=log.scrollHeight;
+ }
+ function choose(){
+   at.max=api.length(pick.selectedIndex);at.value=pick.selectedIndex===3?5:at.max;
+   paint();
+ }
+ pick.onchange=choose;at.oninput=adc.oninput=paint;
+ $('next').onclick=()=>{at.value=at.value===at.max?1:+at.value+1;paint()};
+ $('all').onclick=()=>{at.value=at.max;paint()};
+ $('reset').onclick=()=>{at.value=1;adc.value=2100;paint()};
+ choose();
+ }catch(e){$('status').textContent='Adapter unavailable. This demo needs WebAssembly.';console.error(e)}
+})();
+</script>
+</section>

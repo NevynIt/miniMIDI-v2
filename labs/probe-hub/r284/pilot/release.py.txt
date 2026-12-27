@@ -1,0 +1,8 @@
+"""Read-only post-fault status on the already identified R284 ports."""
+from bench import guard,r
+import serial
+guard()
+with r.route(4):pass
+with serial.Serial('/dev/lab-serial/'+next(r.SYS.glob('3-1:*/tty/ttyACM*')).name,115200,timeout=.5,write_timeout=.5,exclusive=True) as f:
+ f.write(b'ping R284\n')
+ print(f.readline().decode().strip())

@@ -1,0 +1,9 @@
+R284 operator record. R110 rev6 preflight, P2 serial and chip confirmed.
+First host attempt stopped before trial by undefined bank argument.
+Idle pilot after correcting host bank argument. No peer loop, DMA traffic or forced trigger requested at startup.
+Timeout assertion at 100000000 ns. Original 4096 bytes sent back. Register equality assertion failed before scratch comparison. USB id/band/iso returned no reply. No exception context retained.
+Post-timeout P2 readback, same attachment, no fresh EP0 serial request
+DP 4c013477 AP 34770008 CHIP 20004927 CPUID 411fd210
+DHCSR 01100000 VTOR 2007fc00 ICSR 00400803 CFSR 01000000 HFSR 40000000 DFSR 00000000 ISER0 00000400 DMA_INTE0 00000001
+Core1 DHCSR 01100000 VTOR 20000000
+SWD released. See release.txt. Alpha not cleared for reuse.
