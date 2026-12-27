@@ -1,0 +1,40 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({args:['--mute-audio']})
+ try{
+ const p=await b.newPage({viewport:{width:375,height:800}})
+ p.setDefaultTimeout(3000)
+ for(const live of [true,false]){
+ if(live){
+ await p.goto('http://127.0.0.1:8106/minimidi/virtual-rig/')
+ await p.click('a[href="r258/"]')
+ }else await p.goto(require('url').pathToFileURL(__dirname+'/build/index.html').href)
+ const click=s=>p.click(s), last=()=>p.textContent('#log li:first-child')
+ const mix=()=>p.locator('article p').allTextContents()
+ assert.equal(await p.getAttribute('header a','href'),'/minimidi')
+ await click('article:first-child button:first-child')
+ assert.deepEqual(await p.locator('output').allTextContents(),['Mute · off','Mute · off'])
+ await click('#race')
+ await click('#next')
+ assert.match(await last(),/Remote #1 · applied/)
+ await click('#next')
+ assert.match(await last(),/Local #1 · stale/)
+ await click('article:last-child button:last-child')
+ await click('#poll')
+ await click('#detach')
+ await click('#next')
+ assert.match(await last(),/offline/)
+ await click('article:first-child button:last-child')
+ await click('#next')
+ const state='Revision 2 · Level 100 · Muted'
+ assert.deepEqual(await mix(),[state,'Revision 1 · Level 64 · Muted'])
+ await click('#detach')
+ await click('#retry')
+ await click('#poll')
+ assert.match(await last(),/old ticket/)
+ assert.deepEqual(await mix(),[state,state])
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ console.log(live?'Hosted 8106':'Offline','PASS navigation, ordered race, disconnect, clamp, snapshot and replay refusal at 375px')
+ }
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session views · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:950px;margin:auto;padding:3vw;background:#111719;color:#ecf0ee;font:16px/1.5 system-ui}a{color:#8cede2}header,section{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}header a{font-weight:bold;text-decoration:none}h1{font-size:clamp(32px,6vw,57px);letter-spacing:-.05em;margin-bottom:0}p,small{color:#bdcbcd}article{flex:1 1 320px;background:#1f292d;border-radius:12px;padding:18px}input,meter{width:100%;accent-color:#86e5cd}meter{height:24px}button{background:#324549;color:white;padding:10px;border:0;border-radius:7px;cursor:pointer;font:inherit}button:hover{background:#446265}button:disabled{opacity:.5;cursor:default}#next{background:#86e5cd;color:#152627}output{color:#86e5cd;font-size:1.55rem;font-weight:bold}b{color:#ffcb86}section{margin:12px 0}li{padding:7px;border-bottom:1px solid #304248}summary{cursor:pointer}h2{margin:0}label{display:block;margin:16px 0}ol{padding-left:24px}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs">▥ miniMIDI</a><span>Virtual Rig · FW-I06</span></header>
+<h1>One session, two views</h1>
+<p>Browse either panel independently. Try a race to send two edits at the same revision, then step twice. Only the first edit can change the mix.</p>
+<section><button id="race">Stage a race</button><button id="next">Step one edit</button><button id="reset">Reset</button></section>
+<section id="views"></section>
+<section><strong id="depth"></strong><button id="poll">Receive one</button><button id="detach">Disconnect</button><button id="retry">Resend last packet</button></section>
+<p>Local edits go straight to the session queue. Remote edits need <b>Receive one</b> first. Disconnect before stepping, edit locally, then reconnect to fetch the latest mix. Retry an old packet to test the ticket check.</p>
+<h2>Session trace</h2><ol id="log" aria-live="polite"></ol>
+<details><summary>About this test</summary><p>Silent control data only. Both panels run the same compiled C session in WebAssembly. Level requests above 100 are capped. Mix mute is a session flag. The byte link is simulated. Credits to miniMIDI Virtual Rig and USB Descriptors for R240 actions and R209 communication.</p></details>
+<script>
+const el=id=>document.getElementById(id)
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM_BYTES'),c=>c.charCodeAt(0)))).exports
+const names=['Local','Remote']
+const status=['idle','queued','applied','unchanged','stale revision','duplicate','offline or old ticket','unknown','refused','busy','exhausted','error']
+const read=x.field
+for(const i of [0,1]){
+ const panel=document.createElement('article')
+ panel.innerHTML='<header><h2>'+names[i]+'</h2><small></small></header><output></output><meter min="0" max="100"></meter><p></p><section><button>Switch page</button><button></button></section>'
+ el('views').append(panel)
+ const [nav,edit]=panel.querySelectorAll('button')
+ nav.onclick=()=>run(i+5)
+ edit.onclick=()=>run(i,read(i*5)?1-read(i*5+4):read(i*5+3)===100?42:127)
+}
+function draw(){
+ const online=read(14)
+ document.querySelectorAll('article').forEach((panel,i)=>{
+  const k=i*5,page=read(k),level=read(k+3),mute=read(k+4)
+  panel.querySelector('small').textContent=i&&!online?'Offline · cached':'Ticket '+read(k+1)
+  panel.querySelector('output').textContent=page?'Mute · '+(mute?'on':'off'):'Level · '+level
+  panel.querySelector('meter').value=level
+  panel.querySelector('p').textContent='Revision '+read(k+2)+' · Level '+level+' · '+(mute?'Muted':'Open')
+  const edit=panel.querySelectorAll('button')[1]
+  edit.disabled=!!i&&!online
+  edit.textContent=page?(mute?'Unmute':'Mute'):'Request '+(level===100?42:127)
+ })
+ el('depth').textContent='Remote inbox · '+read(12)+'/4'
+ el('detach').textContent=online?'Disconnect':'Reconnect'
+ el('poll').disabled=el('race').disabled=!online
+ el('retry').disabled=!online||!sent
+}
+let sent=false
+function run(op,v=0){
+ const s=x.command(op,v)
+ if(op===1)sent=true
+ let label=['Local','Remote packet','Receive','Step','Reconnected','Local page','Remote page','Resend','','Disconnected'][op]
+ if(op<2)label+=' '+(read(op*5)?'mute':'level')+' '+v
+ if(op===3&&s)label+=' '+names[read(10)]+' #'+read(11)
+ const row=document.createElement('li')
+ row.textContent=label+(s||op===2||op===3?' · '+status[s]:'')+' · r'+read(2)
+ el('log').prepend(row)
+ if(el('log').children.length>24)el('log').lastChild.remove()
+ draw()
+}
+el('reset').onclick=()=>{if(!x.start())throw Error('session');sent=false;el('log').replaceChildren();draw()}
+el('race').onclick=()=>{el('reset').click();run(1,1);run(2);run(0,127)}
+el('race').textContent='Reset & stage race'
+el('next').onclick=()=>run(3)
+el('poll').onclick=()=>run(2)
+el('detach').onclick=()=>run(read(14)?9:4)
+el('retry').onclick=()=>run(7)
+el('reset').click()
+</script>

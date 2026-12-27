@@ -1,0 +1,44 @@
+R204/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+R209/SHA256SUMS: OK
+R215/SHA256SUMS: OK
+R240/SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+    724	      0	      0	    724	    2d4	build/cortex-m0plus.o
+         U action_connect
+         U action_disconnect
+         U action_read
+         U action_submit
+         U mc_get_bytes
+         U mc_put_bytes
+         U mc_reset
+         U memcpy
+         U memset
+surface.c:8:13:put	8	static
+surface.c:12:17:get	8	static
+surface.c:18:6:surface_attach	24	static
+surface.c:25:10:surface_encode	88	static
+surface.c:36:15:surface_poll	152	static
+surface.c:51:6:surface_refresh	160	static
+surface.c:81:6:surface_detach	24	static
+   text	   data	    bss	    dec	    hex	filename
+    720	      0	      0	    720	    2d0	build/cortex-m33.o
+         U action_connect
+         U action_disconnect
+         U action_read
+         U action_submit
+         U mc_get_bytes
+         U mc_put_bytes
+         U mc_reset
+         U memcpy
+         U memset
+surface.c:8:13:put	8	static
+surface.c:12:17:get	0	static
+surface.c:18:6:surface_attach	24	static
+surface.c:25:10:surface_encode	88	static
+surface.c:36:15:surface_poll	144	static
+surface.c:51:6:surface_refresh	176	static
+surface.c:81:6:surface_detach	24	static
+028b396091d6c3b1bfb3006bd6b2696995ae278558af754419807d2669bafef1  build/action.wasm
+a469d92dfeb0f394f02b3cc929b26535733bbef45f8ad6695a3376af5428cf25  build/cortex-m0plus.o
+7c684dd462e63c95986a4cdb667691ce20f26ed47c61a746e4fbc159215739e8  build/cortex-m33.o
