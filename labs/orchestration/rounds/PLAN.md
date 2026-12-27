@@ -2176,7 +2176,7 @@ Helpful R220 R259 R222 R216
 
 Resources bench
 
-[FW-Q06](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q06) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Physical button/encoder and selected OLED/RGB/LCD adapter test, normalized events and pixel captures.
+[FW-Q06](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q06) · [Reuse, hosted demo and handoff](FIRMWARE.md). Follow final four scope in FIRMWARE.md. Physical button/encoder and selected OLED/RGB/LCD adapter test, normalized events and pixel captures.
 
 Acceptance · Known input gestures and pixel frames match virtual fixture; record electrical/pin conflicts and refresh/IRQ cost; no claim for unfitted variants.
 
@@ -2680,7 +2680,7 @@ Helpful R275 R276
 
 Resources bench
 
-[FW-Q04](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q04) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Host/hub service adapter and trace of selected MIDI/audio/bulk devices.
+[FW-Q04](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q04) · [Reuse, hosted demo and handoff](FIRMWARE.md). Follow final four scope in FIRMWARE.md. Host/hub service adapter and trace of selected MIDI/audio/bulk devices.
 
 Acceptance · Actual fitted role/CC/VBUS verified; enumeration/reconnect, bulk stalls, MIDI ordering and optional duplex audio timing; document tested combinations only.
 
@@ -2692,7 +2692,7 @@ Helpful R275 R237
 
 Resources bench
 
-[FW-Q05](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q05) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. I2S/codec or selected physical digital PCM adapter, clock/slot/DMA trace.
+[FW-Q05](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q05) · [Reuse, hosted demo and handoff](FIRMWARE.md). Follow final four scope in FIRMWARE.md. I2S/codec or selected physical digital PCM adapter, clock/slot/DMA trace.
 
 Acceptance · Digital loopback/marker and channel alignment, exact block lead and measured service cost; TLV320AIC3101 only if fitted/assigned; no speaker/mic requirement.
 
@@ -2704,7 +2704,7 @@ Helpful R275 R264
 
 Resources pizero
 
-[FW-Q07](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q07) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. SD/USB storage trace, optional fitted PSRAM transfer trace, read/write/prefetch profile.
+[FW-Q07](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q07) · [Reuse, hosted demo and handoff](FIRMWARE.md). Follow final four scope in FIRMWARE.md. SD/USB storage trace, optional fitted PSRAM transfer trace, read/write/prefetch profile.
 
 Acceptance · Report service latency distribution/max, simultaneous read/write and stalls, buffer lead and underrun outcomes; no PSRAM hardware claim if absent; compare synthetic stall fixture.
 
