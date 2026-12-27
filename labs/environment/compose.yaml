@@ -67,6 +67,7 @@ services:
       - "127.0.0.1:8109:8109"
       - "127.0.0.1:8110:8110"
       - "127.0.0.1:8111:8111"
+      - "127.0.0.1:8112:8112"
       - "127.0.0.1:8113:8113"
     # No host home, SSH agent, Docker socket, host disks or host networking.
 volumes:

@@ -27,8 +27,12 @@ else
     echo "Virtual audio unavailable; offline audio rendering still possible." >&2
 fi
 cd /workspace/miniMIDI-v2
+# Contracts uses the reviewed web tree in the primary Labs checkout.
+python3 -u -m http.server 8112 --bind 0.0.0.0 --directory labs/contract-design/web &
+contracts_pid=$!
 shutdown() {
     trap - TERM INT
+    kill "$contracts_pid" 2>/dev/null || true
     codex remote-control stop || true
     pulseaudio --kill || true
     exit 0
