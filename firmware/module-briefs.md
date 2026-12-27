@@ -1,5 +1,7 @@
 # Initial module briefs
 
+**Historical first-round briefs.** For the current implementation grouping and scheduling/placement contracts use the [57-unit binary module plan](inventory/07-binary-module-plan.md) and [module execution and timing](architecture/08-module-execution-and-timing.md). The briefs below retain earlier implementation and acceptance-fixture context; they do not prescribe current binary boundaries.
+
 The 32 firmware modules and two computer tools each have an owned directory, proposed interface, first implementation slice and acceptance fixture. The [firmware atlas](../docs/firmware-atlas.html) illustrates the main integration paths in 15 scenarios.
 
 **Revised musical scope.** The [Patchbay](../labs/patchbay/BRIEF.md) connects MIDI and audio, including chains and Returns. [DSP-VM](../labs/dsp-vm/BRIEF.md) covers instruments, effects, [MIDI processing](../labs/dsp-vm/SCOPE.md#midi-signal-processing) and mixed programs. The [port model](../labs/orchestration/GRAPH.md#read-the-ports) also applies to native routines. How much execution code the programs share remains open.
