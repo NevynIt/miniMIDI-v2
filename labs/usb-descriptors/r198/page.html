@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:"
+    />
+    <title>Studio · Circuit listening room</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        padding: 16px;
+        max-width: 1100px;
+        background: #10171d;
+        color: #eef6f5;
+        font: 15px/1.5 system-ui;
+        --lime: #ccfa74;
+        --sky: #80d2ff;
+      }
+      a {
+        color: var(--sky);
+      }
+      header,
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        margin-bottom: 20px;
+      }
+      header a {
+        margin-right: auto;
+        font-size: 21px;
+        font-weight: 900;
+        color: white;
+        text-decoration: none;
+        letter-spacing: -0.05em;
+      }
+      header span {
+        font-weight: 300;
+      }
+      h1,
+      h2,
+      p {
+        margin: 5px 0 12px;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 56px);
+        line-height: 1.04;
+        letter-spacing: -0.055em;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      section,
+      details {
+        background: #1b2832;
+        padding: 18px;
+        border-radius: 16px;
+        margin: 12px 0;
+        min-width: 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      button,
+      select,
+      .file,
+      nav a {
+        font: 650 14px system-ui;
+        border: 1px solid #425361;
+        background: #273944;
+        color: white;
+        border-radius: 10px;
+        padding: 10px 13px;
+        cursor: pointer;
+        min-height: 42px;
+        text-decoration: none;
+        max-width: 100%;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      button:hover,
+      .file:hover,
+      nav a:hover {
+        border-color: white;
+      }
+      button:focus-visible,
+      select:focus,
+      .file:focus-within,
+      a:focus {
+        outline: 3px solid #ffbc70;
+      }
+      .file {
+        position: relative;
+        overflow: hidden;
+      }
+      .file input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        cursor: pointer;
+      }
+      .primary,
+      [aria-pressed="true"] {
+        background: var(--lime);
+        color: #14261b;
+      }
+      #stop {
+        background: #ffbc9b;
+        color: #331e18;
+      }
+      small,
+      .tag {
+        font:
+          600 12px/1.6 ui-monospace,
+          monospace;
+        color: #a6c1cb;
+      }
+      .tag {
+        color: var(--lime);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      #project {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+      #position {
+        width: 100%;
+        height: 13px;
+        accent-color: var(--lime);
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 14px;
+      }
+      .split > section {
+        margin: 0;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 5px;
+        margin: 14px 0;
+      }
+      #grid button {
+        min-width: 0;
+        padding: 0;
+        min-height: 37px;
+        touch-action: manipulation;
+        font: 600 12px monospace;
+      }
+      #grid .lit {
+        background: var(--sky);
+        color: #112634;
+      }
+      #grid .now {
+        box-shadow: inset 0 0 0 3px #fbb560;
+      }
+      #grid .chosen {
+        outline: 2px solid white;
+      }
+      #meter {
+        display: flex;
+        gap: 5px;
+        margin: 10px 0;
+      }
+      #meter i {
+        height: 6px;
+        flex: 1;
+        background: #334857;
+        border-radius: 6px;
+      }
+      #meter .hit {
+        background: var(--lime);
+      }
+      #report,
+      #status,
+      #diff,
+      #compare {
+        overflow-wrap: anywhere;
+      }
+      #status {
+        color: var(--lime);
+        font-weight: bold;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+      }
+      #title {
+        overflow-wrap: anywhere;
+      }
+      input[type="checkbox"] {
+        accent-color: var(--lime);
+      }
+      @media (max-width: 700px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+        section {
+          padding: 12px;
+        }
+        body {
+          padding: 10px;
+        }
+        header a {
+          font-size: 17px;
+        }
+        button,
+        .file,
+        nav a {
+          padding: 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/minimidi">∿ miniMIDI <span>Studio</span></a
+      ><button id="sound">Enable sound</button><button id="stop">■ Stop</button>
+    </header>
+    <nav>
+      <button id="tracks">Tracks</button><button id="rhythm">Rhythm</button
+      ><button id="free">miniMIDI</button><a href="exchange.html">Convert ↗</a
+      ><a href="controller.html">Controller ↗</a><a href="#guide">Guide</a>
+    </nav>
+    <section>
+      <div class="tag" id="pack">Listening room</div>
+      <h1 id="title">Circuit Studio</h1>
+      <div class="row">
+        <label class="file primary"
+          >Open both ZIPs or NCS<input
+            id="files"
+            type="file"
+            multiple
+            accept=".zip,.ncs" /></label
+        ><label class="file"
+          >Pack folder<input
+            type="file"
+            id="folder"
+            webkitdirectory
+            multiple /></label
+        ><small>Local only · up to 64 MiB input</small>
+      </div>
+      <p>
+        Choose both archives together, still zipped. From Novation ·
+        <a
+          href="https://support.novationmusic.com/hc/en-gb/article_attachments/7043146414738"
+          >Tracks ZIP ↓</a
+        >
+        ·
+        <a
+          href="https://support.novationmusic.com/hc/en-gb/article_attachments/4402780979986"
+          >Rhythm ZIP ↓</a
+        >
+      </p>
+      <small id="warnings"></small
+      ><select aria-label="Project" id="project"></select>
+      <div class="row">
+        <button id="all" class="primary">▶ Play all</button
+        ><button id="prev">← Previous</button
+        ><button id="play">Play project</button><button id="next">Next →</button
+        ><label><input id="stay" type="checkbox" /> Stay on this one</label>
+      </div>
+      <progress id="position" value="0" max="1"></progress>
+      <div id="status" role="status"></div>
+      <small id="counter"></small>
+      <div id="meter"></div>
+      <div id="report"></div>
+      <small id="compare"></small>
+    </section>
+    <div class="split">
+      <section>
+        <div class="tag">01 / pattern desk</div>
+        <div class="row">
+          <select id="lane" aria-label="Track"></select
+          ><select id="pattern" aria-label="Pattern"></select
+          ><button id="solo">Hear pattern</button>
+        </div>
+        <div id="sketch" hidden>
+          <label
+            >Pitch for new pads
+            <input
+              type="range"
+              min="24"
+              max="96"
+              value="60"
+              id="pitch"
+              aria-describedby="key"
+          /></label>
+          <output id="key">60</output>
+          <div class="row">
+            <label
+              >BPM <input type="number" min="40" max="240" id="tempo"
+            /></label>
+            <button id="chain">Use pattern in song</button>
+            <a href="../studio/Studio.html">Full Studio on Labs ↗</a>
+          </div>
+          <small id="chainInfo"></small>
+        </div>
+        <div id="grid"></div>
+        <small id="tip"></small>
+      </section>
+      <section>
+        <div class="tag">02 / review a copy</div>
+        <h2 id="step">Step</h2>
+        <div class="row">
+          <label
+            >Velocity <input type="range" min="1" max="127" id="vel" /></label
+          ><button id="apply">Apply edit</button
+          ><button id="undo">Revert</button>
+        </div>
+        <p id="diff"></p>
+        <label
+          ><input id="agree" type="checkbox" /> I reviewed the changes and
+          limits</label
+        >
+        <div class="row">
+          <button id="save" disabled>Save new copy</button
+          ><button id="send" disabled>Exchange MMP</button>
+        </div>
+      </section>
+    </div>
+    <details id="guide">
+      <summary>Quick guide · play, edit, return</summary>
+      <p>
+        Try the original Signal Steps in Tracks, Rhythm or miniMIDI. Enable
+        sound, press Play, choose a track and tap a lit pad. Native editing
+        changes one active velocity at a time. Review the byte address before
+        saving. A Rhythm roll shares its velocity. Empty steps stay untouched.
+        miniMIDI pads toggle freely. Choose a pitch, tap a pad and add that
+        pattern to the song. Full Studio on Labs opens independently. All edits
+        stay in this tab until downloaded. Opening a new selection replaces the
+        queue.
+      </p>
+      <p>
+        Play all starts at the first project. Each plays the saved scene range
+        once, skipping unset scenes. Short parts repeat to the longest lane.
+        With no scenes, hear saved chains. The eight lights track lane events.
+        Stay loops a favourite. Previous and Next preserve playback. The pattern
+        desk stays on the page you chose.
+      </p>
+      <p>
+        Save writes only the selected session’s edits. Native ZIP export
+        preserves member names and decoded bytes, including hidden files. ZIP
+        metadata and compression may change. Save to a fresh location.
+        Standalone sessions stay standalone. No hardware acceptance test. Never
+        install synthetic probes.
+      </p>
+      <p>
+        Save your native edits first. Exchange MMP keeps the exact input and a
+        first-lane phrase for <a href="exchange.html">Convert</a>. Load it
+        there, edit velocity and choose the original type to return an NCS, or
+        choose another template after reviewing losses. Only standard forward
+        first patterns qualify. Keep the master. This phrase profile is separate
+        from Crossing songs. For full miniMIDI instruments, tape and routing
+        open <a href="../studio/Studio.html">Studio 1.5</a> on Labs. The
+        <a href="controller.html">controller</a> simulates USB and DIN. MIDI
+        input requires explicit selection and never sends to hardware.
+      </p>
+    </details>
+    <details>
+      <summary>Credits, source and limitations</summary>
+      <p>
+        Original Studio integration and Signal Steps © 2026 NevynIt, MIT.
+        <a href="https://github.com/NevynIt/miniMIDI-v2">miniMIDI Labs</a>
+        R188/189 layouts, R192 sequencing, R194 DSP-VM patch rendering adapted
+        to sequenced notes, R193 sample findings, R195 controller, R197
+        exchange.
+        <a
+          href="https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp"
+          >Jill’s original DSP</a
+        >.
+      </p>
+      <p>
+        Direct local parser comparison with
+        <a
+          href="https://github.com/namirsab/circuit-tracks-tools/blob/f064cee7fd9ba755ed768b152a7734ef7e9b114a/webapp/js/ncs.js"
+          >Web Tracks f064cee7</a
+        >
+        by Namir Sayed-Ahmad Baraza, MIT, parser isolated without its app or
+        factory assets.
+        <a href="https://webtracks.namirsab.dev/" rel="noreferrer"
+          >Open Web Tracks separately</a
+        >. No files transferred. ZIP via
+        <a href="https://github.com/101arrowz/fflate">fflate 0.8.3</a> by Arjun
+        Barrett, MIT. Novation content belongs to its owners and is not
+        included. See the
+        <a
+          href="https://github.com/namirsab/circuit-tracks-tools/blob/f064cee7fd9ba755ed768b152a7734ef7e9b114a/docs/ncs-format.md"
+          >unofficial layout</a
+        >
+        and Novation’s
+        <a
+          href="https://downloads.novationmusic.com/novation/circuit/circuit-tracks"
+          >Tracks</a
+        >
+        and
+        <a
+          href="https://downloads.novationmusic.com/novation/circuit/circuit-rhythm"
+          >Rhythm</a
+        >
+        guides. Firmware unknown. All audio is an approximation.
+      </p>
+      <pre>NOTICES</pre>
+    </details>
+  </body>
+</html>
