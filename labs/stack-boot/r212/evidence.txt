@@ -1,0 +1,19 @@
+RP2040 golden and round trip OK
+RP2350 golden and round trip OK
+Callable and 8 MiB boundary OK
+Rejected schema: unsupported version
+Rejected $: duplicate field schema
+Rejected performance.frames: expected integer 32..32
+Rejected performance.entries[0].needs.uart: unknown field or resource
+Rejected board.model: unknown target
+Rejected performance.entries[1].kind: unknown entry
+Rejected performance.entries[1].id: invalid or duplicate identifier
+Rejected performance.entries[2].needs.psram: resource absent
+Rejected board.dma: expected integer 0..16
+Rejected performance.entries[0].needs.sram: expected integer 1..532480
+Rejected $: unsigned integer literals only
+Rejected $: unsigned integer literals only
+Rejected performance.entries[0].needs.sram: expected integer 1..532480
+Rejected performance.entries[0].needs.sram: expected integer 1..532480
+Rejected performance.entries[0].needs.sram: expected integer 1..532480
+Rejected performance.entries[0].needs.sram: expected integer 1..532480

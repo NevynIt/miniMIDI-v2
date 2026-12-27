@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "board": {
+    "model": "RP2040",
+    "sram": 270336,
+    "psram": 0,
+    "gpio": 30,
+    "dma": 12,
+    "pioSM": 8
+  },
+  "performance": {
+    "rate": 48000,
+    "frames": 32,
+    "entries": [
+      {
+        "id": "voice",
+        "kind": "PB",
+        "needs": {
+          "sram": 4096,
+          "dma": 1
+        }
+      },
+      {
+        "id": "panel",
+        "kind": "RR",
+        "needs": {
+          "gpio": 2,
+          "pioSM": 1
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"performance":{"rate":48000,"frames":32,"entries":[{"id":"voice","kind":"PB","needs":{"sram":4096,"dma":1}},{"id":"panel","kind":"RR","needs":{"gpio":2,"pioSM":1}}]},"board":{"model":"RP2350","sram":532480,"psram":0,"gpio":30,"dma":16,"pioSM":12},"schema":1}

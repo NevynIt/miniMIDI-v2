@@ -53,6 +53,8 @@ def serve():
     for name,mime in [("r144.html","text/html"),("r144.js","text/javascript")]:
         assets["/"+name]=(mime,(quartet/name).read_bytes())
     assets["/quartet.wasm"]=("application/wasm",(quartet/"results/quartet.wasm").read_bytes())
+    for name,mime in [("r212.html","text/html"),("compiler.mjs","text/javascript")]:
+        assets["/"+name]=(mime,(root.parents[1]/"r212"/name).read_bytes())
     assets["/"] = assets["/index.html"]
     assets["/models.json"] = ("application/json", json.dumps(models()).encode())
 
