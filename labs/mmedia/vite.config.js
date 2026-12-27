@@ -42,6 +42,15 @@ export default defineConfig(({ mode }) => ({
       generateBundle() {
         this.emitFile({
           type: "asset",
+          fileName: "assets/catalog263.html",
+          source: readFileSync("r263/index.html", "utf8").replace(
+            '<script src="data.js"></script>',
+            () =>
+              "<script>" + readFileSync("r263/data.js", "utf8") + "</script>",
+          ),
+        });
+        this.emitFile({
+          type: "asset",
           fileName: "assets/media241.html",
           source: readFileSync("r241/index.html", "utf8").replace(
             '<script src="probe.js"></script>',
