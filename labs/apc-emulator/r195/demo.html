@@ -16,11 +16,17 @@ button,select{max-width:100%;font:inherit;font-weight:600;background:white;color
 label{display:grid;grid-template-columns:72px 1fr 40px;gap:10px;margin:10px 0;align-items:center}
 input{min-width:0;width:100%;accent-color:#087568}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 #log{background:#e2eee7;padding:12px;border-radius:8px;min-height:84px}
+#local label{grid-template-columns:94px minmax(0,1fr)}
+#local input[type=file]::file-selector-button{padding:9px;border:1px solid #98a7a5;background:#f4f8f6;border-radius:6px;cursor:pointer}
+#files,#progress{width:100%}#local{overflow-wrap:anywhere}#auto{width:20px;height:20px}
+#local #automatic{grid-template-columns:20px auto}
+#result{padding:10px;background:#e2eee7;border-radius:8px}
 small{font-weight:600;letter-spacing:.04em}
 </style>
 <header><a class=brand href="/minimidi"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><button id=sound>Enable sound</button></header>
 <h1>Circuit leads. Reed plays.</h1>
 <p>Choose a simulated instrument and press Play. Edit the phrase on Circuit, then turn APC K1 to send a change back. Use the simulator or opt into local files and MIDI below.</p>
+<p><a href="#local">Open a Circuit ZIP, file or Pack folder ↓</a></p>
 <section id=seq>
 <div class=bar><h2>01 &nbsp; External sequencer</h2><div><select id=model aria-label="Circuit model"><option>Tracks</option><option>Rhythm</option></select> <select id=port aria-label="Simulated port"><option>USB</option><option>DIN</option></select></div></div>
 <div id=grid></div>
@@ -44,6 +50,7 @@ small{font-weight:600;letter-spacing:.04em}
 /*LINK*/
 /*READER*/
 const $=id=>document.getElementById(id);
+/*ZIP*/
 /*CONTROLS*/
 const engine=await openReed(Uint8Array.from(atob('WASM64'),c=>c.charCodeAt(0)));
 const monitor=ApcPreview(),host=reed(engine);

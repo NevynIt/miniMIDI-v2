@@ -5,7 +5,7 @@
 1. Choose Tracks and USB, enable sound and play. The simulated Circuit generates the notes and clock. Change a step, then move Drive. Reed follows, with no return message.
 2. Tap APC K1 +. The applied value returns to simulated Synth 1 on CC80. Browser Brass can change all three controls. A dash means no value has been sent to this receiver. Stop on a held note.
 3. Switch to Rhythm DIN. Repeat with part 1 controlling Reed and part 2 receiving CC25, 27 and 29. Change ports mid-phrase. The notes release, the edits stay, and playback stays stopped.
-4. Choose an NCS file or an **unzipped** Pack folder. Select a pitched Tracks block or a Rhythm block and press Preview selection, then Play. For example, try the first factory project at block 0. No automatic start. The model selector resets the example. Folder limit 2048 entries, selected file limit 200000 bytes. Standalone Tracks current patch SYX and 340-byte CPB candidates are inspection only. No writes, uploads, downloads of vendor assets or device access on load.
+4. Choose one or both original ZIPs, an NCS file or a Pack folder. See [R203](../r203/README.md) for ZIP limits and automatic first-block selection. Select a pitched Tracks block or a Rhythm block and press Preview selection, then Play. For example, try the first factory project at block 0. No automatic start. The model selector resets the example. Folder limit 2048 entries, selected file limit 200000 bytes. Standalone Tracks current patch SYX and 340-byte CPB candidates are inspection only. No writes, uploads, downloads of vendor assets or device access on load.
 
 ## For R198 and R199
 

@@ -16,11 +16,17 @@ button,select{max-width:100%;font:inherit;font-weight:600;background:white;color
 label{display:grid;grid-template-columns:72px 1fr 40px;gap:10px;margin:10px 0;align-items:center}
 input{min-width:0;width:100%;accent-color:#087568}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 #log{background:#e2eee7;padding:12px;border-radius:8px;min-height:84px}
+#local label{grid-template-columns:94px minmax(0,1fr)}
+#local input[type=file]::file-selector-button{padding:9px;border:1px solid #98a7a5;background:#f4f8f6;border-radius:6px;cursor:pointer}
+#files,#progress{width:100%}#local{overflow-wrap:anywhere}#auto{width:20px;height:20px}
+#local #automatic{grid-template-columns:20px auto}
+#result{padding:10px;background:#e2eee7;border-radius:8px}
 small{font-weight:600;letter-spacing:.04em}
 </style>
 <header><a class=brand href="/minimidi"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><button id=sound>Enable sound</button></header>
 <h1>Circuit leads. Reed plays.</h1>
 <p>Choose a simulated instrument and press Play. Edit the phrase on Circuit, then turn APC K1 to send a change back. Use the simulator or opt into local files and MIDI below.</p>
+<p><a href="#local">Open a Circuit ZIP, file or Pack folder ↓</a></p>
 <section id=seq>
 <div class=bar><h2>01 &nbsp; External sequencer</h2><div><select id=model aria-label="Circuit model"><option>Tracks</option><option>Rhythm</option></select> <select id=port aria-label="Simulated port"><option>USB</option><option>DIN</option></select></div></div>
 <div id=grid></div>
@@ -36,16 +42,23 @@ small{font-weight:600;letter-spacing:.04em}
 <p id=target></p><div id=bank></div><pre id=log>No simulated return messages yet.</pre>
 <small>Only applied local changes go out. Incoming Circuit edits stay local.</small>
 </section>
-<section>
-<h2>03 &nbsp; Try a local Circuit session</h2>
-<p>Choose an NCS file or an unzipped Pack folder. Preview the first 16 steps of one block on Reed at 120 BPM. One pitch per step, original velocity, fixed gate. No original sound, swing, automation, flips or chains. Rhythm blocks are experimental. A single SYX or 340-byte CPB is inspection only.</p>
-<p>Read only on this device. Up to 2,048 files, 200 kB per selection. No samples required or uploaded.</p>
-<label>File<input id=one type=file accept=".ncs,.syx,.cpb" multiple></label>
-<label>Folder<input id=folder type=file webkitdirectory multiple></label>
-<select id=files aria-label="Local file"></select>
+<section id=local>
+<h2>03 &nbsp; Open a local Circuit project</h2>
+<p><strong>Original ZIPs</strong> · Choose Tracks, Rhythm or both together. Leave them zipped. Only project files are read for playback. Nothing is uploaded or saved.</p>
+<label>ZIPs<input id=zip type=file accept=".zip,application/zip" multiple></label>
+<small>Up to two ZIPs · 64 MiB total · 2,048 entries each · 128 projects total</small>
+<p>Download from Novation · <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/7043146414738">Tracks.zip</a> · <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/4402780979986">Rhythm.zip</a></p>
+<p><strong>Already unpacked?</strong> Choose an NCS session or a Pack folder. Single SYX and 340-byte CPB patches are inspection only. Up to 2,048 files, 200 kB per selected member.</p>
+<label>Files<input id=one type=file accept=".ncs,.syx,.cpb" multiple></label>
+<label>Pack folder<input id=folder type=file webkitdirectory multiple></label>
+<progress id=progress aria-label="Checking projects" hidden></progress>
+<p id=archiveInfo></p>
+<label>Project<select id=files></select></label>
+<label id=automatic><input type=checkbox id=auto>Find the first block with notes</label>
 <label>Block<input type=number id=block value=0 min=0 max=63></label>
-<p>Tracks 0–15 synth, 48–63 MIDI. Rhythm 0–63.</p>
-<button id=load disabled>Preview selection</button>
+<p>Tracks 0–15 synth, 48–63 MIDI. Rhythm 0–63 (experimental).</p>
+<p>Preview replaces the grid with the first 16 steps of one block on Reed at 120 BPM. One pitch per step, original velocity, fixed gate. No original sound, swing, automation, flips or chains. No samples required.</p>
+<button id=load disabled>Preview selection</button> <a href="#seq">Go to Play ↑</a>
 <p id=result role=status>Original example ready.</p>
 </section>
 <section>
@@ -59,7 +72,7 @@ small{font-weight:600;letter-spacing:.04em}
 <h2>Credits</h2>
 <p>Novation · <a href="https://downloads.novationmusic.com/novation/circuit/circuit-tracks">Tracks programmer v3 and user v3</a> · <a href="https://downloads.novationmusic.com/novation/circuit/circuit-rhythm">Rhythm programmer v5 and user v1</a>. MIDI facts only. Factory <a href="https://support.novationmusic.com/hc/en-gb/articles/360019663719-Manually-setting-up-Circuit-Tracks-SD-card-packs">Tracks</a> and <a href="https://support.novationmusic.com/hc/en-gb/articles/4402771846930-Manually-setting-up-Circuit-Rhythm-SD-card-packs">Rhythm</a> Packs tested privately. Vendor rights reserved. No factory content included.</p>
 <p>Tracks layout adapted from <a href="https://github.com/namirsab/circuit-tracks-tools/tree/f064cee7fd9ba755ed768b152a7734ef7e9b114a">Namir Sayed-Ahmad Baraza’s Circuit Tracks tools</a> (MIT). Compare <a href="https://webtracks.namirsab.dev/" rel=noreferrer>Web Tracks</a> separately.</p>
-<p>NevynIt · <a href="https://github.com/NevynIt/miniMIDI-v2">miniMIDI</a> R188 b88efb9 and R189 31d6b49 layout studies, R94 shared surfaces, R90 Reed (98ac4ff), <a href="https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp">Jill’s DSP</a> and R195 original phrase and adapter. MIT and dependency notices below.</p>
+<p>NevynIt · <a href="https://github.com/NevynIt/miniMIDI-v2">miniMIDI</a> R188 b88efb9 and R189 31d6b49 layout studies, R94 shared surfaces, R90 Reed (98ac4ff), <a href="https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp">Jill’s DSP</a> and R195 original phrase and adapter. R203 adapts the R197 ZIP reader (4f1cd449) for bounded project reads with CRC checks. MIT and dependency notices below.</p>
 </section>
 
 <details><summary>Credits and licenses</summary><pre>miniMIDI · APC Emulator · R94
@@ -681,22 +694,147 @@ export function phrase(bytes,block=0){
 }
 
 const $=id=>document.getElementById(id);
-let selected=[],serial=0;
-function choose(files){
- serial++;selected=[];
- $('files').replaceChildren();$('load').disabled=true;
- if(files.length>2048){$('result').textContent='Over 2048 entries. Choose one session.';return}
- selected=Array.from(files).filter(f=>/\.(ncs|syx|cpb)$/i.test(f.name)&&!f.name.startsWith('._'));
- selected.forEach((f,i)=>$('files').add(new Option(f.webkitRelativePath||f.name,i)));
- $('load').disabled=!selected.length;
- $('result').textContent=selected.length?selected.length+' candidate files. Select one to preview.':'No session or patch found. Unzip Packs first. Samples alone are unsupported.';
+// Adapted from NevynIt R197 4f1cd44961e4 (MIT, r203/LICENSE).
+// Read session members only. Names are display strings, never paths to write.
+function archive(bytes) {
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  const u=i=>view.getUint32(i,true), s=i=>view.getUint16(i,true);
+  function check(ok,why='Damaged or incomplete ZIP'){
+    if(!ok) throw Error(why);
+  }
+  let end=bytes.length-22;
+  const first=Math.max(0,bytes.length-65557);
+  while(end>=first&&(u(end)!==0x06054b50||end+22+s(end+20)!==bytes.length))end--;
+  check(end>=first,'Not a complete ZIP. Choose an original download');
+  check(!u(end+4)&&s(end+8)===s(end+10),'Split ZIPs are unsupported');
+  check(s(end+10)<=2048,'Over 2,048 ZIP entries or ZIP64');
+  const directory=u(end+16),entries=[],names=new Set();
+  check(directory+u(end+12)===end);
+  let pos=directory;
+  for(let n=0;n<s(end+10);n++){
+    check(pos+46<=end&&u(pos)===0x02014b50);
+    const length=s(pos+28),raw=bytes.subarray(pos+46,pos+46+length);
+    const size=u(pos+24),count=u(pos+20),crc=u(pos+16),start=u(pos+42);
+    const method=s(pos+10),flags=s(pos+8);
+    pos+=46+length+s(pos+30)+s(pos+32);
+    check(pos<=end&&length<=2048);
+    const name=new TextDecoder().decode(raw);
+    if(!/\.ncs$/i.test(name)||name.split('/').some(x=>x==='__MACOSX'||x.startsWith('._')))continue;
+    check(!names.has(name),'Duplicate session path');
+    names.add(name);
+    check(entries.length<128,'Over 128 sessions');
+    check(!(flags&1)&&[0,8].includes(method),'Encrypted or unsupported ZIP compression');
+    check(count<=200000&&size<=200000,'Session exceeds 200 kB');
+    check(start+30<=directory&&u(start)===0x04034b50&&s(start+8)===method&&s(start+6)===flags);
+    const off=start+30+s(start+26)+s(start+28);
+    check(off+count<=directory&&s(start+26)===length&&raw.every((x,i)=>x===bytes[start+30+i]));
+    entries.push({name,read:async()=>{
+      let stream=new Blob([bytes.subarray(off,off+count)]).stream();
+      if(method){
+        try{stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))}
+        catch{throw Error('Raw deflate unavailable. Use the Pack folder picker')}
+      }
+      const out=new Uint8Array(size),reader=stream.getReader();
+      let i=0,h=-1;
+      while(true){
+        const {value,done}=await reader.read();
+        if(done)break;
+        if(i+value.length>size){await reader.cancel();check(false)}
+        out.set(value,i);i+=value.length;
+        for(const x of value){
+          h^=x;
+          for(let k=0;k<8;k++)h=(h>>>1)^((h&1)?0xedb88320:0);
+        }
+      }
+      check(i===size&&(~h>>>0)===crc,'Session size or CRC mismatch');
+      return out;
+    }});
+  }
+  check(pos===end);
+  check(entries.length,'No NCS projects found. Samples and preset banks alone cannot play a sequence');
+  return entries.sort((a,b)=>a.name.localeCompare(b.name));
 }
-for(const id of ['one','folder'])$(id).onchange=e=>choose(e.target.files);
+
+let selected=[],serial=0;
+const statusText=message=>$('result').textContent=message;
+async function choose(files,zip){
+ const token=++serial;
+ selected=[];
+ $('files').replaceChildren();$('load').disabled=true;
+ $('progress').hidden=true;
+ $('archiveInfo').textContent='';
+ try{
+  if(!files.length){statusText('No input selected.');return}
+  if(files.length>2048)throw Error('Over 2,048 entries. Choose one session');
+  const rows=[];
+  if(zip){
+   if(files.length>2||files.reduce((n,f)=>n+f.size,0)>64*1024*1024)
+     throw Error('Choose one or two ZIPs up to 64 MiB total');
+   $('progress').hidden=false;
+   $('progress').removeAttribute('value');
+   for(const file of files){
+    statusText('Opening '+file.name+'…');
+    const data=await file.arrayBuffer();
+    if(token!==serial)return;
+    const entries=archive(new Uint8Array(data));
+    if(entries.length+rows.length>128)throw Error('Over 128 sessions in selection');
+    $('progress').max=entries.length;
+    for(const [i,entry] of entries.entries()){
+     statusText(file.name+' · checking session '+(i+1)+' of '+entries.length);
+     let bytes,model;
+     try{
+       bytes=await entry.read();
+       if(token!==serial)return;
+       model=phrase(bytes,0).model;
+     }catch(e){throw Error(entry.name+' · '+e.message)}
+     const title=new TextDecoder().decode(bytes.slice(16,48)).replace(/[\x00-\x1f]/g,'').trim();
+     const parts=entry.name.split('/');
+     const name=parts.pop();
+     const pack=parts.at(-1)?.toLowerCase()==='sessions'?parts.at(-2):parts.at(-1);
+     rows.push({file:new File([bytes],name),pack:model+' · '+(pack||file.name),
+                label:(title||'Untitled')+' — '+name});
+     $('progress').value=i+1;
+    }
+   }
+  }else{
+   for(const file of files){
+    if(/\.(ncs|syx|cpb)$/i.test(file.name)&&!file.name.startsWith('._'))
+      rows.push({file,label:file.webkitRelativePath||file.name});
+   }
+   if(!rows.length)throw Error('No NCS, SYX or CPB found. Use the ZIP picker for archives');
+  }
+  if(token!==serial)return;
+  selected=rows;
+  const groups=new Map();
+  for(const [i,row] of rows.entries()){
+   if(row.pack&&!groups.has(row.pack)){
+    const group=document.createElement('optgroup');group.label=row.pack;
+    groups.set(row.pack,group);$('files').append(group);
+   }
+   (groups.get(row.pack)||$('files')).append(new Option(row.label,i));
+  }
+  $('archiveInfo').textContent=zip?rows.length+' projects · '+groups.size+' Packs · '+
+    Array.from(groups.values(),g=>g.label+' ('+g.children.length+')').join(' / '):rows.length+' local files';
+  $('load').disabled=false;
+  $('auto').checked=zip;
+  $('auto').onchange();
+  statusText('Select a project or patch and preview it.');
+ }catch(e){if(token===serial)statusText('Could not open selection. '+e.message+'. Current phrase unchanged.')}
+ finally{if(token===serial)$('progress').hidden=true}
+}
+$('auto').onchange=()=>{$('block').disabled=$('auto').checked};
+for(const id of ['one','folder','zip'])$(id).onchange=e=>{
+ const files=Array.from(e.target.files);
+ for(const other of ['one','folder','zip'])if(other!==id)$(other).value='';
+ choose(files,id==='zip');
+};
+$('files').onchange=()=>{serial++;statusText('Selection changed. Preview to replace the current phrase.')};
 $('load').onclick=async()=>{
  const token=++serial;
  try{
-  const file=selected[$('files').selectedIndex];
+  const row=selected[$('files').value],file=row?.file;
   if(!file||file.size>200000)throw Error('Missing file or over 200,000 bytes');
+  statusText('Reading '+file.name+'…');
   const bytes=new Uint8Array(await file.arrayBuffer());
   if(token!==serial)return;
   if(/\.syx$/i.test(file.name)){
@@ -708,11 +846,20 @@ $('load').onclick=async()=>{
     if(bytes.length!==340||bytes.some(x=>x>127))throw Error('Only standalone 340-byte 7-bit patch candidates here. Full banks need the patch inspector.');
     $('result').textContent='340 seven-bit bytes. Size compatible with a patch payload, identity unconfirmed. Inspection only.';return
   }
-  const p=phrase(bytes,$('block').valueAsNumber);
+  let block=$('block').valueAsNumber;
+  if($('auto').checked){
+    for(block=0;block<64;block++){
+      if(bytes[0]===85&&block===16)block=48;
+      if(phrase(bytes,block).notes.some(x=>x!==null))break;
+    }
+    if(block===64)throw Error('No hits in the supported 16-step windows');
+  }
+  const p=phrase(bytes,block);
+  $('block').value=block;
   $('model').value=p.model;attach();
   pattern.notes=p.notes;pattern.velocity=p.velocity;draw();
-  $('result').textContent=p.model+' · block '+$('block').value+' · '+p.notes.filter(x=>x!==null).length+' hits. Press Play. The original is unchanged.';
- }catch(e){$('result').textContent=e.message+'. Current phrase unchanged.'}
+  $('result').textContent=p.model+' · block '+$('block').value+' · '+p.notes.filter(x=>x!==null).length+' hits · '+row.label+'. Press Play. The original is unchanged.';
+ }catch(e){if(token===serial)$('result').textContent=e.message+'. Current phrase unchanged.'}
 };
 let access,live;
 function detach(){
