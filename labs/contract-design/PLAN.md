@@ -16,7 +16,7 @@ Use R187–R203 as evidence. D01 covers pinned sample lifetime through replaceme
 
 D05–D07 check readiness, lead time, burst limits and storage lifetime across scene changes. D08–D09 check edit visibility and automation without depending on scripts for deadlines. D10–D11 check shared packaging, profile constraints, opaque retention and pre-save loss reports. D12 checks ordered remote delivery and lead across boundaries. Reuse existing facilities throughout. No additional runtime tags, modules or contracts are justified by a format name.
 
-**Current campaign design — 27 December 2026.** The 81 research rounds R204–R284 are evidence and reusable source, not a frozen production interface. This plan has 12 strictly ordered contracts, seven assignments each (84 design stages), then eight experimental validation rounds. All design work is offline. No production firmware or physical bench work is authorized by this document.
+**Current campaign design — 27 December 2026.** The 81 research rounds R204–R284 are evidence and reusable source, not a frozen production interface. This plan has 12 strictly ordered contracts, two independent three-seat checks per revised design, then eight experimental validation rounds. All design work is offline. No production firmware or physical bench work is authorized by this document.
 
 The design IDs D01–D12 and V01–V08 are stable. The `register.py` importer allocates collision-free R IDs from the actual shared plan. A stage is not a finished contract merely because it has a report. See the [review gates](WORKFLOW.md#handoffs-and-gates).
 
@@ -80,11 +80,11 @@ For every contract, simplicity and low runtime overhead are acceptance criteria,
 
 **Scope limit.** No common service framework merely for symmetry. Reject unbounded calls on a live hard-real-time path; explain what belongs to maintenance.
 
-### D03 coverage audit during D05 research
+### D03 coverage audit before D03R
 
-The Architect should use the [module inventory](../../firmware/inventory/07-binary-module-plan.md) to check D03 against each of the 24 processing units and all 46 capabilities. Include processing roles found in the other 33 units or newer Labs. Account for exclusions. Record a searchable crosswalk in D05 v1 analysis and carry it into the published explanation. For each unit identify its ports, state and lifetime, block work, background work, bounds, representative source and verdict. Distinguish direct support, composition, another contract’s responsibility and demonstrated gaps. Separate tested cases from inspection.
+The Architect should use the [module inventory](../../firmware/inventory/07-binary-module-plan.md) to check D03 against each of the 24 processing units and all 46 capabilities. Include processing roles found in the other 33 units or newer Labs. Account for exclusions. Record a searchable crosswalk in R470 analysis and carry it into the published explanation. For each unit identify its ports, state and lifetime, block work, background work, bounds, representative source and verdict. Distinguish direct support, composition, another contract’s responsibility and demonstrated gaps. Separate tested cases from inspection.
 
-Reuse existing clients. Run small C++ consumers against approved D03 for uncovered processing shapes, especially sources, sinks, mixed MIDI/audio, large external history and background-only work. Check native, VM and Lua boundaries without assuming a working backend. Keep synth support. Prefer shared patterns over module specializations. Escalate only concrete missing operations with a failing use case, smallest shared fix and cost. No D03 edits without Jill’s approval.
+Reuse existing clients. Run small C++ consumers against approved D03 for uncovered processing shapes, especially sources, sinks, mixed MIDI/audio, large external history and background-only work. Check native, VM and Lua boundaries without assuming a working backend. Keep synth support. Prefer shared patterns over module specializations. Escalate only concrete missing operations with a failing use case, smallest shared fix and cost. Preserve original D03. D03R is the authorized separate revision.
 
 ## D05 · HAL, DMA & Asynchronous Operations
 

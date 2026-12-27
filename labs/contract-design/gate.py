@@ -39,7 +39,7 @@ def accepted_inputs(task, mapping, events):
         review = read_json(record)
         if review.get("claim") != event["claim"] or review.get("stage") != tid or not review.get("commit"):
             raise ValueError(tid + " has stale acceptance")
-        if tid.endswith(("-planner-2", "-runtime-2")) and review["outcome"] != "approve":
+        if tid.endswith(("-planner-2", "-runtime-2", "-consumer-2")) and review["outcome"] != "approve":
             raise ValueError(tid + " blocked; obtain Jill's decision")
         if tid.startswith("V") and review["outcome"] != "pass":
             raise ValueError(tid + " is not a usable required provider")
@@ -47,11 +47,11 @@ def accepted_inputs(task, mapping, events):
     return result
 
 def allowed_outcomes(stage):
-    if stage in ("draft", "refine"):
+    if stage in ("draft", "refine", "audit"):
         return {"ready"}
-    if stage in ("planner-1", "runtime-1"):
+    if stage in ("planner-1", "runtime-1", "consumer-1"):
         return {"approve", "changes"}
-    if stage in ("planner-2", "runtime-2"):
+    if stage in ("planner-2", "runtime-2", "consumer-2"):
         return {"approve", "block"}
     if stage in ("final", "publication"):
         return {"approved"}
@@ -74,6 +74,24 @@ def accept(task, rid, event, inputs, commit_arg, evidence):
     for name in task["files"]:
         if not git("show", commit + ":" + folder + name).strip():
             raise ValueError("Missing/empty artifact: " + name)
+    if task["stage"]=="final" and "support.hpp" in task["files"]:
+        prefix=task["id"].removesuffix("-final")
+        consumer=inputs[prefix+"-consumer-2"]
+        base=folder.removesuffix("final/")
+        revisions = {json.loads(git("show", sha+":"+base+folder_name+"/handoff.json"))["inputs"][prefix+"-refine"]
+                     for role,folder_name in (("planner","reviews/planner-2"),("runtime","reviews/runtime-2"),("consumer","consumers/2"))
+                     for sha in [inputs[prefix+"-"+role+"-2"]]}
+        if len(revisions)!=1:
+            raise ValueError("Second pass did not review one revision")
+        revised=revisions.pop()
+        for name in ("contract.hpp","acceptance.md","examples.cpp","support.hpp","listen.cpp"):
+            api=name in ("contract.hpp","acceptance.md")
+            source=(revised if api else consumer)+":"+base+("v2/" if api else "consumers/2/")+name
+            target=commit+":"+folder+name
+            if name=="listen.cpp" and not any(git("ls-tree",sha,"--",path) for sha,path in (source.split(":",1),target.split(":",1))):
+                continue
+            if git("rev-parse","--verify",source)!=git("rev-parse","--verify",target):
+                raise ValueError("Final differs from approved source: "+name)
     value = {"stage": task["id"], "claim": event["claim"], "commit": commit,
              "inputs": inputs, "outcome": handoff["outcome"], "evidence": evidence}
     REVIEWS.mkdir(exist_ok=True)
