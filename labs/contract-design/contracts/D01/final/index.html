@@ -1,0 +1,351 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D01 · Shared memory &amp; circular buffers · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:60rem;padding:1rem clamp(1rem,5vw,3rem) 4rem;background:#0c1620;color:#d4e2eb;font:17px/1.6 system-ui;overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #345064;padding-bottom:1rem}header a:first-child{font-weight:800;text-decoration:none}svg{vertical-align:middle;margin-right:.5rem}a,summary,b,code{color:#86ebd2}a:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #ffc777}h1,h2{color:#fff;line-height:1.13;letter-spacing:-.035em}h1{font-size:clamp(2rem,6vw,3.8rem);max-width:19ch;margin:.4em 0}h2{margin-top:2rem}small{display:block;color:#ffce85;margin-top:2rem;font-weight:650}nav a{padding:.55rem .85rem;background:#86ebd2;color:#092127;border-radius:.4rem;font-weight:700;text-decoration:none}
+figure{margin:1.6rem 0}section{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;text-align:center;font:600 clamp(.85rem,3vw,1.2rem)/2.5 monospace;margin:.45rem 0}span{background:#203649;border-radius:.25rem}i{font-style:normal;color:#a6bac9}strong{background:#ffcf83;color:#102334;border-radius:.25rem}em{font-style:normal;outline:2px solid #86ebd2;border-radius:.25rem}figcaption{font-size:.92rem;color:#c0d3e2}pre{background:#06101a;border-left:3px solid #4f978e;color:#e5f3fd;padding:1rem;overflow:auto;font:14px/1.55 monospace;tab-size:4}summary{cursor:pointer;padding:1rem 0;font-weight:700}details{border-top:1px solid #345064;margin-top:1rem}p{max-width:76ch}li{margin:1em 0}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs"><svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI</a><a href="../">All contracts</a></header>
+<main><small>D01 · SHARED MEMORY &amp; CIRCULAR BUFFERS</small>
+<h1>Play a click, then edit its echo</h1>
+<p>Approved C++17 contract · Host tested · Hardware timing unqualified</p><p>Schedule a click two blocks ahead. Let the recorder hear it, then change what the delay reads from history. Both taps share the edit. The recorded sample stays as heard.</p><nav><a download href="contract.hpp">↓ contract.hpp</a><a download href="examples.cpp">↓ examples.cpp</a></nav>
+<figure><b>Sequencer → shared track → monitor + recorder</b>
+<section aria-label="Physical slots"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i></section><section aria-label="Current block 6"><strong>8</strong><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><em>6</em><span>7</span></section><section aria-label="Current block 8"><strong>8</strong><span>9</span><span>10</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></section><section aria-label="Current block 9"><strong>8</strong><em>9</em><span>10</span><span>11</span><span>4</span><span>5</span><span>6</span><span>7</span></section><figcaption>Columns are fixed slots 0–7. Read down the rows as the clock moves from block 6 to 8 to 9. The current block is outlined or gold. The click stays in slot 0 (gold) as block 8 moves from future to current to history.</figcaption></figure><p>Run <a href="examples.cpp">examples.cpp</a> beside <a href="contract.hpp">contract.hpp</a>. No external header, SDK or extra include path is required.</p><pre tabindex="0">c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+</pre><p>Observed with GCC 12.2.0, also at -O2 with undefined behavior sanitizer</p><pre tabindex="0">click 12000 history -6000 -6000 range rejected 1
+disjoint rejected 1 reuse blocked 1 recycled 0 stale rejected 1 input 9000
+short input 600 -600 old tail 0
+Tracks pinned 4000 flip 8000
+Rhythm pinned 4000 flip 8000
+</pre><h2>Wire once, resolve once per job</h2><p>The example uses this connection (error checks in the linked executable).</p><pre tabindex="0">alignas(64) Pcm arena[8];
+Track&lt;Pcm,8,2&gt; song;
+CHECK(song.prepare(arena,6));
+const auto&amp; monitor = song;
+const auto&amp; recorder = song;
+auto click = song.edit(2);
+CHECK(click &amp;&amp; click == &amp;arena[0]);
+click-&gt;sample[11] = 12000;
+</pre><ul><li>Offline, bind exclusive live arrays. N is a power of two, F &lt; N, and each trivial window occupies a multiple of 64 bytes. Invalid types or geometry fail compilation. Preparation clears storage and rejects a second binding or an unrepresentable horizon. Use separate planar tracks for stereo. Static scratch, value banks and immutable tables stay typed arrays or const references with no clock or descriptor. Reserve rounded whole cells, keep padding private and validate placement, alignment, extent and disjointness in the plan.</li><li>On the owner core, advance to the job&#x27;s absolute block snapshot. Each reader chooses its own signed displacement and frame. Resolve again each job. At block 6 the legal range is −5 through +2. Both −6 and +3 alias legal slots if masked prematurely. Null rejects them. Block 8 frame 11 is absolute frame 267. At 9, replace its history sample with −7000 and add 1000 with saturation. Later taps see −6000. Direct indices require 0–31. Crossing a boundary requires resolving the next window.</li><li>At block 13 the outgoing read still owns block 8. Advancing to 14 would clear it for 16, so advance fails without mutation. After retirement, retry against actual time. A late duplicate completion cannot publish the new input. The input stays hidden until completion. Failed receive clears the interval. A missed deadline needs separate endpoint policy even if a later read succeeds.</li><li>For either Circuit profile the example stages two synthetic one-block sample heads in distinct slots. Hold the old one until its last user retires, flip to the second, then simulate failed replacement. For long assets bind immutable arrays by generation, retain old storage until every dependent voice and transfer retires. Do not rotate a sustained asset out from under playback. This tests lifetime only. See <a href="DECISIONS.md">review decisions and replay</a>.</li></ul><h2>Short input over recorded history</h2><p>At block 17 the device replaces block 16, which still contains 9000 at frame 11. The mock adapter supplies two frames with aggregate initialization. C++ zero-initializes the other 30. The client checks every trailing frame after publication.</p><pre tabindex="0">auto packet = song.receive(-1);
+CHECK(packet.data);
+*packet.data = Pcm{{600,-600}};
+CHECK(song.complete(packet.ticket,true));
+</pre><p>Successful receive means whole-window replacement. The adapter must supply all logical fields including valid event counts and any silent PCM tail. Budget padding at the source. If it cannot supply a complete window, retire with false once quiescent. A true return from complete acknowledges the ticket even in that case. Use edit for intentional partial changes. The track cannot infer coverage from a pointer.</p><h2>Ownership and cost</h2><p>Reject plans with overlapping external transfers on one track, even to distinct slots. Increasing slots cannot remove that restriction. For block B prove retirement including return publication before the next submission, any conflicting access (first read for input), and the advance to B + history + 1. Include IRQ and service delays. Drain duplicates before address reuse because serials restart with a new object. Require each format to test that Window{} means empty. Check actual device alignment, bank and SRAM reachability offline.</p><p>One scheduler serializes descriptor operations. Finish all local views before submission or advancement. Never bypass through the backing array. One external transfer per track may coexist with local work elsewhere. External reads allow shared reads. External writes exclude all local access to that interval. Treat tickets as opaque and drain callbacks before destroying a track or restarting an epoch. Null transfer data means no submission. Completion returns whether retirement was accepted. Serial exhaustion refuses new submissions.</p><p>Publish the pointer and ticket through a release/acquire channel to another core, return completion through the reverse channel after last access. Only the owner calls complete. HAL must establish DMA visibility, barriers, cache maintenance where applicable and confirmed quiescence even after cancellation. A timeout alone cannot release storage. Plan completed inputs and sufficiently early outputs including FIFO, bus and service delay. On conflict report a fault, silence or skip the affected path and reconcile later without waiting or processing a stale clock.</p><p>At 48 kHz one mono window is 64 bytes per 666.67 µs, eight use 512 bytes. Measured descriptor 32 bytes in the Cortex-M33 object, 40 on the host. Plan 544 bytes mono or 1088 stereo on this Arm ABI before alignment gaps, tickets and endpoint storage. No reader state in the track. Per port expect bounds and ownership comparisons plus masked indexing. Zero sample synchronization, allocation or implicit sample copies. Clear min(elapsed,N) windows, budget full recovery separately. One independent track per active lane. No generic allocator, lock manager, wire ABI, driver, asset manager, event format or timing guarantee.</p><p>Arm GCC 12.2.1 compiled the client object with
+<code>arm-none-eabi-g++ -mcpu=cortex-m33 -mthumb -std=c++17 -Os -Wall -Wextra -Werror -c examples.cpp -o /tmp/d01.o</code>.
+<code>arm-none-eabi-nm -u /tmp/d01.o</code> showed memset, printf and __aeabi_unwind_cpp_pr1. Audit linked clear helpers and SRAM residency before admission. Only the host executable ran.
+</p><details><summary>contract.hpp</summary><a download href="contract.hpp">Download contract.hpp</a><pre tabindex="0" id="contract.hpp">#pragma once
+#include &lt;cstdint&gt;
+#include &lt;cstddef&gt;
+#include &lt;type_traits&gt;
+
+namespace minimidi {
+struct Pcm {
+    std::int16_t sample[32];
+    // Explicit saturating mix. As for indexing, frame must be below 32.
+    void add(unsigned frame, std::int16_t signal) noexcept {
+        const auto sum = std::int32_t(sample[frame]) + signal;
+        sample[frame] = sum &gt; 32767 ? 32767 : sum &lt; -32768 ? -32768 : sum;
+    }
+};
+static_assert(sizeof(Pcm) == 64);
+
+using Block = std::uint64_t; // absolute frame / 32 within one performance
+constexpr Block last_block = UINT64_MAX &gt;&gt; 5;
+
+// One owner calls all methods. External agents receive only data and
+// echo a ticket. Local views expire before advance or transfer submission.
+// Window{} must represent a silent/empty interval.
+template&lt;class Window, std::size_t Slots, std::size_t Future&gt;
+class Track {
+    static_assert(Slots &amp;&amp; !(Slots &amp; (Slots-1)) &amp;&amp; Future &lt; Slots);
+    static_assert(Slots &lt;= INT32_MAX &amp;&amp; sizeof(Window)%64 == 0);
+    static_assert(std::is_trivial_v&lt;Window&gt; &amp;&amp; std::is_copy_assignable_v&lt;Window&gt;);
+    Block now = 0;
+    Block serial = 0;
+    Window* base = nullptr;
+    Window* busy = nullptr;
+    bool receiving = false;
+
+    Window* cell(Block b) const noexcept { return base + (b &amp; (Slots-1)); }
+    Window* locate(std::int64_t delta) const noexcept {
+        if (!base || delta &lt; -history || delta &gt; std::int64_t(Future)) return nullptr;
+        return cell(now + Block(delta));
+    }
+public:
+    static constexpr std::size_t slots = Slots, future = Future;
+    static constexpr std::int64_t history = Slots-1-Future;
+    Track() = default;
+    Track(const Track&amp;) = delete;
+    Track&amp; operator=(const Track&amp;) = delete;
+
+    // Setup once with exclusively reserved live storage. Before epoch,
+    // negative history is silent padding, also available for pre-roll.
+    [[nodiscard]] bool prepare(Window (&amp;storage)[Slots], Block start = 0) noexcept {
+        if (base || start &gt; last_block-Future) return false;
+        for (auto&amp; w : storage) w = Window{};
+        base = storage;
+        now = start;
+        return true;
+    }
+    Block current() const noexcept { return now; }
+    // Resolve once per job per port. Null means unavailable.
+    const Window* read(std::int64_t delta = 0) const noexcept {
+        auto p = locate(delta);
+        return receiving &amp;&amp; p == busy ? nullptr : p;
+    }
+    Window* edit(std::int64_t delta = 0) noexcept {
+        auto p = locate(delta);
+        return p == busy ? nullptr : p;
+    }
+    // Reconcile to a clock snapshot. Failure leaves all slots intact.
+    [[nodiscard]] bool advance(Block target) noexcept {
+        if (!base || target &lt; now || target &gt; last_block-Future) return false;
+        const Block elapsed = target-now;
+        const Block count = elapsed &lt; Slots ? elapsed : Slots;
+        if (busy) {
+            const auto first = (now+Future+1) &amp; (Slots-1);
+            const auto distance = (std::size_t(busy-base)-first) &amp; (Slots-1);
+            if (distance &lt; count) return false;
+        }
+        for (Block i=0; i&lt;count; ++i) *cell(now+Future+1+i) = Window{};
+        now = target;
+        return true;
+    }
+
+    struct Ticket { const Track* owner; Block id; };
+    template&lt;class T&gt; struct Transfer { T* data; Ticket ticket; };
+    // At most one transfer per track, even for disjoint slots. Null data
+    // means no submission. Borrow permits concurrent reads only.
+    // Plan retirement (including service and return publication) before
+    // the next submission, conflicting access or advance to borrowed
+    // block + history + 1. On a miss skip affected work and catch up later.
+    // Synchronize publication in both directions. Echo tickets unchanged.
+    // Drain every callback including duplicates before track address reuse.
+    Transfer&lt;const Window&gt; borrow(std::int64_t delta) noexcept {
+        auto p = begin(delta,false);
+        return {p,{this,p ? serial : 0}};
+    }
+    // Exclusive replacement. Retire before first read. Success requires
+    // every logical field valid (pad short PCM with silence, set event
+    // counts) or report failure. No initial clear. Use edit for overlays.
+    Transfer&lt;Window&gt; receive(std::int64_t delta) noexcept {
+        auto p = begin(delta,true);
+        return {p,{this,p ? serial : 0}};
+    }
+    // Only after confirmed quiescence, even on cancellation. Returns
+    // ticket acceptance regardless of success. Failed input becomes empty.
+    [[nodiscard]] bool complete(Ticket t, bool success) noexcept {
+        if (!busy || t.owner != this || t.id != serial) return false;
+        if (receiving &amp;&amp; !success) *busy = Window{};
+        busy = nullptr;
+        receiving = false;
+        return true;
+    }
+private:
+    Window* begin(std::int64_t delta, bool input) noexcept {
+        if (busy || serial == UINT64_MAX) return nullptr;
+        busy = locate(delta);
+        if (busy) {
+            ++serial;
+            receiving = input;
+        }
+        return busy;
+    }
+};
+} // namespace minimidi
+</pre></details><details><summary>examples.cpp</summary><a download href="examples.cpp">Download examples.cpp</a><pre tabindex="0" id="examples.cpp">#include &quot;contract.hpp&quot;
+#include &lt;cstdio&gt;
+#include &lt;initializer_list&gt;
+using namespace minimidi;
+#define CHECK(test) do { if (!(test)) return __LINE__; } while (false)
+
+// A monitor can consume any planar PCM port regardless of ring geometry.
+static int listen(const Pcm&amp; block) { return block.sample[11]; }
+
+int main() {
+    alignas(64) Pcm arena[8];
+    Track&lt;Pcm,8,2&gt; song;
+    static_assert(song.slots == 8 &amp;&amp; song.future == 2 &amp;&amp; song.history == 5);
+    CHECK(!song.prepare(arena,last_block));
+    CHECK(song.prepare(arena,6));
+    const auto&amp; monitor = song;
+    const auto&amp; recorder = song;
+    auto click = song.edit(2);
+    CHECK(click &amp;&amp; click == &amp;arena[0]);
+    click-&gt;sample[11] = 12000;
+    const bool range = !song.edit(-6) &amp;&amp; !song.read(3);
+    CHECK(range &amp;&amp; song.advance(7) &amp;&amp; song.advance(8));
+    auto monitorTap = monitor.read();
+    auto recordTap = recorder.read();
+    CHECK(monitorTap &amp;&amp; recordTap);
+    const int heard = listen(*monitorTap);
+    CHECK(heard == 12000 &amp;&amp; listen(*recordTap) == heard);
+    CHECK(song.advance(9));
+    auto tail = song.edit(-1);
+    CHECK(tail);
+    tail-&gt;sample[11] = -7000;
+    tail-&gt;add(11,1000);
+    monitorTap = monitor.read(-1);
+    recordTap = recorder.read(-1);
+    CHECK(monitorTap &amp;&amp; recordTap);
+    const int a = listen(*monitorTap);
+    const int b = listen(*recordTap);
+    std::printf(&quot;click %d history %d %d range rejected %d\n&quot;,heard,a,b,range);
+    auto current = monitor.read();
+    CHECK(a == -6000 &amp;&amp; b == a &amp;&amp; current &amp;&amp; listen(*current) == 0);
+
+    // External output holds block 8 through its last legal history turn.
+    auto tx = song.borrow(-1);
+    CHECK(tx.data);
+    const bool disjoint = !song.borrow(0).data;
+    CHECK(disjoint &amp;&amp; song.advance(13) &amp;&amp; !song.edit(-5));
+    const bool blocked = !song.advance(14);
+    CHECK(blocked &amp;&amp; song.current()==13 &amp;&amp; listen(*tx.data)==a);
+    CHECK(song.complete(tx.ticket,true) &amp;&amp; song.advance(14));
+    auto future = song.read(2);
+    CHECK(future == &amp;arena[0]);
+    const int wrapped = listen(*future);
+    auto rx = song.receive(2);
+    CHECK(rx.data &amp;&amp; !song.read(2));
+    *rx.data = Pcm{}; // mock device supplies a full window
+    rx.data-&gt;sample[11] = 9000;
+    const bool stale = !song.complete(tx.ticket,true);
+    CHECK(stale &amp;&amp; !song.read(2) &amp;&amp; song.complete(rx.ticket,true));
+    CHECK(wrapped==0 &amp;&amp; song.advance(16));
+    current = song.read();
+    CHECK(current &amp;&amp; listen(*current)==9000);
+    std::printf(&quot;disjoint rejected %d reuse blocked %d recycled %d stale rejected %d input %d\n&quot;,
+                disjoint,blocked,wrapped,stale,listen(*current));
+
+    // Mock adapter pads a two-frame packet over populated history.
+    CHECK(song.advance(17));
+    auto packet = song.receive(-1);
+    CHECK(packet.data);
+    *packet.data = Pcm{{600,-600}};
+    CHECK(song.complete(packet.ticket,true));
+    auto replaced = song.read(-1);
+    CHECK(replaced &amp;&amp; replaced-&gt;sample[0]==600 &amp;&amp; replaced-&gt;sample[1]==-600);
+    for (unsigned i=2; i&lt;32; ++i) CHECK(replaced-&gt;sample[i]==0);
+    std::printf(&quot;short input %d %d old tail %d\n&quot;,replaced-&gt;sample[0],
+                replaced-&gt;sample[1],listen(*replaced));
+    CHECK(song.advance(25) &amp;&amp; !song.advance(24));
+    auto empty = song.read(-1);
+    CHECK(empty &amp;&amp; empty-&gt;sample[0]==0);
+
+    for (auto profile : {&quot;Tracks&quot;,&quot;Rhythm&quot;}) {
+        alignas(64) Pcm samples[8];
+        Track&lt;Pcm,8,2&gt; bank;
+        CHECK(bank.prepare(samples));
+        auto initial = bank.edit();
+        CHECK(initial);
+        initial-&gt;sample[0]=4000;
+        auto sustained = bank.borrow(0);
+        CHECK(sustained.data &amp;&amp; !bank.edit(0));
+        auto next = bank.edit(1);
+        CHECK(next);
+        next-&gt;sample[0]=8000;
+        const auto* replacement = bank.read(1);
+        CHECK(replacement &amp;&amp; sustained.data-&gt;sample[0]==4000 &amp;&amp; replacement-&gt;sample[0]==8000);
+        std::printf(&quot;%s pinned %d flip %d\n&quot;,profile,sustained.data-&gt;sample[0],
+                    replacement-&gt;sample[0]);
+        CHECK(bank.complete(sustained.ticket,true) &amp;&amp; bank.edit(0));
+        auto missing = bank.receive(1);
+        CHECK(missing.data &amp;&amp; bank.complete(missing.ticket,false));
+        auto silent = bank.read(1);
+        CHECK(silent &amp;&amp; silent-&gt;sample[0]==0);
+    }
+}
+</pre></details><details><summary>README.md</summary><a download href="README.md">Download README.md</a><pre tabindex="0" id="README.md"># D01 · Play a click, then edit its echo
+
+Schedule a click two blocks ahead. Let the recorder hear it, then change what the delay reads from history. Both taps share the edit. The recorded sample stays as heard.
+
+    sequencer → eight fixed PCM windows → monitor + recorder
+                          ↑                     ↓
+                     history edit          external output
+
+Run [examples.cpp](examples.cpp) beside [contract.hpp](contract.hpp). No external header, SDK or extra include path is required.
+
+```sh
+c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+```
+
+Observed with GCC 12.2.0, also at -O2 with undefined behavior sanitizer
+
+```text
+click 12000 history -6000 -6000 range rejected 1
+disjoint rejected 1 reuse blocked 1 recycled 0 stale rejected 1 input 9000
+short input 600 -600 old tail 0
+Tracks pinned 4000 flip 8000
+Rhythm pinned 4000 flip 8000
+```
+
+## Wire once, resolve once per job
+
+The example uses this connection (error checks in the linked executable).
+
+```cpp
+alignas(64) Pcm arena[8];
+Track&lt;Pcm,8,2&gt; song;
+CHECK(song.prepare(arena,6));
+const auto&amp; monitor = song;
+const auto&amp; recorder = song;
+auto click = song.edit(2);
+CHECK(click &amp;&amp; click == &amp;arena[0]);
+click-&gt;sample[11] = 12000;
+```
+
+* Offline, bind exclusive live arrays. N is a power of two, F &lt; N, and each trivial window occupies a multiple of 64 bytes. Invalid types or geometry fail compilation. Preparation clears storage and rejects a second binding or an unrepresentable horizon. Use separate planar tracks for stereo. Static scratch, value banks and immutable tables stay typed arrays or const references with no clock or descriptor. Reserve rounded whole cells, keep padding private and validate placement, alignment, extent and disjointness in the plan.
+* On the owner core, advance to the job&#x27;s absolute block snapshot. Each reader chooses its own signed displacement and frame. Resolve again each job. At block 6 the legal range is −5 through +2. Both −6 and +3 alias legal slots if masked prematurely. Null rejects them. Block 8 frame 11 is absolute frame 267. At 9, replace its history sample with −7000 and add 1000 with saturation. Later taps see −6000. Direct indices require 0–31. Crossing a boundary requires resolving the next window.
+* At block 13 the outgoing read still owns block 8. Advancing to 14 would clear it for 16, so advance fails without mutation. After retirement, retry against actual time. A late duplicate completion cannot publish the new input. The input stays hidden until completion. Failed receive clears the interval. A missed deadline needs separate endpoint policy even if a later read succeeds.
+* For either Circuit profile the example stages two synthetic one-block sample heads in distinct slots. Hold the old one until its last user retires, flip to the second, then simulate failed replacement. For long assets bind immutable arrays by generation, retain old storage until every dependent voice and transfer retires. Do not rotate a sustained asset out from under playback. This tests lifetime only. See [review decisions and replay](DECISIONS.md).
+
+## Short input over recorded history
+
+At block 17 the device replaces block 16, which still contains 9000 at frame 11. The mock adapter supplies two frames with aggregate initialization. C++ zero-initializes the other 30. The client checks every trailing frame after publication.
+
+```cpp
+auto packet = song.receive(-1);
+CHECK(packet.data);
+*packet.data = Pcm{{600,-600}};
+CHECK(song.complete(packet.ticket,true));
+```
+
+Successful receive means whole-window replacement. The adapter must supply all logical fields including valid event counts and any silent PCM tail. Budget padding at the source. If it cannot supply a complete window, retire with false once quiescent. A true return from complete acknowledges the ticket even in that case. Use edit for intentional partial changes. The track cannot infer coverage from a pointer.
+
+## Ownership and cost
+
+Reject plans with overlapping external transfers on one track, even to distinct slots. Increasing slots cannot remove that restriction. For block B prove retirement including return publication before the next submission, any conflicting access (first read for input), and the advance to B + history + 1. Include IRQ and service delays. Drain duplicates before address reuse because serials restart with a new object. Require each format to test that Window{} means empty. Check actual device alignment, bank and SRAM reachability offline.
+
+One scheduler serializes descriptor operations. Finish all local views before submission or advancement. Never bypass through the backing array. One external transfer per track may coexist with local work elsewhere. External reads allow shared reads. External writes exclude all local access to that interval. Treat tickets as opaque and drain callbacks before destroying a track or restarting an epoch. Null transfer data means no submission. Completion returns whether retirement was accepted. Serial exhaustion refuses new submissions.
+
+Publish the pointer and ticket through a release/acquire channel to another core, return completion through the reverse channel after last access. Only the owner calls complete. HAL must establish DMA visibility, barriers, cache maintenance where applicable and confirmed quiescence even after cancellation. A timeout alone cannot release storage. Plan completed inputs and sufficiently early outputs including FIFO, bus and service delay. On conflict report a fault, silence or skip the affected path and reconcile later without waiting or processing a stale clock.
+
+At 48 kHz one mono window is 64 bytes per 666.67 µs, eight use 512 bytes. Measured descriptor 32 bytes in the Cortex-M33 object, 40 on the host. Plan 544 bytes mono or 1088 stereo on this Arm ABI before alignment gaps, tickets and endpoint storage. No reader state in the track. Per port expect bounds and ownership comparisons plus masked indexing. Zero sample synchronization, allocation or implicit sample copies. Clear min(elapsed,N) windows, budget full recovery separately. One independent track per active lane. No generic allocator, lock manager, wire ABI, driver, asset manager, event format or timing guarantee.
+
+Arm GCC 12.2.1 compiled the client object with
+`arm-none-eabi-g++ -mcpu=cortex-m33 -mthumb -std=c++17 -Os -Wall -Wextra -Werror -c examples.cpp -o /tmp/d01.o`.
+`arm-none-eabi-nm -u /tmp/d01.o` showed memset, printf and __aeabi_unwind_cpp_pr1. Audit linked clear helpers and SRAM residency before admission. Only the host executable ran.
+</pre></details><details><summary>DECISIONS.md</summary><a download href="DECISIONS.md">Download DECISIONS.md</a><p>The two second reviews approved the same refinement. Final contract.hpp and examples.cpp match it byte for byte. Only documentation changed. No earlier contract dependency. The architecture baseline is 3a51b7210ce367162545fa09c0f0e715133535c8, especially firmware/architecture chapters 02 and 08. See v1/analysis.md at the draft pin for the 57-unit evidence matrix.</p><h2>Provenance</h2><pre tabindex="0">D01-draft      ready    c742d54533ab58a74031e717c9111e87f3d06916
+D01-planner-1  changes  a9b92c0cd5d9a85617b9569be419c141c5fc9055
+D01-runtime-1  approve  2472e8b4c0abac0c5865c092d72a6544d77816d4
+D01-refine     ready    22be80891589fc5e580d9a12ace36142a9969502
+D01-planner-2  approve  ee0c383d6c1b725245c9488c43dd8877cd625ffb
+D01-runtime-2  approve  6bc89ea7f7e7b4b058481e545b0ddf6bc3b2196d
+</pre><p>Each review pair consumed the preceding proposal. Refinement consumed both first reviews and finalization consumed both second reviews. Inspect each handoff.json with git show under labs/contract-design/contracts/D01/{v1,reviews/ROLE-PASS,v2}.</p><h2>Planning and runtime</h2><ul><li>Preserve cooperative patch order and writable past, current and future. A FIFO would discard shared history. R207&#x27;s counted leases would charge local taps for synchronization they do not need. Keep checked port resolution followed by direct sample access.</li><li>Planner pass one required complete replacement and a precise retirement deadline. Both are explicit in v2. Each source supplies valid fields or reports failure. This avoids an extra 64-byte preclear for successful PCM and any length field. One transfer per track simplifies ownership. Reject overlapping plans, including disjoint slots. Use separate staging for bulk work.</li><li>Static geometry adds no instance fields. Reordering the five fields saved eight bytes per Cortex-M33 track. Cache each resolved port within the job. Keep typed recovery for every format. A special full-ring PCM clear lacks a demonstrated latency benefit. The linked cost of up to eight clears still needs measurement.</li><li>R219 and R278 show why lead belongs to the endpoint plan. R275 shows why returning from a job cannot prove DMA completion. R237 and R280 require receiver-local storage and epoch checks. Never ship pointers between processors. Keep the entire baseline MCU playback path in internal SRAM including stack, literals, helpers and active samples.</li></ul><h2>Remaining replay</h2><p>V01 should compare direct windows with R207 and replay wrap, edits, failed input, delayed retirement and stale completion on desktop, WASM, Pi, mobile, RP2040 and RP2350. Validate bus contention, cancellation and ownership publication separately.</p><p>Tracks drums and Rhythm share the storage rule. Keep immutable generations through the last voice and transfer, independent of the musical cut. V08 should repeat R200 at 48 kHz and 120 BPM with A hits at 0, 3000 and 7000 repeated 12000 frames later, B held through 24000, missing flips cutting to silence, stale releases sparing replacements and independent Tracks synth chords. Preserve unrestricted polyphony. D01 demonstrates lifetime only.
+</p></details><details><summary>CHECKS.md</summary><a download href="CHECKS.md">Download CHECKS.md</a><h2>Reproduce</h2><p>From the final directory, use GCC 12.2.0 with the adjacent header and standard library only. Both native runs exited zero with the output in README.md.</p><pre tabindex="0">c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+c++ -std=c++17 -O2 -fsanitize=undefined -fno-sanitize-recover=all examples.cpp -o checked
+./checked
+arm-none-eabi-g++ -mcpu=cortex-m33 -mthumb -std=c++17 -Os -Wall -Wextra -Werror -c examples.cpp -o client.o
+arm-none-eabi-nm -u client.o
+</pre><p>Arm GCC 12.2.1 produced an object with unresolved memset, printf and __aeabi_unwind_cpp_pr1. No target execution, physical DMA, concurrent publication or deadline qualification.</p><p>From the repository root, extract each second review client at the DECISIONS.md pins and repeat independently.</p><pre tabindex="0">f=labs/contract-design/contracts/D01
+t=$(mktemp -d)
+for role in planner runtime; do
+  pin=ee0c383d6c1b725245c9488c43dd8877cd625ffb
+  if [ &quot;$role&quot; = runtime ]; then pin=6bc89ea7f7e7b4b058481e545b0ddf6bc3b2196d; fi
+  git show &quot;$pin:$f/reviews/$role-2/client.cpp&quot; &gt; &quot;$t/client.cpp&quot;
+  c++ -std=c++17 -Wall -Wextra -Werror -I&quot;$f/final&quot; &quot;$t/client.cpp&quot; -o &quot;$t/client&quot; &amp;&amp; &quot;$t/client&quot;
+done
+</pre><p>Both exited zero. Planner heard 17000 then 32767 at both taps and verified padded −810 and silence on failure. Runtime heard −26000 then −32768 at both taps and confirmed rejection of range, disjoint transfer, premature reuse and stale publication.</p><h2>Static publication</h2><p><a href="https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D01/">Hosted D01</a> uses the existing authenticated Labs route. Verify the origin at port 8103 under /contracts/D01/. The external gateway redirects unauthenticated visits to sign-in. Browser checks cover the origin only.</p><pre tabindex="0">199d290a3a7a19b5bced53686505701079083269e05d42e7255b399855207225  contract.hpp
+d87839f83c4117c361756a2b7d3092d6ca26d577b727ebbc8d12cf1f855f9938  examples.cpp
+</pre><p>Chromium at 320, 390 and 1280 CSS pixels showed no page overflow with all sections expanded. Both relative source downloads and the three embedded source documents matched disk. The symbol click and keyboard Enter navigated to /minimidi. The origin served byte-identical HTML, header, example and all three Markdown files. The shared index is maintained separately.
+</p></details><footer><small>Reviewed revision 22be80891589fc5e580d9a12ace36142a9969502</small></footer></main></html>
