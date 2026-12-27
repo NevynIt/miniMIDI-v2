@@ -1,0 +1,181 @@
+{
+  "schema": "miniMIDI.sram-profile/1",
+  "targets": {
+    "cortex-m33": {
+      "cpu": "cortex-m33",
+      "base": 537391104,
+      "mhz": 144,
+      "finish": 537392764,
+      "case": 20,
+      "sha256": "4a7cc1c7af73cf2886cb676ba2ae4684773978d9db4bf659ca5c60497235537b",
+      "image": 780,
+      "harness": 680,
+      "counts": [
+        0,
+        64,
+        64,
+        64,
+        64,
+        1309
+      ],
+      "source": "1901cf07c6e7a6f0b895e634e5f26877f5a251ebcc3eaa94b2e878548fea2047",
+      "paths": {
+        "empty": {
+          "instructions": 0,
+          "minimum": 1,
+          "median": 1.0,
+          "maximum": 1,
+          "spread": 0,
+          "maxUs": 0.006944,
+          "netMax": 0
+        },
+        "alu": {
+          "instructions": 64,
+          "minimum": 65,
+          "median": 65.0,
+          "maximum": 65,
+          "spread": 0,
+          "maxUs": 0.451389,
+          "netMax": 64
+        },
+        "branch": {
+          "instructions": 64,
+          "minimum": 97,
+          "median": 99.0,
+          "maximum": 105,
+          "spread": 8,
+          "maxUs": 0.729167,
+          "netMax": 104
+        },
+        "sram": {
+          "instructions": 64,
+          "minimum": 75,
+          "median": 77.0,
+          "maximum": 87,
+          "spread": 12,
+          "maxUs": 0.604167,
+          "netMax": 86
+        },
+        "helper": {
+          "instructions": 64,
+          "minimum": 96,
+          "median": 99.0,
+          "maximum": 101,
+          "spread": 5,
+          "maxUs": 0.701389,
+          "netMax": 100
+        },
+        "pulse": {
+          "instructions": 1309,
+          "minimum": 1518,
+          "median": 1525.0,
+          "maximum": 1536,
+          "spread": 18,
+          "maxUs": 10.666667,
+          "netMax": 1535
+        }
+      },
+      "strict": false,
+      "cycleBound": null,
+      "passes": 64,
+      "elapsedNs": 1590845,
+      "clockRegisters": [
+        2147483649,
+        120,
+        335872,
+        1,
+        65536,
+        2
+      ],
+      "traceSha256": "b1dbb4786e1aba100b12d710b5f6f9861a7580cd5eee1dab3cb0d3b4194fae5f"
+    },
+    "cortex-m0plus": {
+      "cpu": "cortex-m0plus",
+      "base": 536969216,
+      "mhz": 125,
+      "finish": 536970872,
+      "case": 17,
+      "sha256": "c043b4841813c7908649a65fc3cd55a8d086c2896cec49e872bf84a60faf8018",
+      "image": 792,
+      "harness": 680,
+      "counts": [
+        0,
+        64,
+        64,
+        64,
+        64,
+        1819
+      ],
+      "source": "24864a49eec3aa741380e21cea254088aea7d54d7528691f698cb42b1b60f3ee",
+      "paths": {
+        "empty": {
+          "instructions": 0,
+          "minimum": 2,
+          "median": 2.0,
+          "maximum": 2,
+          "spread": 0,
+          "maxUs": 0.016,
+          "netMax": 0
+        },
+        "alu": {
+          "instructions": 64,
+          "minimum": 66,
+          "median": 66.0,
+          "maximum": 66,
+          "spread": 0,
+          "maxUs": 0.528,
+          "netMax": 64
+        },
+        "branch": {
+          "instructions": 64,
+          "minimum": 98,
+          "median": 98.0,
+          "maximum": 98,
+          "spread": 0,
+          "maxUs": 0.784,
+          "netMax": 96
+        },
+        "sram": {
+          "instructions": 64,
+          "minimum": 130,
+          "median": 130.0,
+          "maximum": 130,
+          "spread": 0,
+          "maxUs": 1.04,
+          "netMax": 128
+        },
+        "helper": {
+          "instructions": 64,
+          "minimum": 114,
+          "median": 114.0,
+          "maximum": 114,
+          "spread": 0,
+          "maxUs": 0.912,
+          "netMax": 112
+        },
+        "pulse": {
+          "instructions": 1819,
+          "minimum": 2710,
+          "median": 2710.0,
+          "maximum": 2710,
+          "spread": 0,
+          "maxUs": 21.68,
+          "netMax": 2708
+        }
+      },
+      "strict": false,
+      "cycleBound": null,
+      "passes": 64,
+      "elapsedNs": 2397811,
+      "clockRegisters": [
+        2147483649,
+        125,
+        401408,
+        1,
+        256,
+        2
+      ],
+      "traceSha256": "98793e64abd0b054e7ad027fa93952f13a3b624b9ee3a17a583dd665b4a714c2"
+    }
+  }
+}

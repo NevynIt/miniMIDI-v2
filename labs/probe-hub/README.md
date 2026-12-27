@@ -1,5 +1,7 @@
 # Pico Debug Hub
 
+[**R271 · Scrub the two SRAM timing traces**](https://ai.dweomyr.it/minimidi/probe-hub/#r271) · [Measured paths and offline acceptance](r271/README.md)
+
 [**R210 · Unplug a virtual controller**](https://ai.dweomyr.it/minimidi/probe-hub/#r210) · [Control input contract, tests and wiring-independent examples](r210/README.md)
 
 [**R204 · Try the 32-frame trace**](https://ai.dweomyr.it/minimidi/probe-hub/#r204) · [FW-T05 contract and PC replay](r204/README.md)

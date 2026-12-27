@@ -1,0 +1,47 @@
+<section id="r271" class="panel" aria-labelledby="q-title">
+<style>
+#r271{margin:22px 0;padding:clamp(16px,3vw,30px);border-top:4px solid var(--teal);scroll-margin-top:85px}
+#r271 h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:8px 0}
+#r271 .q-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;margin:18px 0}
+#r271 label{display:block;font:600 13px var(--mono)}
+#r271 select{background:white;border:1px solid #a6babb;padding:10px;width:100%;margin-top:7px;border-radius:8px;color:#183849}
+#q-plot{background:#102e36;border-radius:12px;padding:18px;color:#e0fff8}
+#q-plot output{font:600 clamp(17px,2vw,24px) var(--mono);display:block}
+#q-plot svg{display:block;margin:12px 0;width:100%;height:100px}
+#q-plot input{width:100%;accent-color:#ffc067}
+#q-summary{font:14px/1.6 var(--mono)}
+</style>
+<span class="label">R271 &nbsp; / &nbsp; FW-Q01 &nbsp; / &nbsp; SRAM TIMING</span>
+<h2 id="q-title">What does one Pulse block cost?</h2>
+<p>Inspect 64 passes on each chip. Each runs the highest instruction count case for that target in DSP-VM’s R252 audit. The cases differ, so use the four short loops to compare equivalent work.</p>
+<div class="q-grid">
+<label>Board<select id="q-board"><option>Alpha · M33 · 144 MHz</option><option>Charlie · M0+ · 125 MHz</option></select></label>
+<label>Timed path<select id="q-path"><option>Empty bracket</option><option>Add + XOR × 32</option><option>Compare + taken branch × 32</option><option>Store + load × 32</option><option>Helper call × 16</option><option selected>Pulse · 32 frames · 4 events</option></select></label>
+</div>
+<div id="q-plot">
+<output id="q-value" aria-live="polite"></output>
+<svg viewBox="0 0 640 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+<label>Pass <span id="q-n"></span> / 64<input id="q-slider" type="range" min="1" max="64" value="1"></label>
+</div>
+<p id="q-summary"></p>
+<p>Bars span the observed minimum to maximum. Amber marks your pass. Times include the counter bracket. Instructions exclude the two reads. These samples give no worst-case guarantee. Silent digital capture by Probe Hub using DSP-VM R234 and R252.</p>
+<script>
+(()=>{
+ const boards=TRACE_DATA;
+ const el=id=>document.getElementById('q-'+id);
+ function draw(){
+  const b=boards[el('board').selectedIndex], k=el('path').selectedIndex, n=Number(el('slider').value);
+  const v=b.rows.map(row=>row[k]), low=Math.min(...v), high=Math.max(...v), sample=v[n-1];
+  el('value').textContent=sample+' cycles · '+(sample/b.mhz).toFixed(3)+' µs';
+  el('n').textContent=n;
+  el('plot').querySelector('svg').innerHTML=v.map((x,i)=>{
+   const h=high===low?50:6+90*(x-low)/(high-low);
+   return '<rect x="'+(10*i+1)+'" y="'+(100-h)+'" width="8" height="'+h+'" fill="'+(i===n-1?'#ffc067':'#63d6bf')+'"/>';
+  }).join('');
+  el('summary').textContent=low+'–'+high+' cycles · spread '+(high-low)+' · '+b.counts[k]+' instructions · empty bracket '+b.rows[n-1][0]+' cycles'+(k===5?' · R252 case '+b.case:'');
+ }
+ ['board','path','slider'].forEach(id=>el(id).addEventListener('input',draw));
+ draw();
+})();
+</script>
+</section>
