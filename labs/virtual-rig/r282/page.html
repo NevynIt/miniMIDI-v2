@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local performance · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:950px;margin:auto;padding:3vw;background:#111719;color:#ecf0ee;font:16px/1.5 system-ui}a{color:#8cede2}header,section{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}header a{font-weight:bold;text-decoration:none}h1{font-size:clamp(32px,6vw,57px);letter-spacing:-.05em;margin-bottom:0}p,small{color:#bdcbcd}article,label{flex:1 1 270px;background:#1f292d;border-radius:12px;padding:16px}input[type=range],canvas{width:100%;accent-color:#86e5cd}canvas{height:170px;background:#192125;border-radius:10px}button{background:#324549;color:white;padding:10px;border:0;border-radius:7px;cursor:pointer;font:inherit}button:hover{background:#446265}#play{background:#86e5cd;color:#152627}output{color:#86e5cd;font-weight:bold}b{color:#ffcb86}section{margin:12px 0}summary{cursor:pointer}i{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:8px}article{min-height:110px}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs">▥ miniMIDI</a><span>Virtual Rig · FW-G01</span><button data-sound>Enable sound</button></header>
+<h1>Inside a 32-frame block</h1>
+<p>Follow a simulated MIDI note through a six-voice synth and a Pulse layer mixed with a staged triangle wave. Turn the panel encoder to exchange left and right at a block boundary.</p>
+<section><label>Exchange channels at block <output id="boundary"></output><input type="range" id="patch" min="1" max="95" value="32"></label>
+<label><input id="late" type="checkbox" checked> Force a late job at block 16<br><small>One prefetch turn is deferred.</small></label></section>
+<canvas id="wave" width="1600" height="320" aria-label="Left and right PCM peaks over 96 blocks with selected block highlighted"></canvas>
+<section><label>Inspect block <output id="index"></output><input type="range" id="seek" min="0" max="95" value="16"></label><button id="delay">Late job</button><button id="change">Patch</button><button id="swap">Plan swap</button></section>
+<section aria-live="polite"><article><i id="lamp"></i><strong id="route"></strong><p id="panel"></p></article><article><strong id="job"></strong><p id="buffer"></p></article><article><strong id="plan"></strong><p id="midi"></p></article></section>
+<section><button id="play">Preview repeated stereo</button><button id="stop">Stop</button><span id="status" role="status"></span></section>
+<p>Each pass lasts 64 ms at 48 kHz. Preview repeats the exact stereo buffer with a short fade. Step through the trace while muted to see the applied panel colour, binding revision and prefetch reserve.</p>
+<details open><summary>How to read the trace</summary><p>The encoder request arrives one block before the patch. At block 64 the host stops the context image, loads a direct image into the same arena and restarts Pulse. The reference synth continues. The job limit is 600 synthetic ticks. At 601 the scheduler keeps the audio block but skips the optional storage step. The 1,000 tick block deadline still holds.</p>
+<p>Actual portable C/C++ providers compiled to WebAssembly, with simulated communication, control, pixel, storage and audio endpoints. Arm instructions are not executed. No physical timing or complete firmware claim.</p></details>
+<details><summary>Credits</summary><p>miniMIDI Labs · NevynIt, MIT. Virtual Rig R214, R274 and R282. Probe Hub R204 and R210. Sequencer R206. Audio Buffers R207 and R219. DSP-VM R208, R213 and R229, building on <a href="https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp">Jill’s DSP engine</a>. USB Descriptors R209. APC Emulator R211 and R220. Object Store R215, R238 and R269. Patchbay R223. Stack Boot R234, R236 and R255.</p></details>
+<script type="module">
+/*SOUND*/
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM_BYTES'),c=>c.charCodeAt(0)))).exports
+const $=id=>document.getElementById(id)
+const audio=new Int16Array(x.memory.buffer,+x.pcm,6144)
+const rows=new Uint32Array(x.memory.buffer,+x.rows,1152)
+let source,session,serial=0
+function stop(){serial++;source?.stop();source=null}
+const warn=m=>$('status').textContent=m
+const sound=soundToggle({start:s=>session=s,stop,warn,hide:true})
+function draw(){
+ const n=+$('seek').value
+ const [frame,event,route,rev,rgb,id,sink,cost,defer,turns,used,pos]=rows.subarray(12*n)
+ $('index').value=n+' · frame '+frame
+ $('lamp').style.background='#'+rgb.toString(16).padStart(6,'0')
+ $('route').textContent=route?'Left · Pulse + asset':'Left · synth'
+ $('panel').textContent='Revision '+rev+(n+1===+$('patch').value?' · change pending':' · applied')
+ $('job').textContent=cost+' ticks · '+(defer?'RR deferred':'RR served')
+ $('buffer').textContent=turns+' turns · '+used+' blocks ready · '+pos+' consumed'
+ $('plan').textContent=(id===1?'Context':'Direct')+' · Pulse port '+(sink?'B':'A')
+ $('midi').textContent=event===144?'MIDI note on':event===128?'MIDI note off':'No new MIDI events'
+ const g=$('wave').getContext('2d')
+ g.clearRect(0,0,1600,320)
+ for(let i=0;i<96;i++){
+ const left=i*1600/96
+ if(i===n){g.fillStyle='#496068';g.fillRect(left,0,16,320)}
+ for(let j=0;j<2;j++){
+ let peak=0
+ for(let k=0;k<32;k++)peak=Math.max(peak,Math.abs(audio[i*64+k*2+j]))
+ g.fillStyle=(j^rows[i*12+2])?'#ffbb77':'#78e6d3'
+ const h=Math.min(74,peak/65)
+ g.fillRect(left,80+j*160-h,13,h*2)
+ }
+ }
+}
+function replay(){
+ stop()
+ const patch=+$('patch').value
+ $('boundary').value=patch
+ const rc=x.replay(patch,$('late').checked?16:96)
+ $('play').disabled=!!rc
+ if(rc)return warn('Replay failed at check '+rc)
+ warn('96 blocks · 0 missing asset blocks')
+ draw()
+}
+$('patch').oninput=$('late').onchange=replay
+$('seek').oninput=draw
+for(const [id,n] of [['delay',16],['change',0],['swap',64]])$(id).onclick=()=>{$('seek').value=n||$('patch').value;draw()}
+$('stop').onclick=stop
+$('play').onclick=async()=>{
+ stop()
+ if(!sound.enabled)return warn('Enable sound first.')
+ const t=serial
+ await sound.ready
+ if(t!==serial||!session?.current())return
+ const c=session.context,b=c.createBuffer(2,49152,48000)
+ for(let j=0;j<2;j++){
+ const lane=b.getChannelData(j)
+ for(let i=0;i<lane.length;i++)lane[i]=audio[2*(i%3072)+j]/65536*Math.min(1,i/480,(lane.length-i)/480)
+ }
+ source=c.createBufferSource();source.buffer=b;source.connect(session.output);source.start()
+ warn('Stereo preview started')
+}
+replay()
+</script></html>
