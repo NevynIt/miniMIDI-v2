@@ -1,0 +1,804 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Callable libraries · D04R · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f6f5ee;color:#112932;font:17px/1.58 system-ui;overflow-wrap:anywhere}header,section,nav,footer{margin:0 4%;padding:22px 0;border-bottom:1px solid #becbc6}
+header,nav,.links{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}header{justify-content:space-between}a{color:#006557;text-underline-offset:4px}header a{font-size:22px;font-weight:800;text-decoration:none}small,summary,nav{font-weight:650}h1,h2,h3{line-height:1.1;letter-spacing:-.03em}h1{font-size:clamp(2rem,5vw,3.8rem);margin:.3em 0}h2{font-size:1.65rem;margin:1.4em 0 .6em}p,li{max-width:80ch}li{margin-bottom:12px}
+.hero{background:#10222b;color:#effaf8;display:grid;grid-template-columns:42% 58%;align-items:center;margin-top:24px;border-radius:20px;overflow:hidden}.story{padding:8%}.story small{color:#75edcd}iframe{display:block;width:100%;height:31rem;border:0}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;padding:24px 0}.flow b{padding:14px;background:#e1ece5;border-radius:10px;text-align:center}.lanes{display:grid;gap:4px}.lanes b{padding:5px 16px;background:#ffe2a6}
+pre{overflow:auto;max-height:70vh;background:#10222b;color:#effaf8;padding:16px;border-radius:10px}code{font:15px/1.55 ui-monospace,monospace}details{margin:14px 0}summary{cursor:pointer;padding:12px;background:#e1ece5;border-radius:8px}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:left;padding:9px;border-bottom:1px solid #bdcbc6;vertical-align:top}td:first-child,th:first-child{width:30%}.links a{padding:6px 11px;background:white;border-radius:6px}a:focus-visible,summary:focus-visible{outline:3px solid #cb5900}
+@media(max-width:780px){.hero{display:block;border-radius:0}.story{padding:18px 16px 0}iframe{height:34rem}.flow{flex-direction:column}.flow span{transform:rotate(90deg)}.lanes{display:flex}.lanes b{padding:6px}td,th{padding:5px;font-size:15px}}
+</style></head><body>
+<header><a aria-label="miniMIDI Labs index" href="/minimidi">◈ miniMIDI</a><small>CONTRACTS / D04R</small></header>
+<nav aria-label="Sections"><a href="#listen">Listen</a><a href="#guide">Use the API</a><a href="#source">Source</a><a href="#decisions">Five tests</a><a href="#build">Build</a></nav>
+<main><div class="hero" id="listen"><div class="story"><small>CALLABLE LIBRARIES · C++17</small><h1>A deadline you can hear</h1><p>Four beats, three delivery choices. Listen to the third beat as you change when a reply arrives.</p></div>
+<iframe title="Hear the effect of a late route" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Route timing · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} output{display:block;color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;Where did beat three go?&lt;/h1&gt;
+&lt;p&gt;Listen for the highest note. Change its delivery to hear what happens when a sample misses its cue.&lt;/p&gt;
+&lt;label&gt;Beat three &lt;select id=&quot;slots&quot;&gt;&lt;option value=&quot;0&quot;&gt;On time&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;Empty slot&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;One block late&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;p&gt;An empty slot requests silence. A late reply is discarded so the note never slips into beat four. C++ checks the route and converts the sample table. Web Audio loops the result at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;AGFzbQEAAAABHgZgAAF/YAAAYAF/AX9gBH9/fn8Bf2ACf38AYAF/AAMIBwEAAgMEBQAEBQFwAQICBQYBAYcChwIGCAF/AUGgwBsLB4IBBwZtZW1vcnkCAAdvdXRjb21lAAEGcmVuZGVyAAILX2luaXRpYWxpemUAABlfX2luZGlyZWN0X2Z1bmN0aW9uX3RhYmxlAQAZX2Vtc2NyaXB0ZW5fc3RhY2tfcmVzdG9yZQAFHGVtc2NyaXB0ZW5fc3RhY2tfZ2V0X2N1cnJlbnQABgkHAQBBAQsBAArHCgcDAAELCABBkAgoAgALnggDCX8EfgF9IwBBkANrIgEkAAJAIABBAksNACABQdACakHAABAEA0AgAkEgRgRAIAFBADYCzAIgASABQdACajYCyAIgAUHgAWpB5AAQBCABQcEANgLcASAAQQJGIQhBoAghBwNAIApCBFENAyABQQA7AdgBIAFCADcC0AEgAUEAOwHMASABQgA3AsQBIAFCADcDuAEgAUIANwOwASABIApCAXwiDELuBX4iCzcDMCABIApCAlEiCSAAQQFGcTYCKAJAAkACf0EAIQVBCCABQeABaiIEIgIoAmBBf0YNABogAi0AKAR/QQIgAi0AWA0BGkEBIQUgAkEwagUgAgsiAyABKQMoNwMYIAMgASkDMDcDICACIAIoAmBBAWoiBjYCYCADQQE6ACggAyAGNgIQIAEgBTsB2AEgASAGNgLUASABIAI2AtABQQELQQFHDQBBACEDQQIhAgN/IANBAkYEfyACQQJHBH8gBCACQTBsaiIDQQI6ACggASADKQMYNwOwASABIAMpAyA3A7gBIAEgBDYCxAEgAygCECEDIAEgAjsBzAEgASADNgLIAUEABUEECwUCQCAEIANBMGxqIgUtAChBAUcNACACQQJHBEAgBSgCECAEIAJBMGxqKAIQTw0BCyADIQILIANBAWohAwwBCwsNACABQQA2AqwBIAggCXEiBQRAIAEgASgC2AE2AiAgASABKQLQATcDGCAEIAFBGGogCyABQawBahADDQELIAEoArABIgRBAUsNACABQeABaiIDIAEoAsQBRw0AIAEvAcwBQTBsIANqIgItACgiBkUgBkECR3INACACKAIQIAEoAsgBRw0AIAFByAJqIARBAnRqKAIAIQQgASkDuAEhDSACQQM6ACggAiANNwMIIAIgBDYCACABIAEoAtgBNgIQIAEgASkC0AE3AwggAyABQQhqIAsgBa2EIAFBrAFqEAMiAkF7cUUNACAKQgJRBEBBkAggAjYCAAsgAUEoaiICQYABEAQgASgCrAEiA0UNASABKALcAbNDCtcjPJQhDkEAIQQDQCAEQSBHBEAgAiAEQQJ0aiAOIAMgBEEBdGouAQCyQwAAADiUlDgCACAEQQFqIQQMAQsLDAELQQAhBwwECyAKpyICQcC7AWwhAyACQQJ0QYAIaigCACEEQQAhAgNAIAJBwLsBRwRAIAIgA2pBAnRBoAhqQb+7ASACa7NDAIC7RpUiDiAOIAKzQwAAQEOVQwAAgD8gAkG/AU0bIAFBKGogAiAEbEEGdkH8AHFqKgIAlJSUOAIAIAJBAWohAgwBCwsgDCEKDAALAAUgAUHQAmogAkEBdGogAkEQIAJrIAJB4P8AciACQRhJGyACQQhJG0HMCGw7AQAgAkEBaiECDAELAAsACyABQZADaiQAIAcL6QEBBH8jAEEgayIEJAAgBEIANwMYIARCADcDECAEIAEoAgg2AgggBCABKQIANwMAQQAhAUEGIQYCQCAEKAIAIABHDQAgACAELwEIQTBsaiIFLQAoIgdFDQAgBSgCECAEKAIERw0AQQMhBkEHIQACQAJAIAdBAWsOAwICAAELIAQgBSkDADcDECAEIAUpAwg3AxhBACEACyAFQQA6ACggACEGCwJAAkACQCAGDgQBAAACAAtBBCEBDAELIAIgBCkDGFIEQEEDIQEMAQsgAyAEKAIQIgA2AgBBAUECIAAbIQELIARBIGokACABCyEAIAEEQANAIABBADoAACAAQQFqIQAgAUEBayIBDQALCwsGACAAJAALBAAjAAsLFAEAQYAICw0wAAAAPAAAAEgAAAA8&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const detail=beat===3?[&#x27;Pending&#x27;,&#x27;Hit&#x27;,&#x27;Empty&#x27;,&#x27;Late&#x27;,&#x27;Error&#x27;][wasm.outcome()]:&#x27;Hit&#x27;
+ statusText.value=(muted?&#x27;Muted · &#x27;:&#x27;&#x27;)+beat+&#x27; / 4 · &#x27;+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+"></iframe></div>
+<section id="guide"><h2>Calling a library</h2>
+<div class="flow" aria-label="A request moves from submission to dispatch, completion and collection."><b>submit</b><span>→</span><b>start</b><span>→</span><div class="lanes"><b>finish</b><b>fail</b></div><span>→</span><b>poll</b></div><p><a href="contract.hpp">Header</a> · <a href="examples.cpp">Examples</a> · <a href="support.hpp">Support</a> · <a href="player.html">Standalone player</a> · <a href="CHECKS.md">Build guide</a> · <a href="DECISIONS.md">Decisions</a></p>
+<p>Press <strong>Play</strong> and switch beat three between <strong>On time</strong>, <strong>Empty slot</strong> and <strong>One block late</strong>. The highest note disappears in both silent modes. Watch the label to see whether silence was requested or the reply missed its deadline. Beat four always plays.</p>
+<p>Include <code>contract.hpp</code> in C++17 and use <code>minimidi::calls</code>. The only includes are cstdint and type_traits. A third party keeps its own signatures, context and return types. Call its function directly. Declare its cost beside the prepared binding. Instantiate a queue only for work that needs separate admission, dispatch and collection.</p>
+<h2>Declare a synchronous call</h2>
+<p>Use <code>Bound&lt;&amp;function&gt;</code> or <code>Bound&lt;&amp;Type::method&gt;</code> in a constexpr plan. The first <a href="acceptance.md">diagnostic</a> binds both. No inheritance, registration, wrapper, runtime lookup or scheduler entry. Select one overload explicitly. For shared native code bind a versioned C symbol with fixed-width fields and a matching target ABI, for example a scalar function on a caller-owned context. Keep C++ objects and tickets local to their build. Charge any import thunk to its caller.</p>
+<table>
+<thead>
+<tr>
+<th>Initializer in order</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>profile</td>
+<td>Nonzero 32-bit key resolving the exact linked build and timing assumptions in the offline plan</td>
+</tr>
+<tr>
+<td>path</td>
+<td>Path::block for a PB-qualified closure, also usable on service under the same assumptions. Path::service for service only</td>
+</tr>
+<tr>
+<td>limit</td>
+<td>Maximum units per invocation. Use 1 for a fixed operation or one fixed multidimensional shape</td>
+</tr>
+<tr>
+<td>cycles</td>
+<td>Justified exclusive cycle bound before adding callees. Zero means unqualified</td>
+</tr>
+</tbody>
+</table>
+<p>Define the unit and all other fixed dimensions with the provider. Never narrow unvalidated inputs. Keep each profile key unique within its plan. Its evidence must identify the target, image hash, toolchain, placement, interference model and workload proofs. Match each entry to its selected implementation, arguments, state, memory and dependency list. A function address alone cannot identify a linked image. Omit unbounded maintenance operations from live plans.</p>
+<p>Build from leaves toward callers at compile time. Use constexpr totals and static assertions to keep planner division out of live calls. <code>parent.including(child, units, calls)</code> returns a new bound with the child's inclusive cost charged at maximum invocations per parent call. Default multiplicity is one. Declare each selected synchronous edge once. Include all possible indirect targets conservatively. Omit disabled edges. Keep the sequence of declarations as evidence. The computed total stores no graph. Cycles, missing edges, unverifiable recursion or invalid schemas must be rejected during link analysis. For a qualified whole-path bound use that total alone and retain its audited closure separately. Never add helpers twice.</p>
+<p><code>total.fits(profile, callerPath, units, availableCycles)</code> checks one invocation. Smaller requests still pay the full price. An empty request is within a positive upper bound. Reject it separately if the provider requires a nonempty workload. An oversized child, missing proof, zero multiplicity, illegal path, different profile or arithmetic overflow invalidates the combined bound. Check the complete root against its caller's remaining budget. The helper does no runtime validation and cannot prove that the declared calls actually match the program.</p>
+<p>Use an ordinary value or void for an infallible operation. For a fallible operation define the effect and success condition. A useful convention is Status::ok with a typed output, invalid for bad arguments and busy for capacity refusal, preserving state and output on refusal. Translate foreign errors at the binding if necessary. Pin shared read-only data, serialize mutable access and borrow block views only through return. No live call may throw, wait, allocate dynamically or start unbounded work.</p>
+<h2>Work that completes later</h2>
+<p>Use <code>Queue&lt;Request,Reply,N&gt;</code> for 1 to 65535 small fixed descriptors. Request and Reply must be value-initializable, nothrow default constructible, trivially copyable and trivially copy assignable. Initialize the queue before play. Its address stays fixed. Use one serialized owner for <strong>every</strong> method, including poll. Workers receive copies through an independently synchronized handoff. No callback, thread safety or progress engine is implicit.</p>
+<table>
+<thead>
+<tr>
+<th>Owner operation</th>
+<th>State and result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>submit(request, ticket)</td>
+<td>accepted copies a descriptor and returns a fresh ticket. busy means no free slot. exhausted means the 32-bit serial is spent. Both refusals preserve the ticket</td>
+</tr>
+<tr>
+<td>start(request, echo)</td>
+<td>ok activates the oldest queued request and returns its copy and ticket. idle leaves both outputs untouched</td>
+</tr>
+<tr>
+<td>finish(echo, reply) or fail(echo)</td>
+<td>ok publishes exactly once from active after quiescence. Out-of-order completion is legal. Any other state returns stale</td>
+</tr>
+<tr>
+<td>poll(ticket, out)</td>
+<td>pending while queued or active. ok copies the reply and frees the slot. failed frees it without output. Foreign, default and consumed handles return stale</td>
+</tr>
+</tbody>
+</table>
+<p>Queued, active and unread terminal results all occupy capacity. A successful round trip copies each descriptor twice inside the queue, plus external handoffs. Keep distinct live ticket and output storage. A successful submit or start overwrites its output ticket. Copies represent the same single consumption right. Keep all referenced inputs and destinations valid through quiescence and collection, and any borrowed result through its last use. Never carry tickets through destruction or address reuse. Stop admission and drain before rebuilding a spent queue. No serial wrap. At one successful submission per 32-frame block at 48 kHz, plan for exhaustion after about 33 days.</p>
+<p>Reserve worker capacity before start. If launch refuses, fail the active request. On shutdown stop submissions, dispatch remaining queued items without launching and fail them. For active items await confirmed worker retirement outside PB before terminal publication. Drain successes and failures. Missing a deadline cannot release memory. A failed operation may have touched external storage. Invalidate partial bytes separately.</p>
+<p>D03R jobs may call these operations in an admitted PB or service turn. Map a lack of progress to the job's own policy. D04R Status and D03R Result are different types. Never spin on pending. Prefer collecting into prepared state before the playback boundary. Pay separately for submission, dispatch, service, publication and collection. D05 owns actual device completion and synchronization. A D01 transfer still requires complete even after request failure. The <a href="acceptance.md">integration probe</a> demonstrates this distinction.</p>
+<p>The original D04/D03 headers remain a separate build. Rebuild consumers against this revision. Sample formats, hit deadlines, parameter ranges, conversion algorithms and route activation live with their owners. No production, playback or target qualification is implied.</p>
+<h2>When a result is due</h2>
+<p>For a scheduled decision keep the due block with the caller. Collect on that turn or later. A successful poll consumes the reply even if the caller asks too early. If the deadline arrives with a pending ticket, apply the consumer's fallback immediately, retain the ticket and drain it later. The queue leaves outputs untouched on pending or failure. For a missed sample flip the owner must explicitly select silence even when the previous selection was sounding. Discard a late success without replay. An intentional empty asset can be a valid reply. A busy submission created no ticket to drain.</p>
+<h2>Trace the two paths</h2>
+<p>In <a href="examples.cpp">examples.cpp</a> a level change takes effect immediately. The converter reads it once for a 32-frame window. Follow the declarations in <a href="support.hpp">support.hpp</a> to see how one read and up to 32 scales contribute to the budget. The independent splice search chooses the earliest closest sample from a bounded prefix. It runs on service.</p>
+<p>The route example submits twice, fills the queue and finishes in reverse order. The selected asset changes only when the owner collects the due result. Block 4 selects a hit, block 5 requests silence, block 6 waits without blocking audio and block 7 drains the late reply. Block 8 exercises invalid lookup and failure.</p>
+<p><a href="listen.cpp">listen.cpp</a> uses those same queue, lookup, collection and conversion operations to render four half-second beats offline. The browser instantiates the embedded WASM module and loops 96000 mono floats at 48 kHz through Web Audio. Changing delivery starts the phrase again. The display follows the audio clock and uses the decision exported by C++. Mute keeps time running and Stop resets the position. Each beat starts with an empty selection. The preview simulates owner turns and leaves physical transfer latency unmeasured.</p></section><section id="source"><h2>Source and downloads</h2><div class="links"><a href="contract.hpp" download>contract.hpp</a><a href="examples.cpp" download>examples.cpp</a><a href="support.hpp" download>support.hpp</a><a href="listen.cpp" download>listen.cpp</a><a href="player.html" download>player.html</a><a href="verify.py" download>verify.py</a><a href="README.md" download>README.md</a><a href="DECISIONS.md" download>DECISIONS.md</a><a href="CHECKS.md" download>CHECKS.md</a><a href="acceptance.md" download>acceptance.md</a><a download="D01.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlIDxjc3RkaW50PgojaW5jbHVkZSA8Y3N0ZGRlZj4KI2luY2x1ZGUgPHR5cGVfdHJhaXRzPgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKc3RydWN0IFBjbSB7CiAgICBzdGQ6OmludDE2X3Qgc2FtcGxlWzMyXTsKICAgIC8vIEV4cGxpY2l0IHNhdHVyYXRpbmcgbWl4LiBBcyBmb3IgaW5kZXhpbmcsIGZyYW1lIG11c3QgYmUgYmVsb3cgMzIuCiAgICB2b2lkIGFkZCh1bnNpZ25lZCBmcmFtZSwgc3RkOjppbnQxNl90IHNpZ25hbCkgbm9leGNlcHQgewogICAgICAgIGNvbnN0IGF1dG8gc3VtID0gc3RkOjppbnQzMl90KHNhbXBsZVtmcmFtZV0pICsgc2lnbmFsOwogICAgICAgIHNhbXBsZVtmcmFtZV0gPSBzdW0gPiAzMjc2NyA/IDMyNzY3IDogc3VtIDwgLTMyNzY4ID8gLTMyNzY4IDogc3VtOwogICAgfQp9OwpzdGF0aWNfYXNzZXJ0KHNpemVvZihQY20pID09IDY0KTsKCnVzaW5nIEJsb2NrID0gc3RkOjp1aW50NjRfdDsgLy8gYWJzb2x1dGUgZnJhbWUgLyAzMiB3aXRoaW4gb25lIHBlcmZvcm1hbmNlCmNvbnN0ZXhwciBCbG9jayBsYXN0X2Jsb2NrID0gVUlOVDY0X01BWCA+PiA1OwoKLy8gT25lIG93bmVyIGNhbGxzIGFsbCBtZXRob2RzLiBFeHRlcm5hbCBhZ2VudHMgcmVjZWl2ZSBvbmx5IGRhdGEgYW5kCi8vIGVjaG8gYSB0aWNrZXQuIExvY2FsIHZpZXdzIGV4cGlyZSBiZWZvcmUgYWR2YW5jZSBvciB0cmFuc2ZlciBzdWJtaXNzaW9uLgovLyBXaW5kb3d7fSBtdXN0IHJlcHJlc2VudCBhIHNpbGVudC9lbXB0eSBpbnRlcnZhbC4KdGVtcGxhdGU8Y2xhc3MgV2luZG93LCBzdGQ6OnNpemVfdCBTbG90cywgc3RkOjpzaXplX3QgRnV0dXJlPgpjbGFzcyBUcmFjayB7CiAgICBzdGF0aWNfYXNzZXJ0KFNsb3RzICYmICEoU2xvdHMgJiAoU2xvdHMtMSkpICYmIEZ1dHVyZSA8IFNsb3RzKTsKICAgIHN0YXRpY19hc3NlcnQoU2xvdHMgPD0gSU5UMzJfTUFYICYmIHNpemVvZihXaW5kb3cpJTY0ID09IDApOwogICAgc3RhdGljX2Fzc2VydChzdGQ6OmlzX3RyaXZpYWxfdjxXaW5kb3c+ICYmIHN0ZDo6aXNfY29weV9hc3NpZ25hYmxlX3Y8V2luZG93Pik7CiAgICBCbG9jayBub3cgPSAwOwogICAgQmxvY2sgc2VyaWFsID0gMDsKICAgIFdpbmRvdyogYmFzZSA9IG51bGxwdHI7CiAgICBXaW5kb3cqIGJ1c3kgPSBudWxscHRyOwogICAgYm9vbCByZWNlaXZpbmcgPSBmYWxzZTsKCiAgICBXaW5kb3cqIGNlbGwoQmxvY2sgYikgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gYmFzZSArIChiICYgKFNsb3RzLTEpKTsgfQogICAgV2luZG93KiBsb2NhdGUoc3RkOjppbnQ2NF90IGRlbHRhKSBjb25zdCBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFiYXNlIHx8IGRlbHRhIDwgLWhpc3RvcnkgfHwgZGVsdGEgPiBzdGQ6OmludDY0X3QoRnV0dXJlKSkgcmV0dXJuIG51bGxwdHI7CiAgICAgICAgcmV0dXJuIGNlbGwobm93ICsgQmxvY2soZGVsdGEpKTsKICAgIH0KcHVibGljOgogICAgc3RhdGljIGNvbnN0ZXhwciBzdGQ6OnNpemVfdCBzbG90cyA9IFNsb3RzLCBmdXR1cmUgPSBGdXR1cmU7CiAgICBzdGF0aWMgY29uc3RleHByIHN0ZDo6aW50NjRfdCBoaXN0b3J5ID0gU2xvdHMtMS1GdXR1cmU7CiAgICBUcmFjaygpID0gZGVmYXVsdDsKICAgIFRyYWNrKGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CiAgICBUcmFjayYgb3BlcmF0b3I9KGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CgogICAgLy8gU2V0dXAgb25jZSB3aXRoIGV4Y2x1c2l2ZWx5IHJlc2VydmVkIGxpdmUgc3RvcmFnZS4gQmVmb3JlIGVwb2NoLAogICAgLy8gbmVnYXRpdmUgaGlzdG9yeSBpcyBzaWxlbnQgcGFkZGluZywgYWxzbyBhdmFpbGFibGUgZm9yIHByZS1yb2xsLgogICAgW1tub2Rpc2NhcmRdXSBib29sIHByZXBhcmUoV2luZG93ICgmc3RvcmFnZSlbU2xvdHNdLCBCbG9jayBzdGFydCA9IDApIG5vZXhjZXB0IHsKICAgICAgICBpZiAoYmFzZSB8fCBzdGFydCA+IGxhc3RfYmxvY2stRnV0dXJlKSByZXR1cm4gZmFsc2U7CiAgICAgICAgZm9yIChhdXRvJiB3IDogc3RvcmFnZSkgdyA9IFdpbmRvd3t9OwogICAgICAgIGJhc2UgPSBzdG9yYWdlOwogICAgICAgIG5vdyA9IHN0YXJ0OwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQogICAgQmxvY2sgY3VycmVudCgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIG5vdzsgfQogICAgLy8gUmVzb2x2ZSBvbmNlIHBlciBqb2IgcGVyIHBvcnQuIE51bGwgbWVhbnMgdW5hdmFpbGFibGUuCiAgICBjb25zdCBXaW5kb3cqIHJlYWQoc3RkOjppbnQ2NF90IGRlbHRhID0gMCkgY29uc3Qgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGxvY2F0ZShkZWx0YSk7CiAgICAgICAgcmV0dXJuIHJlY2VpdmluZyAmJiBwID09IGJ1c3kgPyBudWxscHRyIDogcDsKICAgIH0KICAgIFdpbmRvdyogZWRpdChzdGQ6OmludDY0X3QgZGVsdGEgPSAwKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICByZXR1cm4gcCA9PSBidXN5ID8gbnVsbHB0ciA6IHA7CiAgICB9CiAgICAvLyBSZWNvbmNpbGUgdG8gYSBjbG9jayBzbmFwc2hvdC4gRmFpbHVyZSBsZWF2ZXMgYWxsIHNsb3RzIGludGFjdC4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBhZHZhbmNlKEJsb2NrIHRhcmdldCkgbm9leGNlcHQgewogICAgICAgIGlmICghYmFzZSB8fCB0YXJnZXQgPCBub3cgfHwgdGFyZ2V0ID4gbGFzdF9ibG9jay1GdXR1cmUpIHJldHVybiBmYWxzZTsKICAgICAgICBjb25zdCBCbG9jayBlbGFwc2VkID0gdGFyZ2V0LW5vdzsKICAgICAgICBjb25zdCBCbG9jayBjb3VudCA9IGVsYXBzZWQgPCBTbG90cyA/IGVsYXBzZWQgOiBTbG90czsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICBjb25zdCBhdXRvIGZpcnN0ID0gKG5vdytGdXR1cmUrMSkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGNvbnN0IGF1dG8gZGlzdGFuY2UgPSAoc3RkOjpzaXplX3QoYnVzeS1iYXNlKS1maXJzdCkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGlmIChkaXN0YW5jZSA8IGNvdW50KSByZXR1cm4gZmFsc2U7CiAgICAgICAgfQogICAgICAgIGZvciAoQmxvY2sgaT0wOyBpPGNvdW50OyArK2kpICpjZWxsKG5vdytGdXR1cmUrMStpKSA9IFdpbmRvd3t9OwogICAgICAgIG5vdyA9IHRhcmdldDsKICAgICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KCiAgICBzdHJ1Y3QgVGlja2V0IHsgY29uc3QgVHJhY2sqIG93bmVyOyBCbG9jayBpZDsgfTsKICAgIHRlbXBsYXRlPGNsYXNzIFQ+IHN0cnVjdCBUcmFuc2ZlciB7IFQqIGRhdGE7IFRpY2tldCB0aWNrZXQ7IH07CiAgICAvLyBBdCBtb3N0IG9uZSB0cmFuc2ZlciBwZXIgdHJhY2ssIGV2ZW4gZm9yIGRpc2pvaW50IHNsb3RzLiBOdWxsIGRhdGEKICAgIC8vIG1lYW5zIG5vIHN1Ym1pc3Npb24uIEJvcnJvdyBwZXJtaXRzIGNvbmN1cnJlbnQgcmVhZHMgb25seS4KICAgIC8vIFBsYW4gcmV0aXJlbWVudCAoaW5jbHVkaW5nIHNlcnZpY2UgYW5kIHJldHVybiBwdWJsaWNhdGlvbikgYmVmb3JlCiAgICAvLyB0aGUgbmV4dCBzdWJtaXNzaW9uLCBjb25mbGljdGluZyBhY2Nlc3Mgb3IgYWR2YW5jZSB0byBib3Jyb3dlZAogICAgLy8gYmxvY2sgKyBoaXN0b3J5ICsgMS4gT24gYSBtaXNzIHNraXAgYWZmZWN0ZWQgd29yayBhbmQgY2F0Y2ggdXAgbGF0ZXIuCiAgICAvLyBTeW5jaHJvbml6ZSBwdWJsaWNhdGlvbiBpbiBib3RoIGRpcmVjdGlvbnMuIEVjaG8gdGlja2V0cyB1bmNoYW5nZWQuCiAgICAvLyBEcmFpbiBldmVyeSBjYWxsYmFjayBpbmNsdWRpbmcgZHVwbGljYXRlcyBiZWZvcmUgdHJhY2sgYWRkcmVzcyByZXVzZS4KICAgIFRyYW5zZmVyPGNvbnN0IFdpbmRvdz4gYm9ycm93KHN0ZDo6aW50NjRfdCBkZWx0YSkgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGJlZ2luKGRlbHRhLGZhbHNlKTsKICAgICAgICByZXR1cm4ge3Ase3RoaXMscCA/IHNlcmlhbCA6IDB9fTsKICAgIH0KICAgIC8vIEV4Y2x1c2l2ZSByZXBsYWNlbWVudC4gUmV0aXJlIGJlZm9yZSBmaXJzdCByZWFkLiBTdWNjZXNzIHJlcXVpcmVzCiAgICAvLyBldmVyeSBsb2dpY2FsIGZpZWxkIHZhbGlkIChwYWQgc2hvcnQgUENNIHdpdGggc2lsZW5jZSwgc2V0IGV2ZW50CiAgICAvLyBjb3VudHMpIG9yIHJlcG9ydCBmYWlsdXJlLiBObyBpbml0aWFsIGNsZWFyLiBVc2UgZWRpdCBmb3Igb3ZlcmxheXMuCiAgICBUcmFuc2ZlcjxXaW5kb3c+IHJlY2VpdmUoc3RkOjppbnQ2NF90IGRlbHRhKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gYmVnaW4oZGVsdGEsdHJ1ZSk7CiAgICAgICAgcmV0dXJuIHtwLHt0aGlzLHAgPyBzZXJpYWwgOiAwfX07CiAgICB9CiAgICAvLyBPbmx5IGFmdGVyIGNvbmZpcm1lZCBxdWllc2NlbmNlLCBldmVuIG9uIGNhbmNlbGxhdGlvbi4gUmV0dXJucwogICAgLy8gdGlja2V0IGFjY2VwdGFuY2UgcmVnYXJkbGVzcyBvZiBzdWNjZXNzLiBGYWlsZWQgaW5wdXQgYmVjb21lcyBlbXB0eS4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBjb21wbGV0ZShUaWNrZXQgdCwgYm9vbCBzdWNjZXNzKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFidXN5IHx8IHQub3duZXIgIT0gdGhpcyB8fCB0LmlkICE9IHNlcmlhbCkgcmV0dXJuIGZhbHNlOwogICAgICAgIGlmIChyZWNlaXZpbmcgJiYgIXN1Y2Nlc3MpICpidXN5ID0gV2luZG93e307CiAgICAgICAgYnVzeSA9IG51bGxwdHI7CiAgICAgICAgcmVjZWl2aW5nID0gZmFsc2U7CiAgICAgICAgcmV0dXJuIHRydWU7CiAgICB9CnByaXZhdGU6CiAgICBXaW5kb3cqIGJlZ2luKHN0ZDo6aW50NjRfdCBkZWx0YSwgYm9vbCBpbnB1dCkgbm9leGNlcHQgewogICAgICAgIGlmIChidXN5IHx8IHNlcmlhbCA9PSBVSU5UNjRfTUFYKSByZXR1cm4gbnVsbHB0cjsKICAgICAgICBidXN5ID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICArK3NlcmlhbDsKICAgICAgICAgICAgcmVjZWl2aW5nID0gaW5wdXQ7CiAgICAgICAgfQogICAgICAgIHJldHVybiBidXN5OwogICAgfQp9Owp9IC8vIG5hbWVzcGFjZSBtaW5pbWlkaQo=">D01 dependency</a></div><p>Save the dependency as D01/final/contract.hpp. See <a href="#build">build instructions</a>.</p><details><summary>contract.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &lt;cstdint&gt;
+#include &lt;type_traits&gt;
+
+namespace minimidi::calls {
+
+// Bind evidence to a concrete free function or member without wrapping it.
+// Use constexpr declarations in the planner. Call the original function.
+// A block-qualified closure may also run on service under the same profile.
+enum class Path { block, service };
+
+template&lt;auto Entry&gt;
+struct Bound {
+    using F = decltype(Entry);
+    static_assert(std::is_function_v&lt;std::remove_pointer_t&lt;F&gt;&gt; ||
+                  std::is_member_function_pointer_v&lt;F&gt;, &quot;expected a function&quot;);
+    static_assert(!std::is_same_v&lt;std::integral_constant&lt;F,Entry&gt;,
+                                  std::integral_constant&lt;F,nullptr&gt;&gt;, &quot;missing entry&quot;);
+
+    std::uint32_t profile; // nonzero key into the prepared build evidence
+    Path path;
+    std::uint32_t limit;   // max units per invocation (1 for fixed work)
+    std::uint32_t cycles;  // start with exclusive cost, zero is unqualified
+
+    // Check an invocation against its caller. Charge full cost even for
+    // smaller requests. A missing proof never fits, even with spare budget.
+    constexpr bool fits(std::uint32_t build, Path caller, std::uint64_t units,
+                        std::uint32_t available) const noexcept {
+        return profile &amp;&amp; profile==build &amp;&amp; limit &amp;&amp; units&lt;=limit &amp;&amp;
+               cycles &amp;&amp; cycles&lt;=available &amp;&amp;
+               (caller==Path::block || caller==Path::service) &amp;&amp;
+               (path==Path::block || (path==Path::service &amp;&amp; caller==Path::service));
+    }
+
+    // Declare one synchronous edge with its worst workload and multiplicity.
+    // Use the child&#x27;s inclusive bound. Reject overflow instead of wrapping.
+    // Returns a new total without retaining edges. Independently check
+    // the linked call graph for missing edges and incorrect counts.
+    template&lt;auto Child&gt;
+    [[nodiscard]] constexpr Bound including(Bound&lt;Child&gt; child, std::uint64_t units,
+                                            std::uint64_t calls=1) const noexcept {
+        Bound total=*this;
+        if (!cycles || !calls || !child.fits(profile,path,units,UINT32_MAX) ||
+            calls&gt;(UINT32_MAX-cycles)/child.cycles)
+            total.cycles=0;
+        else
+            total.cycles+=std::uint32_t(calls)*child.cycles;
+        return total;
+    }
+};
+
+// Infallible direct functions may return an ordinary value or void.
+// ok is complete. accepted transfers a request. busy takes nothing.
+enum class Status : std::uint32_t {
+    ok, accepted, busy, pending, idle, invalid, stale, failed, exhausted
+};
+
+// Small fixed descriptor pool. Single serialized owner ONLY. A worker gets
+// a copied request and ticket via a separate synchronized handoff. It never
+// touches this object. Caller pins any referenced resources until quiescent
+// completion and consumption. No ticket may survive its queue lifetime.
+// Use small value records, never copy payload ranges through this API.
+template&lt;class Request,class Reply,unsigned N&gt;
+class Queue {
+    static_assert(N&gt;0 &amp;&amp; N&lt;=65535);
+    template&lt;class T&gt; static constexpr bool record=std::is_trivially_copyable_v&lt;T&gt; &amp;&amp;
+        std::is_nothrow_default_constructible_v&lt;T&gt; &amp;&amp;
+        std::is_trivially_copy_assignable_v&lt;T&gt;;
+    static_assert(record&lt;Request&gt; &amp;&amp; record&lt;Reply&gt;);
+    enum class Phase : std::uint8_t { free, queued, active, ready, error };
+    struct Slot {
+        Reply output;
+        std::uint32_t sequence;
+        Request input;
+        Phase phase;
+    };
+    Slot slots[N]{};
+    std::uint32_t serial=0;
+public:
+    static constexpr unsigned capacity=N;
+    Queue()=default;
+    Queue(const Queue&amp;)=delete;
+    Queue&amp; operator=(const Queue&amp;)=delete;
+    class Ticket {
+        friend class Queue;
+        const Queue* owner=nullptr;
+        std::uint32_t sequence=0;
+        std::uint16_t index=0;
+    };
+
+    // Use distinct ticket storage for each live request. Acceptance writes
+    // out even if it held your only handle to an earlier result.
+    // At most N probes. On refusal neither ticket nor queue changes.
+    [[nodiscard]] Status submit(const Request&amp; request,Ticket&amp; out) noexcept {
+        if (serial==UINT32_MAX) return Status::exhausted;
+        for (unsigned i=0;i&lt;N;++i) {
+            auto&amp; s=slots[i];
+            if (s.phase!=Phase::free) continue;
+            s.input=request;
+            s.sequence=++serial;
+            s.phase=Phase::queued;
+            out.owner=this;
+            out.sequence=serial;
+            out.index=std::uint16_t(i);
+            return Status::accepted;
+        }
+        return Status::busy;
+    }
+
+    // One FIFO dispatch. Reserve downstream capacity first. Separate output
+    // storage for each live ticket. Idle leaves outputs untouched.
+    // Shutdown outside PB: stop admission, start queued items in FIFO
+    // order and fail each without launching. Do not fail a queued ticket.
+    [[nodiscard]] Status start(Request&amp; request,Ticket&amp; echo) noexcept {
+        unsigned first=N;
+        for (unsigned i=0;i&lt;N;++i)
+            if (slots[i].phase==Phase::queued &amp;&amp;
+                (first==N || slots[i].sequence&lt;slots[first].sequence)) first=i;
+        if (first==N) return Status::idle;
+        auto&amp; s=slots[first];
+        s.phase=Phase::active;
+        request=s.input;
+        echo.owner=this;
+        echo.sequence=s.sequence;
+        echo.index=std::uint16_t(first);
+        return Status::ok;
+    }
+
+    // Only after confirmed retirement of worker access and visibility of
+    // the bytes. Failure also requires quiescence. Out-of-order is fine.
+    // After launch refusal fail the active ticket. Drain all terminal
+    // tickets via poll. Separately complete any D01 transfer, even on
+    // failure. Freeing a queue slot cannot release that reservation.
+    [[nodiscard]] Status finish(Ticket ticket,const Reply&amp; reply) noexcept {
+        Slot* s=find(ticket);
+        if (!s || s-&gt;phase!=Phase::active) return Status::stale;
+        s-&gt;output=reply;
+        s-&gt;phase=Phase::ready;
+        return Status::ok;
+    }
+    [[nodiscard]] Status fail(Ticket ticket) noexcept {
+        Slot* s=find(ticket);
+        if (!s || s-&gt;phase!=Phase::active) return Status::stale;
+        s-&gt;phase=Phase::error;
+        return Status::ok;
+    }
+
+    // Later owner turn. ok copies the result. failed returns no data.
+    // Either consumes the ticket. All other results leave outputs untouched.
+    [[nodiscard]] Status poll(Ticket ticket,Reply&amp; out) noexcept {
+        Slot* s=find(ticket);
+        if (!s) return Status::stale;
+        if (s-&gt;phase==Phase::queued || s-&gt;phase==Phase::active) return Status::pending;
+        const bool ready=s-&gt;phase==Phase::ready;
+        if (ready) out=s-&gt;output;
+        s-&gt;phase=Phase::free;
+        return ready ? Status::ok : Status::failed;
+    }
+private:
+    Slot* find(Ticket t) noexcept {
+        if (t.owner!=this) return nullptr;
+        auto&amp; s=slots[t.index];
+        return s.phase!=Phase::free &amp;&amp; s.sequence==t.sequence ? &amp;s : nullptr;
+    }
+};
+
+} // namespace minimidi::calls
+</code></pre></details><details><summary>examples.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+#include &lt;cassert&gt;
+#include &lt;cstdio&gt;
+using namespace splice;
+
+static_assert(conversion.cycles == 256);
+static_assert(admit(conversion, Path::block, 32, 256));
+static_assert(!admit(conversion, Path::block, 1, 255));
+static_assert(!admit(conversion, Path::block, UINT64_MAX, 500));
+static_assert(admit(search, Path::service, 12, 400));
+static_assert(!admit(search, Path::block, 12, 400));
+static_assert(admit(writeLevel, Path::service, 1, 8));
+static_assert(!base.including(search, 1).cycles);
+static_assert(!base.including(sampleCost, 1, UINT64_MAX).cycles);
+static_assert(!conversion.fits(8, Path::block, 32, 300));
+
+int main() {
+  Pcm head{{-32768, 32767, 20, 11, 9}};
+  unsigned frame = 99;
+  assert(cut(head, 10, 33, frame) == Status::invalid &amp;&amp; frame == 99);
+  assert(cut(head, 10, 5, frame) == Status::ok &amp;&amp; frame == 3);
+  Level level;
+  assert(level.set(50) == Status::ok);
+  assert(level.set(101) == Status::invalid &amp;&amp; level.get() == 0.5f);
+  Preview preview{};
+  preview.frames[0] = 1;
+  assert(convert(head, level, 33, preview) == Status::invalid &amp;&amp;
+         preview.frames[0] == 1);
+  assert(convert(head, level, 32, preview) == Status::ok &amp;&amp;
+         preview.frames[0] == -0.5f);
+
+  Library bank{{&amp;head, nullptr}};
+  const Pcm *next = nullptr;
+  Routes q;
+  Routes::Ticket a, b, c, x, y;
+  Route first{}, second{};
+  assert(q.submit({0, 4}, a) == Status::accepted);
+  assert(q.submit({1, 5}, b) == Status::accepted);
+  assert(q.submit({0, 6}, c) == Status::busy);
+  assert(q.start(first, x) == Status::ok &amp;&amp; first.due == 4);
+  assert(q.start(second, y) == Status::ok &amp;&amp; second.due == 5);
+  // Complete in reverse order. No worker retains the descriptors.
+  const Pcm *found = &amp;head;
+  assert(bank.lookup(second.slot, found) == Status::ok &amp;&amp; !found);
+  assert(q.finish(y, {found, second.due}) == Status::ok);
+  assert(q.submit({0, 6}, c) == Status::busy);
+  assert(bank.lookup(first.slot, found) == Status::ok);
+  assert(q.finish(x, {found, first.due}) == Status::ok);
+  assert(!next);
+  assert(collect(q, a, 4, next) == Decision::hit &amp;&amp; next == &amp;head);
+  assert(q.submit({0, 6}, c) == Status::accepted);
+  assert(q.fail(x) == Status::stale);
+  assert(collect(q, b, 5, next) == Decision::silent &amp;&amp; !next);
+  assert(q.start(first, x) == Status::ok);
+  assert(collect(q, c, 6, next) == Decision::waiting &amp;&amp; !next);
+  assert(bank.lookup(first.slot, found) == Status::ok);
+  assert(q.finish(x, {found, first.due}) == Status::ok);
+  assert(collect(q, c, 7, next) == Decision::late &amp;&amp; !next);
+  assert(q.submit({9, 8}, a) == Status::accepted);
+  assert(q.start(first, x) == Status::ok);
+  assert(bank.lookup(first.slot, found) == Status::invalid &amp;&amp; found == &amp;head);
+  assert(q.fail(x) == Status::ok);
+  assert(collect(q, a, 8, next) == Decision::error &amp;&amp; !next);
+  assert(q.start(first, x) == Status::idle);
+  std::printf(&quot;cut=%u gain=%.2f cycles=%u level=%zu routes=%zu ticket=%zu hit &quot;
+              &quot;silence late busy failure ok\n&quot;,
+              frame, level.get(), conversion.cycles, sizeof level, sizeof q,
+              sizeof a);
+}
+</code></pre></details><details><summary>support.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &quot;../../D01/final/contract.hpp&quot;
+#include &quot;contract.hpp&quot;
+
+namespace splice {
+using namespace minimidi;
+using namespace minimidi::calls;
+
+class Level {
+  unsigned percent = 100;
+
+public:
+  Status set(unsigned value) noexcept {
+    if (value &gt; 100)
+      return Status::invalid;
+    percent = value;
+    return Status::ok;
+  }
+  float get() const noexcept { return percent * 0.01f; }
+};
+
+inline float scale(std::int16_t sample, float level) noexcept {
+  return sample * (1.f / 32768.f) * level;
+}
+struct Preview {
+  float frames[32];
+};
+inline Status convert(const Pcm &amp;source, const Level &amp;level, unsigned count,
+                      Preview &amp;out) noexcept {
+  if (!count || count &gt; 32)
+    return Status::invalid;
+  const auto gain = level.get();
+  for (unsigned i = 0; i &lt; count; ++i)
+    out.frames[i] = scale(source.sample[i], gain);
+  return Status::ok;
+}
+
+// Choose the first minimum jump after the previous loop tail.
+inline Status cut(const Pcm &amp;head, std::int16_t tail, unsigned candidates,
+                  unsigned &amp;frame) noexcept {
+  if (!candidates || candidates &gt; 32)
+    return Status::invalid;
+  int best = 65536;
+  for (unsigned i = 0; i &lt; candidates; ++i) {
+    int jump = int(head.sample[i]) - tail;
+    if (jump &lt; 0)
+      jump = -jump;
+    if (jump &lt; best) {
+      best = jump;
+      frame = i;
+    }
+  }
+  return Status::ok;
+}
+
+// Illustrative build costs for admission arithmetic only.
+constexpr Bound&lt;&amp;Level::get&gt; readLevel{7, Path::block, 1, 6};
+constexpr Bound&lt;&amp;Level::set&gt; writeLevel{7, Path::service, 1, 8};
+constexpr Bound&lt;&amp;scale&gt; sampleCost{7, Path::block, 1, 5};
+constexpr Bound&lt;&amp;convert&gt; base{7, Path::block, 32, 90};
+constexpr auto conversion =
+    base.including(readLevel, 1).including(sampleCost, 1, 32);
+constexpr Bound&lt;&amp;cut&gt; search{7, Path::service, 32, 400};
+template &lt;auto F&gt;
+constexpr bool admit(Bound&lt;F&gt; bound, Path caller, std::uint64_t units,
+                     unsigned remaining) {
+  return units &amp;&amp; bound.fits(7, caller, units, remaining);
+}
+
+// Slot 0 or 1 selects an immutable prepared asset. Null is deliberate silence.
+struct Library {
+  const Pcm *slots[2];
+  Status lookup(unsigned index, const Pcm *&amp;out) const noexcept {
+    if (index &gt;= 2)
+      return Status::invalid;
+    out = slots[index];
+    return Status::ok;
+  }
+};
+struct Route {
+  unsigned slot;
+  Block due;
+};
+struct Binding {
+  const Pcm *asset;
+  Block due;
+};
+using Routes = Queue&lt;Route, Binding, 2&gt;;
+
+// Owner consumes once on the target turn or later. Never wait in audio.
+enum class Decision { waiting, hit, silent, late, error };
+inline Decision collect(Routes &amp;routes, Routes::Ticket ticket, Block now,
+                        const Pcm *&amp;next) noexcept {
+  Binding b{};
+  auto status = routes.poll(ticket, b);
+  if (status == Status::pending)
+    return Decision::waiting;
+  if (status != Status::ok)
+    return Decision::error;
+  if (now != b.due)
+    return Decision::late;
+  next = b.asset;
+  return next ? Decision::hit : Decision::silent;
+}
+} // namespace splice
+</code></pre></details><details><summary>listen.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+using namespace splice;
+
+static float audio[96000];
+static Decision third;
+
+extern &quot;C&quot; int outcome() { return int(third); }
+
+// Render offline. Simulate owner turns with explicit block numbers.
+// Mode 0 delivers beat three, 1 selects silence, 2 misses by one block.
+extern &quot;C&quot; float *render(unsigned mode) {
+  if (mode &gt; 2)
+    return nullptr;
+  Pcm wave{};
+  for (int i = 0; i &lt; 32; ++i)
+    wave.sample[i] = 1100 * (i &lt; 8 ? i : i &lt; 24 ? 16 - i : i - 32);
+  Library library{{&amp;wave, nullptr}};
+  Routes q;
+  Level level;
+  if (level.set(65) != Status::ok)
+    return nullptr;
+  constexpr unsigned step[] = {48, 60, 72, 60};
+  for (unsigned beat = 0; beat &lt; 4; ++beat) {
+    const bool late = beat == 2 &amp;&amp; mode == 2;
+    const Block due = 750 * (beat + 1);
+    Routes::Ticket t, echo;
+    Route r{};
+    if (q.submit({unsigned(beat == 2 &amp;&amp; mode == 1), due}, t) !=
+            Status::accepted ||
+        q.start(r, echo) != Status::ok)
+      return nullptr;
+    const Pcm *found = nullptr;
+    const Pcm *selected = nullptr;
+    if (late &amp;&amp; collect(q, t, due, selected) != Decision::waiting)
+      return nullptr;
+    if (library.lookup(r.slot, found) != Status::ok ||
+        q.finish(echo, {found, r.due}) != Status::ok)
+      return nullptr;
+    auto result = collect(q, t, due + late, selected);
+    if (result == Decision::error || result == Decision::waiting)
+      return nullptr;
+    if (beat == 2)
+      third = result;
+    Preview table{};
+    if (selected &amp;&amp; convert(*selected, level, 32, table) != Status::ok)
+      return nullptr;
+    for (unsigned f = 0; f &lt; 24000; ++f) {
+      const float attack = f &lt; 192 ? f / 192.f : 1.f;
+      const float decay = (23999 - f) / 24000.f;
+      audio[beat * 24000 + f] =
+          table.frames[((f * step[beat]) &gt;&gt; 8) &amp; 31] * attack * decay * decay;
+    }
+  }
+  return audio;
+}
+</code></pre></details><details><summary>player.html</summary><pre tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Route timing · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} output{display:block;color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;Where did beat three go?&lt;/h1&gt;
+&lt;p&gt;Listen for the highest note. Change its delivery to hear what happens when a sample misses its cue.&lt;/p&gt;
+&lt;label&gt;Beat three &lt;select id=&quot;slots&quot;&gt;&lt;option value=&quot;0&quot;&gt;On time&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;Empty slot&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;One block late&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;p&gt;An empty slot requests silence. A late reply is discarded so the note never slips into beat four. C++ checks the route and converts the sample table. Web Audio loops the result at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;AGFzbQEAAAABHgZgAAF/YAAAYAF/AX9gBH9/fn8Bf2ACf38AYAF/AAMIBwEAAgMEBQAEBQFwAQICBQYBAYcChwIGCAF/AUGgwBsLB4IBBwZtZW1vcnkCAAdvdXRjb21lAAEGcmVuZGVyAAILX2luaXRpYWxpemUAABlfX2luZGlyZWN0X2Z1bmN0aW9uX3RhYmxlAQAZX2Vtc2NyaXB0ZW5fc3RhY2tfcmVzdG9yZQAFHGVtc2NyaXB0ZW5fc3RhY2tfZ2V0X2N1cnJlbnQABgkHAQBBAQsBAArHCgcDAAELCABBkAgoAgALnggDCX8EfgF9IwBBkANrIgEkAAJAIABBAksNACABQdACakHAABAEA0AgAkEgRgRAIAFBADYCzAIgASABQdACajYCyAIgAUHgAWpB5AAQBCABQcEANgLcASAAQQJGIQhBoAghBwNAIApCBFENAyABQQA7AdgBIAFCADcC0AEgAUEAOwHMASABQgA3AsQBIAFCADcDuAEgAUIANwOwASABIApCAXwiDELuBX4iCzcDMCABIApCAlEiCSAAQQFGcTYCKAJAAkACf0EAIQVBCCABQeABaiIEIgIoAmBBf0YNABogAi0AKAR/QQIgAi0AWA0BGkEBIQUgAkEwagUgAgsiAyABKQMoNwMYIAMgASkDMDcDICACIAIoAmBBAWoiBjYCYCADQQE6ACggAyAGNgIQIAEgBTsB2AEgASAGNgLUASABIAI2AtABQQELQQFHDQBBACEDQQIhAgN/IANBAkYEfyACQQJHBH8gBCACQTBsaiIDQQI6ACggASADKQMYNwOwASABIAMpAyA3A7gBIAEgBDYCxAEgAygCECEDIAEgAjsBzAEgASADNgLIAUEABUEECwUCQCAEIANBMGxqIgUtAChBAUcNACACQQJHBEAgBSgCECAEIAJBMGxqKAIQTw0BCyADIQILIANBAWohAwwBCwsNACABQQA2AqwBIAggCXEiBQRAIAEgASgC2AE2AiAgASABKQLQATcDGCAEIAFBGGogCyABQawBahADDQELIAEoArABIgRBAUsNACABQeABaiIDIAEoAsQBRw0AIAEvAcwBQTBsIANqIgItACgiBkUgBkECR3INACACKAIQIAEoAsgBRw0AIAFByAJqIARBAnRqKAIAIQQgASkDuAEhDSACQQM6ACggAiANNwMIIAIgBDYCACABIAEoAtgBNgIQIAEgASkC0AE3AwggAyABQQhqIAsgBa2EIAFBrAFqEAMiAkF7cUUNACAKQgJRBEBBkAggAjYCAAsgAUEoaiICQYABEAQgASgCrAEiA0UNASABKALcAbNDCtcjPJQhDkEAIQQDQCAEQSBHBEAgAiAEQQJ0aiAOIAMgBEEBdGouAQCyQwAAADiUlDgCACAEQQFqIQQMAQsLDAELQQAhBwwECyAKpyICQcC7AWwhAyACQQJ0QYAIaigCACEEQQAhAgNAIAJBwLsBRwRAIAIgA2pBAnRBoAhqQb+7ASACa7NDAIC7RpUiDiAOIAKzQwAAQEOVQwAAgD8gAkG/AU0bIAFBKGogAiAEbEEGdkH8AHFqKgIAlJSUOAIAIAJBAWohAgwBCwsgDCEKDAALAAUgAUHQAmogAkEBdGogAkEQIAJrIAJB4P8AciACQRhJGyACQQhJG0HMCGw7AQAgAkEBaiECDAELAAsACyABQZADaiQAIAcL6QEBBH8jAEEgayIEJAAgBEIANwMYIARCADcDECAEIAEoAgg2AgggBCABKQIANwMAQQAhAUEGIQYCQCAEKAIAIABHDQAgACAELwEIQTBsaiIFLQAoIgdFDQAgBSgCECAEKAIERw0AQQMhBkEHIQACQAJAIAdBAWsOAwICAAELIAQgBSkDADcDECAEIAUpAwg3AxhBACEACyAFQQA6ACggACEGCwJAAkACQCAGDgQBAAACAAtBBCEBDAELIAIgBCkDGFIEQEEDIQEMAQsgAyAEKAIQIgA2AgBBAUECIAAbIQELIARBIGokACABCyEAIAEEQANAIABBADoAACAAQQFqIQAgAUEBayIBDQALCwsGACAAJAALBAAjAAsLFAEAQYAICw0wAAAAPAAAAEgAAAA8&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const detail=beat===3?[&#x27;Pending&#x27;,&#x27;Hit&#x27;,&#x27;Empty&#x27;,&#x27;Late&#x27;,&#x27;Error&#x27;][wasm.outcome()]:&#x27;Hit&#x27;
+ statusText.value=(muted?&#x27;Muted · &#x27;:&#x27;&#x27;)+beat+&#x27; / 4 · &#x27;+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+</code></pre></details><details><summary>verify.py</summary><pre tabindex="0"><code>&quot;&quot;&quot;Run beside player.html. Check the embedded module against the fresh build.&quot;&quot;&quot;
+from pathlib import Path
+import base64
+import re
+import sys
+from playwright.sync_api import sync_playwright
+
+html = Path(&quot;player.html&quot;).read_text()
+payload = base64.b64encode(Path(&quot;loop.wasm&quot;).read_bytes()).decode()
+assert re.search(r&quot;atob\(&#x27;([^&#x27;]+)&#x27;&quot;, html)[1] == payload
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={&quot;width&quot;: 320, &quot;height&quot;: 600})
+    page.goto(sys.argv[1])
+    page.context.set_offline(True)
+    assert page.locator(&quot;a&quot;).get_attribute(&quot;href&quot;) == &quot;/minimidi&quot;
+    assert page.evaluate(&quot;document.documentElement.scrollWidth &lt;= innerWidth&quot;)
+    page.click(&quot;#play&quot;)
+    page.wait_for_function(&quot;source &amp;&amp; bar.value &gt; 0&quot;)
+    page.evaluate(&quot;&quot;&quot;() =&gt; {
+        window.monitor = ctx.createAnalyser()
+        gain.connect(monitor)
+        window.peak = () =&gt; {
+            const data = new Float32Array(monitor.fftSize)
+            monitor.getFloatTimeDomainData(data)
+            return Math.max(...data.map(Math.abs))
+        }
+    }&quot;&quot;&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    for mode, label in enumerate((&quot;Hit&quot;, &quot;Empty&quot;, &quot;Late&quot;)):
+        page.select_option(&quot;select&quot;, str(mode))
+        page.wait_for_function(&quot;bar.value &gt;= 1 &amp;&amp; bar.value &lt; 1.5&quot;)
+        assert page.locator(&quot;output&quot;).inner_text() == &quot;3 / 4 · &quot; + label
+        audible = page.evaluate(&quot;&quot;&quot;() =&gt; {
+            const pcm = source.buffer.getChannelData(0)
+            return [0,1,2,3].map(i =&gt; pcm.slice(i*24000,(i+1)*24000).some(x =&gt; x !== 0))
+        }&quot;&quot;&quot;)
+        assert audible == [True, True, mode == 0, True]
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;bar.value &lt; 0.3 &amp;&amp; peak() === 0 &amp;&amp; muted &amp;&amp; source !== null&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#stop&quot;)
+    page.wait_for_function(&quot;peak() === 0 &amp;&amp; !source &amp;&amp; bar.value === 0&quot;)
+    print(&quot;offline ok: hit, empty, late, signal, mute, resume, stop&quot;)
+    browser.close()
+</code></pre></details></section><section id="decisions"><h2>Five acceptance decisions</h2><p><a href="CHECKS.md">Exact input revisions</a> · <a href="acceptance.md">Reviewed conformance record</a></p>
+<h2>1. Independent extension</h2>
+<p>Pass. The planner probe bound a changed-bit test and dispatched two requests FIFO. The runtime probe used an unsigned reduction and completed the second request first. Both held capacity until collection, preserved pending output, rejected a stale completion after reuse and recovered. The consumer's splice finder rejected 33 candidates without changing its answer and returned frame 3 on retry with five. It minimizes one jump without guaranteeing a seamless loop.</p>
+<h2>2. Remove examples</h2>
+<p>Pass. The header compiles with cstdint and type_traits alone. Binding a free or member function leaves its ordinary signature intact. A library needs no scheduled entry. D01 supplies windows to the consumer. D03R can provide a service owner independently. Keep the original D03/D04 pair isolated because that older build also includes concrete sample and kit types.</p>
+<h2>3. Coverage</h2>
+<p>Pass for the agreed callable shapes. The inventory covers 57 units and 90 capabilities. This summary groups the draft crosswalk by owner. Tests exercised selected calls and queue transitions. The remaining integrations are mapped by inspection.</p>
+<table>
+<thead>
+<tr>
+<th>Units</th>
+<th>Evidence and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L01–04</td>
+<td>Route choice and level access ran. Sessions, score edits, deduplication and coherent activation require owner revisions.</td>
+</tr>
+<tr>
+<td>L05–08</td>
+<td>Resident lookup and bounded conversion ran. Stage media and saves separately. Keep unbounded parsing offline and pin each generation through last use.</td>
+</tr>
+<tr>
+<td>P01–07</td>
+<td>Charge controls and routing at actual multiplicity, including expansion, deferred releases and recording lifetime.</td>
+</tr>
+<tr>
+<td>P08–18</td>
+<td>Charge every lane, operator and layer. Conversion and splice search ran. Tail policy and history arenas stay in processors.</td>
+</tr>
+<tr>
+<td>P19–24</td>
+<td>Reject unbounded imports. Capture, network, CV and prefetch require independently scheduled service or HAL deadlines.</td>
+</tr>
+<tr>
+<td>I01–11</td>
+<td>Surface feedback and scripting can request bounded work. UI, script safety and physical delivery stay with their owners.</td>
+</tr>
+<tr>
+<td>E01–09 and T01–05</td>
+<td>Engine and tools own synchronization, activation, linked closure, resource checks and target replay.</td>
+</tr>
+</tbody>
+</table>
+<p>The shared Tracks and Rhythm case distinguishes ready, deliberate absence, late delivery and saturation. A busy request transfers nothing. An empty reply is valid. Drain a missed reply without replay. Both the synthetic phrase and late test begin the missed turn silent. Cutting a sounding predecessor, repeated flips, choke, stale releases, timed controls, independent Tracks polyphony and compensated delivery through 24000 frames still require V08.</p>
+<h2>4. Planner uniformity</h2>
+<p>Pass for declared arithmetic. The conversion fixture charges 90 + 6 + 32 × 5 = 256 and rejects 255. Splice search is service only. The three-level diagnostic charges 45. Wrong profile, illegal path, overflow and excess demand fail. The runtime reviewer observed two source halvings collapse into one shift. Check actual linked edges and count inlined work once. These numbers test arithmetic only. Response bounds cannot guarantee completion. Budget transport, owner cadence, interference and publication separately. D05 confirms physical quiescence. Retire D01 transfers independently.</p>
+<h2>5. Unused cost</h2>
+<p>Pass. The host level occupies 4 bytes. Two routes add 104 bytes plus 16 per live ticket or dispatch echo. The runtime review's separate Cortex-M0+ probe measured text/BSS of 24/0 bytes for direct calls and 96/28 with its small pool and submission enabled. Both direct bodies remained 4 bytes. The planner's x86-64 probe likewise found no stored Bound. Account separately for copies, helpers, stack, completion code and payloads.</p>
+<p>The browser needs 96000 floats and a Web Audio copy for preview only. Remeasure target arithmetic, SRAM placement, bus and IRQ costs and recovery on RP2040, RP2350, Pi, mobile, desktop and browser builds as applicable. No hardware deadline or concurrent execution qualification.</p></section><section id="build"><h2>Build and verification</h2><p>Intended URL <a href="https://ai.dweomyr.it/minimidi/contracts/D04R/">miniMIDI Contracts / D04R</a>. Local release candidate. Coordinated index update and authenticated deployment remain separate.</p>
+<h2>Immutable inputs</h2>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Commit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D04R v2 contract.hpp and acceptance.md</td>
+<td>b6a557dbca673a74bfefd6e4785848857bb40afa</td>
+</tr>
+<tr>
+<td>Planner approval</td>
+<td>c327e686c83017206721e2c155c67a99a515f65e</td>
+</tr>
+<tr>
+<td>Runtime approval</td>
+<td>4beb372377732cd907c5cae27935ca91d914a0c3</td>
+</tr>
+<tr>
+<td>Consumer approval, examples.cpp, support.hpp, listen.cpp, player.html and verify.py</td>
+<td>fb98777f3ac77e18e84966cd5f492ab5c1addf23</td>
+</tr>
+<tr>
+<td>D01 final</td>
+<td>1849d20afadfa6b5a44754b4488567036c44d024</td>
+</tr>
+</tbody>
+</table>
+<p>Followed 47 predecessor commits and compared the copied files byte for byte. The unchanged acceptance.md includes source-checkout paths for earlier probes. For the downloadable edition use the steps below.</p>
+<h2>Build and run</h2>
+<p>Save this edition's files in D04R/final. Save the D01 dependency download as D01/final/contract.hpp under the same parent as D04R. Only the consumer requires D01. Run in D04R/final with GCC 12.2, Emscripten 3.1.64 and Python Playwright with Chromium installed.</p>
+<pre><code class="language-bash">set -e
+tmp=$(mktemp -d)
+flags=&quot;-std=c++17 -O2 -Wall -Wextra -Werror&quot;
+echo '#include &quot;contract.hpp&quot;' | g++ $flags -x c++ -fsyntax-only -
+g++ $flags examples.cpp -o &quot;$tmp/check&quot;
+&quot;$tmp/check&quot;
+cp player.html verify.py &quot;$tmp&quot;
+em++ $flags -Oz --no-entry -sSTANDALONE_WASM -sEXPORTED_FUNCTIONS=_render,_outcome listen.cpp -o &quot;$tmp/loop.wasm&quot;
+(cd &quot;$tmp&quot; &amp;&amp; python3 verify.py &quot;file://$PWD/player.html&quot;)
+</code></pre>
+<p>Expected and observed on x86-64 with assertions enabled</p>
+<pre><code class="language-text">cut=3 gain=0.50 cycles=256 level=4 routes=104 ticket=16 hit silence late busy failure ok
+offline ok: hit, empty, late, signal, mute, resume, stop
+</code></pre>
+<p>The test compares rebuilt WASM bytes with the embedded payload and disables networking after load. The third beat contains signal only in Hit mode. Empty and Late produce different labels and identical silence. All other beats contain signal. The post-gain analyser must exceed 0.01 during playback and after unmute and reach zero during mute and stop. Stop must clear the source and reset progress. This checks digital output before the device.</p>
+<h2>Local publication check</h2>
+<p>Served only the isolated final folder over loopback on a temporary port. Chromium started stopped and passed the audio checks above in both the standalone page and the embedded player with device output muted. The embedded index also passed when opened as an offline file. At 320, 390 and 1280 CSS pixels both documents fit horizontally, including all six expanded source panels. Verified the /minimidi return link target, exact embedded player document and source text, all 11 public file responses, ten relative downloads and the embedded D01 download. No hosted route was changed.</p>
+<p>To repeat, run <code>python3 -m http.server 0 --bind 127.0.0.1</code> from the final directory. Pass the printed loopback URL ending in /player.html to verify.py in the build directory. Repeat the same interactions and analyser checks inside the index iframe. Expand each source panel and compare the downloads with the pinned files.</p></section></main><footer><a href="#listen">Back to the player ↑</a></footer></body></html>
