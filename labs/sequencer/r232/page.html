@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRAM tape · miniMIDI</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(94%,880px);font:16px/1.5 system-ui;background:#111417;color:#fff4e6}
+header,.controls,a{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #485052}
+a{color:inherit;text-decoration:none}strong{font-size:21px}svg,small,#status{color:#74e5be}
+small{letter-spacing:.13em}main{margin:6vh auto}h1{font-size:clamp(36px,7vw,72px);line-height:1.04;margin:14px 0;letter-spacing:-.05em}
+p,details{color:#bec6ca;max-width:70ch}button,select{cursor:pointer;background:#232b30;color:inherit;padding:12px;border:1px solid #55616a;border-radius:10px;font:inherit;max-width:100%}
+button:disabled{opacity:.5}#play{color:#111417;background:#ffb36b;font-weight:bold}.controls{flex-wrap:wrap;margin:24px 0}
+section{padding:20px;background:#1a2024;border-radius:16px}output{display:block;font:clamp(16px,5.6vw,48px) monospace}
+#bits{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:12px 0}i{height:34px;background:#37434a;border-radius:2px}i.on{background:#ffb36b}i:nth-child(8n){margin-right:2px}
+table{width:100%;text-align:left;font:clamp(11px,2.4vw,16px)/2 monospace;margin:22px 0;border-collapse:collapse}
+th,td{border-bottom:1px solid #37434a}th{color:#bec6ca}td:last-child{color:#74e5be}summary{cursor:pointer}
+@media(max-width:550px){section{padding:12px}td:nth-child(2),th:nth-child(2){display:none}}
+</style>
+<header><a href="/minimidi"><svg aria-hidden="true" viewBox="0 0 42 32" width="32" fill="currentColor"><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M5 15v12M15 6v16M25 12v15M35 3v15"/></svg><strong>miniMIDI</strong></a><a href="../">Sequencer ↗</a><!-- SOUND --></header>
+<style>
+.controls{margin:14px 0;gap:8px}main{margin:4vh 0}button,select{padding:10px}
+canvas{width:100%;height:130px;display:block;margin:16px 0}
+output{font-size:clamp(20px,4vw,36px)}#fault{color:#ffb36b}
+@media(max-width:550px){header a:nth-child(2){display:none}header{gap:4px}button{font-size:14px}}
+</style>
+<main><small>R232 / SRAM TAPE · 48 kHz STEREO</small>
+<h1>Keep the groove.</h1>
+<p>Drums and bass are on tape. Play them, add Felt, then layer Glass. Undo takes away just the last pass.</p>
+<div class="controls"><select id="size" aria-label="Loop length"><option value="12000">¼ second · 144 kB</option><option value="24000">½ second · short loop</option><option value="192000" selected>4 seconds · host replay</option></select>
+<button id="reset">Recapture</button><button id="play">▶ Play</button><button id="stop">■ Stop</button></div>
+<section><small id="meta"></small><output id="mix"></output>
+<canvas width="840" height="140" aria-label="Left and right waveforms of the replayed take"></canvas>
+<div id="status" role="status"></div><div id="fault" role="alert"></div></section>
+<div class="controls"><button id="add">Add Felt</button><button id="undo">Undo</button>
+<label>Keep old mix <select id="gain"><option value="10000">100%</option><option value="5000">50%</option><option value="0">0%</option></select></label></div>
+<label><input type="checkbox" id="drop"> Drop the input halfway through the next overdub</label>
+<p>A failed overdub stops the deck. Press Play to check the previous take, or Undo to return to its parent.</p>
+<table><thead><tr><th>Operation</th><th>First frame</th><th>Take</th><th>Clips</th></tr></thead><tbody></tbody></table>
+<details><summary>What’s live here?</summary><p>The R141 band supplies rendered inputs once. R232 captures and overdubs them in WebAssembly, then reads each result back without the source. Buttons compute whole passes ahead of listening. The browser restarts the monitor after a successful change. The trace shows absolute capture times in simulated audio frames. The short loops use the opening fragment without splice processing.</p>
+<p>Three stereo banks hold the active, previous and unfinished takes. Sizes exclude the browser monitor, source fixtures, control state and track buffers. The four-second demonstration uses host memory. No disk-backed mode or hardware qualification.</p>
+<p>miniMIDI labs · NevynIt, MIT. R141 Tape relay (1904ff00) with R25 keys and R68 kit. R15 and R160 tape arithmetic. R206 clock and R207 memory. No hardware inputs or external assets.</p></details></main>
+<script>REEL_JS</script><script>
+const $=id=>document.getElementById(id);
+const tape=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),x=>x.charCodeAt(0)))).exports;
+const buffer=new Int16Array(tape.memory.buffer,tape.audio(),384000);
+const inputs=[],rows=document.querySelector('tbody'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let names=[],n,depth,pcm,node,playing=false,started,raf;
+function cut(){if(node){node.stop();node.disconnect();node=null}}
+function stop(){playing=false;cut();cancelAnimationFrame(raf);$('play').disabled=!pcm}
+function phase(){return ((performance.now()-started)*48)%n}
+function listen(){
+ cut();if(!playing||!LabSound.listening)return;
+ const c=LabSound.context(),buf=c.createBuffer(2,n,48000);
+ for(let ch=0;ch<2;ch++){
+ const a=buf.getChannelData(ch);
+ for(let i=0;i<n;i++)a[i]=pcm[i*2+ch]/32768;
+ }
+ node=c.createBufferSource();node.buffer=buf;node.loop=true;node.connect(LabSound.output);node.start(0,phase()/48000);
+}
+function move(){
+ canvas.style.background='linear-gradient(to right,#ffffff16 '+phase()/n*100+'%,transparent 0)';
+ raf=requestAnimationFrame(move);
+}
+function play(){
+ stop();playing=true;started=performance.now();$('play').disabled=true;listen();move();
+}
+function update(label){
+ const row=rows.insertRow(0);
+ for(const x of [label,tape.info(1),tape.info(0),tape.info(2)])row.insertCell().textContent=x;
+ if(rows.rows.length>7)rows.deleteRow(-1);
+ $('meta').textContent=n.toLocaleString()+' frames · '+(n*12).toLocaleString()+' bytes SRAM';
+ $('mix').textContent=names[depth];
+ $('status').textContent='Take '+tape.info(0)+' · '+(tape.info(5)?'Undo to '+tape.info(5):'No parent')+' · '+tape.info(2)+' clipped samples';
+ $('undo').disabled=!tape.info(5);$('add').disabled=depth>=3;
+ $('add').textContent=depth===1?'Add Felt':'Add Glass';
+ ctx.clearRect(0,0,840,140);
+ for(let ch=0;ch<2;ch++)for(let x=0;x<420;x++){
+ let peak=0;for(let i=Math.floor(x*n/420);i<(x+1)*n/420;i++)peak=Math.max(peak,Math.abs(pcm[i*2+ch]));
+ const y=Math.min(34,1+peak/360);
+ ctx.fillStyle=ch?'#74e5be':'#ffb36b';ctx.fillRect(2*x,35+ch*70-y,1,2*y);
+ }
+}
+function edit(op){
+ const was=playing;stop();$('fault').textContent='';
+ if(op===1){
+ n=+$('size').value;depth=0;rows.replaceChildren();if(tape.prepare(n))throw Error('Rejected size');
+ }
+ if(op===1||op===3)buffer.set(inputs[depth].subarray(0,n*2));
+ const drop=op===3&&$('drop').checked;
+ if(drop)$('drop').checked=false;
+ const rc=tape.turn(op,+$('gain').value,drop);
+ if(rc===7){
+ $('fault').textContent='Input lost · unfinished take discarded · stopped';
+ if(tape.turn(2,0,0))throw Error('Recovery failed');
+ pcm=buffer.slice(0,n*2);update('Dropout');return;
+ }
+ if(rc||tape.turn(0,0,0))throw Error('Rejected pass '+rc);
+ if(op===1)names=[null,"Rhythm"];
+ if(op===3)names[depth+1]=(+$('gain').value?names[depth]+" + ":"")+(depth===1?"Felt":"Glass");
+ depth+=op===4?-1:1;
+ pcm=buffer.slice(0,n*2);
+ update(op===1?'Capture':op===4?'Undo':'Dub '+(+$('gain').value/100)+'%');
+ if(was)play();
+}
+LabSound.onMonitor(listen);window.addEventListener('pagehide',stop);
+for(const id of ['play','reset','add','undo','size'])$(id).disabled=true;
+$('stop').onclick=stop;$('play').onclick=play;
+$('reset').onclick=$('size').onchange=()=>edit(1);
+$('add').onclick=()=>edit(3);$('undo').onclick=()=>edit(4);
+async function boot(){
+ const r=await createReel();r._resetReel(1);
+ for(let i=0;i<3;i++){
+ const report=r.UTF8ToString(r._runTurn(1,10000,0));
+ if(report.split(',')[5]!=='0')throw Error('Source unavailable');
+ const ptr=r._samples(1)/2;inputs.push(r.HEAP16.slice(ptr,ptr+384000));
+ }
+ r._stopReel();
+ edit(1);for(const id of ['play','reset','size'])$(id).disabled=false;
+}
+boot().catch(e=>{$('fault').textContent=e.message});
+</script></html>

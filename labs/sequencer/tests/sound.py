@@ -230,6 +230,8 @@ with sync_playwright() as pw:
             page.click('details.night-links summary')
             links = page.locator('.night-links a').evaluate_all('aa=>aa.map(a=>a.getAttribute("href"))')
             expected = set(actions) - {'index.html','miniMIDI-sequencer.html'}
+            if (dist / 'sram/index.html').is_file():
+                expected.add('sram/index.html')
             if (dist / 'player/index.html').is_file():
                 expected.add('player/index.html')
             if (dist / 'transport/index.html').is_file():
