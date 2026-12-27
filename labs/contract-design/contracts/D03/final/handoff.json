@@ -1,0 +1,10 @@
+{
+  "stage": "D03-final",
+  "outcome": "approved",
+  "inputs": {
+    "D03-planner-2": "e364969c21a0785716a9fa9206b350b39c9e7c35",
+    "D03-runtime-2": "4296b48f4cbb61597d8123f9cace4024244fbabd"
+  },
+  "reviewed": "920eb177d50a33d562777ef9ecd171c3bf7ea913",
+  "url": "https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D03/"
+}

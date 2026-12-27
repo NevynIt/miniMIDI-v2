@@ -1,0 +1,9 @@
+{
+  "stage": "D03-refine",
+  "outcome": "ready",
+  "inputs": {
+    "D03-planner-1": "f413d307a4d2d982c5a22230a61a710efb0f2529",
+    "D03-runtime-1": "96924cda8184aad0ba777126f98143361e7ff0ae"
+  },
+  "timing_note": "labs/contract-design/contracts/D03/v2/TIMING.md"
+}

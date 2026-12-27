@@ -1,0 +1,744 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D02 · MIDI events &amp; communication streams · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:60rem;padding:1rem clamp(1rem,5vw,3rem) 4rem;background:#0c1620;color:#d4e2eb;font:17px/1.6 system-ui;overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #345064;padding-bottom:1rem}header a:first-child{font-weight:800;text-decoration:none}svg{vertical-align:middle;margin-right:.5rem}a,summary,b,code{color:#86ebd2}a:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #ffc777}h1,h2{color:#fff;line-height:1.13;letter-spacing:-.035em}h1{font-size:clamp(2rem,6vw,3.8rem);max-width:19ch;margin:.4em 0}h2{margin-top:2rem}small{display:block;color:#ffce85;margin-top:2rem;font-weight:650}nav a{padding:.55rem .85rem;background:#86ebd2;color:#092127;border-radius:.4rem;font-weight:700;text-decoration:none}
+figure{margin:1.6rem 0}section{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;text-align:center;font:600 clamp(.85rem,3vw,1.2rem)/2.5 monospace;margin:.45rem 0}span{background:#203649;border-radius:.25rem}i{font-style:normal;color:#a6bac9}strong{background:#ffcf83;color:#102334;border-radius:.25rem}em{font-style:normal;outline:2px solid #86ebd2;border-radius:.25rem}figcaption{font-size:.92rem;color:#c0d3e2}pre{background:#06101a;border-left:3px solid #4f978e;color:#e5f3fd;padding:1rem;overflow:auto;font:14px/1.55 monospace;tab-size:4}summary{cursor:pointer;padding:1rem 0;font-weight:700}details{border-top:1px solid #345064;margin-top:1rem}p{max-width:76ch}li{margin:1em 0}
+#player{background:#122535;padding:clamp(.8rem,3vw,1.6rem);border:1px solid #375469;border-radius:1rem;margin:1.6rem 0}
+#player p{font-size:.95rem;color:#c5d6e3}.line{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.controls{justify-content:flex-start;margin-bottom:1.3rem}button{border:1px solid #67889c;border-radius:.5rem;padding:.55rem .8rem;font:bold 1rem system-ui;min-height:44px;background:#1a3447;color:white;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}#play,button[aria-pressed=true]{color:#102334;background:#ffd089;border-color:transparent}
+input{accent-color:#70e8cf}button:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:3px}
+#delay{width:100%;margin:0;height:40px}.edit{display:flex;align-items:center;gap:.5rem;margin-bottom:1.1rem;cursor:pointer;min-height:44px}.edit input{flex:none;width:20px;height:20px}
+.strip{display:grid;grid-template-columns:repeat(16,1fr);gap:clamp(2px,.55vw,6px);margin:.4rem 0 1rem}
+.strip div{height:2.2rem;background:#081926;border-radius:4px}.strip div:nth-child(4n+1){border-top:3px solid #859eae}
+#dry{--tone:#ffd089}#wet{--tone:#86ebd2}.strip .note{background:color-mix(in srgb,var(--tone) 35%,#102334)}
+.strip .active{outline:2px solid var(--tone);outline-offset:-2px}.strip .active.note{background:var(--tone)}
+#now,#amount{color:#ffd089}#then{color:#86ebd2}output{font-variant-numeric:tabular-nums}
+#player .line:first-child{font-size:.94rem}#state{color:#ffce85}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs"><svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI</a><a href="../">All contracts</a></header>
+<main><small>D02 · MIDI EVENTS &amp; COMMUNICATION STREAMS</small>
+<h1>Play a chord without losing its release</h1>
+<p>Approved C++17 contract · Host tested · Hardware timing unqualified</p><article id="player" aria-label="Listen to two MIDI ports">
+<div class="line"><b>Two MIDI ports · 125 BPM</b><output id="state" role="status">Stopped</output></div>
+<p>Hear ten notes land together. Shorten the gold chords to leave space for the mint melody, or hold them until the next attack.</p>
+<div class="line controls">
+<button id="play">▶ Play</button><button id="stop" disabled>■ Stop</button>
+<button id="mute" aria-pressed="false">Mute</button>
+</div>
+<div class="line"><label for="delay">Chord length</label><output id="amount" for="delay"></output></div>
+<input type="range" min="1" max="4" value="4" id="delay">
+<label class="edit"><input type="checkbox" id="edit" checked> Include the melody on port 2</label>
+<div class="line"><b>1 · Chords</b><output id="now"></output></div><div class="strip" id="dry" aria-hidden="true"></div>
+<div class="line"><b>2 · Melody</b><output id="then"></output></div><div class="strip" id="wet" aria-hidden="true"></div>
+<p>Each cell is one sixteenth note. Filled cells mark sound, dark cells mark rests. Both ports follow the same playhead.</p>
+<a download href="listen.cpp">↓ listen.cpp</a> · <a href="CHECKS.md">Build and playback checks</a>
+</article>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const play=$('play'), stop=$('stop'), mute=$('mute'), delay=$('delay'), edit=$('edit');
+const bytes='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';
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)))).exports;
+wasm._initialize();
+const rate=48000, step=5760, frames=step*16;
+let ctx, master, voice, epoch, animation, muted=false;
+const strips=[$('dry'),$('wet')];
+for(const row of strips) for(let i=0;i<16;i++) row.append(document.createElement('div'));
+function render(){
+  const ptr=wasm.render(+delay.value,+edit.checked);
+  if(!ptr) throw Error('Track setup failed');
+  const pcm=new Int16Array(wasm.memory.buffer,ptr,2*frames);
+  const mix=new Float32Array(frames);
+  for(let i=0;i<frames;i++) mix[i]=(pcm[i]+pcm[i+frames])/32768;
+  for(let i=0;i<16;i++){
+
+    strips.forEach((row,r)=>row.children[i].classList.toggle("note",pcm.subarray(r*frames+i*step,r*frames+(i+1)*step).some(x=>x!==0)));
+  }
+  $('amount').textContent=delay.value+' / 16 · '+delay.value*120+' ms';
+  return mix;
+}
+let samples=render();
+function position(){
+  const current=voice?Math.floor(Math.max(0,ctx.currentTime-epoch)*rate/step)%16:-1;
+  const echo=current;
+  [current,echo].forEach((pos,r)=>{
+    for(let i=0;i<16;i++) strips[r].children[i].classList.toggle('active',i===pos);
+    $(r?'then':'now').textContent=pos<0?'—':(pos+1)+' / 16';
+  });
+  if(voice) animation=requestAnimationFrame(position);
+}
+function fadeOut(){
+  const t=ctx.currentTime;
+  voice.gain.gain.cancelAndHoldAtTime(t);
+  voice.gain.gain.linearRampToValueAtTime(0,t+.008);
+  voice.source.stop(t+.009);
+  voice=null;
+}
+function start(){
+  const buffer=ctx.createBuffer(1,frames,rate);
+  buffer.copyToChannel(samples,0);
+  const source=ctx.createBufferSource(), gain=ctx.createGain();
+  source.buffer=buffer;
+  source.loop=true;
+  source.connect(gain).connect(master);
+  if(voice) fadeOut();
+  else epoch=ctx.currentTime;
+  const t=ctx.currentTime;
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(1,t+.008);
+  source.start(t,(t-epoch)%buffer.duration);
+  voice={source,gain};
+  cancelAnimationFrame(animation);
+  position();
+}
+function update(){
+  samples=render();
+  if(voice) start();
+}
+delay.oninput=edit.onchange=update;
+mute.onclick=()=>{
+  muted=!muted;
+  mute.setAttribute('aria-pressed',String(muted));
+  mute.textContent=muted?'Unmute':'Mute';
+  if(master) master.gain.setTargetAtTime(muted?0:.32,ctx.currentTime,.004);
+  if(voice) $('state').textContent=muted?'Muted':'Playing';
+};
+play.onclick=async()=>{
+  play.disabled=true;
+  try{
+    if(!ctx){
+      ctx=new AudioContext();
+      master=ctx.createGain();
+      master.connect(ctx.destination);
+    }
+    await ctx.resume();
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.value=muted?0:.32;
+    start();
+    stop.disabled=false;
+    $('state').textContent=muted?'Muted':'Playing';
+  }catch(error){
+    $('state').textContent='Audio unavailable';
+    play.disabled=false;
+  }
+};
+stop.onclick=()=>{
+  fadeOut();
+  cancelAnimationFrame(animation);
+  position();
+  $('state').textContent='Stopped';
+  stop.disabled=true;
+  play.disabled=false;
+};
+position();
+})();
+</script>
+<nav><a download href="contract.hpp">↓ D02 header</a><a download href="examples.cpp">↓ examples.cpp</a><a download="contract.hpp" href="../D01/contract.hpp">↓ D01 dependency</a></nav>
+<p>Keep the two headers in separate folders. <a href="../D01/">Read D01</a> · <a href="#build">Build the player</a></p><p>Two keyboards reach one instrument and a recorder. A sequencer adds timed notes. A separate serial console asks the player to start. Try <a href="examples.cpp">examples.cpp</a> with <a href="contract.hpp">contract.hpp</a>.</p><pre tabindex="0">keys RX ──┐                   ┌─ instrument
+          ├─ ordered merge ───┤
+pedal RX ─┘                   └─ recorder
+score → D01 future windows → scheduled input
+CDC RX → command owner → CDC TX</pre><p>Download D01 contract.hpp into D01/final/contract.hpp and save the D02 sources in D02/final/ under the same root. In the repository the files are already arranged this way. The standalone HTML needs no extra files for playback.</p><p>From this directory, GCC 12.2.0, standard headers and the relative include ../../D01/final/contract.hpp only.</p><pre tabindex="0">c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+</pre><p>Observed output, also identical under UBSan and Node/WASM</p><pre tabindex="0">chord 10 merged 16 velocities 0/91 routed 12
+burst 48 ordered 51 separate CC 1 final release count 1
+Tracks chain 31/0 seed first 1 seed first 0 flip offset 24
+Rhythm chain 31/0 seed first 1 seed first 0 flip offset 24
+reply OK session 1 -&gt; 2 pending 0 other port 1
+</pre><h2>Connect two ports</h2><p>This excerpt from main uses the minimidi namespace. CHECK exits nonzero on failure.</p><pre tabindex="0">constexpr auto ok = Delivery::ok;
+Byte keyPort{};
+CHECK(preparePort(255,keyPort) &amp;&amp; keyPort==255);
+CHECK(!preparePort(256,keyPort) &amp;&amp; keyPort==255);
+CHECK(preparePort(1,keyPort));
+// Two prepared local port numbers. Session and USB cable mapping stay at the edge.
+Endpoint&lt;MidiWindow&gt; keys(10), pedal(11);
+const auto k = keys.attach(), p = pedal.attach();
+auto* a = keys.access(k);
+auto* b = pedal.access(p);
+CHECK(a &amp;&amp; b &amp;&amp; !keys.access(p));
+constexpr Byte middleC = note&lt;Pitch::C,4&gt;();
+static_assert(middleC==60);
+static constexpr Byte chord[] = {
+    note&lt;Pitch::C,2&gt;(), note&lt;Pitch::G,2&gt;(), note&lt;Pitch::C,3&gt;(),
+    note&lt;Pitch::E,3&gt;(), note&lt;Pitch::G,3&gt;(), middleC, note&lt;Pitch::D,4&gt;(),
+    note&lt;Pitch::E,4&gt;(), note&lt;Pitch::G,4&gt;(), note&lt;Pitch::C,5&gt;()
+};
+CHECK(a-&gt;rx.room()&gt;=12);
+for (Byte note : chord) CHECK(a-&gt;rx.append(keyPort,{0x90,note,96}) == ok);
+</pre><p>Use note&lt;Pitch::C,4&gt;() for middle C. The constexpr helper rejects out-of-range keys at compile time. Pitch::Cs is C sharp. These are MIDI positions with no oscillator tuning assumption.</p><p>Prepare one owner per independently detachable function. The registry assigns a unique nonzero ID. An empty Session means attach failed (bad ID, already live or generation exhausted). Bind each endpoint ID, generation and physical cable to a unique local port in 0–255 within the graph. Check the full index with preparePort before converting to Byte. Failure preserves the previous value. The planner checks uniqueness. Passing 256 directly to a byte parameter would already narrow to zero. Preserve the binding until all its traffic retires, including copied future events and completed D01 borrows. One multi-cable endpoint may interleave ports in ingress order. Use the same port for distinct sources only for deliberate identity collapse. Feedback follows the inverse binding. No physical device lookup per note.</p><p>Each 32-frame interval is half open. HAL finishes RX before Engine readers. Engine finishes TX before HAL reads it. Use one stable owner clock, accept each direction once in increasing block order, publish an empty window for silence and clear after the last reader. Delayed consumers need D01 tracks or separately budgeted staging. The direct pair has no backlog or independent clock validation. Only the serialized owner touches it. For concurrent drivers stage data externally and synchronize both publication and retirement as in D01. Do not retain access pointers across detach.</p><p>Value-initialize standalone windows with braces. Message fields are status and two data bytes. Supply zeros for absent bytes. length derives the original length from defined short statuses. Invalid data, padding, unsupported statuses and offsets outside 0–31 fail before mutation. The HAL call omits timing and retains arrival order. The offset byte defaults to zero for batch playback. Local scheduling uses it for exact frame positions. No arrival timestamp, voice ID or clock conversion per sample.</p><p>Access is non-consuming. After the last reader, clear each MIDI direction. The next empty block in the client proves the chord cannot replay. Byte queues persist. The ten notes fit together. Velocity-zero Note On for 60 and its retrigger stay distinct, followed by sustain, program, clock and song position from the right input. merge replaces a separate output in ascending offset order, left before right at ties, stable within each input. For more sources preserve the fixed source order, group adjacent small inputs first where cheaper and alternate scratch destinations. Hold the same const view for fanout. select copies only matching events to a separate destination and keeps their port. Consume indices below size only. Reject aliasing of destination and input. Route changes take effect at the selected boundary without synthesized cleanup.</p><h2>Prepare a burst and handle pressure</h2><p>At preparation check MidiWindow::fits(leftWorst, rightWorst) for every ordered sink. The example rejects 48 + 4 before admitting any attacks. There is no ordered fallback that simply reads both lists. An independent destination is legal only when it needs no ordering relative to this sink.</p><p>The client resolves one future D01 slot for all 16 triads, checks room for 48 and appends at offsets 0, 2, …, 30. A rehearsal fills the remaining three places with a CC, release and restrike. A fourth append fails. A 52-event merge leaves the old mix intact but unpublished. The accepted plan selects port 4 for an independent display and merges port 3&#x27;s three edges with the burst. At offset 31 the instrument receives release 44, retrigger 44, release 48, in that order. The client counts the final release exactly once. If that CC must affect the notes in order, reject the plan.</p><p>Message::release classifies note releases only. Every producer must budget pending releases, sustain and repeats before accepting attacks. Inspect room or build a private batch and commit only after all appends and destination checks succeed. An append rejection retains its prefix, without rolling back earlier calls. For live pressure retain the rejected message and subsequent order at the first bounded staging point. Retry only with explicit latency allowance and no replay of accepted events. A missed deadline, lost ingress or exhausted staging requires a reported fault and affected-owner release or Panic. Never ignore a failed release. Panic silences and clears queued and live musical windows including history after safe retirement. Resume starts fresh. Control communication stays available.</p><h2>Time the next pattern</h2><p>Use D01 Track&lt;MidiWindow,8,2&gt; for eight fixed windows with two future positions. schedule accepts absolute audio frames in the current or future horizon. Unprepared, busy, past and too-distant slots return unavailable. A decreasing offset inside a window returns unordered. Inspect a slot once, then walk its sorted prefix. Ordered appends to different slots need no global sort. Use D01 edit directly for intentional history changes. Editing history does not retransmit it.</p><p>The example puts a release at frame 95999 and the next pattern&#x27;s attack at 96000. Advancing exposes offsets 31 and 0 in separate blocks. Both Circuit profiles consume prepared scene and seed decisions. A shifted note at 2000 can be absent while the next at 18000 survives. Hits at 3000 and 7000 both land at offset 24 in different blocks. Preparation owns probability, tempo and chains. No draws occur on retries. See <a href="DECISIONS.md">trace and limits</a>.</p><h2>Exchange serial bytes and unplug</h2><p>Endpoint&lt;ByteStream&gt; gives independent RX and TX queues. GO followed by LF and an OK reply including NUL travel concurrently in storage. Exact reads and writes take a pointer and a byte count. A short read, null pointer or insufficient room returns false without moving either cursor. The example wraps after reading three bytes, fills all 64, refuses another command and drains the original bytes. Framing, partial physical writes and line limits belong to the adapter.</p><p>Quiesce both sides before detach. Capture outstanding note ownership for explicit release, stop admitting old traffic, cancel fragments and invalidate any external queues. Detach discards both directions. Reconnect changes generation. Stale access returns null, stale detach fails and the other keyboard stays live. Do not reconstruct an endpoint with a reused identity while stale work exists.</p><h2>Budget and dependencies</h2><p>One window occupies four 64-byte allocation units, 51 five-byte events and one count. D01 clears 256 bytes per ordinary advance or 2048 on full eight-slot recovery. Local clear resets just the count. One append is constant work. A successful two-way merge writes at most 51 records and select examines at most 51. Fanout adds no event copies. One byte operation moves at most 64 bytes. Host sizes are 524 bytes for a duplex MIDI endpoint and 144 for serial including metadata. Plan alignment gaps and helper calls separately. Keep MCU playback code, state, scratch and tables in internal SRAM.</p><p>D01-final 1849d20afadfa6b5a44754b4488567036c44d024 supplies the header. D01-listen ddf8575bb5a8ba5f745f234f2167a1013cba664c is the publication prerequisite with identical header. No SDK, allocator, parser, driver, voice policy, universal queue, wire ABI or performance qualification. See <a href="DECISIONS.md">decisions</a> and <a href="CHECKS.md">checks</a>.</p><h2>Listen to the merge</h2><p>On the page, Play starts a 125 BPM loop. Gold marks the chord port and mint marks a second melody port. Shorten the chord to one sixteenth to hear the gaps. At four sixteenths the previous chord releases at the same instant the next attacks. Toggle the melody to isolate the chord. Mute keeps time and Stop returns to the beginning.</p><p>The separate <a href="listen.cpp">listening client</a> uses D02 append and merge to drive two banks of simple triangle voices. The opening chord uses all ten keys in the console example. Each step starts with one ordered MIDI window at offset zero. The remaining 179 blocks contain no events. Velocity zero releases the melody. The last chord tapers to silence and the repeated bar starts with fresh voices. This demonstrates event order, not a production synth.</p><p>WASM renders two signed PCM16 planes at 48 kHz. JavaScript mixes them, applies 0.32 master gain and loops a Web Audio buffer. Changes crossfade over 8 ms at the same phase. The highlights follow the audio clock. Bar preparation happens on control changes, outside the audio callback. The HTML embeds WASM and JavaScript. See CHECKS.md for rebuild instructions.
+</p><details><summary>contract.hpp</summary><a download href="contract.hpp">Download contract.hpp</a><pre tabindex="0" id="contract.hpp">#pragma once
+#include &quot;../../D01/final/contract.hpp&quot;
+
+namespace minimidi {
+using Byte = std::uint8_t;
+
+// Compile-time MIDI positions, C4 = 60. No tuning or oscillator policy.
+enum class Pitch : Byte { C, Cs, D, Ds, E, F, Fs, G, Gs, A, As, B };
+template&lt;Pitch P, int Octave&gt;
+constexpr Byte note() noexcept {
+    static_assert(Octave &gt;= -1 &amp;&amp; Octave &lt;= 9 &amp;&amp; Byte(P) &lt; 12);
+    constexpr int key = (Octave+1)*12 + Byte(P);
+    static_assert(key &lt;= 127);
+    return Byte(key);
+}
+
+// Setup only. Validate the original index before passing a Byte to append,
+// select or schedule. Assign at most 256 distinct live bindings per graph.
+[[nodiscard]] constexpr bool preparePort(std::uint64_t index, Byte&amp; port) noexcept {
+    if (index &gt; 255) return false;
+    port = Byte(index);
+    return true;
+}
+
+// Complete MIDI 1.0 short message. Omitted bytes are zero, never running status.
+struct Message {
+    Byte status, a, b;
+    constexpr unsigned length() const noexcept {
+        if (status &lt; 0x80) return 0;
+        if (status &lt; 0xf0) return status &gt;= 0xc0 &amp;&amp; status &lt; 0xe0 ? 2 : 3;
+        switch (status) {
+            case 0xf2: return 3;
+            case 0xf1: case 0xf3: return 2;
+            case 0xf6: case 0xf8: case 0xfa: case 0xfb: case 0xfc:
+            case 0xfe: case 0xff: return 1;
+            default: return 0; // reserved or SysEx framing
+        }
+    }
+    constexpr bool valid() const noexcept {
+        const auto n = length();
+        return n &amp;&amp; a &lt; 128 &amp;&amp; b &lt; 128 &amp;&amp; (n &gt;= 2 || !a) &amp;&amp; (n == 3 || !b);
+    }
+    // Note releases only. Also budget pedal-up and other controller changes.
+    constexpr bool release() const noexcept {
+        return (status &gt;&gt; 4) == 8 || ((status &gt;&gt; 4) == 9 &amp;&amp; b == 0);
+    }
+};
+
+// Port indexes a prepared route. A HAL batch needs no clock argument.
+// Locally scheduled events use offsets 0..31 from the block start.
+struct Event { Message message; Byte port, offset; };
+enum class Delivery { ok, invalid, unordered, full, unavailable };
+
+// Value-initialize with {}. Owner writes, then shares const references.
+// One window per block. A rejection leaves the destination unchanged.
+class MidiWindow {
+public:
+    static constexpr unsigned capacity = 51;
+    // Offline worst cases include pending releases, repeats and sustain.
+    // Reject overload before accepting attacks at a shared ordered sink.
+    static constexpr bool fits(unsigned left, unsigned right) noexcept {
+        return left &lt;= capacity &amp;&amp; right &lt;= capacity-left;
+    }
+    unsigned size() const noexcept { return used; }
+    unsigned room() const noexcept { return capacity - used; }
+    const Event&amp; operator[](unsigned i) const noexcept { return events[i]; } // i &lt; size()
+    void clear() noexcept { used = 0; }
+
+    [[nodiscard]] Delivery append(Byte port, Message m, unsigned offset = 0) noexcept {
+        if (!m.valid() || offset &gt;= 32) return Delivery::invalid;
+        if (used &amp;&amp; events[used-1].offset &gt; offset) return Delivery::unordered;
+        if (!room()) return Delivery::full;
+        events[used++] = {m,port,Byte(offset)};
+        return Delivery::ok;
+    }
+
+    // On overflow preserve all three windows. Do not publish stale output
+    // or concatenate inputs as a fallback for a single ordered sink.
+    // Replace a separate output. For equal offsets the left input goes first.
+    [[nodiscard]] Delivery merge(const MidiWindow&amp; left, const MidiWindow&amp; right) noexcept {
+        if (this == &amp;left || this == &amp;right) return Delivery::invalid;
+        if (left.size() + right.size() &gt; capacity) return Delivery::full;
+        std::uint16_t i=0, j=0;
+        while (i &lt; left.size() || j &lt; right.size()) {
+            const bool takeLeft = j == right.size() ||
+                (i &lt; left.size() &amp;&amp; left[i].offset &lt;= right[j].offset);
+            copy(events[i+j], takeLeft ? left[i] : right[j]);
+            if (takeLeft) ++i;
+            else ++j;
+        }
+        used = Byte(i+j);
+        return Delivery::ok;
+    }
+
+    // Replace a separate routed output. Fanout without filtering just shares a const view.
+    [[nodiscard]] Delivery select(const MidiWindow&amp; source, Byte port) noexcept {
+        if (&amp;source == this) return Delivery::invalid;
+        clear();
+        for (std::uint16_t i=0; i&lt;source.size(); ++i)
+            if (source[i].port == port) copy(events[used++],source[i]);
+        return Delivery::ok;
+    }
+private:
+    // Avoid a per-event memcpy call for unaligned five-byte records on M0+.
+    static void copy(Event&amp; dst, const Event&amp; src) noexcept {
+        dst.message.status = src.message.status;
+        dst.message.a = src.message.a;
+        dst.message.b = src.message.b;
+        dst.port = src.port;
+        dst.offset = src.offset;
+    }
+    Byte used;
+    Event events[capacity];
+};
+static_assert(sizeof(Event)==5 &amp;&amp; sizeof(MidiWindow)==256);
+static_assert(std::is_trivial_v&lt;MidiWindow&gt;);
+
+// Append in prepared frame order, never fold an expired cue into another turn.
+template&lt;std::size_t N, std::size_t F&gt;
+[[nodiscard]] Delivery schedule(Track&lt;MidiWindow,N,F&gt;&amp; track, std::uint64_t frame,
+                                Byte port, Message m) noexcept {
+    const Block block = frame &gt;&gt; 5;
+    if (block &lt; track.current() || block-track.current() &gt; F) return Delivery::unavailable;
+    auto* out = track.edit(block-track.current());
+    return out ? out-&gt;append(port,m,frame &amp; 31) : Delivery::unavailable;
+}
+
+// Single owner. Raw bytes, including NUL. Exact writes and reads, no partial consumption.
+// Caller supplies disjoint arrays of at least count bytes.
+class ByteStream {
+    Byte data[64]{};
+    Byte head = 0, count = 0;
+public:
+    unsigned size() const noexcept { return count; }
+    unsigned room() const noexcept { return 64-count; }
+    [[nodiscard]] bool write(const Byte* src, unsigned n) noexcept {
+        if (!src || n &gt; room()) return false;
+        for (std::uint16_t i=0; i&lt;n; ++i) data[(head+count+i)&amp;63] = src[i];
+        count += n;
+        return true;
+    }
+    [[nodiscard]] bool read(Byte* dst, unsigned n) noexcept {
+        if (!dst || n &gt; count) return false;
+        for (std::uint16_t i=0; i&lt;n; ++i) dst[i] = data[(head+i)&amp;63];
+        head = (head+n)&amp;63;
+        count -= n;
+        return true;
+    }
+};
+
+struct Session { std::uint32_t id, generation; };
+
+// Stable nonzero registry ID per detachable function. Use MidiWindow or ByteStream.
+// All calls and views serialized by the owner. End views and quiesce adapters
+// before detach. Never recycle an ID/generation while stale work can exist.
+template&lt;class Stream&gt;
+class Endpoint {
+public:
+    // Engine reads RX and writes TX. Publish each MIDI direction exactly
+    // once per block (even empty), then clear after its last reader.
+    // Byte queues persist across blocks until consumed or detached.
+    struct Pair { Stream rx, tx; };
+    explicit Endpoint(std::uint32_t id) noexcept : id_(id) {}
+    Endpoint(const Endpoint&amp;) = delete;
+    Endpoint&amp; operator=(const Endpoint&amp;) = delete;
+
+    [[nodiscard]] Session attach() noexcept {
+        if (!id_ || live || generation == UINT32_MAX) return {};
+        live = true;
+        return {id_,++generation};
+    }
+    // Non-consuming. Session checks cannot revoke returned pointers.
+    Pair* access(Session s) noexcept {
+        return live &amp;&amp; s.id == id_ &amp;&amp; s.generation == generation ? &amp;pair : nullptr;
+    }
+    // Before detach finish views and quiesce devices including D01 borrows.
+    // Before port reuse retire or invalidate staged/future events and release
+    // the old owner&#x27;s notes. Detach alone only discards this pair.
+    [[nodiscard]] bool detach(Session s) noexcept {
+        if (!access(s)) return false;
+        live = false;
+        pair = {};
+        return true;
+    }
+private:
+    Pair pair{};
+    const std::uint32_t id_;
+    std::uint32_t generation = 0;
+    bool live = false;
+};
+} // namespace minimidi
+</pre></details><details><summary>examples.cpp</summary><a download href="examples.cpp">Download examples.cpp</a><pre tabindex="0" id="examples.cpp">#include &quot;contract.hpp&quot;
+#include &lt;initializer_list&gt;
+#include &lt;cstdio&gt;
+
+using namespace minimidi;
+#define CHECK(test) do { if (!(test)) { std::printf(&quot;failed line %d\n&quot;,__LINE__); return 1; } } while (false)
+
+int main() {
+    constexpr auto ok = Delivery::ok;
+    Byte keyPort{};
+    CHECK(preparePort(255,keyPort) &amp;&amp; keyPort==255);
+    CHECK(!preparePort(256,keyPort) &amp;&amp; keyPort==255);
+    CHECK(preparePort(1,keyPort));
+    // Two prepared local port numbers. Session and USB cable mapping stay at the edge.
+    Endpoint&lt;MidiWindow&gt; keys(10), pedal(11);
+    const auto k = keys.attach(), p = pedal.attach();
+    auto* a = keys.access(k);
+    auto* b = pedal.access(p);
+    CHECK(a &amp;&amp; b &amp;&amp; !keys.access(p));
+    constexpr Byte middleC = note&lt;Pitch::C,4&gt;();
+    static_assert(middleC==60);
+    static constexpr Byte chord[] = {
+        note&lt;Pitch::C,2&gt;(), note&lt;Pitch::G,2&gt;(), note&lt;Pitch::C,3&gt;(),
+        note&lt;Pitch::E,3&gt;(), note&lt;Pitch::G,3&gt;(), middleC, note&lt;Pitch::D,4&gt;(),
+        note&lt;Pitch::E,4&gt;(), note&lt;Pitch::G,4&gt;(), note&lt;Pitch::C,5&gt;()
+    };
+    CHECK(a-&gt;rx.room()&gt;=12);
+    for (Byte note : chord) CHECK(a-&gt;rx.append(keyPort,{0x90,note,96}) == ok);
+    CHECK(a-&gt;rx.append(keyPort,{0x90,middleC,0}) == ok); // preserved zero-velocity release
+    CHECK(a-&gt;rx.append(keyPort,{0x90,middleC,91}) == ok);
+    CHECK(b-&gt;rx.append(2,{0xb0,64,127}) == ok);
+    CHECK(b-&gt;rx.append(2,{0xc0,7,0}) == ok);
+    CHECK(b-&gt;rx.append(2,{0xf8,0,0}) == ok);
+    CHECK(b-&gt;rx.append(2,{0xf2,1,2}) == ok);
+    CHECK(b-&gt;rx.append(2,{0xf0,0,0}) == Delivery::invalid);
+    CHECK(b-&gt;rx.append(2,{0xc0,4,1}) == Delivery::invalid);
+
+    MidiWindow mix{};
+    CHECK(mix.merge(a-&gt;rx,b-&gt;rx)==ok);
+    const MidiWindow&amp; instrument = mix;
+    const MidiWindow&amp; recorder = mix;
+    CHECK(instrument.size()==16 &amp;&amp; instrument[9].message.a==72);
+    CHECK(recorder[10].message.release() &amp;&amp; recorder[10].message.status==0x90);
+    CHECK(instrument[11].message.b==91 &amp;&amp; recorder[12].port==2);
+    CHECK(recorder[13].message.length()==2 &amp;&amp; recorder[14].message.length()==1);
+    CHECK(a-&gt;tx.select(mix,keyPort)==ok &amp;&amp; a-&gt;tx.size()==12);
+    std::printf(&quot;chord %u merged %u velocities %u/%u routed %u\n&quot;,
+                a-&gt;rx.size()-2,mix.size(),unsigned(mix[10].message.b),
+                unsigned(mix[11].message.b),a-&gt;tx.size());
+
+    // After both taps and the mock adapter finish, publish an empty next block.
+    CHECK(keys.access(k)-&gt;rx.size()==12);
+    a-&gt;rx.clear();
+    a-&gt;tx.clear();
+    b-&gt;rx.clear();
+    CHECK(mix.merge(a-&gt;rx,b-&gt;rx)==ok &amp;&amp; mix.size()==0 &amp;&amp; a-&gt;tx.size()==0);
+    CHECK(b-&gt;rx.append(2,{0xb0,64,0})==ok); // third block, independent pedal
+
+    // Offline admission. Only a separate, independent CC destination makes
+    // the second plan legal. No attacks go to the rejected configuration.
+    static_assert(!MidiWindow::fits(48,4));
+    static_assert(MidiWindow::fits(48,3));
+    alignas(64) MidiWindow storage[2];
+    Track&lt;MidiWindow,2,1&gt; seq;
+    CHECK(seq.prepare(storage));
+    auto* prepared = seq.edit(1);
+    CHECK(prepared &amp;&amp; prepared-&gt;room()&gt;=48);
+    for (Byte i=0;i&lt;16;++i)
+        for (Byte pitch : {Byte(44+i),Byte(48+i),Byte(51+i)})
+            CHECK(prepared-&gt;append(3,{0x91,pitch,84},2*i)==ok);
+    CHECK(seq.advance(1));
+    auto* burst = seq.read();
+    CHECK(burst &amp;&amp; burst-&gt;size()==48);
+    MidiWindow controls{};
+    CHECK(controls.append(4,{0xb1,74,63})==ok);
+    CHECK(controls.append(3,{0x81,44,64},31)==ok);
+    CHECK(controls.append(3,{0x91,44,70},31)==ok);
+    CHECK(controls.append(4,{0xf8,0,0},32)==Delivery::invalid);
+    CHECK(controls.append(4,{0xf8,0,0},30)==Delivery::unordered);
+    CHECK(mix.merge(*burst,controls)==ok &amp;&amp; mix.room()==0);
+    CHECK(mix[3].port==4 &amp;&amp; mix[4].offset==2);
+    CHECK(mix[49].message.release() &amp;&amp; mix[50].message.b==70);
+    const Message off{0x81,48,32};
+    CHECK(mix.append(3,off,31)==Delivery::full);
+    CHECK(controls.append(3,off,31)==ok);
+    CHECK(mix.merge(*burst,controls)==Delivery::full &amp;&amp; mix.size()==51);
+    CHECK(mix[50].message.b==70 &amp;&amp; controls[3].message.release());
+    // Discard the unpublished trial. Port 4 drives an independent display.
+    mix.clear();
+    MidiWindow display{}, edges{};
+    CHECK(display.select(controls,4)==ok &amp;&amp; display.size()==1);
+    CHECK(display[0].message.a==74 &amp;&amp; display[0].offset==0);
+    CHECK(edges.select(controls,3)==ok &amp;&amp; edges.size()==3);
+    CHECK(mix.merge(*burst,edges)==ok &amp;&amp; mix.size()==51);
+    CHECK(mix[48].message.release() &amp;&amp; mix[48].message.a==44);
+    CHECK(mix[49].message.a==44 &amp;&amp; mix[49].message.b==70);
+    CHECK(mix[50].message.release() &amp;&amp; mix[50].message.a==48);
+    unsigned releases=0;
+    for (Byte i=0;i&lt;mix.size();++i) {
+        CHECK(mix[i].port==3);
+        if (mix[i].message.release() &amp;&amp; mix[i].message.a==48) ++releases;
+    }
+    CHECK(releases==1 &amp;&amp; mix[50].offset==31);
+    std::printf(&quot;burst %u ordered %u separate CC %u final release count %u\n&quot;,
+                burst-&gt;size(),mix.size(),display.size(),releases);
+
+    // Prepared R192-style scene chain, then seeded microtimed hits on a fresh timeline.
+    for (bool rhythm : {false,true}) {
+        alignas(64) MidiWindow cells[8];
+        Track&lt;MidiWindow,8,2&gt; lane;
+        CHECK(lane.prepare(cells,2998));
+        const Byte port = rhythm ? 6 : 5;
+        const Byte status = rhythm ? 0x99 : 0x90;
+        CHECK(schedule(lane,95999,port,{status,50,0})==ok);
+        CHECK(schedule(lane,96000,port,{status,55,96})==ok);
+        CHECK(schedule(lane,96032,port,{status,55,96})==Delivery::unavailable);
+        CHECK(lane.advance(3000));
+        auto end = lane.read(-1);
+        auto start = lane.read();
+        CHECK(end &amp;&amp; start &amp;&amp; end-&gt;size()==1 &amp;&amp; start-&gt;size()==1);
+        CHECK((*end)[0].offset==31 &amp;&amp; (*end)[0].message.release());
+        CHECK((*start)[0].offset==0 &amp;&amp; (*start)[0].message.b==96);
+        CHECK(schedule(lane,95999,port,{status,50,0})==Delivery::unavailable);
+        std::printf(&quot;%s chain %u/%u&quot;,rhythm?&quot;Rhythm&quot;:&quot;Tracks&quot;,
+                    unsigned((*end)[0].offset),unsigned((*start)[0].offset));
+
+        Byte keyPort{};
+    CHECK(preparePort(255,keyPort) &amp;&amp; keyPort==255);
+    CHECK(!preparePort(256,keyPort) &amp;&amp; keyPort==255);
+    CHECK(preparePort(1,keyPort));
+    // Two prepared seed-1 traces from R192. An excluded step supplies no event.
+        for (bool firstHit : {true,false}) {
+            Track&lt;MidiWindow,8,2&gt; phrase;
+            alignas(64) MidiWindow score[8];
+            CHECK(phrase.prepare(score,62));
+            if (firstHit) CHECK(schedule(phrase,2000,port,{status,50,96})==ok);
+            auto first = phrase.read();
+            CHECK(first &amp;&amp; first-&gt;size()==unsigned(firstHit));
+            if (firstHit) CHECK((*first)[0].offset==16);
+            const unsigned accepted = first-&gt;size();
+            CHECK(phrase.advance(562));
+            CHECK(schedule(phrase,18000,port,{status,57,96})==ok);
+            auto follow = phrase.read();
+            CHECK(follow &amp;&amp; follow-&gt;size()==1 &amp;&amp; (*follow)[0].offset==16);
+            std::printf(&quot; seed first %u&quot;,accepted);
+        }
+        // Original R200 hit frames. A repeated hit and a flip share offset 24 in different blocks.
+        alignas(64) MidiWindow hits[8];
+        Track&lt;MidiWindow,8,2&gt; loop;
+        CHECK(loop.prepare(hits));
+        CHECK(schedule(loop,0,port,{status,36,90})==ok);
+        CHECK(loop.advance(92) &amp;&amp; schedule(loop,3000,port,{status,36,90})==ok);
+        auto hit = loop.read(1);
+        CHECK(hit &amp;&amp; hit-&gt;size()==1 &amp;&amp; (*hit)[0].offset==24);
+        CHECK(loop.advance(217) &amp;&amp; schedule(loop,7000,port,{status,38,90})==ok);
+        CHECK(loop.advance(218));
+        auto flip = loop.read();
+        CHECK(flip &amp;&amp; flip-&gt;size()==1 &amp;&amp; (*flip)[0].offset==24);
+        std::printf(&quot; flip offset %u\n&quot;,unsigned((*flip)[0].offset));
+    }
+
+    // Serialized mock CDC edges. RX and TX can both hold data at once.
+    Endpoint&lt;ByteStream&gt; console(12);
+    auto old = console.attach();
+    auto* link = console.access(old);
+    const Byte cmd[]={&#x27;G&#x27;,&#x27;O&#x27;,&#x27;\n&#x27;}, reply[]={&#x27;O&#x27;,&#x27;K&#x27;,0,&#x27;\n&#x27;};
+    Byte buf[64]{};
+    CHECK(link &amp;&amp; link-&gt;rx.write(cmd,sizeof cmd) &amp;&amp; link-&gt;tx.write(reply,sizeof reply));
+    CHECK(link-&gt;rx.read(buf,3) &amp;&amp; buf[0]==&#x27;G&#x27; &amp;&amp; buf[2]==&#x27;\n&#x27;);
+    CHECK(link-&gt;tx.read(buf,4) &amp;&amp; buf[1]==&#x27;K&#x27; &amp;&amp; buf[2]==0);
+    CHECK(link-&gt;rx.write(buf,64) &amp;&amp; !link-&gt;rx.write(cmd,3));
+    CHECK(link-&gt;rx.read(buf,64) &amp;&amp; buf[0]==&#x27;O&#x27; &amp;&amp; buf[3]==&#x27;\n&#x27;);
+    CHECK(link-&gt;tx.write(reply,4));
+    CHECK(console.detach(old) &amp;&amp; keys.detach(k));
+    auto fresh = console.attach();
+    auto* next = console.access(fresh);
+    CHECK(next &amp;&amp; !next-&gt;tx.size() &amp;&amp; !console.access(old) &amp;&amp; !console.detach(old));
+    CHECK(!keys.access(k) &amp;&amp; pedal.access(p)==b &amp;&amp; b-&gt;rx.size()==1);
+    std::printf(&quot;reply %c%c session %u -&gt; %u pending %u other port %u\n&quot;,
+                buf[0],buf[1],unsigned(old.generation),unsigned(fresh.generation),
+                next-&gt;tx.size(),b-&gt;rx.size());
+}
+</pre></details><details><summary>listen.cpp</summary><a download href="listen.cpp">Download listen.cpp</a><pre tabindex="0" id="listen.cpp">#include &quot;contract.hpp&quot;
+
+// Listening fixture only. Two ports, 16 sixteenths at 125 BPM, 48 kHz mono.
+namespace {
+using namespace minimidi;
+constexpr unsigned stepFrames = 5760, frames = 16 * stepFrames;
+std::int16_t audio[2][frames];
+constexpr Byte keys[] = {36,43,48,52,55,60,62,64,67,72,76,79};
+// Rounded 16-bit phase increments for these keys, A4 = 440 Hz.
+constexpr std::uint16_t increment[] = {89,134,179,225,268,357,401,450,535,715,900,1070};
+constexpr Byte lead[] = {0,76,79,0,72,0,67,72,0,76,0,79,76,72,67,0};
+constexpr Byte chords[4][10] = {
+    {36,43,48,52,55,60,62,64,67,72}, {43,55,62,67}, {48,55,60,64}, {43,52,55,62}
+};
+
+struct Voice {
+    std::uint16_t phase;
+    Byte velocity;
+    std::int16_t next(std::uint16_t delta, Byte envelope) {
+        if (!velocity) return 0;
+        phase += delta;
+        const std::int16_t triangle = 64 - (phase &lt; 32768 ? phase &gt;&gt; 8 : (65535-phase) &gt;&gt; 8);
+        const Byte level = (velocity * envelope) &gt;&gt; 7;
+        return triangle * level;
+    }
+};
+}
+extern &quot;C&quot; std::int16_t* render(int gate, int melody) {
+    if (gate &lt; 1 || gate &gt; 4) return nullptr;
+    Voice voices[2][12]{};
+    for (Byte step=0; step&lt;16; ++step) {
+        MidiWindow left{}, right{}, merged{};
+        const Byte beat = step / 4;
+        // First block of each step. Release prior keys before equal-time attacks.
+        if (step &gt;= gate &amp;&amp; step%4 == gate%4)
+            for (Byte k : chords[(step-gate)/4])
+                if (k &amp;&amp; left.append(1,{0x80,k,0}) != Delivery::ok) return nullptr;
+        if (step%4 == 0)
+            for (Byte k : chords[beat])
+                if (k &amp;&amp; left.append(1,{0x90,k,Byte(beat ? 54 : 32)}) != Delivery::ok) return nullptr;
+        if (melody &amp;&amp; step &amp;&amp; lead[step-1] &amp;&amp;
+            right.append(2,{0x91,lead[step-1],0}) != Delivery::ok) return nullptr;
+        if (melody &amp;&amp; lead[step] &amp;&amp;
+            right.append(2,{0x91,lead[step],105}) != Delivery::ok) return nullptr;
+        if (merged.merge(left,right) != Delivery::ok) return nullptr;
+        for (Byte j=0; j&lt;merged.size(); ++j) {
+            const auto&amp; e = merged[j];
+            for (Byte i=0; i&lt;12; ++i)
+                if (keys[i]==e.message.a)
+                    voices[e.port-1][i] = {0,Byte(e.message.release()?0:e.message.b)};
+        }
+        // Remaining blocks have no events. Taper both ends of each hit.
+        for (Byte lane=0; lane&lt;2; ++lane) {
+            auto* out = audio[lane]+step*stepFrames;
+            const auto age = lane ? 0u : step%4;
+            for (std::uint16_t n=0; n&lt;stepFrames; ++n) {
+                Byte env=127;
+                if (!age &amp;&amp; n&lt;256) env=n/2;
+                if ((lane || int(age+1)==gate) &amp;&amp; n&gt;=stepFrames-512)
+                    env=(stepFrames-1-n)/4;
+                std::int16_t sum=0;
+                for (Byte i=0; i&lt;12; ++i)
+                    sum += voices[lane][i].next(increment[i],env);
+                out[n]=sum;
+            }
+        }
+    }
+    return audio[0];
+}
+</pre></details><details><summary>README.md</summary><a download href="README.md">Download README.md</a><pre tabindex="0" id="README.md"># D02 · Play a chord without losing its release
+
+Two keyboards reach one instrument and a recorder. A sequencer adds timed notes. A separate serial console asks the player to start. Try [examples.cpp](examples.cpp) with [contract.hpp](contract.hpp).
+
+    keys RX ──┐                   ┌─ instrument
+              ├─ ordered merge ───┤
+    pedal RX ─┘                   └─ recorder
+    score → D01 future windows → scheduled input
+    CDC RX → command owner → CDC TX
+
+Download D01 contract.hpp into D01/final/contract.hpp and save the D02 sources in D02/final/ under the same root. In the repository the files are already arranged this way. The standalone HTML needs no extra files for playback.
+
+From this directory, GCC 12.2.0, standard headers and the relative include ../../D01/final/contract.hpp only.
+
+```sh
+c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+```
+
+Observed output, also identical under UBSan and Node/WASM
+
+```text
+chord 10 merged 16 velocities 0/91 routed 12
+burst 48 ordered 51 separate CC 1 final release count 1
+Tracks chain 31/0 seed first 1 seed first 0 flip offset 24
+Rhythm chain 31/0 seed first 1 seed first 0 flip offset 24
+reply OK session 1 -&gt; 2 pending 0 other port 1
+```
+
+## Connect two ports
+
+This excerpt from main uses the minimidi namespace. CHECK exits nonzero on failure.
+
+```cpp
+constexpr auto ok = Delivery::ok;
+Byte keyPort{};
+CHECK(preparePort(255,keyPort) &amp;&amp; keyPort==255);
+CHECK(!preparePort(256,keyPort) &amp;&amp; keyPort==255);
+CHECK(preparePort(1,keyPort));
+// Two prepared local port numbers. Session and USB cable mapping stay at the edge.
+Endpoint&lt;MidiWindow&gt; keys(10), pedal(11);
+const auto k = keys.attach(), p = pedal.attach();
+auto* a = keys.access(k);
+auto* b = pedal.access(p);
+CHECK(a &amp;&amp; b &amp;&amp; !keys.access(p));
+constexpr Byte middleC = note&lt;Pitch::C,4&gt;();
+static_assert(middleC==60);
+static constexpr Byte chord[] = {
+    note&lt;Pitch::C,2&gt;(), note&lt;Pitch::G,2&gt;(), note&lt;Pitch::C,3&gt;(),
+    note&lt;Pitch::E,3&gt;(), note&lt;Pitch::G,3&gt;(), middleC, note&lt;Pitch::D,4&gt;(),
+    note&lt;Pitch::E,4&gt;(), note&lt;Pitch::G,4&gt;(), note&lt;Pitch::C,5&gt;()
+};
+CHECK(a-&gt;rx.room()&gt;=12);
+for (Byte note : chord) CHECK(a-&gt;rx.append(keyPort,{0x90,note,96}) == ok);
+```
+
+Use note&lt;Pitch::C,4&gt;() for middle C. The constexpr helper rejects out-of-range keys at compile time. Pitch::Cs is C sharp. These are MIDI positions with no oscillator tuning assumption.
+
+Prepare one owner per independently detachable function. The registry assigns a unique nonzero ID. An empty Session means attach failed (bad ID, already live or generation exhausted). Bind each endpoint ID, generation and physical cable to a unique local port in 0–255 within the graph. Check the full index with preparePort before converting to Byte. Failure preserves the previous value. The planner checks uniqueness. Passing 256 directly to a byte parameter would already narrow to zero. Preserve the binding until all its traffic retires, including copied future events and completed D01 borrows. One multi-cable endpoint may interleave ports in ingress order. Use the same port for distinct sources only for deliberate identity collapse. Feedback follows the inverse binding. No physical device lookup per note.
+
+Each 32-frame interval is half open. HAL finishes RX before Engine readers. Engine finishes TX before HAL reads it. Use one stable owner clock, accept each direction once in increasing block order, publish an empty window for silence and clear after the last reader. Delayed consumers need D01 tracks or separately budgeted staging. The direct pair has no backlog or independent clock validation. Only the serialized owner touches it. For concurrent drivers stage data externally and synchronize both publication and retirement as in D01. Do not retain access pointers across detach.
+
+Value-initialize standalone windows with braces. Message fields are status and two data bytes. Supply zeros for absent bytes. length derives the original length from defined short statuses. Invalid data, padding, unsupported statuses and offsets outside 0–31 fail before mutation. The HAL call omits timing and retains arrival order. The offset byte defaults to zero for batch playback. Local scheduling uses it for exact frame positions. No arrival timestamp, voice ID or clock conversion per sample.
+
+Access is non-consuming. After the last reader, clear each MIDI direction. The next empty block in the client proves the chord cannot replay. Byte queues persist. The ten notes fit together. Velocity-zero Note On for 60 and its retrigger stay distinct, followed by sustain, program, clock and song position from the right input. merge replaces a separate output in ascending offset order, left before right at ties, stable within each input. For more sources preserve the fixed source order, group adjacent small inputs first where cheaper and alternate scratch destinations. Hold the same const view for fanout. select copies only matching events to a separate destination and keeps their port. Consume indices below size only. Reject aliasing of destination and input. Route changes take effect at the selected boundary without synthesized cleanup.
+
+## Prepare a burst and handle pressure
+
+At preparation check MidiWindow::fits(leftWorst, rightWorst) for every ordered sink. The example rejects 48 + 4 before admitting any attacks. There is no ordered fallback that simply reads both lists. An independent destination is legal only when it needs no ordering relative to this sink.
+
+The client resolves one future D01 slot for all 16 triads, checks room for 48 and appends at offsets 0, 2, …, 30. A rehearsal fills the remaining three places with a CC, release and restrike. A fourth append fails. A 52-event merge leaves the old mix intact but unpublished. The accepted plan selects port 4 for an independent display and merges port 3&#x27;s three edges with the burst. At offset 31 the instrument receives release 44, retrigger 44, release 48, in that order. The client counts the final release exactly once. If that CC must affect the notes in order, reject the plan.
+
+Message::release classifies note releases only. Every producer must budget pending releases, sustain and repeats before accepting attacks. Inspect room or build a private batch and commit only after all appends and destination checks succeed. An append rejection retains its prefix, without rolling back earlier calls. For live pressure retain the rejected message and subsequent order at the first bounded staging point. Retry only with explicit latency allowance and no replay of accepted events. A missed deadline, lost ingress or exhausted staging requires a reported fault and affected-owner release or Panic. Never ignore a failed release. Panic silences and clears queued and live musical windows including history after safe retirement. Resume starts fresh. Control communication stays available.
+
+## Time the next pattern
+
+Use D01 Track&lt;MidiWindow,8,2&gt; for eight fixed windows with two future positions. schedule accepts absolute audio frames in the current or future horizon. Unprepared, busy, past and too-distant slots return unavailable. A decreasing offset inside a window returns unordered. Inspect a slot once, then walk its sorted prefix. Ordered appends to different slots need no global sort. Use D01 edit directly for intentional history changes. Editing history does not retransmit it.
+
+The example puts a release at frame 95999 and the next pattern&#x27;s attack at 96000. Advancing exposes offsets 31 and 0 in separate blocks. Both Circuit profiles consume prepared scene and seed decisions. A shifted note at 2000 can be absent while the next at 18000 survives. Hits at 3000 and 7000 both land at offset 24 in different blocks. Preparation owns probability, tempo and chains. No draws occur on retries. See [trace and limits](DECISIONS.md).
+
+## Exchange serial bytes and unplug
+
+Endpoint&lt;ByteStream&gt; gives independent RX and TX queues. GO followed by LF and an OK reply including NUL travel concurrently in storage. Exact reads and writes take a pointer and a byte count. A short read, null pointer or insufficient room returns false without moving either cursor. The example wraps after reading three bytes, fills all 64, refuses another command and drains the original bytes. Framing, partial physical writes and line limits belong to the adapter.
+
+Quiesce both sides before detach. Capture outstanding note ownership for explicit release, stop admitting old traffic, cancel fragments and invalidate any external queues. Detach discards both directions. Reconnect changes generation. Stale access returns null, stale detach fails and the other keyboard stays live. Do not reconstruct an endpoint with a reused identity while stale work exists.
+
+## Budget and dependencies
+
+One window occupies four 64-byte allocation units, 51 five-byte events and one count. D01 clears 256 bytes per ordinary advance or 2048 on full eight-slot recovery. Local clear resets just the count. One append is constant work. A successful two-way merge writes at most 51 records and select examines at most 51. Fanout adds no event copies. One byte operation moves at most 64 bytes. Host sizes are 524 bytes for a duplex MIDI endpoint and 144 for serial including metadata. Plan alignment gaps and helper calls separately. Keep MCU playback code, state, scratch and tables in internal SRAM.
+
+D01-final 1849d20afadfa6b5a44754b4488567036c44d024 supplies the header. D01-listen ddf8575bb5a8ba5f745f234f2167a1013cba664c is the publication prerequisite with identical header. No SDK, allocator, parser, driver, voice policy, universal queue, wire ABI or performance qualification. See [decisions](DECISIONS.md) and [checks](CHECKS.md).
+
+## Listen to the merge
+
+On the page, Play starts a 125 BPM loop. Gold marks the chord port and mint marks a second melody port. Shorten the chord to one sixteenth to hear the gaps. At four sixteenths the previous chord releases at the same instant the next attacks. Toggle the melody to isolate the chord. Mute keeps time and Stop returns to the beginning.
+
+The separate [listening client](listen.cpp) uses D02 append and merge to drive two banks of simple triangle voices. The opening chord uses all ten keys in the console example. Each step starts with one ordered MIDI window at offset zero. The remaining 179 blocks contain no events. Velocity zero releases the melody. The last chord tapers to silence and the repeated bar starts with fresh voices. This demonstrates event order, not a production synth.
+
+WASM renders two signed PCM16 planes at 48 kHz. JavaScript mixes them, applies 0.32 master gain and loops a Web Audio buffer. Changes crossfade over 8 ms at the same phase. The highlights follow the audio clock. Bar preparation happens on control changes, outside the audio callback. The HTML embeds WASM and JavaScript. See CHECKS.md for rebuild instructions.
+</pre></details><details><summary>DECISIONS.md</summary><a download href="DECISIONS.md">Download DECISIONS.md</a><p>Both second reviews approve the refinement. The final header and console example are byte-identical to it. The optional suggestion to remove the repeated preparePort check in the Circuit loop was left unapplied to preserve those bytes. The browser renderer is a separate consumer.</p><h2>Handoff pins</h2><pre tabindex="0">D01-final      approved 1849d20afadfa6b5a44754b4488567036c44d024
+D01-listen     approved ddf8575bb5a8ba5f745f234f2167a1013cba664c
+D02-draft      ready    6ed657eae10ef4eda6f2d2c0b00bffba95d2bb24
+D02-planner-1  changes  ab7504da3de3a4d531c2076df2647145bf9a0645
+D02-runtime-1  changes  cbcdbe19c05a689e5710963825078155c1adafc4
+D02-refine     ready    f58862f6e9dad19af039449a0dedff88dcfccb78
+D02-planner-2  approve  b038aebb92c3cfe6b4d57eb9d31d675665fd7da8
+D02-runtime-2  approve  8e76e8547c747cf8d36d77692749b269b4fc80a2
+</pre><p>Draft consumes both D01 pins. Each review pair consumed its preceding proposal. Refinement and finalization each consumed both preceding reviews. Inspect handoff.json at each pin under labs/contract-design/contracts/D02 in v1, reviews/ROLE-PASS or v2. The draft&#x27;s analysis.md contains the full capability matrix. D01 listening carries the identical D01 header and adds no source dependency.</p><h2>Choosing the boundary</h2><p>The DSP-VM triad fixture expands 16 notes into 48. Three 64-byte cells hold only 38 five-byte events and a count. Four cells hold 51. Status implies message length, so the three raw bytes leave room for a port and a local offset. HAL callers omit the offset. Keep serial and SysEx fragment state separate. Exclude F0/F7 framing, reserved status, running-status parsing and MIDI 2.0. Adapter framing must preserve realtime order and discard stale fragments on detach.</p><p>Both first reviewers rejected walking two original lists at an overloaded ordered sink. It can invert ties or duplicate messages. Admission now checks the worst case at every intermediate including pending releases. Never remove a required pedal change. Only a genuinely independent display can take the example CC. The two selects examine eight records and copy four. The final merge writes 51 more, totaling 275 logical bytes. Binding separate producers can avoid the split. Grouping adjacent sources of sizes 48,1,1,1 from the small end preserves ties and writes 56 instead of 150 records with two scratch windows.</p><p>Planner feedback also established endpoint publication and port lifetime rules. preparePort checks the full index once. Passing an unchecked integer to a Byte parameter can still truncate. Session checks cannot revoke copied ports. Quiesce adapters, finish borrows and retire staged traffic before reuse. An intentional Patchbay cable edit generates no automatic cleanup.</p><p>Runtime feedback led to one resolution per grouped burst. Narrow byte cursors save 12 bytes per serial endpoint. Explicit field copies removed a per-event memcpy from the M0+ merge probe, with some object code growth. No cycle saving is assumed. The profile-independent contract keeps compact integer events across M0+, M33, Pi Zero, x86 and WASM. The demonstration uses fixed-point phase and integer envelopes. Different internal DSP precision or vectorization can be selected independently in future build profiles without changing event layout. No new compiler flags or numerical ABI are introduced here.</p><h2>Limits</h2><p>R192 seed-1 decisions are prepared once. Tracks and Rhythm retain the same 31/0 boundary and offset-24 flip in the console client. V03 should repeat ordered pressure, fanout, tie, detach and grouped processing across PC/WASM, Pi, mobile and RP2040/RP2350. V08 still needs R200 repeated and missing flips, sustained independent lanes, stale releases, polyphonic Tracks chords and compensated remote timing. The new listening fixture demonstrates local order only. Concurrent transport, wire capacity, SRAM placement and timing remain unqualified.
+</p></details><details id="build"><summary>CHECKS.md</summary><a download href="CHECKS.md">Download CHECKS.md</a><h2>Files and build</h2><p>Use sibling D01/final and D02/final directories. Copy the D01 header linked on the page to D01/final/contract.hpp. Save contract.hpp, examples.cpp and listen.cpp in D02/final. Run these commands from D02/final with GCC 12.2.0, Arm GCC 12.2.1 and Emscripten 3.1.64 active.</p><pre tabindex="0">c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+c++ -std=c++17 -O2 -fsanitize=undefined -fno-sanitize-recover=all examples.cpp -o checked
+./checked
+em++ -std=c++17 -Wall -Wextra -Werror -O2 examples.cpp -sENVIRONMENT=node -o demo.js
+node demo.js
+for cpu in cortex-m0plus cortex-m33; do
+  arm-none-eabi-g++ -mcpu=$cpu -mthumb -std=c++17 -Wall -Wextra -Werror -Os -c examples.cpp -o &quot;$cpu.o&quot;
+  arm-none-eabi-nm -u &quot;$cpu.o&quot;
+done
+</pre><p>All three executable traces matched README.md, including the final release count of one. Node 22.24.0 ran the WASM console example. Both Arm objects reference memset, printf and unwind support. M0+ also references memcpy. Audit linked helpers, stacks and SRAM bank interference before deployment.</p><p>I extracted both second review clients with git show at the DECISIONS.md pins under reviews/planner-2 and reviews/runtime-2. The planner include alone changed from D02/v2 to D02/final. Using the native flags above with -I../.. for planner and -I. for runtime, both exited zero. Planner accepted 51, tie velocities 0/97, next offset 0 and stale rejection. Runtime retained velocity 42 on overflow, lifted the pedal at 31 and preserved byte 123 across wrap.</p><h2>Rebuild the player</h2><p>Save index.html alongside listen.cpp. The Python step updates the single embedded module in the downloaded page. The separate WASM file is not needed at playback.</p><pre tabindex="0">em++ -std=c++17 -Wall -Wextra -Werror -O3 listen.cpp --no-entry -sSTANDALONE_WASM -sEXPORTED_FUNCTIONS=_render -o listen.wasm
+python3 - &lt;&lt;&#x27;PY&#x27;
+import base64, pathlib, re
+page = pathlib.Path(&#x27;index.html&#x27;)
+data = base64.b64encode(pathlib.Path(&#x27;listen.wasm&#x27;).read_bytes()).decode()
+text, count = re.subn(&quot;const bytes=&#x27;[^&#x27;]+&#x27;;&quot;, &quot;const bytes=&#x27;&quot;+data+&quot;&#x27;;&quot;, page.read_text())
+assert count == 1
+page.write_text(text)
+PY
+</pre><p>SHA-256 digests</p><pre tabindex="0">199d290a3a7a19b5bced53686505701079083269e05d42e7255b399855207225  D01/final/contract.hpp
+1aaa0884873ff037091d1f3f20b3ec6b014fd4dd66cc4365b4cd0e145e6288cf  D02/final/contract.hpp
+1f97314a4b901f043e0ee6a424b941d5337405ae6cce15e6c3a8a42d4a693006  examples.cpp
+e8691ca8b9a604dd358d079968dfbb135bda36e0e2895ecb35543e6f7687b966  listen.wasm
+</pre><h2>Listening checks</h2><p><a href="https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D02/">Hosted D02</a> uses the existing Labs route. The origin is port 8103 under /contracts/D02/. The separate D01 dependency comes from ../D01/contract.hpp on this host. The standalone HTML needs no network to play.</p><p>A Node probe extracted the embedded WASM, initialized it and ran render for gate lengths 1–4 with melody off and on. The chord plane contained sound on exactly 4, 8, 12 and 16 steps respectively. Disabling melody zeroed its entire plane and preserved every chord sample. Peak positive PCM values were 18476 and 6656. Gate lengths 0 and 5 returned null.</p><p>Chromium 134.0.6998.35 used a synthetic audio clock with --disable-audio-output. An AnalyserNode in parallel at the master output sampled 16384 frames. With file networking disabled, no context existed before Play. Default peak was about 0.164. Positions advanced together. The shortest gate and isolated chord showed four active cells and no melody cells. Mute and Stop each reached zero after the fade and analysis window. Unmute and restart restored signal. Stop cleared position. No speakers, hardware transport or physical latency were tested.</p><p>Both the offline file and hosted origin passed at widths 320, 390 and 1280 CSS pixels. Expanding every source section caused no page overflow. Embedded header, example, listening client and README matched disk. The seven hosted files and relative downloads of both headers and both C++ clients matched the local bytes. Keyboard Enter on the brand navigated to /minimidi. The external URL returned an authentication redirect, so browser verification used the origin.
+</p></details><footer><small>Reviewed revision f58862f6e9dad19af039449a0dedff88dcfccb78</small></footer></main></html>
