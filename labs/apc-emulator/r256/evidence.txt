@@ -1,0 +1,67 @@
+PASS exact native/WASM golden trace
+PASS 40 pads, all buttons, 8 knobs, pressure, cache retry, stale and 129 releases. APC state 244 bytes
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+   text	   data	    bss	    dec	    hex	filename
+   2317	      0	      0	   2317	    90d	build/native.o
+                 U action_read
+                 U action_submit
+                 U mc_get_midi
+                 U mc_put_midi
+apc.c:178:17:lamp	8	static
+apc.c:8:13:mark.part.0	8	static
+apc.c:23:13:enqueue	8	static
+apc.c:14:6:apc_repaint	8	static
+apc.c:19:6:apc_open	8	static
+apc.c:58:11:apc_receive	144	static
+apc.c:84:6:apc_release	8	static
+apc.c:136:15:apc_dispatch	144	dynamic,bounded
+apc.c:160:6:apc_reply	8	static
+apc.c:193:11:apc_feedback	208	static
+f4c1f7367c4ce0ee9f31c16ba3b9807d3fb3306f79cd67378040bbd2a0cf341b  build/native.o
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   1497	      0	      0	   1497	    5d9	build/cortex-m0plus.o
+         U __aeabi_idivmod
+         U __aeabi_uidivmod
+         U __gnu_thumb1_case_uqi
+         U action_read
+         U action_submit
+         U mc_get_midi
+         U mc_put_midi
+         U memcpy
+         U memset
+apc.c:178:17:lamp	8	static
+apc.c:8:13:mark.part.0	8	static
+apc.c:23:13:enqueue	20	static
+apc.c:14:6:apc_repaint	0	static
+apc.c:19:6:apc_open	24	static
+apc.c:58:11:apc_receive	136	static
+apc.c:84:6:apc_release	24	static
+apc.c:136:15:apc_dispatch	120	static
+apc.c:160:6:apc_reply	8	static
+apc.c:193:11:apc_feedback	176	static
+6df2ed60e5b8331036a0f81aa478e45925ffcf7dd8969d1f6e828b49a690c1cf  build/cortex-m0plus.o
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   1509	      0	      0	   1509	    5e5	build/cortex-m33.o
+         U action_read
+         U action_submit
+         U mc_get_midi
+         U mc_put_midi
+         U memset
+apc.c:178:17:lamp	0	static
+apc.c:8:13:mark.part.0	8	static
+apc.c:23:13:enqueue	16	static
+apc.c:14:6:apc_repaint	0	static
+apc.c:19:6:apc_open	24	static
+apc.c:58:11:apc_receive	144	static
+apc.c:84:6:apc_release	24	static
+apc.c:136:15:apc_dispatch	112	static
+apc.c:160:6:apc_reply	0	static
+apc.c:193:11:apc_feedback	192	static
+9f6201308128fb2917069dbbdc0083dd451379f2ed2651d42a6ed2b99dd3d168  build/cortex-m33.o
+19fdd338717e0a3c4f150f3ec0645922f2052c0b55b8976889736d2ab3576627  build/apc.wasm
+0f1ccb501da78154dbf9cde09023d952e599b7cd4f980e0646e1d1b7c9ebbaa6  build/demo
+375 px: all 40 pads, independent keys, muted preview, no LED echo, refusal, stale client, K1 and reset passed
+1280 px: all 40 pads, independent keys, muted preview, no LED echo, refusal, stale client, K1 and reset passed
+    <a class="live-link" href="./actions/">APC actions</a>

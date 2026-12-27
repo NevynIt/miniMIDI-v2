@@ -1,0 +1,37 @@
+R186 seven taps, bounce, ties, rollover, two panels, stale input, loss, 25 inputs / 40 actions passed. state/action/output 264/24/968 bytes
+R186 seven taps, bounce, ties, rollover, two panels, stale input, loss, 25 inputs / 40 actions passed. state/action/output 264/24/968 bytes
+PASS exact PC and WASM actions
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+   text	   data	    bss	    dec	    hex	filename
+   1401	      0	      0	   1401	    579	build/native.o
+panel.c:65:13:emit.isra	8	static
+panel.c:70:13:expire	56	dynamic,bounded
+panel.c:3:14:panel_open	8	static
+panel.c:82:14:panel_rr	112	dynamic,bounded
+1a334a4a82ec25582cc09a36fa1f76da301eedf67fbd1f66f2dcaf0928790520  build/native.o
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+    984	      0	      0	    984	    3d8	build/cortex-m0plus.o
+         U __gnu_thumb1_case_uqi
+         U memcpy
+         U memset
+panel.c:65:13:emit.isra	32	static
+panel.c:70:13:expire	72	static
+panel.c:3:14:panel_open	32	static
+panel.c:82:14:panel_rr	88	static
+69fdbbd31a0694d82e89a2ec876fc1579a781562e02d9a50b7cf5011e7946e54  build/cortex-m0plus.o
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+    972	      0	      0	    972	    3cc	build/cortex-m33.o
+         U memset
+panel.c:65:13:emit.isra	16	static
+panel.c:70:13:expire	56	static
+panel.c:3:14:panel_open	32	static
+panel.c:82:14:panel_rr	96	static
+57f6fc7bea1e59de81e8c130da1414ed768fe7ee87e468c064fda20d5be14d89  build/cortex-m33.o
+C++ consumer and Arm layout passed
+e3f7c6c8392505f15b9263fe9b15a118b855e632b6498dc0c2d890db8c8bd601  build/panel.wasm
+457563c8fbee3df275ee15556fd4015f7a0840f02904299a97bc767f2abffbb4  build/demo
+360 px: threshold crossing, page and Shift capture, dial, cancel and loss passed
+1280 px: threshold crossing, page and Shift capture, dial, cancel and loss passed
+    <a class="live-link" href="./gestures/">Panel gestures</a>

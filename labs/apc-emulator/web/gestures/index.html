@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Panel gestures · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:20px;background:#f4f4ef;color:#142d30;font:16px/1.5 system-ui}
+a{color:#006454;font-weight:650}header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid #becac6;padding-bottom:16px}.brand{font-size:20px;text-decoration:none;color:inherit}svg{vertical-align:middle}
+h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.04em;margin:28px 0 0}
+p{margin:8px 0 20px}
+button,input{font:inherit;font-weight:600;cursor:pointer;background:white;border:1px solid #97ada5;border-radius:8px;padding:10px;color:inherit}
+#replay{background:#006454;color:white}button[aria-pressed=true]{background:#ffbf76}button:disabled{opacity:.55}
+section{padding:18px;margin:16px 0;border-radius:14px;min-width:0;background:white}
+#panel{background:#102729;color:#b9e8d5}#panel button{color:#152d30}
+#keys{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#status{font:16px monospace}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #d5dad6}
+caption{text-align:left;font-size:19px;font-weight:bold}td:nth-child(2){font-weight:650;color:#006454}
+@media(max-width:540px){body{padding:12px}section{padding:12px}th,td{font-size:13px;padding:6px 2px}}
+</style>
+<header><a class=brand href="/minimidi" aria-label="miniMIDI Labs"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="#ec4134" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><a href="../">APC lab</a></header>
+<h1>Panel gestures</h1>
+<p>Inspect the actual actions from the C interpreter. This simulated panel uses a manual clock. Waiting in the browser adds no time.</p>
+<div class=row><label>Hold after <input id=delay type=number min=1 max=1000 value=400> ms</label>
+<button id=replay>Replay example</button><button id=reset>Reset</button></div>
+<section id=panel>
+<div id=status role=status>Loading fixture…</div>
+<div id=keys>
+<button id=shift aria-pressed=false>Shift</button><button id=key aria-pressed=false>Key</button>
+<button id=left>Dial −1</button><button id=right>Dial +1</button><button id=page>Change page</button>
+<button id=short>+100 ms</button><button id=long>+400 ms</button><button id=unplug>Disconnect</button>
+</div>
+<small>Click Shift or Key once to press and again to release. Try Reset → Shift → Key → Change page → Shift → +400 ms → Key. The release keeps the original page and modifier.</small>
+</section>
+<section><table><caption>Action log · last 16</caption><thead><tr><th>Frame</th><th>Action</th><th>Value</th><th>Shift</th><th>Page</th></tr></thead><tbody id=log></tbody></table>
+<p id=note></p></section>
+<p>The example releases the first key at 399 ms. Set the threshold to 399 and replay to see Hold and End at the same frame. Disconnect cancels a held key without creating a tap. Changing the threshold resets the trace.</p>
+<small>NevynIt · R220 Panel gestures, R210 control normalization and R204 frame clock. WebAssembly simulation with a dummy action sink. No hardware or audio. <a href="./LICENSE">MIT license</a></small>
+<script>
+const $=id=>document.getElementById(id);
+async function run(){
+ const [wasm,fixture]=await Promise.all(['panel.wasm','inputs.txt'].map(x=>fetch('./'+x)));
+ const {instance:{exports:p}}=await WebAssembly.instantiate(await wasm.arrayBuffer());
+ const rows=(await fixture.text()).trim().split('\n').map(line=>line.split(' ').map(Number));
+ const names=['','Tap','Hold','End','Turn','Cancel','Lost'];
+ const get=k=>p.field(0,k),body=$('log');
+ function draw(){
+  const online=get(4);
+  $('status').textContent=(online?'Online':'Offline')+' · '+((get(1)>>>0)/48)+' ms · Page '+(get(2)+1);
+  for(const b of document.querySelectorAll('#keys button'))b.disabled=!online;
+  $('key').setAttribute('aria-pressed',!!(get(3)&1));
+  $('shift').setAttribute('aria-pressed',!!(get(3)&32768));
+  $('note').textContent=online?'48 kHz · device 42 · focus 7':'Reset to connect a new simulated panel.';
+ }
+ function reset(){
+  if(!$('delay').value||!$('delay').checkValidity())$('delay').value=400;
+  p.begin(+$('delay').value);body.replaceChildren();draw();
+ }
+ function step(op,value=0,ms=0){
+  if(p.step(op,value,ms)){ $('note').textContent='Turn refused. Reset to continue.';return }
+  for(let i=0;i<get(0);i++){
+   const f=k=>p.field(i,k),row=body.insertRow();
+   for(const v of [f(5)>>>0,names[f(6)],f(6)===4?f(8):'–',f(9)?'Yes':'No',f(10)+1])row.insertCell().textContent=v;
+   if(body.rows.length>16)body.deleteRow(0);
+  }
+  draw();
+ }
+ $('delay').onchange=$('reset').onclick=reset;
+ $('replay').onclick=()=>{reset();for(const args of rows)step(...args)};
+ $('key').onclick=()=>step(1,!(get(3)&1));
+ $('shift').onclick=()=>step(2,!(get(3)&32768));
+ $('left').onclick=()=>step(3,-1);$('right').onclick=()=>step(3,1);
+ $('short').onclick=()=>step(0,0,100);$('long').onclick=()=>step(0,0,400);
+ $('page').onclick=()=>step(4);$('unplug').onclick=()=>step(5);
+ reset();
+}
+run().catch(e=>$('status').textContent='Trace unavailable · '+e.message);
+</script></html>
