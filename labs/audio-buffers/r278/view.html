@@ -1,0 +1,10 @@
+<section id="r278">
+<small>R278 / PHYSICAL STEREO LOOPBACK · 48 kHz</small>
+<h2>When does the first frame come back?</h2>
+<p>Alpha sends a counter on the left and a different ramp on the right. Charlie delays both. Compare the first eight blocks captured by Alpha’s DMA.</p>
+<label>Return delay <select><option>32 frames</option><option>64 frames</option></select></label>
+<svg viewBox="0 0 768 132" role="img" aria-label="Left counter above, right ramp below. Each channel has its own vertical scale."></svg>
+<label>Receive frame <input type="range" min="0" max="255" value="32"></label>
+<p role="status"></p><p class="timing"></p>
+<small>Audio Buffers · GP4 out, GP5 back · 32,768 frames per take · No mismatches · Silent digital markers</small>
+</section>

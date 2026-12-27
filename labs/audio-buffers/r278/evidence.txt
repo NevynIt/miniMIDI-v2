@@ -1,0 +1,50 @@
+R204/SHA256SUMS: OK
+R206/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+R219/SHA256SUMS: OK
+R271/SHA256SUMS: OK
+R280/SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+    844	      0	      0	    844	    34c	build/a.elf
+2008066c T __bss_start
+2008066c T __bss_start__
+2008066c T __data_start
+2007f370 T park
+2007f372 T start
+844 build/a.bin
+   text	   data	    bss	    dec	    hex	filename
+    784	      0	      0	    784	    310	build/c.elf
+20019710 T __bss_start
+20019710 T __bss_start__
+20019710 T __data_start
+2001843c T park
+2001843e T start
+784 build/c.bin
+12fecc327516aa078a90290eb5965d34637b74f660b5fc4296a1943ddea8e94d  build/a.bin
+b8f1e5629cebd8b8f642513b50251fd6829e4b457403842323389bdfcfbda7a5  build/c.bin
+6044fb531c65560ec400cda6e022b5fe8ece119074b7c4fb491c28baedaf3770  lead1.json
+   text	   data	    bss	    dec	    hex	filename
+    852	      0	      0	    852	    354	build/a.elf
+20080674 T __bss_start
+20080674 T __bss_start__
+20080674 T __data_start
+2007f370 T park
+2007f372 T start
+852 build/a.bin
+   text	   data	    bss	    dec	    hex	filename
+    784	      0	      0	    784	    310	build/c.elf
+20019710 T __bss_start
+20019710 T __bss_start__
+20019710 T __data_start
+2001843c T park
+2001843e T start
+784 build/c.bin
+fadadfbc757cf28f2e2c647137de9e3a168b2299658030f64fc0a0a5770321f2  build/a.bin
+86b2672e4b129097243596ab79a88c46ad82922574878247a447bfac446b6cff  build/c.bin
+7c2b5075fe756b6390809f4d6ec09d7ff9db141613c7ce8f796875da7907fcfb  lead2.json
+1 A elapsed us 682667 frame peak 34 block max 1046 mean 912.7626953125
+1 C elapsed us 682656 frame peak 62 block max 1984 mean 1983.7783203125
+PASS R219 prefix and physical diagnostics
+2 A elapsed us 682667 frame peak 38 block max 1120 mean 967.00390625
+2 C elapsed us 682656 frame peak 62 block max 1984 mean 1983.5283203125
+PASS R219 prefix and physical diagnostics
