@@ -176,6 +176,8 @@ tokens = dict(MEDIA=Path('media.html').read_text(), BANK=Path('bank.html').read_
 for key, value in tokens.items():
     page = page.replace('@' + key + '@', value)
 
+import runpy
+page = runpy.run_path("../r197/build.py")["integrate"](page)
 out = Path('build')
 out.mkdir(exist_ok=True)
 icon = 'data:image/svg+xml;base64,' + enc(Path('mark.svg').read_bytes())
