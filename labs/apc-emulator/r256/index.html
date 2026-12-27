@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>APC actions · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:18px;background:#f4f4ef;color:#142d30;font:16px/1.5 system-ui}
+a{color:#006454;font-weight:650}header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid #becac6;padding-bottom:16px}.brand{font-size:20px;text-decoration:none;color:inherit}svg{vertical-align:middle}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.04em;margin:18px 0 0}
+p{margin:8px 0 15px}
+button{font:inherit;font-weight:600;cursor:pointer;background:white;border:1px solid #97ada5;border-radius:8px;padding:8px 12px;color:inherit}
+#apply{background:#006454;color:white}section{padding:15px;margin:12px 0;border-radius:14px;background:white}
+apc-key-25{display:block;width:100%}#status{background:#daeee6;padding:10px;border-radius:8px;margin-top:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:10px 0}
+#trace{background:#102729;color:#b9e8d5}small{font-size:14px}
+@media(max-width:520px){body{padding:10px}section{padding:10px}}
+</style>
+<header><a class=brand href="/minimidi" aria-label="miniMIDI Labs"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="#ec4134" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><a href="../">APC lab</a><button id=sound>Enable sound</button></header>
+<h1>APC actions</h1>
+<p>Tap a pad to request a route. The light stays off until you press <b>Apply next</b>. The keyboard has its own cable and a separate optional sound preview.</p>
+<section><div class=row>
+<button id=apply>Apply next</button><label><input id=auto type=checkbox> Auto apply</label>
+<label><input id=lock type=checkbox> Refuse routes</label>
+<button id=other>Queue second client</button><button id=reset>Reset</button></div>
+<div role=status id=status>Loading fixture…</div>
+<pre id=levels></pre></section>
+<apc-key-25></apc-key-25>
+<section id=trace><b>Live MIDI and action trace</b><pre id=log></pre></section>
+<p>Try Reset → Queue second client → tap a pad → Apply next twice. The second client changes the top-left route first. Your older request expires. With Refuse routes checked, the owner rejects route edits without changing any lamps.</p>
+<p>Shift + pad selects just that column in its row. Scene buttons toggle whole rows, Shift clears them. Track buttons toggle mute flags. K1–K8 adjust levels by three per tick or one with Shift. The owner caps levels at 100. Shift + Stop All suspends the key monitor when applied. Play resumes it.</p>
+<small>APC Key 25 mk2 · R256 test profile. The action owner stores routes, levels and transport flags for inspection. There is no synth or sequencer behind the route matrix. Only cable 0 drives the browser monitor. No hardware access.</small>
+<p><small>NevynIt · R09 and GridPico simulator, R157 feedback, R209 communication and R240 actions with R204/R207/R215. <a href="./LICENSE">MIT license</a> · <a href="./GRIDPICO-LICENSE">GridPico notice</a> · <a href="https://cdn.inmusicbrands.com/akai/attachments/APC%20Key%2025%20mk2%20-%20Communication%20Protocol%20-%20v1.1.pdf">Akai protocol v1.1</a></small></p>
+<script src="../apc-key-25.js"></script><script src="../preview.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+async function run(){
+ const device=document.querySelector('apc-key-25'),preview=ApcPreview(),keys=preview.instrument();
+ const {instance:{exports:p}}=await WebAssembly.instantiate(await (await fetch('./apc.wasm')).arrayBuffer());
+ const names=['Idle','Queued','Applied','Unchanged','Stale','Duplicate','Offline','Unknown','Refused','Busy','Exhausted','Error'];
+ let result='Ready',lines=[];
+ function log(s){lines.unshift(s);lines.length=Math.min(8,lines.length);$('log').textContent=lines.join('\n')}
+ const bytes=x=>[x>>>16&255,x>>>8&255,x&255];
+ const hex=a=>a.map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+ function refresh(){
+  for(let turn=0;turn<7;turn++){
+   const n=p.refresh();if(!n)break;
+   if(n>8)throw Error('Feedback refused');
+   for(let i=0;i<n;i++){
+    const v=p.lamp(i),b=bytes(v);device.receive(device.ports.feedback,b);
+    log('TX · panel 1   '+hex(b));
+   }
+  }
+  const flags=p.field(7);
+  preview.panic(!!(flags&1024));
+  $('status').textContent=result+' · revision '+p.field(8)+' · APC pending '+(!!p.field(9)+p.field(10))+' · second client '+p.field(13)+' · dropped '+p.field(11);
+  $('levels').textContent='Levels   '+Array.from({length:8},(_,i)=>(p.field(5+(i>>2))>>>(8*(i%4)))&127).join('  ')+'   ·   '+(flags&1024?'Suspended':flags&256?'Playing':'Stopped');
+ }
+ function step(){
+  const status=p.apply();result=names[status];
+  log('Owner · '+result);refresh()
+ }
+ function pump(){
+  if($('auto').checked){for(let i=0;i<22&&(p.field(13)||p.field(9)||p.field(10));i++)step()}
+ }
+ function reset(){
+  device.releaseAll();preview.clear();device.clearLeds();
+  $('auto').checked=$('lock').checked=false;
+  if(!p.start())throw Error('Cannot initialize owner');
+  result='Ready';refresh();lines=[];log('Connected · keys 0 / panel 1 · 55 lamps initialized');
+ }
+ reset();
+ device.addEventListener('midioutput',({detail:{cable,bytes:data}})=>{
+  const s=p.send_packet(cable,...data);
+  log('RX · '+(cable?'panel 1':'keys 0 ')+'   '+hex(data));
+  if(!cable&&p.field(12))keys.midi({cable:0,bytes:bytes(p.field(12))});
+  if(s===1)result='Queued';
+  refresh();pump();
+ });
+ $('apply').onclick=step;$('auto').onchange=pump;
+ $('lock').onchange=()=>p.refuse($('lock').checked);
+ $('other').onclick=()=>{
+  const s=p.rival();result=names[s];
+  log('Second client · '+result);refresh();pump();
+ };
+ $('reset').onclick=reset;
+}
+run().catch(e=>$('status').textContent='Trace unavailable · '+e.message);
+</script></html>
