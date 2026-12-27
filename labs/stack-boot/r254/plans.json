@@ -1,0 +1,26 @@
+{
+  "epoch": 7,
+  "nodes": [
+    {
+      "slot": 1,
+      "uid": 101,
+      "image": "cortex-m33-context-20001000.json",
+      "first": 0,
+      "rejoin": 96
+    },
+    {
+      "slot": 2,
+      "uid": 102,
+      "image": "cortex-m33-direct-20018000.json",
+      "first": 0,
+      "rejoin": 96
+    },
+    {
+      "slot": 3,
+      "uid": 103,
+      "image": "cortex-m33-context-20018000.json",
+      "first": 0,
+      "rejoin": 96
+    }
+  ]
+}
