@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>mMedia • Slice recorder</title>
+  <style>
+    body {
+      background: #101820;
+      color: #f5f7ea;
+      font: 17px system-ui;
+      max-width: 760px;
+      margin: auto;
+      padding: 5vw;
+    }
+    header,
+    section {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    a {
+      color: #8fe5cc;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 62px);
+      letter-spacing: -0.05em;
+      margin-bottom: 0;
+    }
+    canvas {
+      width: 100%;
+      background: #172a38;
+      border-radius: 12px;
+      margin: 20px auto;
+    }
+    button,
+    input::file-selector-button,
+    select {
+      background: #92edce;
+      color: #101820;
+      font: bold 16px system-ui;
+      border: none;
+      border-radius: 7px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    section {
+      margin-bottom: 20px;
+    }
+    input {
+      accent-color: #92edce;
+      max-width: 100%;
+    }
+    output {
+      color: #ffc479;
+    }
+  </style>
+  <header>
+    <a href="/minimidi"
+      ><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <path
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"
+        />
+      </svg>
+      miniMIDI</a
+    ><button id="sound">Enable sound</button>
+  </header>
+  <h1>Slice recorder</h1>
+  <p>
+    Play the generated example or choose a source for slot A or B. Everything
+    stays on this device.
+  </p>
+  <style>
+    #inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    #inputs label {
+      background: #20323f;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      min-width: 0;
+    }
+    #inputs input {
+      display: block;
+      margin-top: 8px;
+      width: 100%;
+    }
+    #files {
+      width: 100%;
+      margin-top: 8px;
+    }
+    #message {
+      color: #ffc479;
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <div id="inputs">
+    <label
+      >Tracks or Rhythm ZIP<input
+        id="zip"
+        type="file"
+        accept=".zip,application/zip"
+    /></label>
+    <label
+      >Pack folder<input
+        id="folder"
+        type="file"
+        webkitdirectory
+        multiple
+        aria-label="Pack folder"
+    /></label>
+    <label
+      >Single WAV<input
+        aria-label="Local WAV"
+        id="file"
+        type="file"
+        accept=".wav"
+    /></label>
+  </div>
+  <p>
+    <small
+      >Original ZIP up to 256 MiB or folder · 8192 entries · mono PCM16, 48 kHz,
+      up to 4,718,400 frames per WAV</small
+    >
+  </p>
+  <label
+    >Pack sample<select id="files" aria-label="Pack samples" disabled>
+      <option>Open a ZIP or folder first</option>
+    </select></label
+  >
+  <p id="message" role="status">Original example · no uploads</p>
+  <canvas width="960" height="210" aria-label="Recorded waveform"></canvas>
+  <section>
+    <label
+      >Slot
+      <select id="slot">
+        <option value="0">A</option>
+        <option value="1">B</option>
+      </select></label
+    >
+    <label
+      >Slice
+      <select id="slice">
+        <option>1</option>
+        <option>2</option>
+        <option>3</option>
+        <option>4</option>
+      </select>
+      of 4</label
+    >
+    <label><input id="reverse" type="checkbox" /> Reverse</label>
+    <label><input id="loop" type="checkbox" checked /> Loop</label>
+  </section>
+  <section>
+    <label
+      >Pitch <input type="range" min="-12" max="12" value="0" id="pitch"
+    /></label>
+    <label
+      >Filter <input type="range" min="1" max="100" value="100" id="filter"
+    /></label>
+    <label
+      >Drive <input type="range" min="0" max="10" value="0" id="drive"
+    /></label>
+  </section>
+  <section>
+    <button id="stop">Stop</button><button id="play">Play recording</button
+    ><a id="download" download="Take.wav">Save new WAV</a
+    ><output id="status"></output>
+  </section>
+  <p>
+    <button id="midi">Connect MIDI input</button> Notes select slices 1–4
+    cyclically from C. Use Slice and Play without MIDI.
+    <span id="ports" role="status"></span>
+  </p>
+  <details>
+    <summary>Credits and limits</summary>
+    <p>
+      miniMIDI mMedia R193 with R202 local ZIP reader by NevynIt, original
+      software and generated sounds, MIT. R187 provided the WAV format checks.
+      R189 informed the flip model. This page uses its own sample controls and
+      does not emulate firmware.
+    </p>
+    <p>
+      Pack layout references from Novation,
+      <a
+        href="https://support.novationmusic.com/hc/en-gb/articles/360019663719-Manually-setting-up-Circuit-Tracks-SD-card-packs"
+        >Tracks</a
+      >
+      and
+      <a
+        href="https://support.novationmusic.com/hc/en-gb/articles/4402771846930-Manually-setting-up-Circuit-Rhythm-SD-card-packs"
+        >Rhythm</a
+      >. Layout observations from the 2020 factory ZIPs, Rhythm Pack v1.0.
+      Vendor documentation and recordings remain with their owners. No vendor
+      media included. Use files you have rights to.
+    </p>
+    <p>
+      Session research for the separate desktop adapter drew on
+      <a
+        href="https://github.com/namirsab/circuit-tracks-tools/blob/main/docs/ncs-format.md"
+        >Namir Sayed-Ahmad Baraza’s unofficial Tracks notes v1.0</a
+      >. Reference only, no code copied.
+    </p>
+    <pre style="white-space: pre-wrap">
+MIT License
+
+Copyright (c) 2026 NevynIt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre>
+  </details>
+  <script type="module">
+    import { samples, PackError } from "../r202/zip.mjs";
+    import { frames, render, wav } from "./sampler.mjs";
+    const el = (id) => document.getElementById(id),
+      bank = new Map();
+    function load(id, x) {
+      bank.set(id, { n: x.length, get: (i) => x[i] });
+    }
+    for (let id = 0; id < 2; id++)
+      load(
+        id,
+        Int16Array.from(
+          { length: 96000 },
+          (_, i) =>
+            15000 *
+            Math.sin(i * 0.0144 * (id + 1) * (2 + Math.floor(i / 24000))) *
+            Math.exp(-(i % 6000) / 1900),
+        ),
+      );
+    let generation = 0;
+    let pcm,
+      url,
+      ctx,
+      node,
+      enabled = false;
+    function stop() {
+      generation++;
+      node?.stop();
+      node = null;
+    }
+    function sync(pref) {
+      enabled = pref === "on";
+      if (!enabled) {
+        stop();
+        el("status").textContent = "Muted";
+      }
+      el("sound").textContent = enabled ? "Mute sound" : "Enable sound";
+      el("sound").setAttribute("aria-pressed", enabled);
+      el("play").disabled = !enabled;
+    }
+    function restore() {
+      try {
+        sync(localStorage.getItem("minimidi.sound"));
+      } catch {
+        sync(enabled ? "on" : "off");
+      }
+    }
+    restore();
+    addEventListener("pageshow", restore);
+    addEventListener("storage", (e) => {
+      if (!e.key || e.key === "minimidi.sound") restore();
+    });
+    el("sound").onclick = () => {
+      const v = enabled ? "off" : "on";
+      sync(v);
+      try {
+        localStorage.setItem("minimidi.sound", v);
+      } catch {}
+    };
+    function draw() {
+      stop();
+      const value = (id) => Number(el(id).value);
+      pcm = render(
+        bank,
+        [
+          {
+            slot: 0,
+            flip: value("slot"),
+            pitch: value("pitch"),
+            slices: 4,
+            slice: value("slice") - 1,
+            reverse: el("reverse").checked,
+            loop: el("loop").checked,
+            attack: 120,
+            release: 2400,
+            gate: 96000,
+            filter: value("filter") / 100,
+            drive: value("drive"),
+          },
+        ],
+        96000,
+      ).record;
+      const c = document.querySelector("canvas").getContext("2d");
+      c.clearRect(0, 0, 960, 210);
+      c.fillStyle = "#92edce";
+      for (let i = 0; i < 960; i++) {
+        const a = pcm.subarray(i * 100, i * 100 + 100),
+          y = Math.max(...a),
+          z = Math.min(...a);
+        c.fillRect(i, 105 - y / 320, 1, 1 + (y - z) / 320);
+      }
+      if (url) URL.revokeObjectURL(url);
+      el("download").href = url = URL.createObjectURL(
+        new Blob([wav(pcm)], { type: "audio/wav" }),
+      );
+      el("status").textContent = "2 s · mono · " + value("pitch") + " st";
+    }
+    let ticket = 0;
+    async function select(f) {
+      const id = ++ticket,
+        slot = Number(el("slot").value);
+      el("message").textContent = "Reading " + f.name + "…";
+      try {
+        if (!f || f.size > 9436844) throw Error();
+        const a = new Uint8Array(await f.arrayBuffer());
+        if (id !== ticket) return;
+        if (frames(a, a.length) < 4) throw Error();
+        load(slot, new Int16Array(a.buffer, 44));
+        el("slot").value = slot;
+        draw();
+        el("message").textContent =
+          "Loaded " + f.name + " into " + (slot ? "B" : "A");
+      } catch (error) {
+        if (id === ticket)
+          el("message").textContent =
+            (error instanceof PackError
+              ? error.message
+              : "Expected intact mono PCM16, 48 kHz WAV with a 44-byte header and 4 to 4718400 frames.") +
+            " Previous recording retained.";
+      }
+    }
+    const list = el("files");
+    function resetList(label) {
+      list.disabled = true;
+      list.onchange = null;
+      list.replaceChildren(new Option(label, ""));
+    }
+    function offer(files, label) {
+      if (!files.length)
+        throw new PackError("No numbered WAVs found under PCM.");
+      files.sort((a, b) =>
+        a.webkitRelativePath.localeCompare(b.webkitRelativePath, undefined, {
+          numeric: true,
+        }),
+      );
+      resetList("Select sample");
+      const groups = new Map();
+      files.forEach((f, i) => {
+        const pack =
+          f.webkitRelativePath.split("/").slice(0, -2).join(" / ") || "PCM";
+        if (!groups.has(pack)) {
+          const g = document.createElement("optgroup");
+          g.label = pack;
+          groups.set(pack, g);
+          list.append(g);
+        }
+        groups.get(pack).append(new Option(f.name, String(i)));
+      });
+      list.disabled = false;
+      list.onchange = () => {
+        if (list.value !== "") select(files[Number(list.value)]);
+      };
+      el("message").textContent =
+        label +
+        " · " +
+        files.length +
+        " samples found · choose a sample to load";
+    }
+    el("file").onchange = (e) => {
+      const f = e.target.files[0];
+      if (f) {
+        list.value = "";
+        select(f);
+      }
+      e.target.value = "";
+    };
+    for (const kind of ["zip", "folder"])
+      el(kind).onchange = async (e) => {
+        const input = Array.from(e.target.files);
+        e.target.value = "";
+        if (!input.length) return;
+        const id = ++ticket;
+        resetList("Reading…");
+        el("message").textContent =
+          kind === "zip"
+            ? "Indexing " + input[0].name + "…"
+            : "Scanning folder…";
+        try {
+          if (input.length > 8192)
+            throw new PackError("Folder exceeds 8192 entries.");
+          const files =
+            kind === "zip"
+              ? await samples(input[0])
+              : input.filter((f) =>
+                  /\/PCM\/\d{2,3}_.+\.wav$/i.test(f.webkitRelativePath),
+                );
+          if (id === ticket)
+            offer(files, kind === "zip" ? input[0].name : "Folder");
+        } catch (error) {
+          if (id !== ticket) return;
+          resetList("Open another ZIP or folder");
+          el("message").textContent =
+            (error instanceof PackError
+              ? error.message
+              : "Cannot read this archive. Try an extracted folder.") +
+            " Previous recording retained.";
+        }
+      };
+    el("stop").onclick = () => {
+      stop();
+      el("status").textContent = "Stopped";
+    };
+    el("midi").onclick = async () => {
+      try {
+        const access = await navigator.requestMIDIAccess();
+        function attach() {
+          el("ports").textContent = access.inputs.size + " MIDI inputs";
+          for (const input of access.inputs.values())
+            input.onmidimessage = ({ data }) => {
+              if ((data[0] & 240) !== 144 || !data[2]) return;
+              el("slice").value = String(1 + (data[1] % 4));
+              draw();
+              if (enabled) el("play").click();
+            };
+        }
+        access.onstatechange = attach;
+        attach();
+        el("midi").disabled = true;
+      } catch {
+        el("ports").textContent = "MIDI unavailable. Use Slice and Play.";
+      }
+    };
+    document
+      .querySelectorAll("section input,select")
+      .forEach((i) => (i.oninput = draw));
+    el("play").onclick = async () => {
+      ctx ??= new AudioContext();
+      const g = generation;
+      await ctx.resume();
+      if (g !== generation) return;
+      if (!enabled) return;
+      stop();
+      node = ctx.createBufferSource();
+      node.buffer = ctx.createBuffer(1, pcm.length, 48000);
+      const a = node.buffer.getChannelData(0);
+      pcm.forEach((v, i) => (a[i] = v / 32768));
+      node.connect(ctx.destination);
+      node.start();
+      el("status").textContent = "Playing slice " + el("slice").value;
+      const current = node;
+      node.onended = () => {
+        if (current === node) {
+          node = null;
+          el("status").textContent = "Finished";
+        }
+      };
+    };
+    draw();
+  </script>
+</html>

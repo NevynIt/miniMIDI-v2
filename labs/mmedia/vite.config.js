@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { build, defineConfig } from "vite";
 
 // Bundle the same preview engine for an offline HTML download without
@@ -34,7 +35,29 @@ function offlineEditor() {
 
 export default defineConfig(({ mode }) => ({
   base: "./",
-  plugins: [offlineEditor()],
+  plugins: [
+    offlineEditor(),
+    {
+      name: "slice-recorder",
+      generateBundle() {
+        const js = readFileSync("r193/sampler.mjs", "utf8");
+        const source = readFileSync("r193/index.html", "utf8")
+          .replace(
+            'import { frames, render, wav } from "./sampler.mjs";',
+            () => js,
+          )
+          .replace(
+            'import { samples, PackError } from "../r202/zip.mjs";',
+            () => readFileSync("r202/zip.mjs", "utf8"),
+          );
+        this.emitFile({
+          type: "asset",
+          fileName: "assets/recorder.html",
+          source,
+        });
+      },
+    },
+  ],
   server: { host: "127.0.0.1" },
   // The offline gallery takes the four static files directly from public/.
   build:
