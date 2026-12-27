@@ -1,5 +1,5 @@
 // Startup for the existing Labs port. The standalone runner stays on loopback.
-import {readFileSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
 import {networkInterfaces} from 'node:os'
 import {pathToFileURL} from 'node:url'
 import {listen} from './server.mjs'
@@ -35,8 +35,26 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
         if (round==='r116') files.set('/r116/STAGE.HTM',page)
         if (round==='r21') files.set('/Stack.html',page)
       }
+      const desk=new URL('../r199/',import.meta.url)
+      if (existsSync(desk)) {
+        for (const name of ['index.html','patch.html','app.js','sound.js','player.wasm','proof.json','fflate.js','notices.txt','fflate.txt','gallery.json']) {
+          const file={mime:name.endsWith('.json')?'application/json':mime[name.split('.').at(-1)],body:readFileSync(new URL(name,desk))}
+          files.set('/r199/'+name,file)
+          if (name==='index.html') files.set('/r199/',file)
+        }
+      }
+      const circuit=new URL('../r191/',import.meta.url)
+      if (existsSync(circuit)) {
+        for (const name of ['index.html','app.js','sound.js','player.wasm','proof.json','fflate.js','notices.txt','fflate.txt']) {
+          const file={mime:name==='proof.json'?'application/json':mime[name.split('.').at(-1)],body:readFileSync(new URL(name,circuit))}
+          files.set('/r191/'+name,file)
+          if (name==='index.html') files.set('/r191/',file)
+        }
+      }
       for (const name of assets) {
         let body=readFileSync(new URL('../../web/'+name,import.meta.url))
+        if (name==='index.html' && existsSync(circuit))
+          body=Buffer.from(body.toString().replace('</nav>',existsSync(desk)?'<a href="r199/">Circuit</a></nav>':'<a href="r191/">Circuit</a></nav>'))
         if (name==='index.html')
           body=Buffer.from(body.toString().replace('data-page="home"','data-page="home" data-midi-room'))
         if (name==='index.html' || name==='patchbay.html')

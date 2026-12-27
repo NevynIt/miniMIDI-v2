@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern proof · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:970px;margin:auto;padding:3vw;background:#111619;color:#ecf0ee;font:16px/1.5 system-ui}header,section,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}a{color:#7ee8ca}header a{display:flex;gap:8px;font-weight:800;text-decoration:none;color:white}button,.pick,select{cursor:pointer;background:#293638;border:1px solid #536464;border-radius:8px;padding:10px;color:inherit;font:inherit;max-width:100%}button:disabled{opacity:.55;cursor:auto}.pick:focus-within,button:focus-visible{outline:3px solid orange}input{position:absolute;width:1px;height:1px;opacity:0}h1{font-size:clamp(34px,6vw,64px);letter-spacing:-.05em;margin:28px 0 0}p{color:#bccacb}article{background:#1a2226;padding:20px;border-radius:16px;margin:20px 0}#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:18px 0}#grid button{font:14px monospace;padding:14px 0}#grid .hit,#play{background:#89ebc8;color:#112220}#grid .active{background:#ffbc71;color:#221700}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}summary{cursor:pointer}#status{color:#ffcb86}small{display:block;color:#b1c2c4;margin:12px 0}#stats{font-variant-numeric:tabular-nums}
+</style>
+<header><a href="/minimidi"><svg viewBox="0 0 42 32" width="36" fill="currentColor" aria-hidden="true"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a><button data-sound>Enable sound</button></header>
+<h1>Pattern proof</h1>
+<p>Play the first lane of a Circuit session through miniMIDI. Tap a step to hear it alone. Compare a single edit and keep the original.</p>
+<p>Choose one Tracks or Rhythm ZIP, one NCS project or one Tracks CPB bank. Folders list NCS and CPB files. Only projects play here. <a href="/minimidi/virtual-rig/r199/patch.html">Hear Tracks presets</a> or <a href="/minimidi/usb-descriptors/circuit/">open both ZIPs in hosted Studio</a> for the latest sample retrigger updates. WAV, SYX and MMP files are unsupported here.</p>
+<section><button id="demo">Glass stairs</button><label class="pick">Open one ZIP, NCS or CPB<input type="file" id="file" accept=".zip,.ncs,.cpb"></label><label class="pick">Open unzipped Pack folder<input type="file" id="folder" webkitdirectory multiple></label></section>
+<small>Files stay in this tab. Up to 64 MiB input, 128 MiB expanded and 4096 entries. Folder mode reads sessions and banks only.</small>
+<div id="importState" role="status"></div>
+<select aria-label="Session or bank" id="choice"></select>
+<article>
+<strong id="title"></strong><div id="grid"></div>
+<section><button id="play">Play original</button><button id="edit">Play change</button><button id="stop">Stop</button></section>
+<p id="stats" role="status"></p><div id="status" role="alert"></div>
+<pre id="info"></pre><button id="save" disabled>Save verified copy</button>
+</article>
+<section><button id="midi">Choose MIDI input</button><select id="port" aria-label="MIDI input"><option>Disconnected</option></select></section>
+<small>Play a key to audition a short note, or tap a lit pad above. Input only. Stop disconnects MIDI.</small>
+<details open><summary>What the comparison means</summary><p>Tracks synth 1 or Rhythm block 0, pattern 1. Straight sixteenths with six ticks each. All enabled notes play. Tines substitutes for missing synth patches and samples. Swing, probability, ties, scenes, automation and FX are omitted. Sample assignment and Rhythm block order remain uncertain. Patch banks show raw values only. Device compatibility and sound fidelity remain untested.</p>
+<p>Save is limited to five reviewed byte changes on exact matching files. The original factory ZIP gives a complete new ZIP. For folders and other ZIPs, download the selected file only and keep your own full backup. Unrecognized layouts and unverified changes are protected.</p></details>
+<details><summary>Credits and private test Packs</summary>
+<p>miniMIDI Labs · NevynIt, MIT. R164 Crossing player 1b2d4337, R187 tree checks, R188 Tracks, R189 Rhythm, R190 patch bank, R191 browser adaptation and original Glass stairs. <a href="notices.txt">MIT notices</a>.</p>
+<p>Tracks layout adapted from <a href="https://github.com/namirsab/circuit-tracks-tools/tree/f064cee7fd9ba755ed768b152a7734ef7e9b114a">Namir Sayed-Ahmad Baraza’s circuit-tracks-tools</a> (f064cee, MIT). ZIP codec by Arjun Barrett, <a href="https://github.com/101arrowz/fflate">fflate 0.8.3</a>, <a href="fflate.txt">MIT</a>.</p>
+<p>Novation factory archives for private comparison, firmware unknown. Obtain <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/7043146414738">Tracks</a> or <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/4402780979986">Rhythm</a> directly. Vendor content remains subject to its own terms and is excluded here.</p></details>
+<script src="fflate.js"></script><script type="module" src="app.js"></script></html>
