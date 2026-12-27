@@ -1,0 +1,43 @@
+PASS full, FIFO, out-of-order finish, cancellation x3, stale ACTIVE, short, overflow, wrap refusal, guard cells, 2048-byte span; queue=200 job=32 token=8 range=24
+PASS native and WASM 75 scenarios
+PASS C++ two owners 100000 requests, 14285 cancellations
+PASS T05 v1 frames 0 submit, 32 staged after poll, 64 published after poll, 96 observed and retired
+c2ae4f31b53a387567a59dec7e2ad5d02f60f96f971b1759c1ca7f18008a4ac1  golden.csv
+84e8880af67b17e47eddab82f19f7641520d2241f2c66dccae6f6521f182dc60  replay.wasm
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+<aq_init>: mm_reserve
+<aq_init>: memset
+<aq_retire>: aq_poll
+   text	   data	    bss	    dec	    hex	filename
+    818	      0	      0	    818	    332	cortex-m0plus.o
+         U memset
+         U mm_reserve
+async215.c:27:18:submit	32	static
+async215.c:16:6:aq_init	24	static
+async215.c:48:11:aq_submit	40	static
+async215.c:52:11:aq_submit_span	32	static
+async215.c:56:11:aq_take	32	static
+async215.c:69:6:aq_cancelled	8	static
+async215.c:76:11:aq_finish	16	static
+async215.c:85:11:aq_cancel	16	static
+async215.c:94:11:aq_poll	24	static
+async215.c:117:11:aq_retire	40	static
+c853ca4f73084ffee014864d9bb9eec3216b4ff60c3484cc12a563a6b0d686b8  cortex-m0plus.o
+<aq_init>: mm_reserve
+<aq_init>: memset
+<aq_retire>: aq_poll
+   text	   data	    bss	    dec	    hex	filename
+    818	      0	      0	    818	    332	cortex-m33.o
+         U memset
+         U mm_reserve
+async215.c:27:18:submit	36	static
+async215.c:16:6:aq_init	32	static
+async215.c:48:11:aq_submit	32	static
+async215.c:52:11:aq_submit_span	32	static
+async215.c:56:11:aq_take	20	static
+async215.c:69:6:aq_cancelled	8	static
+async215.c:76:11:aq_finish	24	static
+async215.c:85:11:aq_cancel	8	static
+async215.c:94:11:aq_poll	16	static
+async215.c:117:11:aq_retire	40	static
+6ee2dca9a9a824e3038241427b256598e304d0d3f46c4b39e58ed157567ee297  cortex-m33.o
