@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · miniMIDI mixer</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:22px 5%;font:16px/1.45 system-ui;color:#f6f7fa;background:#111822}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a,output,b{color:#7df3d5}header a{display:flex;align-items:center;gap:8px;font-size:20px;text-decoration:none}
+button{color:white;background:#273847;border:1px solid #536474;border-radius:10px;font:inherit;padding:10px 15px;cursor:pointer}
+button:hover{border-color:white}button[aria-pressed=true],#play{background:#7df3d5;color:#111822}
+h1{font-size:clamp(44px,7vw,72px);line-height:1;margin:38px 0 8px;letter-spacing:-.05em}
+p,small,footer,details{color:#b4c6db}section{padding:18px;border-radius:16px;background:#1a2636;margin:18px 0}
+canvas{display:block;width:100%;height:124px;margin:12px 0}
+label{display:block;flex:1;min-width:145px}input{display:block;width:100%;accent-color:#7df3d5}output{float:right;font-variant-numeric:tabular-nums}
+#clips{color:#ffba81}.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px}
+meter{width:100%;display:block;height:18px}footer{margin-top:24px;font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs"><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg>miniMIDI</a><button data-sound aria-pressed="false">Enable sound</button></header>
+<h1>Afterimage</h1>
+<p>Mute the lead. Its echo keeps playing. Pan the lead right and the return travels left.</p>
+<div class="row"><button id="play">Play loop</button><button id="stop">Stop</button><button id="dry" aria-pressed="false">Mute lead</button><button id="wet" aria-pressed="false">Mute echo</button><button id="reset">Reset</button></div>
+<section>
+<div class="row"><b>Left / Right · four seconds</b><span id="clips"></span></div>
+<canvas width="1200" height="200" aria-label="Stereo peaks and clipping over four seconds"></canvas>
+<div class="row"><label>Lead <output></output><input id="gain" type="range" min="0" max="100" value="88"></label>
+<label>Pan <output></output><input id="pan" type="range" min="0" max="127" value="40"></label>
+<label>Echo <output></output><input id="send" type="range" min="0" max="100" value="65"></label></div>
+</section>
+<section>
+<label>Inspect block <output id="frame"></output><input id="block" type="range" min="0" max="5999" value="450"></label>
+<div class="meters" id="levels"></div>
+<p id="status" role="status"></p>
+<button id="stack" aria-pressed="false">Stack 16 inputs</button>
+<p>Thirteen extra copies hit the main pair. Red marks clipped samples. The stress mix stays silent. Stop or reset to leave it.</p>
+</section>
+<details><summary>Read the trace</summary>
+<p>Each change renders the C mixer in WASM from frame zero. The first 32 samples ramp from silence. Scrub for exact signed PCM peak magnitudes. The lead meter is before mute. Dry L and Echo L are independent mono outputs alongside the main pair. A quiet bass continues underneath. Muting the lead leaves the upstream delay input running. Global Mute sound silences only the monitor.</p>
+<p>The 16 inputs are mono. Thirteen duplicate lead inputs normally have zero gain. The stress switch raises those gains independently of lead mute. The count covers both main channels over 192,000 frames. Monitor level is reduced to one fifth. No hardware timing claim.</p>
+<pre>MIT License
+
+Copyright (c) 2026 NevynIt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+# Original work
+
+This lab builds on Jill’s [miniMIDI DSP engine at 0554c951](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp). The direct and indirect registers, wave lifecycle, sample/advance split, table indexing, user operations, parameter reflection and script/native composition come from that work. See the [design decisions](docs/adr/) and [repository license](../../LICENSE).
+
+The fixed-point descriptors and scaling in `include/dsp/numeric.hpp` adapt `fpm.h` and `types.h`. The phase accumulator and table indexing adapt `wave_logic_builtin.h`. The low-pass design and history update in `src/vm.cpp` adapt `iir.cpp` and `iir.h`. The interpreter takes its semantics from `exec_asm.*`, `wave_opCodes.h`, `wave_script_wave.h`, `wave_logic_wave.h`, `wave_logic_base.h` and the assembly sketches in `todo.md`.
+
+The midpoint sine formula in `tools/table.py` comes from `genTables.py`, adapted in miniMIDI from John D. Haughton’s picoX7 tooling. The original generator and generated tables carry the following notices.
+
+Copyright (c) 2023 John D. Haughton
+
+Copyright (c) 2024 NevynIT
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+<footer>miniMIDI Patchbay · FW-P03 · 48 kHz / 32 frames. Original Night Bus riff adapted for this demo. Studio balance and R158 summing, R207 Audio Buffers and R208 DSP-VM arithmetic. NevynIt, MIT. <a href="../">Workbench</a></footer>
+<script>
+// The preference is shared across Labs. Each page opens its own output only
+// on a user gesture, independently of performance state, drafts and export.
+function createMonitor({ start, stop, error } = {}) {
+  const button = document.querySelector('header [data-sound]')
+  const key = 'minimidi.sound'
+  const scheduled = new Set()
+  let preferred = false, unsaved = false
+  let audio, gate, enabled = false, starting = false, change = 0
+
+  function preference(on) {
+    preferred = on
+    if (!on) mute()
+    button.setAttribute('aria-pressed', String(on))
+    button.textContent = on ? 'Mute sound' : 'Enable sound'
+  }
+  function restore() {
+    if (unsaved) return
+    let value
+    try {
+      value = localStorage.getItem(key)
+    } catch {
+      // Keep the current page's choice when storage is blocked.
+      return
+    }
+    preference(value === 'on')
+  }
+  function context() {
+    if (!audio) {
+      audio = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' })
+      gate = audio.createGain()
+      gate.gain.value = 0
+      gate.connect(audio.destination)
+    }
+    return audio
+  }
+  function clear() {
+    for (const source of scheduled) {
+      source.stop()
+      source.disconnect()
+    }
+    scheduled.clear()
+  }
+  function mute() {
+    ++change
+    enabled = starting = false
+    if (gate) gate.gain.value = 0
+    clear()
+    stop?.()
+  }
+  async function enable() {
+    if (!preferred || enabled || starting) return
+    const id = ++change
+    starting = true
+    try {
+      const ac = context()
+      if (ac.state !== 'running') await ac.resume()
+      if (id !== change) return
+      starting = false
+      enabled = true
+      gate.gain.value = 1
+      await start?.()
+    } catch (e) {
+      if (id !== change) return
+      preference(false)
+      error?.('Could not enable sound. ' + e.message)
+    }
+  }
+  // PCM comes from each page's own render at the engine rate. Never play a
+  // stale block after mute, even if its scheduled start is still in the future.
+  function play(pcm, when = 0, offset = 0) {
+    if (!enabled || offset >= pcm.length / 48000) return
+    const buffer = audio.createBuffer(1, pcm.length, 48000)
+    const samples = buffer.getChannelData(0)
+    for (let i = 0; i < pcm.length; i++) samples[i] = pcm[i] / 32768
+    const source = audio.createBufferSource()
+    source.buffer = buffer
+    source.connect(gate)
+    source.onended = () => scheduled.delete(source)
+    scheduled.add(source)
+    source.start(when, offset)
+  }
+  button.onclick = () => {
+    preference(!preferred)
+    try {
+      localStorage.setItem(key, preferred ? 'on' : 'off')
+      unsaved = false
+    } catch {
+      unsaved = true
+    }
+    if (preferred) enable()
+  }
+  function interact(event) {
+    if (!preferred || enabled || !event.isTrusted) return
+    if (event.type === 'keydown') {
+      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
+      if (event.key.length !== 1 && event.key !== 'Enter') return
+    }
+    if (event.type !== 'keydown' || event.key === 'Enter' || event.key === ' ') {
+      if (event.target.closest?.('[data-sound],a')) return
+    }
+    enable()
+  }
+  // Capture before the first note or Play handler, including keyboard shortcuts.
+  for (const type of ['pointerdown', 'keydown', 'click'])
+    window.addEventListener(type, interact, true)
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return
+    try {
+      if (event.storageArea && event.storageArea !== localStorage) return
+    } catch { return }
+    unsaved = false
+    preference(event.key === key && event.newValue === 'on')
+  })
+  restore()
+  window.addEventListener('pageshow', restore)
+  window.addEventListener('pagehide', mute)
+  return {
+    context, play, clear, mute,
+    get output() { return gate },
+    get enabled() { return enabled },
+    get time() { return audio?.currentTime || 0 }
+  }
+}
+
+const $=id=>document.getElementById(id)
+const core=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0)))).exports
+const data=new Int16Array(core.memory.buffer,core.samples(),128)
+const pcm=[new Float32Array(192000),new Float32Array(192000)], trace=new Uint16Array(6000*11)
+const pressed=id=>$(id).getAttribute('aria-pressed')==='true'
+const set=(id,v)=>$(id).setAttribute('aria-pressed',String(v))
+let playing=false,node=null,started=0,raf
+function silence(){if(node){node.stop();node.disconnect();node=null}}
+const monitor=createMonitor({start:listen,stop:silence,error:s=>$('status').textContent=s})
+function listen(){
+ silence()
+ if(!playing||!monitor.enabled||pressed('stack'))return
+ const ac=monitor.context(),buf=ac.createBuffer(2,192000,48000)
+ pcm.forEach((v,i)=>buf.copyToChannel(v,i))
+ node=ac.createBufferSource();node.buffer=buf;node.loop=true
+ node.connect(monitor.output);node.start(0,((performance.now()-started)/1000)%4)
+}
+const meters=['Left','Right','Dry L','Echo L','Lead in'].map(name=>{
+ const div=document.createElement('div')
+ div.innerHTML=name+'<meter max="32768" aria-label="'+name+'"></meter><b></b>'
+ $('levels').append(div);return div
+})
+const ctx=document.querySelector('canvas').getContext('2d')
+let image
+function inspect(){
+ const b=+$('block').value
+ $('frame').value=b+' · frame '+b*32
+ meters.forEach((el,i)=>{
+  const v=trace[b*11+(i===4?8:i)]
+  el.firstElementChild.value=v;el.lastElementChild.textContent=v
+ })
+ ctx.putImageData(image,0,0);ctx.fillStyle='white';ctx.fillRect(b/5,0,2,200)
+}
+function render(){
+ const [g,p,e]=['gain','pan','send'].map(id=>{
+  const x=$(id);x.previousElementSibling.value=x.value;return +x.value
+ })
+ const muted=+pressed('dry')+2*pressed('wet'),stack=+pressed('stack')
+ core.restart()
+ let clips=0
+ ctx.clearRect(0,0,1200,200)
+ for(let b=0;b<6000;b++){
+  if(core.render(g,p,e,muted,stack))throw Error('Rejected block')
+  for(let i=0;i<11;i++)trace[b*11+i]=core.meter(i)
+  for(let c=0;c<2;c++){
+   const n=trace[b*11+4+c];clips+=n
+   for(let f=0;f<32;f++)pcm[c][b*32+f]=data[32*c+f]/163840
+   ctx.fillStyle=n?'#ff5362':c?'#ffba81':'#7df3d5'
+   ctx.fillRect(Math.floor(b/5),c?102:98,1,(c?1:-1)*trace[b*11+c]/340)
+  }
+ }
+ image=ctx.getImageData(0,0,1200,200)
+ $('clips').textContent=clips+' clipped samples'
+ $('status').textContent=stack?'Silent stress trace':playing?'Loop running':'Stopped · scrub the trace'
+ inspect();listen()
+}
+function follow(){
+ if(!playing)return
+ $('block').value=Math.floor(((performance.now()-started)%4000)*1.5)
+ inspect();raf=requestAnimationFrame(follow)
+}
+function stop(){
+ playing=false;cancelAnimationFrame(raf);silence();set('stack',false);render()
+}
+$('play').onclick=()=>{if(!playing){set('stack',false);playing=true;started=performance.now();render();follow()}}
+$('stop').onclick=stop
+$('stack').onclick=()=>{
+ const next=!pressed('stack')
+ playing=false;cancelAnimationFrame(raf);silence();set('stack',next);render()
+}
+for(const id of ['dry','wet'])$(id).onclick=()=>{set(id,!pressed(id));render()}
+for(const id of ['gain','pan','send'])$(id).oninput=render
+$('block').oninput=()=>{if(playing)stop();inspect()}
+$('reset').onclick=()=>{
+ for(const id of ['gain','pan','send','block'])$(id).value=$(id).defaultValue
+ set('dry',false);set('wet',false);stop()
+}
+window.addEventListener('pagehide',stop)
+render()
+</script></html>

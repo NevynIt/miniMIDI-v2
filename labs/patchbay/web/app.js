@@ -7,6 +7,7 @@ if (location.protocol !== 'file:') {
   $('demos').hidden = false
   $('night-bus').hidden = false
   $('snapshot').hidden = false
+  $('afterimage').hidden = false
 }
 const paths = {
   play: 'M6 4v16l13-8z',

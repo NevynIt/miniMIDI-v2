@@ -17,5 +17,7 @@ mkdir -p dist/r196
 cp r196/index.html dist/r196/
 mkdir -p dist/r223
 cp r223/index.html dist/r223/
+mkdir -p dist/r226
+cp r226/index.html dist/r226/
 if [ -d artifacts ]; then cp -R artifacts dist/; fi
 python3 tools/standalone.py
