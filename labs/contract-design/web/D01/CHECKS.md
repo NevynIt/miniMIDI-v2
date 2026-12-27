@@ -32,7 +32,7 @@ Both exited zero. Planner heard 17000 then 32767 at both taps and verified padde
 
 ## Static publication
 
-[Hosted D01](https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D01/) uses the existing authenticated Labs route. Verify the origin at port 8103 under /contracts/D01/. The external gateway redirects unauthenticated visits to sign-in. Browser checks cover the origin only.
+[Hosted D01](https://ai.dweomyr.it/minimidi/contracts/D01/) uses the existing authenticated Labs route. Verify the authenticated Contracts route at /minimidi/contracts/D01/. The external gateway redirects unauthenticated visits to sign-in. Browser checks cover the origin only.
 
 ```text
 199d290a3a7a19b5bced53686505701079083269e05d42e7255b399855207225  contract.hpp

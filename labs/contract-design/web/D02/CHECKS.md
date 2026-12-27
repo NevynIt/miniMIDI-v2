@@ -48,7 +48,7 @@ e8691ca8b9a604dd358d079968dfbb135bda36e0e2895ecb35543e6f7687b966  listen.wasm
 
 ## Listening checks
 
-[Hosted D02](https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D02/) uses the existing Labs route. The origin is port 8103 under /contracts/D02/. The separate D01 dependency comes from ../D01/contract.hpp on this host. The standalone HTML needs no network to play.
+[Hosted D02](https://ai.dweomyr.it/minimidi/contracts/D02/) uses the existing Labs route. The authenticated Contracts route serves this page from the standalone Contracts tree. The separate D01 dependency comes from ../D01/contract.hpp on this host. The standalone HTML needs no network to play.
 
 A Node probe extracted the embedded WASM, initialized it and ran render for gate lengths 1–4 with melody off and on. The chord plane contained sound on exactly 4, 8, 12 and 16 steps respectively. Disabling melody zeroed its entire plane and preserved every chord sample. Peak positive PCM values were 18476 and 6656. Gate lengths 0 and 5 returned null.
 

@@ -36,4 +36,4 @@ Chromium 134.0.6998.35 ran the standalone file with networking disabled. At 320,
 
 The default headless device clock stalled. Chromium's --disable-audio-output provided a running synthetic clock for digital checks. No physical output, acoustic latency or hardware timing was tested.
 
-[Published edition](https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D01/) uses the existing authenticated route. The same Chromium checks passed against the origin on port 8103 at /contracts/D01/. All eight public files matched disk. Browser downloads of listen.cpp, contract.hpp and examples.cpp matched their sources at all three widths. The top-left Labs anchor retains /minimidi.
+[Published edition](https://ai.dweomyr.it/minimidi/contracts/D01/) uses the existing authenticated route. The same Chromium checks passed against the origin on port 8103 at /contracts/D01/. All eight public files matched disk. Browser downloads of listen.cpp, contract.hpp and examples.cpp matched their sources at all three widths. The top-left Labs anchor retains /minimidi.

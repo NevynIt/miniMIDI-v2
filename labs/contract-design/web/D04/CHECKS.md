@@ -1,6 +1,6 @@
 # D04 · Build and verification
 
-[Hosted D04](https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D04/) · reviewed revision 412304002da6ad085e61a57fb3d810debc75ef25
+[Hosted D04](https://ai.dweomyr.it/minimidi/contracts/D04/) · reviewed revision 412304002da6ad085e61a57fb3d810debc75ef25
 
 Keep the four contract.hpp files in D01/final, D02/final, D03/final and D04/final under one contracts directory. See README.md for exact pins. Put both C++ clients beside the D04 header and run from D04/final.
 

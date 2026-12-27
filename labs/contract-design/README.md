@@ -19,16 +19,8 @@ Run register.py --output NEW_DIRECTORY for a read-only registration preview and 
 
 ## Contracts home
 
-The [standalone site](web/) is the source for the gallery's top-level `contracts/` section. Only approved public files go there. Keep prior versions available for compiled consumers. The deployment mirror still uses the existing authenticated static server on port 8103.
+The [standalone site](web/) is the source for [Contracts in Labs](https://ai.dweomyr.it/minimidi/contracts/). Publish reviewed pages and their source downloads here. Keep prior versions available for compiled consumers.
 
-For the authenticated host, add a **Contracts** link to `/minimidi/contracts/` in the Labs index and install the following route inside the existing authenticated site, before its generic Labs handler. Keep the existing access policy. Exclude the old Contracts subtree from the APC handler and return 404 there without a redirect. This reuses the static server without requiring a new workbench port.
+The authenticated Labs homepage links directly to Contracts. Caddy serves a deployed copy of this directory from `/config/minimidi-index/contracts`. For an update, stage the tracked `labs/contract-design/web/` files from the reviewed commit, verify the nested pages, and install the complete tree in the Caddy volume. The existing Labs identity policy applies to the whole subtree, including source downloads. The APC Emulator has no Contracts navigation or route.
 
-```caddyfile
-redir /minimidi/contracts /minimidi/contracts/ 308
-handle_path /minimidi/contracts/* {
-    rewrite * /contracts{uri}
-    reverse_proxy 127.0.0.1:8103
-}
-```
-
-Use the same upstream address as the existing APC route if Caddy runs in another network namespace. Verify a signed-in request for the index, a nested demo and its header after cutover.
+Run the browser checks against the authenticated origin. For each linked contract, open its page, exercise Play, Mute and Stop with output muted, and compare downloads with the reviewed files.

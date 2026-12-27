@@ -1,6 +1,6 @@
 # Reproduce the final build
 
-[Hosted D03](https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D03/) · reviewed revision 920eb177d50a33d562777ef9ecd171c3bf7ea913
+[Hosted D03](https://ai.dweomyr.it/minimidi/contracts/D03/) · reviewed revision 920eb177d50a33d562777ef9ecd171c3bf7ea913
 
 Place the D01 and D02 headers in D01/final and D02/final respectively. Use their exact README pins. Put contract.hpp, examples.cpp and listen.cpp in D03/final under the same parent and run there. Each header keeps its original filename. No device SDK is needed for desktop playback generation.
 
