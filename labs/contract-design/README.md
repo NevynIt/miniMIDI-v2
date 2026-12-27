@@ -1,5 +1,7 @@
 # miniMIDI v2 · Contract Design Labs
 
+**Required for every stage** — [Usable C++ API and executable acceptance tests](USABILITY.md). This governs design and review.
+
 **Coordinator entry point.** Read this first. This campaign defines the production-oriented contracts before implementing more modules. The completed R204–R284 research reports are evidence, not requirements imposed by their prototype implementations.
 
 | Stage | Work |
@@ -39,5 +41,3 @@ The [gate](gate.py) checks accepted handoff commits against the matching complet
 ## Deliverables visible to Jill
 
 Every D round closes with a documented, standalone C++ header, usage and worked examples, source/evidence references, a compact rationale and acknowledged trade-offs. The final header is the normative artifact; explanatory HTML is derived from that exact revision. Publish one coherent read-only Contract Design documentation index, with a page per finalized contract, embedded exact header text and copy/download link. See [template and publication checks](TEMPLATE.md). Do not require hardware, UF2s, a new full runtime or an authenticated-control endpoint for a design round. Host publication is performed and verified by the coordinator/Architect on the actual Labs environment.
-
-**Status of this repository preparation:** proposed briefs, graph and helpers. No new agents, live registrations, claims, watchdog processes, physical reservations or published final contracts have been created by these files. The coordinator performs those actions on the Labs host. The original source reports and previous campaign remain intact.

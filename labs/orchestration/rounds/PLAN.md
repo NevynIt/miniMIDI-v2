@@ -3878,6 +3878,1110 @@ Compose a small PC/WASM slice: shared windows, MIDI source, one voice kernel wit
 
 Deliver under labs/contract-design/experiments/V08: README.md, CHECKS.md and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
 
+## R377 | contract-architect | L | API-D01-draft — Draft and research: Shared Memory & Circular Buffers
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client. Cover both Circuit profiles per PLAN.md.
+
+Deliver under labs/contract-design/contracts/D01/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R378 | planner-reviewer | M | API-D01-planner-1 — Planner review 1: Shared Memory & Circular Buffers
+
+Requires R377
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D01/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R379 | runtime-reviewer | M | API-D01-runtime-1 — Runtime review 1: Shared Memory & Circular Buffers
+
+Requires R377
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D01/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R380 | contract-architect | M | API-D01-refine — Refine after both first reviews: Shared Memory & Circular Buffers
+
+Requires R378 R379
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D01/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R381 | planner-reviewer | S | API-D01-planner-2 — Planner review 2: Shared Memory & Circular Buffers
+
+Requires R380
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D01/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R382 | runtime-reviewer | S | API-D01-runtime-2 — Runtime review 2: Shared Memory & Circular Buffers
+
+Requires R380
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D01/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R383 | contract-architect | M | API-D01-final — Finalize and publish: Shared Memory & Circular Buffers
+
+Requires R381 R382
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D01/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R384 | contract-architect | L | API-D02-draft — Draft and research: MIDI Events & Communication Streams
+
+Requires R383
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client. Cover both Circuit profiles per PLAN.md.
+
+Deliver under labs/contract-design/contracts/D02/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R385 | planner-reviewer | M | API-D02-planner-1 — Planner review 1: MIDI Events & Communication Streams
+
+Requires R384
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D02/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R386 | runtime-reviewer | M | API-D02-runtime-1 — Runtime review 1: MIDI Events & Communication Streams
+
+Requires R384
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D02/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R387 | contract-architect | M | API-D02-refine — Refine after both first reviews: MIDI Events & Communication Streams
+
+Requires R385 R386
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D02/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R388 | planner-reviewer | S | API-D02-planner-2 — Planner review 2: MIDI Events & Communication Streams
+
+Requires R387
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D02/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R389 | runtime-reviewer | S | API-D02-runtime-2 — Runtime review 2: MIDI Events & Communication Streams
+
+Requires R387
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D02/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R390 | contract-architect | M | API-D02-final — Finalize and publish: MIDI Events & Communication Streams
+
+Requires R388 R389
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D02/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R391 | contract-architect | L | API-D03-draft — Draft and research: Processing ABI, Instances & Voices
+
+Requires R390 R383
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client. Cover both Circuit profiles per PLAN.md.
+
+Deliver under labs/contract-design/contracts/D03/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R392 | planner-reviewer | M | API-D03-planner-1 — Planner review 1: Processing ABI, Instances & Voices
+
+Requires R391
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D03/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R393 | runtime-reviewer | M | API-D03-runtime-1 — Runtime review 1: Processing ABI, Instances & Voices
+
+Requires R391
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D03/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R394 | contract-architect | M | API-D03-refine — Refine after both first reviews: Processing ABI, Instances & Voices
+
+Requires R392 R393
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D03/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R395 | planner-reviewer | S | API-D03-planner-2 — Planner review 2: Processing ABI, Instances & Voices
+
+Requires R394
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D03/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R396 | runtime-reviewer | S | API-D03-runtime-2 — Runtime review 2: Processing ABI, Instances & Voices
+
+Requires R394
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D03/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R397 | contract-architect | M | API-D03-final — Finalize and publish: Processing ABI, Instances & Voices
+
+Requires R395 R396
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D03/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R398 | contract-architect | L | API-D04-draft — Draft and research: Callable Libraries
+
+Requires R397 R383
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D04/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R399 | planner-reviewer | M | API-D04-planner-1 — Planner review 1: Callable Libraries
+
+Requires R398
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D04/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R400 | runtime-reviewer | M | API-D04-runtime-1 — Runtime review 1: Callable Libraries
+
+Requires R398
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D04/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R401 | contract-architect | M | API-D04-refine — Refine after both first reviews: Callable Libraries
+
+Requires R399 R400
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D04/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R402 | planner-reviewer | S | API-D04-planner-2 — Planner review 2: Callable Libraries
+
+Requires R401
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D04/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R403 | runtime-reviewer | S | API-D04-runtime-2 — Runtime review 2: Callable Libraries
+
+Requires R401
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D04/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R404 | contract-architect | M | API-D04-final — Finalize and publish: Callable Libraries
+
+Requires R402 R403
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D04/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R405 | contract-architect | L | API-D05-draft — Draft and research: HAL, DMA & Asynchronous Operations
+
+Requires R404 R383
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D05/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R406 | planner-reviewer | M | API-D05-planner-1 — Planner review 1: HAL, DMA & Asynchronous Operations
+
+Requires R405
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D05/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R407 | runtime-reviewer | M | API-D05-runtime-1 — Runtime review 1: HAL, DMA & Asynchronous Operations
+
+Requires R405
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D05/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R408 | contract-architect | M | API-D05-refine — Refine after both first reviews: HAL, DMA & Asynchronous Operations
+
+Requires R406 R407
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D05/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R409 | planner-reviewer | S | API-D05-planner-2 — Planner review 2: HAL, DMA & Asynchronous Operations
+
+Requires R408
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D05/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R410 | runtime-reviewer | S | API-D05-runtime-2 — Runtime review 2: HAL, DMA & Asynchronous Operations
+
+Requires R408
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D05/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R411 | contract-architect | M | API-D05-final — Finalize and publish: HAL, DMA & Asynchronous Operations
+
+Requires R409 R410
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D05/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R412 | contract-architect | L | API-D06-draft — Draft and research: Scheduler, Core Allocation & Timing
+
+Requires R411 R397 R404
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D06/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R413 | planner-reviewer | M | API-D06-planner-1 — Planner review 1: Scheduler, Core Allocation & Timing
+
+Requires R412
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D06/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R414 | runtime-reviewer | M | API-D06-runtime-1 — Runtime review 1: Scheduler, Core Allocation & Timing
+
+Requires R412
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D06/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R415 | contract-architect | M | API-D06-refine — Refine after both first reviews: Scheduler, Core Allocation & Timing
+
+Requires R413 R414
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D06/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R416 | planner-reviewer | S | API-D06-planner-2 — Planner review 2: Scheduler, Core Allocation & Timing
+
+Requires R415
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D06/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R417 | runtime-reviewer | S | API-D06-runtime-2 — Runtime review 2: Scheduler, Core Allocation & Timing
+
+Requires R415
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D06/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R418 | contract-architect | M | API-D06-final — Finalize and publish: Scheduler, Core Allocation & Timing
+
+Requires R416 R417
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D06/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R419 | contract-architect | L | API-D07-draft — Draft and research: Streaming & Storage
+
+Requires R418 R411
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D07/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R420 | planner-reviewer | M | API-D07-planner-1 — Planner review 1: Streaming & Storage
+
+Requires R419
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D07/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R421 | runtime-reviewer | M | API-D07-runtime-1 — Runtime review 1: Streaming & Storage
+
+Requires R419
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D07/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R422 | contract-architect | M | API-D07-refine — Refine after both first reviews: Streaming & Storage
+
+Requires R420 R421
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D07/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R423 | planner-reviewer | S | API-D07-planner-2 — Planner review 2: Streaming & Storage
+
+Requires R422
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D07/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R424 | runtime-reviewer | S | API-D07-runtime-2 — Runtime review 2: Streaming & Storage
+
+Requires R422
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D07/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R425 | contract-architect | M | API-D07-final — Finalize and publish: Streaming & Storage
+
+Requires R423 R424
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D07/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R426 | contract-architect | L | API-D08-draft — Draft and research: Interaction & Shared State
+
+Requires R425 R390 R404 R418
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D08/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R427 | planner-reviewer | M | API-D08-planner-1 — Planner review 1: Interaction & Shared State
+
+Requires R426
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D08/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R428 | runtime-reviewer | M | API-D08-runtime-1 — Runtime review 1: Interaction & Shared State
+
+Requires R426
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D08/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R429 | contract-architect | M | API-D08-refine — Refine after both first reviews: Interaction & Shared State
+
+Requires R427 R428
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D08/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R430 | planner-reviewer | S | API-D08-planner-2 — Planner review 2: Interaction & Shared State
+
+Requires R429
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D08/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R431 | runtime-reviewer | S | API-D08-runtime-2 — Runtime review 2: Interaction & Shared State
+
+Requires R429
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D08/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R432 | contract-architect | M | API-D08-final — Finalize and publish: Interaction & Shared State
+
+Requires R430 R431
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D08/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R433 | contract-architect | L | API-D09-draft — Draft and research: Preemptible Lua Runtime
+
+Requires R432 R404 R411 R418
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D09/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R434 | planner-reviewer | M | API-D09-planner-1 — Planner review 1: Preemptible Lua Runtime
+
+Requires R433
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D09/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R435 | runtime-reviewer | M | API-D09-runtime-1 — Runtime review 1: Preemptible Lua Runtime
+
+Requires R433
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D09/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R436 | contract-architect | M | API-D09-refine — Refine after both first reviews: Preemptible Lua Runtime
+
+Requires R434 R435
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D09/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R437 | planner-reviewer | S | API-D09-planner-2 — Planner review 2: Preemptible Lua Runtime
+
+Requires R436
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D09/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R438 | runtime-reviewer | S | API-D09-runtime-2 — Runtime review 2: Preemptible Lua Runtime
+
+Requires R436
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D09/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R439 | contract-architect | M | API-D09-final — Finalize and publish: Preemptible Lua Runtime
+
+Requires R437 R438
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D09/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R440 | contract-architect | L | API-D10-draft — Draft and research: Native Linking & Module Packaging
+
+Requires R439 R397 R404 R418
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D10/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R441 | planner-reviewer | M | API-D10-planner-1 — Planner review 1: Native Linking & Module Packaging
+
+Requires R440
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D10/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R442 | runtime-reviewer | M | API-D10-runtime-1 — Runtime review 1: Native Linking & Module Packaging
+
+Requires R440
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D10/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R443 | contract-architect | M | API-D10-refine — Refine after both first reviews: Native Linking & Module Packaging
+
+Requires R441 R442
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D10/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R444 | planner-reviewer | S | API-D10-planner-2 — Planner review 2: Native Linking & Module Packaging
+
+Requires R443
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D10/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R445 | runtime-reviewer | S | API-D10-runtime-2 — Runtime review 2: Native Linking & Module Packaging
+
+Requires R443
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D10/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R446 | contract-architect | M | API-D10-final — Finalize and publish: Native Linking & Module Packaging
+
+Requires R444 R445
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D10/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R447 | contract-architect | L | API-D11-draft — Draft and research: Browser Configuration & Validation
+
+Requires R446 R418 R425 R432
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D11/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R448 | planner-reviewer | M | API-D11-planner-1 — Planner review 1: Browser Configuration & Validation
+
+Requires R447
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D11/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R449 | runtime-reviewer | M | API-D11-runtime-1 — Runtime review 1: Browser Configuration & Validation
+
+Requires R447
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D11/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R450 | contract-architect | M | API-D11-refine — Refine after both first reviews: Browser Configuration & Validation
+
+Requires R448 R449
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D11/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R451 | planner-reviewer | S | API-D11-planner-2 — Planner review 2: Browser Configuration & Validation
+
+Requires R450
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D11/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R452 | runtime-reviewer | S | API-D11-runtime-2 — Runtime review 2: Browser Configuration & Validation
+
+Requires R450
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D11/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R453 | contract-architect | M | API-D11-final — Finalize and publish: Browser Configuration & Validation
+
+Requires R451 R452
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D11/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R454 | contract-architect | L | API-D12-draft — Draft and research: Distributed Processing & Deployment
+
+Requires R453 R411 R418 R446
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation. Apply PLAN.md Circuit compatibility to both profiles without changing approved semantics. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D12/v1: contract.hpp, README.md, analysis.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R455 | planner-reviewer | M | API-D12-planner-1 — Planner review 1: Distributed Processing & Deployment
+
+Requires R454
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Test whether a developer can use it without guessing. Do not read the sibling review before submitting. Provide specific edits and use cases; no edits to provider code. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D12/reviews/planner-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R456 | runtime-reviewer | M | API-D12-runtime-1 — Runtime review 1: Distributed Processing & Deployment
+
+Requires R454
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D12/reviews/runtime-1: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R457 | contract-architect | M | API-D12-refine — Refine after both first reviews: Distributed Processing & Deployment
+
+Requires R455 R456
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently.  Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D12/v2: contract.hpp, README.md, responses.md, examples.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R458 | planner-reviewer | S | API-D12-planner-2 — Planner review 2: Distributed Processing & Deployment
+
+Requires R457
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D12/reviews/planner-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R459 | runtime-reviewer | S | API-D12-runtime-2 — Runtime review 2: Distributed Processing & Deployment
+
+Requires R457
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting. Follow USABILITY.md. Write and run an independent client.cpp using the header before inspecting examples. Report actual results or a concrete missing API.
+
+Deliver under labs/contract-design/contracts/D12/reviews/runtime-2: review.md, client.cpp and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R460 | contract-architect | M | API-D12-final — Finalize and publish: Distributed Processing & Deployment
+
+Requires R458 R459
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware. Follow USABILITY.md. Provide a usable typed C++17 header and compile, link and run a musical consumer with success and failure checks. Keep reusable behavior out of the client.
+
+Deliver under labs/contract-design/contracts/D12/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R461 | audio-buffers | M | API-V01 — Direct shared windows without mandatory leases
+
+Requires R460 R383 R418
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Compare ordinary pointer/index arithmetic with the R207 lease prototype using the original writable-history semantics. Show same-core ordered read/write, independent cursors, clear-on-recycle, planned cross-core/DMA publication. Reuse original v1/v2 fixtures, verify golden traces, compare copies/atomics, code size and linked helper cost. Use host/native/WASM and target builds. No bench access in this round.
+
+Deliver under labs/contract-design/experiments/V01: README.md, CHECKS.md and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R462 | dsp-vm | M | API-V02 — One native voice kernel, multiple contexts
+
+Requires R460 R390 R397 R446
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Implement a representative monophonic kernel and run it with one, three and a larger admitted number of distinct voice states using one copy of code/tables; compare individual PB dispatch and a batched Voice Manager. Match expected release/steal and PCM, report actual code, per-voice state and instruction counts, include call overhead. Reuse R213/R229/R249; do not extrapolate cycle guarantees from counts.
+
+Deliver under labs/contract-design/experiments/V02: README.md, CHECKS.md and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R463 | sequencer | M | API-V03 — One MIDI window across the processing chain
+
+Requires R460 R383 R390 R397 R461 R462
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Adapt a minimal sequencer, split/merge and voice adapter to the agreed format. Exercise full window, order, retrigger/releases, fanout, bounded capacity and overflow without arbitrary per-module message caps. Demonstrate no conversion between compatible providers; compare original traces. Publish small adapters and golden fixtures, not a complete player.
+
+Deliver under labs/contract-design/experiments/V03: README.md, CHECKS.md and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R464 | object-store | M | API-V04 — Whole-range asynchronous DMA streaming
+
+Requires R460 R383 R404 R411 R425 R461
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Replace the R269 per-cell copying model with a bounded submit of a useful batch/range (e.g. 2 KiB) and separate HAL completion using an actual target DMA adapter build where supported. The PC/WASM backend must model independent progress, not fake 19 RR calls. Report CPU submissions, bytes per completion, buffer occupancy, service cadence, sustained read/drain and injected stalls. Reuse R215/R238/R269. Cross-build and audit the adapter; physical DMA timing belongs to V07 under assignment. No claim of physical SD/DMA timing from simulation.
+
+Deliver under labs/contract-design/experiments/V04: README.md, CHECKS.md and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R465 | object-store | M | API-V05 — SD SPI versus native SD 4-bit
+
+Requires R460 R411 R425 R464
+
+Resources bench
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+On separately authorized, positively identified compatible hardware, compare SPI clock settings and native 4-bit SD over PIO/DMA or suitable native controller. Confirm six signals, wiring, card speed and existing connector/pin constraints; use safe verified fixtures, read-only first. Measure sustained multi-sector bandwidth, CPU occupancy, latency tails and refill behavior; distinguish card pauses from bus transfer time. No wiring changes, writes or flash without explicit permission. If no compatible fixture, deliver offline review/build and hold physical acceptance. Coordinator may choose the actual supported reservation before registration.
+
+Deliver under labs/contract-design/experiments/V05: README.md, CHECKS.md and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R466 | lua-runtime | M | API-V06 — Suspend and resume Lua only
+
+Requires R460 R404 R418 R432 R439
+
+Resources bench rp2350
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Implement the smallest D09 prototype with private state/stack and asynchronous command boundary. Compare count-hook vs elapsed-time preemption, resume continuity across native calls/GC/long work and verify PB deadlines. Begin with offline replay, target build and fault injection; physical preemption, IRQ/context/stack measurements only on assigned equipment. No general RTOS, no preemption of other modules. Keep offline Lua fallback; hold strict claims if unsafe or unbounded.
+
+Deliver under labs/contract-design/experiments/V06: README.md, CHECKS.md and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R467 | audio-buffers | M | API-V07 — Two-core scheduling and SRAM/DMA placement
+
+Requires R460 R383 R411 R418 R425 R453 R461 R464
+
+Resources bench rp2350
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Use a small composition with real PB jobs and actual DMA range transfers. Compare same/different bank placement and priorities, measure PB, IRQ, total transfer completion and end-to-end service cadence under bounded traffic. Include returning overrun deferral and safe fault detection; use linked ELF maps and real clock/profile. Reuse R271/R275/R284 (never broken pilots). Verify sustained streaming on the assigned memory path, not unapproved media; report observed maxima and remaining WCET assumptions separately.
+
+Deliver under labs/contract-design/experiments/V07: README.md, CHECKS.md and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
+## R468 | virtual-rig | M | API-V08 — Minimal composition using finalized contracts
+
+Requires R460 R383 R390 R397 R404 R411 R418 R425 R432 R446 R453 R461 R462 R463 R464
+
+Helpful R465 R466 R467
+
+Resources offline
+
+Read the [campaign](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md), [plan](../../contract-design/PLAN.md) and the matching rounds.json entry.
+
+Compose a small PC/WASM slice: shared windows, MIDI source, one voice kernel with multiple contexts, callable routing, RR interaction, asynchronous prefetch and prepared offline plan. Add a second virtual node with explicit lead and optional prepared deployment. Verify exact trace parity, simple manifests, no unnecessary copies, no dropped admitted PB jobs, clear faults and clean teardown. Optional V05/V06/V07 evidence can inform a later physical deployment; never gate the offline slice on missing hardware or Lua. No full firmware/release. Run the required Circuit replay in PLAN.md V08.
+
+Deliver under labs/contract-design/experiments/V08: README.md, CHECKS.md and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185

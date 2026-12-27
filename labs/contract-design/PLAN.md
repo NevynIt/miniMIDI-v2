@@ -1,23 +1,16 @@
 # Contract design and validation plan
 
+**Required for every stage** — [Usable C++ API and executable acceptance tests](USABILITY.md). This governs design and review.
+
 [Coordinator entry](README.md) · [Workflow and roles](WORKFLOW.md) · [Machine-readable stage graph](rounds.json)
 
 ## Circuit compatibility
 
 Circuit Tracks and Circuit Rhythm are alternative file formats and functional profiles of one miniMIDI engine. miniMIDI decisions take precedence over external implementations and inferred device behavior. Keep the unrestricted profile intact. Parse, convert, resolve assets and prepare bounded work outside real-time processing. Preserve original bytes, assets and unknown fields. Before restricted export report unsupported, approximated and discarded features and require an explicit choice before writing a separate copy.
 
-### Focused assessment
+### Required scenarios
 
-Existing evidence spans R187–R203. R187–190 cover preservation and decoding, R191–196 cover playback, synthesis, samples, sequencing, surfaces and effects, R197 demonstrates limited conversion, R198–203 cover audition, replacement and archive handling. R192 (39bc8fc2) models one selected scene and seeded decisions. R197 projects only the first forward pattern. R200 (548fea90b6) verifies synthetic lane replacement. These results establish useful fixtures without establishing device fidelity.
-
-| Contract | How the existing design supports both profiles |
-| --- | --- |
-| D01 final 52edc411 | Use bounded shared sample ranges. Keep assets alive until the last reader retires even when a hit cuts playback. Scene and chain positions belong to the sequencer. |
-| D02 final 1a80c02b | Resolve chains, scene changes and seeded probability in the sequencer. Schedule events by block and offset 0–31 with stable ties. Keep lanes distinct before any merge that loses identity. Admit worst-case bursts including releases. Keep native metadata outside MIDI. |
-| D03 reviewed a0183f47 | Existing instrument state and ordered private actions handle flips, same-lane retrigger, explicit choke groups and automation before the affected sample. Budget coupled cuts and attacks together. A late release must spare the replacement. Preserve polyphonic synths and unrelated lanes. |
-| D04 planned | Existing bounded parameter and PCM calls plus asynchronous lookup cover the proposed work. Demonstrate a prepared slot hit, missing slot and queue saturation without waiting or parsing in the processing block. Distinguish a known missing slot from unexpected late delivery. |
-
-No concrete interface gap identified. D04 is a scope assessment pending design. Keep the two review cycles unchanged. Escalate only a reproducible unmet requirement with the smallest proposed amendment for Jill's approval.
+Use R187–R203 as evidence. D01 covers pinned sample lifetime through replacement. D02 covers ordered microtiming across blocks, scene and pattern chains and seeded probability. D03 covers sample flips, retriggering, stale releases, choke groups and automation with independent polyphonic synths. D04 distinguishes prepared hits, deliberate absence, late delivery and saturation. Preserve the existing V08 replay.
 
 ### Remaining design evidence
 
@@ -43,7 +36,7 @@ For every contract, simplicity and low runtime overhead are acceptance criteria,
 
 **Starting evidence.** R204, R206, R207, R219, R223, R237, R275, R278, R280; v1 slot arithmetic; original v2 track and cooperative playback ADRs.
 
-**Scope limit.** Do not implement an allocator, lock manager or ring library. A header can show a constexpr index expression. Ring sizes and bank placement are planner choices.
+**Scope limit.** Provide working typed track views and operations for the D01 executable scenario. Exclude general allocators and lock managers. Ring sizes and bank placement are planner choices.
 
 ## D02 · MIDI Events & Communication Streams
 

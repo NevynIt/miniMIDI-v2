@@ -1,8 +1,10 @@
 # Contract design workflow
 
+**Required for every stage** — [Usable C++ API and executable acceptance tests](USABILITY.md). This governs design and review.
+
 [Coordinator entry](README.md) · [Contract goals and experiments](PLAN.md) · [Deliverable template](TEMPLATE.md)
 
-From D03 final onward apply the [Circuit compatibility assessment](PLAN.md#circuit-compatibility). Include relevant Tracks and Rhythm cases in remaining drafts, reviews and final explanations. Record a short rationale where unaffected. Preserve approved semantics and review isolation. V08 includes the required offline Circuit replay.
+Throughout the campaign apply the [Circuit compatibility assessment](PLAN.md#circuit-compatibility). Include relevant Tracks and Rhythm cases in remaining drafts, reviews and final explanations. Record a short rationale where unaffected. Preserve approved semantics and review isolation. V08 includes the required offline Circuit replay.
 
 ## Three permanent roles
 
@@ -12,7 +14,7 @@ From D03 final onward apply the [Circuit compatibility assessment](PLAN.md#circu
 | planner-reviewer | Simplify the planner by making contracts uniform, reducing variants/fields/dependencies and admission special cases | Add speculative abstractions; optimize a single provider at the expense of shared contract coherence |
 | runtime-reviewer | Simplify the runtime: minimize cycles, RAM/code, copies, indirection, synchronization, waits, per-entry overhead and hidden helpers | Treat a prototype's costs as intrinsic; push unnecessary complexity into the planner without a concrete reason |
 
-The coordinator checks the process and usable evidence; it is not a fourth contract author or reviewer. Same Architect across every draft, refinement and final. Same two reviewers throughout. The two reviewers have separate worktrees and write independent reports. The Architect is the only writer of draft/refined/final headers. Reviewers propose explicit deletions/replacements, not concurrent edits to those headers.
+The coordinator checks the process and usable evidence; it is not a fourth contract author or reviewer. Same Architect across every draft, refinement and final. Same two reviewers throughout. The two reviewers have separate worktrees and write independent reports. The Architect is the only writer of draft/refined/final headers. Reviewers write independent client probes and propose changes without editing those headers.
 
 ## Exact two-pass cycle
 
@@ -42,7 +44,7 @@ Publish an evidence matrix in v1/analysis.md: use case, affected units, existing
 
 ### Independent first reviews
 
-Each reviewer checks the v1 source and use-case matrix against their role. Look for an equivalent smaller contract before proposing additions. For every objection state: relevant use case/requirement, exact declaration or operation, change/removal, planner and runtime consequences, evidence/assumption, severity. Do not invent hypothetical edge cases or demand generic protections for unsupported uses. A real failure that threatens stated semantics or hard-real-time admission is material. An alternative implementation or preference is not automatically a blocker.
+Each reviewer checks the v1 source and use-case matrix against their role. Test usability in an independent client before examining the demonstration. For every objection state: relevant use case/requirement, exact declaration or operation, change/removal, planner and runtime consequences, evidence/assumption, severity. Do not invent hypothetical edge cases or demand generic protections for unsupported uses. A real failure that threatens stated semantics or hard-real-time admission is material. An alternative implementation or preference is not automatically a blocker.
 
 Planner review specifically considers: number of public variants, capacity/format consistency, configuration fields, dependency closure, static validation and whether all selected modules compose without per-provider special cases. Runtime review specifically considers: code and data footprint, state per instance, inclusive work, number of copies and calls, pointer resolution, atomic/IRQ/DMA costs, memory placement, waits and hot-path operations. Use actual measurements only when the exact evidence supports them; otherwise estimate and label the estimate. Both reviewers may challenge cost shifted to the other side. Neither can veto established requirements merely to make their own metric smaller.
 
@@ -58,9 +60,9 @@ With both pass-2 approvals, the Architect publishes final header and docs. Final
 
 ## Shared acceptance criteria
 
-Simplicity is explicit: each contract must demonstrate the smallest set of types, functions, fields and modes that covers the agreed use cases. Explain why retained variants are necessary. Compare before/after counts of public types/entries/fields, mandatory configuration choices and runtime cost drivers (copies, synchronization, per-block/per-sample operations and per-instance storage) where meaningful. Do not impose arbitrary numerical API-size quotas or add bookkeeping to meet a score. A small readable header and concrete examples matter more than a generic framework.
+Require usable public operations and independent executable clients as described in USABILITY.md. Compare planner choices, lifetime, actual runtime costs and error paths. A missing operation is a material issue even if its omission saves code.
 
-No production driver, full firmware, broad refactor, benchmark campaign, hardware access or UF2 build in D rounds. Compile-check C++ declarations and minimal examples, static_assert layout/size where the contract needs it, and perform small conceptual/trace checks where useful. No implementation except minimal illustrative inline expressions or standalone examples. Separate functional contract decisions from experimental assumptions and actual physical results. Keep docs clear, short enough to inspect, and self-contained at each final page; deeper research stays in the supporting notes.
+No production driver, full firmware, broad refactor, benchmark campaign, hardware access or UF2 build in D rounds. Compile-check C++ declarations and minimal examples, static_assert layout/size where the contract needs it, and perform small conceptual/trace checks where useful. Implement portable header behavior and run the clients. Fake only external dependencies. Separate functional contract decisions from experimental assumptions and actual physical results. Keep docs clear, short enough to inspect, and self-contained at each final page; deeper research stays in the supporting notes.
 
 ## Handoffs and gates
 
