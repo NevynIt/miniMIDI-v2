@@ -2,6 +2,10 @@
 
 [Source plan](../../firmware-rounds/README.md) at 603a5a2, architecture unchanged since 3a51b72. [Live briefs](PLAN.md) and [dependency map](MAP.md). All 81 registered independently, 71 offline. The ten equipment reservations apply only after separate authorization. Q07 selects the standalone PiZero. Check actual availability at assignment. Jill authorized continuous offline execution through completion. Keep up to four distinct regular owners busy on Astra low. Use the existing scheduler and verified notes. No broad builds, pushes or physical reservations. Reconsider readiness after every handoff. Prioritize R207, R213, R212 and R209 after R204, then scheduler, asynchronous queues, linker, audit, loader and an early playable path. Skip blocked branches while independent work remains. Stop at FIRMWARE-STOP or when no eligible offline work can advance. Record any unresolved provider gaps.
 
+## Coordinator dispatch
+
+Use the [mobile explorer](https://ai.dweomyr.it/minimidi/apc-emulator/firmware/) to preview dependencies. Preview clicks never change claims. For live status use rounds.py. After verifying a completed producer’s source, reusable interface and acceptance results, record the usable scope with `python3 labs/orchestration/rounds/firmware_gate.py accept Rnnn COMMIT "evidence path and verified scope"` from the primary checkout. Check each consumer against that scope. Never accept a missing or incompatible provider. Continue independent branches while reporting the gap. The firmware dispatcher checks reviews against the actual completed claims before starting work. Helpful links are optional.
+
 ## Updated evidence through R203
 
 - R185 (2f2e0cbc) compared ten Crossing targets. Four RP profiles matched 59 events and 400,000 stereo frames. Reuse these fixtures for common behavior. The simulated hub, short M33 take and unverified adapters cannot clear sustained timing or real devices.

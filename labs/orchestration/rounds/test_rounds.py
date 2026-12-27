@@ -91,6 +91,24 @@ class RoundTests(unittest.TestCase):
             plan.write_text(original.replace("Helpful R26 for an independent event trace.", bad))
             self.call("status", ok=False)
 
+    def test_firmware_evidence(self):
+        from firmware_gate import check
+        from rounds import read_plan
+        plan = read_plan(Path(__file__).with_name("PLAN.md"))
+        for task in plan.values():
+            if not task.title.startswith("FW-"):
+                continue
+            events = {k: dict(action="done", claim=k) for k in task.needs}
+            accepted = {k: dict(claim=k, commit="abc", evidence="trace") for k in task.needs}
+            check(task, events, accepted)
+            for k in task.needs:
+                with self.assertRaises(SystemExit):
+                    check(task, events, {i:v for i,v in accepted.items() if i != k})
+                with self.assertRaises(SystemExit):
+                    check(task, events, {**accepted, k:dict(accepted[k], claim="old")})
+                with self.assertRaises(SystemExit):
+                    check(task, {**events, k:dict(events[k], action="hold")}, accepted)
+
     def test_firmware_queue(self):
         from rounds import read_plan
         here = Path(__file__).resolve().parent
