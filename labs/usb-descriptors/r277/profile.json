@@ -1,0 +1,10 @@
+{
+  "schema": "miniMIDI.host-rack/1",
+  "target": "R9 Alpha RP2350B, GP16/17 PIO0",
+  "qualification": "hold",
+  "strict": false,
+  "hostEnable": false,
+  "current": {"native":"device", "pio":"disabled", "cc":null, "vbus":null, "hub":null},
+  "historicalOnly": {"hub":"2109:2822", "ports":["8644:800b","001f:0b21","f00d:0096"]},
+  "adapter": {"frames":32, "midiPackets":16, "queueWindows":4, "readBytes":2048, "maxPending":1, "timeoutUs":40000}
+}

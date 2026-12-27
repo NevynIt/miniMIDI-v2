@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal lanes · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:950px;margin:auto;padding:3vw;background:#101c26;color:#f6faf8;font:16px/1.5 system-ui}a{color:#8ce4d9}header,nav,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header a{font-size:21px;font-weight:bold;text-decoration:none;margin-right:auto}h1{font-size:clamp(36px,6vw,65px);letter-spacing:-.05em;margin:28px 0 0}p{margin:6px 0 16px}button{background:#304858;border:0;border-radius:10px;color:white;font:600 15px system-ui;cursor:pointer;padding:12px}button:hover,button:focus-visible{outline:2px solid #ffbc83}.primary{background:#bbf986;color:#15222b}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px;margin:18px 0}section{border-radius:16px;background:#1a303d;padding:16px}h2{font-size:17px;margin:0}small{color:#bed3dd}.slots{display:flex;gap:6px;margin:12px 0 16px}.slots i{flex:1;background:#365565;height:18px;border-radius:6px}.slots i.on{background:#68e0c3}output{color:#ffcb98;display:block;margin:12px 0;font-weight:bold}ol{padding:0;list-style:none;font:14px/1.5 monospace}li{padding:8px;border-top:1px solid #324751;overflow-wrap:anywhere}li:first-child{color:#bbf986}
+</style>
+<header><a href="/minimidi">∿ miniMIDI</a><small>R209 · USB / WASM</small></header>
+<h1>Signal lanes</h1>
+<p>One USB link, four queues. Each slot holds a 32-frame MIDI window or one byte frame. The C provider runs locally with simulated cables and CDC. No device or audio required.</p>
+<nav><button class="primary" id="replay">Run pressure test</button><button data-a="10">Disconnect</button><button data-a="0">Fresh session</button></nav>
+<output id="state" aria-live="polite"></output><main>
+<section><h2>MIDI in · two cables</h2><small>Send five times, read once, retry.</small><div class="slots"></div><div class="actions"><button data-a="1">Send D4 pair</button><button data-a="2">Read window</button></div></section>
+<section><h2>MIDI out · cable 1</h2><small>Prepare a pad message, then inspect USB.</small><div class="slots"></div><div class="actions"><button data-a="3">Queue pad</button><button data-a="4">Drain USB</button></div></section>
+<section><h2>CDC in · line framing</h2><small>Read before and after the line feed.</small><div class="slots"></div><div class="actions"><button data-a="5">Type id</button><button data-a="6">Send LF</button><button data-a="7">Read line</button></div></section>
+<section><h2>CDC out · independent replies</h2><small>Queue a reply, then disconnect before reading.</small><div class="slots"></div><div class="actions"><button data-a="8">Queue OK</button><button data-a="9">Read reply</button></div></section>
+</main><h2>Trace · newest first</h2><ol id="log"></ol>
+<small>miniMIDI Labs · NevynIt · MIT · R122 two-port replay, R84 and R43 serial recovery, <a href="../" >USB lab</a> and <a href="../../probe-hub/#r204">R204 clock</a>. Trace only. No timing qualification.</small>
+<script>
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM_BYTES'),c=>c.charCodeAt(0)))).exports;
+const buttons=[...document.querySelectorAll('[data-a]')],log=document.querySelector('#log');
+const slots=[...document.querySelectorAll('.slots')];
+for(const el of slots)for(let k=0;k<4;k++)el.append(document.createElement('i'));
+function run(a){
+ const code=api.step(a),v=Array.from({length:10},(_,i)=>api.field(i));
+ const result=['OK','EMPTY','BUSY','DOWN','INVALID','OVERFLOW','ORDER'][code];
+ document.querySelector('#state').textContent=(v[0]?'Endpoint 7 · session '+v[0]:'Disconnected')+' · '+v[5]+' partial bytes · '+result;
+ slots.forEach((s,i)=>{[...s.children].forEach((el,k)=>el.classList.toggle('on',k<v[i+1]));s.setAttribute('aria-label',v[i+1]+' of 4')});
+ let text=buttons.find(b=>+b.dataset.a===a).textContent+' · '+result;
+ if(!code&&a>=1&&a<=4)text+=' · frame '+v[6];
+ if(!code&&a===2)text+=' · '+v.slice(7).map(w=>'C'+(w>>>24)+' '+(w>>>16&255).toString(16)+' note '+(w>>>8&255)+' v'+(w&255)).join(' → ');
+ if(!code&&a===4)text+=' · 0x'+v[7].toString(16);
+ if(!code&&(a===7||a===9))text+=' · '+v[6]+' bytes · '+v.slice(7,7+Math.min(3,v[6])).map(n=>n.toString(16).padStart(2,'0')).join(' ');
+ const li=document.createElement('li');li.textContent=text;log.prepend(li);if(log.children.length>32)log.lastChild.remove()
+}
+buttons.forEach(b=>b.onclick=()=>run(+b.dataset.a));
+document.querySelector('#replay').onclick=()=>{log.replaceChildren();for(const a of [0,1,1,1,1,1,2,1])run(a)};
+run(0)
+</script></html>

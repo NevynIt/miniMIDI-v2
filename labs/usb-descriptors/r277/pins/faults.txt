@@ -1,0 +1,129 @@
+Invalid cable, overflow and three software disconnects.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=131485 build=R102A rev=2 audio_oe=0 sd_oe=0 host=1
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=174469 build=R102B rev=2 run=0 audio_oe=0
+CASE invalid
+TREE us=130620460 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2825169 depart=0 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+OK invalid
+A session=23 keys=0 panel=0 rx=0 hash=811c9dc5 ack=0 miss=0 tx=0 done=0 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=1 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=1 badmark=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=1 txhash=26d7475b wait=0 ack=0 wrong=0 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2751 full=8661 audio_oe=0 completed=1 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=0/0/0/0 knobs=0 unknown=0 retire=0 cleared=0/0/0
+CASE spill
+TREE us=130724127 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2825169 depart=0 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+OK chord
+A session=23 keys=5 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=6 badmark=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=6 txhash=2fbee1c3 wait=0 ack=6 wrong=0 max=2355 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2751 full=8661 audio_oe=0 completed=6 badmark=0
+KEY held=3 down=2 pedal=1 pad=1 hits=1/0/0/0 knobs=0 unknown=0 retire=0 cleared=0/0/0
+OK spill
+A session=39 keys=37 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=61 done=61 pictures=1 lamps=0ee4d44b busy=0 drops=1 stale=0 rejected=0 other=0 paused=1 paint=0 audio_oe=0 sd_oe=0 completed=39 badmark=0
+A session=39 keys=37 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=61 done=61 pictures=1 lamps=0ee4d44b busy=0 drops=1 stale=32 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=39 badmark=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=39 txhash=612ddd52 wait=0 ack=6 wrong=0 max=2355 lamps=55 pictures=1 partial=0 bad=0 hash=0ee4d44b first=2751 full=8661 audio_oe=0 completed=39 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/0/0/0 knobs=0 unknown=0 retire=1 cleared=3/1/1
+POOL 7:80/64 7:81/1 1:80/64 2:80/64 3:80/64 3:01/64 3:81/64
+LOAD us=239268 frames=239 irq=7198 max=81 over=0 gap=1000 good=15 fail=0 calls=46091 poll=90 service=159 missed=0 delay=22
+OK armed
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=24 txhash=0e8b0223 wait=0 ack=24 wrong=0 max=2105 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2751 full=8661 audio_oe=0 completed=24 badmark=0
+A session=39 keys=14 panel=10 rx=24 hash=0e8b0223 ack=24 miss=0 tx=24 done=24 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=24 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/1/1/1 knobs=2 unknown=0 retire=1 cleared=3/1/1
+Fresh phrase passed
+CASE cut
+TREE us=131655236 configs=4 mounts=3 joins=1 lost=0 sim=39 apc=0 guest=0 cables=2/2 arrival=2825169 depart=0 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+OK chord
+A session=39 keys=5 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=6 badmark=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=6 txhash=2fbee1c3 wait=0 ack=6 wrong=0 max=2806 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2751 full=8661 audio_oe=0 completed=6 badmark=0
+KEY held=3 down=2 pedal=1 pad=1 hits=1/0/0/0 knobs=0 unknown=0 retire=1 cleared=3/1/1
+OK tail
+A session=39 keys=6 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=1 paint=0 audio_oe=0 sd_oe=0 completed=7 badmark=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=7 txhash=03fa0b84 wait=0 ack=6 wrong=0 max=2806 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2751 full=8661 audio_oe=0 completed=7 badmark=0
+OK detached
+Observed offline within 64.0 ms
+TREE us=131881614 configs=4 mounts=3 joins=1 lost=1 sim=54 apc=0 guest=0 cables=2/2 arrival=2825169 depart=131861154 used=4/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+A session=54 keys=6 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=1 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=7 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/0/0/0 knobs=0 unknown=0 retire=2 cleared=3/1/1
+OK joined
+TREE us=132721744 configs=5 mounts=4 joins=2 lost=1 sim=71 apc=0 guest=0 cables=2/2 arrival=132655168 depart=131861154 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+B up=1 cut=0 mounts=2 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=55 pictures=1 partial=0 bad=0 hash=0ee4d44b first=2896 full=8883 audio_oe=0 completed=0 badmark=0
+A session=71 keys=6 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=61 done=61 pictures=1 lamps=0ee4d44b busy=0 drops=0 stale=1 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=7 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/0/0/0 knobs=0 unknown=0 retire=2 cleared=3/1/1
+POOL 7:80/64 7:81/1 1:80/64 2:80/64 3:80/64 3:01/64 3:81/64
+LOAD us=1068139 frames=1069 irq=23135 max=74 over=0 gap=1003 good=74 fail=14 calls=206333 poll=120 service=141 missed=0 delay=22
+OK armed
+B up=1 cut=0 mounts=2 unmount=0 running=0 tx=24 txhash=0e8b0223 wait=0 ack=24 wrong=0 max=2226 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2896 full=8883 audio_oe=0 completed=24 badmark=0
+A session=71 keys=14 panel=10 rx=24 hash=0e8b0223 ack=24 miss=0 tx=24 done=24 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=24 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/1/1/1 knobs=2 unknown=0 retire=2 cleared=3/1/1
+Fresh phrase passed
+CASE cut
+TREE us=133415701 configs=5 mounts=4 joins=2 lost=1 sim=71 apc=0 guest=0 cables=2/2 arrival=132655168 depart=131861154 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+OK chord
+A session=71 keys=5 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=6 badmark=0
+B up=1 cut=0 mounts=2 unmount=0 running=0 tx=6 txhash=2fbee1c3 wait=0 ack=6 wrong=0 max=2508 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2896 full=8883 audio_oe=0 completed=6 badmark=0
+KEY held=3 down=2 pedal=1 pad=1 hits=1/0/0/0 knobs=0 unknown=0 retire=2 cleared=3/1/1
+OK tail
+A session=71 keys=6 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=1 paint=0 audio_oe=0 sd_oe=0 completed=7 badmark=0
+B up=1 cut=0 mounts=2 unmount=0 running=0 tx=7 txhash=03fa0b84 wait=0 ack=6 wrong=0 max=2508 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2896 full=8883 audio_oe=0 completed=7 badmark=0
+OK detached
+Observed offline within 126.4 ms
+TREE us=133704440 configs=5 mounts=4 joins=2 lost=2 sim=86 apc=0 guest=0 cables=2/2 arrival=132655168 depart=133681158 used=4/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+A session=86 keys=6 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=1 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=7 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/0/0/0 knobs=0 unknown=0 retire=3 cleared=3/1/1
+OK joined
+TREE us=134543858 configs=6 mounts=5 joins=3 lost=2 sim=103 apc=0 guest=0 cables=2/2 arrival=134475168 depart=133681158 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+B up=1 cut=0 mounts=3 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=55 pictures=1 partial=0 bad=0 hash=0ee4d44b first=1982 full=7957 audio_oe=0 completed=0 badmark=0
+A session=103 keys=6 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=61 done=61 pictures=1 lamps=0ee4d44b busy=0 drops=0 stale=1 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=7 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/0/0/0 knobs=0 unknown=0 retire=3 cleared=3/1/1
+POOL 7:80/64 7:81/1 1:80/64 2:80/64 3:80/64 3:01/64 3:81/64
+LOAD us=1129510 frames=1129 irq=25000 max=80 over=0 gap=1000 good=74 fail=34 calls=218963 poll=94 service=159 missed=0 delay=21
+OK armed
+B up=1 cut=0 mounts=3 unmount=0 running=0 tx=24 txhash=0e8b0223 wait=0 ack=24 wrong=0 max=2088 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=1982 full=7957 audio_oe=0 completed=24 badmark=0
+A session=103 keys=14 panel=10 rx=24 hash=0e8b0223 ack=24 miss=0 tx=24 done=24 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=24 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/1/1/1 knobs=2 unknown=0 retire=3 cleared=3/1/1
+Fresh phrase passed
+CASE cut
+TREE us=135237569 configs=6 mounts=5 joins=3 lost=2 sim=103 apc=0 guest=0 cables=2/2 arrival=134475168 depart=133681158 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+OK chord
+A session=103 keys=5 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=6 badmark=0
+B up=1 cut=0 mounts=3 unmount=0 running=0 tx=6 txhash=2fbee1c3 wait=0 ack=6 wrong=0 max=2649 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=1982 full=7957 audio_oe=0 completed=6 badmark=0
+KEY held=3 down=2 pedal=1 pad=1 hits=1/0/0/0 knobs=0 unknown=0 retire=3 cleared=3/1/1
+OK tail
+A session=103 keys=6 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=1 paint=0 audio_oe=0 sd_oe=0 completed=7 badmark=0
+B up=1 cut=0 mounts=3 unmount=0 running=0 tx=7 txhash=03fa0b84 wait=0 ack=6 wrong=0 max=2649 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=1982 full=7957 audio_oe=0 completed=7 badmark=0
+OK detached
+Observed offline within 128.0 ms
+TREE us=135528755 configs=6 mounts=5 joins=3 lost=3 sim=118 apc=0 guest=0 cables=2/2 arrival=134475168 depart=135501155 used=4/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+A session=118 keys=6 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=6 done=6 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=1 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=7 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/0/0/0 knobs=0 unknown=0 retire=4 cleared=3/1/1
+OK joined
+TREE us=136375677 configs=7 mounts=6 joins=4 lost=3 sim=135 apc=0 guest=0 cables=2/2 arrival=136295168 depart=135501155 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+B up=1 cut=0 mounts=4 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=55 pictures=1 partial=0 bad=0 hash=0ee4d44b first=1978 full=7959 audio_oe=0 completed=0 badmark=0
+A session=135 keys=6 panel=1 rx=6 hash=2fbee1c3 ack=6 miss=0 tx=61 done=61 pictures=1 lamps=0ee4d44b busy=0 drops=0 stale=1 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=7 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/0/0/0 knobs=0 unknown=0 retire=4 cleared=3/1/1
+POOL 7:80/64 7:81/1 1:80/64 2:80/64 3:80/64 3:01/64 3:81/64
+LOAD us=1140103 frames=1140 irq=25309 max=80 over=0 gap=1000 good=74 fail=33 calls=220909 poll=108 service=143 missed=0 delay=22
+OK armed
+B up=1 cut=0 mounts=4 unmount=0 running=0 tx=24 txhash=0e8b0223 wait=0 ack=24 wrong=0 max=2083 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=1978 full=7959 audio_oe=0 completed=24 badmark=0
+A session=135 keys=14 panel=10 rx=24 hash=0e8b0223 ack=24 miss=0 tx=24 done=24 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=24 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/1/1/1 knobs=2 unknown=0 retire=4 cleared=3/1/1
+Fresh phrase passed
+
+First reboot request, bridge closed too early. Previous state remained.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=138393 build=R102A rev=2 audio_oe=0 sd_oe=0 host=1
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=181378 build=R102B rev=2 run=0 audio_oe=0
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=186851 build=R102B rev=2 run=0 audio_oe=0
+TREE us=142519300 configs=7 mounts=6 joins=4 lost=3 sim=135 apc=0 guest=0 cables=2/2 arrival=136295168 depart=135501155 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+B up=1 cut=0 mounts=4 unmount=0 running=0 tx=24 txhash=0e8b0223 wait=0 ack=24 wrong=0 max=2083 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=1978 full=7959 audio_oe=0 completed=24 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/1/1/1 knobs=2 unknown=0 retire=4 cleared=3/1/1
+
+Second request with flush and dwell.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=151844 build=R102A rev=2 audio_oe=0 sd_oe=0 host=1
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=194829 build=R102B rev=2 run=0 audio_oe=0
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=1512 build=R102B rev=2 run=0 audio_oe=0
+TREE us=152196215 configs=8 mounts=7 joins=5 lost=4 sim=167 apc=0 guest=0 cables=2/2 arrival=151665168 depart=151381164 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=55 pictures=1 partial=0 bad=0 hash=0ee4d44b first=1760 full=7659 audio_oe=0 completed=0 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/1/1/1 knobs=2 unknown=0 retire=5 cleared=0/0/0
+
+Repeat with flush and dwell.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=163963 build=R102A rev=2 audio_oe=0 sd_oe=0 host=1
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=12033 build=R102B rev=2 run=0 audio_oe=0
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=1511 build=R102B rev=2 run=0 audio_oe=0
+TREE us=164319278 configs=9 mounts=8 joins=6 lost=5 sim=199 apc=0 guest=0 cables=2/2 arrival=163788167 depart=163504164 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=55 pictures=1 partial=0 bad=0 hash=0ee4d44b first=1755 full=7654 audio_oe=0 completed=0 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=8/8/8/8 knobs=16 unknown=0 retire=6 cleared=0/0/0

@@ -1,0 +1,50 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Hub under load · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f3eb;color:#103337;max-width:950px;margin:auto;padding:4vw;font:17px/1.45 system-ui}a{color:inherit;font-weight:bold}nav,.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(36px,7vw,72px);line-height:1;margin:40px 0 15px;letter-spacing:-.06em}section{border-radius:20px;padding:22px;margin:18px 0;background:#fff}section:first-of-type{background:#103337;color:white}h2{margin:0 0 10px}select,button{font:inherit;border:0;border-radius:10px;padding:9px;max-width:100%;background:#c9fa78;color:#103337}label{display:block;margin:12px 0}input{width:100%;accent-color:teal}.rail{background:#416062;border-radius:8px;overflow:hidden;height:13px;margin:5px 0 12px}.rail div{height:100%;background:#bded79}small{display:block;margin:12px 0}strong{background:#ffcf99;padding:3px 8px;border-radius:6px}output{font-variant-numeric:tabular-nums}svg{width:100%;background:#ebf3ee;border-radius:8px}
+</style>
+<nav><a href="/minimidi">∿ miniMIDI</a><a href="../">USB lab ↗</a></nav>
+<h1>Hub under load</h1>
+<strong>R277 · Host off</strong> Alpha’s current CC and 5 V path remain unverified. These are earlier R9 captures. No device controls or audio.
+<section><h2>Trade read time for CPU</h2>R112 · Black hub → stick + USB audio + Bravo
+<label>Recorded run <select id=run></select></label>
+<button id=compare>Switch burst mode</button>
+<p id=stats aria-live=polite></p><div id=bars></div>
+<small>Bars show the longest read against 70 ms and mean host frame work against one core. The latter excludes foreground work. MIDI return includes the lamp reply.</small>
+</section>
+<section><h2>Follow a key to its lamp</h2>
+R102 · Two virtual cables on physical Bravo. Each vertical line is one measured round trip in sequence.
+<label>Panel traffic <select id=take></select></label>
+<svg viewBox="0 0 768 130" role=img aria-label="Lamp reply times in event order" id=plot></svg>
+<label>Event <input id=eventN type=range min=1 max=192 value=1></label><output id=detail></output>
+<p id=cuts></p></section>
+<section><h2>Where does a read stall?</h2>R279 · Separate R140 stick measurements, 2 KiB. L1 adds synthesis. Stalls here mean waits of at least 10 ms.
+<label>Access pattern <select id=access></select></label><output id=tail></output>
+</section>
+<section><h2>Disconnect Bravo</h2>Inspect the three interrupted runs. On removal the adapter discards both MIDI queues. A replacement gets a fresh session.
+<label>Disconnect <select id=cut></select></label><output id=gap></output></section>
+<small>miniMIDI Labs · USB Descriptors R102, R112, R277 · Object Store R140 / R279 · MIT. USB OUT totals count submissions. Playback at the jack was never measured.</small>
+<script>
+const data=DATA_JSON, el=id=>document.getElementById(id);
+function choose(id,items,fn,draw){items.forEach((v,i)=>el(id).add(new Option(fn(v,i),i)));el(id).onchange=draw}
+function mix(){
+ const r=data.runs[el('run').value],ms=v=>v?(v/1000).toFixed(3)+' ms':'—';
+ el('stats').textContent=r.mhz+' MHz · '+r.events+' MIDI events · '+r.lamps+' lamps · max return '+ms(r.returnMax)+(r.usb_frames?' · ISO TX/RX '+r.usb_tx+'/'+r.usb_rx+' · missed '+r.usb_misses+' · spacing '+r.usb_gap+' µs · empty '+r.usb_empty:' · ISO closed');
+ el('bars').innerHTML=[['Longest read',ms(r.rd_max),r.rd_max/700],['Host frame work',r.framePct+'%',r.framePct]].map(([k,v,w])=>k+' · '+v+'<div class=rail><div style="width:'+w+'%"></div></div>').join('');
+ el('compare').textContent=r.stack==='on'?'Compare mixed · burst off':'Compare mixed · burst on';
+}
+choose('run',data.runs,r=>r.stack+' / '+r.take+' · '+(r.rd_size||0)+' B',mix);
+function mixed(s){el('run').value=data.runs.findIndex(r=>r.take==='mixed'&&r.stack===s);mix()}
+el('compare').onclick=()=>mixed(data.runs[el('run').value].stack==='on'?'off':'on');mixed('off');
+function eventView(){
+ const a=data.takes[el('take').value].events,n=+el('eventN').value,e=a[n-1],peak=Math.max(...a.map(v=>v[6]));
+ el('plot').innerHTML=a.map((v,i)=>'<rect x="'+4*i+'" y="'+(130-125*v[6]/peak)+'" width="3" height="'+125*v[6]/peak+'" fill="'+(i===n-1?'#e34220':'#14655d')+'"/>').join('');
+ el('detail').textContent='#'+n+' · host arrival +'+e[1]+' µs · service '+e[4]+' µs · lamp '+e[6]+' µs · chart peak '+peak+' µs';
+}
+choose('take',data.takes,(t,i)=>'#'+(i+1)+' · '+(t.refresh?'12 ms redraw':'Idle'),eventView);
+el('eventN').oninput=eventView;eventView();el('cuts').textContent='Three separate Bravo reconnects took '+data.cuts.map(v=>v/1000).join(' / ')+' ms.';
+function stall(){const r=data.usb[el('access').value];el('tail').textContent=r.stalls10ms+' stalls in '+r.n+' reads · p99 '+r.p99_us+' µs · peak '+r.max_us+' µs'}
+choose('access',data.usb,r=>r.op,stall);stall()
+function reconnect(){const i=+el('cut').value;el('gap').textContent='Offline for '+data.cuts[i]+' µs · '+data.replay[i]}
+choose('cut',data.cuts,(_,i)=>'Cut '+(i+1),reconnect);reconnect()
+</script></html>
