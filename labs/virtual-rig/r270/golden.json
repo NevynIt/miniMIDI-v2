@@ -1,0 +1,33 @@
+{
+  "format": "miniMIDI.TIME-REPORT/1",
+  "strict": false,
+  "physical": false,
+  "qualification": "unqualified",
+  "reason": "No final cycle bound or physical interference evidence",
+  "cores": [
+    {
+      "core": 0,
+      "pb": 0,
+      "rr": 23000,
+      "turns": 1,
+      "reserved": 50000,
+      "spare": 50000
+    },
+    {
+      "core": 1,
+      "pb": 53000,
+      "rr": 0,
+      "turns": 0,
+      "reserved": 80000,
+      "spare": 20000
+    }
+  ],
+  "jobs": {
+    "bus": 3000,
+    "panel": 23000,
+    "voice": 53000
+  },
+  "period": 100000,
+  "requiredFrames": 136,
+  "accepted": true
+}

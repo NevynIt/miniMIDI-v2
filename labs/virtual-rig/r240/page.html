@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared controls · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:950px;margin:auto;padding:3vw;background:#111719;color:#ecf0ee;font:16px/1.5 system-ui}a{color:#8cede2}header,section{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}header a{font-weight:bold;text-decoration:none}h1{font-size:clamp(32px,6vw,57px);letter-spacing:-.05em;margin-bottom:0}p,small{color:#bdcbcd}article{flex:1 1 320px;background:#1f292d;border-radius:12px;padding:18px}input,meter{width:100%;accent-color:#86e5cd}meter{height:24px}button{background:#324549;color:white;padding:10px;border:0;border-radius:7px;cursor:pointer;font:inherit}button:hover{background:#446265}button:disabled{opacity:.5;cursor:default}#next{background:#86e5cd;color:#152627}output{color:#86e5cd;font-size:1.55rem;font-weight:bold}b{color:#ffcb86}section{margin:12px 0}li{padding:7px;border-bottom:1px solid #304248}summary{cursor:pointer}h2{margin:0}label{display:block;margin:16px 0}ol{padding-left:24px}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs">▥ miniMIDI</a><span>Virtual Rig · FW-L03</span></header>
+<h1>Two clients, one level</h1>
+<p>Queue both edits before stepping. The first request asks for 127. The provider caps it at 100. The second edit was based on an older revision. Step again to see what happens.</p>
+<section id="clients"></section>
+<section><button id="race">Queue both edits</button><strong id="pending"></strong><button id="next">Step one request</button><button id="reset">Reset</button></section>
+<p>Try queuing a level, reconnecting that client, then stepping. Retry sends the same request with its original ticket. A fresh edit uses the current revision.</p>
+<h2>Dispatch trace</h2><ol id="log" aria-live="polite"></ol>
+<details><summary>What is running?</summary><p>Two simulated clients share a single WebAssembly instance of the C dispatcher. A four-slot queue accepts requests. Each step retires at most one. Applied values come from separate client reads. Drafts remain local. The level and mute flag are silent test providers with no audio connection.</p>
+<p>miniMIDI Labs · NevynIt, MIT. R204 Probe Hub contracts, R207 Audio Buffers arena, R215 Object Store queue, R240 Virtual Rig action library.</p></details>
+<script>
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM_BYTES'),c=>c.charCodeAt(0)))).exports
+const $=id=>document.getElementById(id)
+const status=['Idle','Queued','Applied','Unchanged','Stale revision','Duplicate','Expired ticket','Unknown action','Refused','Queue full','Exhausted','Error']
+const name=c=>c?'B':'A'
+const read=(c,k)=>x.read_value(c,k)>>>0
+function draw(){
+ for(const c of [0,1]){
+  $('actual'+c).textContent=read(c,1)+' · '+(read(c,2)?'Muted':'Open')
+  $('meter'+c).value=read(c,1)
+  $('rev'+c).textContent='Ticket '+read(c,3)+' · Revision '+read(c,0)
+ }
+ $('pending').textContent=read(0,4)+' / 4 pending'
+ $('next').disabled=!read(0,4)
+}
+function record(text){
+ draw()
+ const li=document.createElement('li')
+ li.textContent=text+' · revision '+read(0,0)+' · level '+read(0,1)
+ $('log').prepend(li)
+ if($('log').children.length>20)$('log').lastChild.remove()
+}
+function submit(c,id,value){
+ record(name(c)+' · '+(id===1?'level ':'mute ')+value+' · '+status[x.send_action(c,id,value,read(c,0))])
+}
+for(const c of [0,1]){
+ const panel=document.createElement('article')
+ panel.innerHTML='<section><h2>Client '+name(c)+'</h2><small id="rev'+c+'"></small></section><output id="actual'+c+'"></output><meter id="meter'+c+'" aria-label="Applied level" max="100"></meter><label>Requested level · <b id="draft'+c+'"></b><input type="range" min="0" max="127" id="level'+c+'"></label><section><button id="send'+c+'">Queue level</button><button id="mute'+c+'">Toggle mute</button></section><section><button id="repeat'+c+'">Retry</button><button id="connect'+c+'">Reconnect</button></section>'
+ $('clients').append(panel)
+ $('level'+c).oninput=()=>$('draft'+c).textContent=$('level'+c).value
+ $('send'+c).onclick=()=>submit(c,1,+$('level'+c).value)
+ $('mute'+c).onclick=()=>submit(c,2,1-read(c,2))
+ $('repeat'+c).onclick=()=>record(name(c)+' · retry · '+status[x.repeat_action(c)])
+ $('connect'+c).onclick=()=>{x.reconnect(c);record(name(c)+' · snapshot only')}
+}
+$('race').onclick=()=>{ $('send0').click();$('send1').click() }
+$('next').onclick=()=>{
+ const result=x.step()
+ record(name(read(0,5))+' #'+read(0,6)+' · '+status[result])
+}
+$('reset').onclick=()=>{
+ if(!x.start())throw Error('Session setup failed')
+ for(const c of [0,1]){
+ $('level'+c).value=c?42:127
+ $('level'+c).oninput()
+ }
+ $('log').replaceChildren()
+ record('Connected')
+}
+$('reset').click()
+</script></html>

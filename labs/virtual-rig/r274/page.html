@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse workbench · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:3vw;background:#111719;color:#ecf0ee;font:16px/1.5 system-ui}a{color:#8cede2}header,section{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}header a{font-weight:bold;text-decoration:none}h1{font-size:clamp(32px,6vw,57px);letter-spacing:-.05em;margin-bottom:0}p,small{color:#bdcbcd}label{flex:1 1 270px;background:#1f292d;border-radius:12px;padding:12px}input,select{width:100%;margin-top:5px}input,select,button{background:#324549;color:white;padding:10px;border:0;border-radius:7px;cursor:pointer;font:inherit;max-width:100%}button:disabled{opacity:.45;cursor:default}#save{background:#86e5cd;color:#152627}#status{color:#86e5cd;font-weight:bold}.error{color:#ff9984!important}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}summary{cursor:pointer}#trace{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}figure{margin:0;background:#1d3334;padding:8px;min-width:0;border-top:3px solid #86e5cd}figure.B{background:#262a46;border-color:#aaaaff}canvas{width:100%;height:100px}figcaption{font-size:14px}details{margin-top:16px}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs">▥ miniMIDI</a><button data-sound>Enable sound</button></header>
+<h1>Pulse workbench</h1>
+<p>Route a single Pulse voice to a second output at frame 64. Change the panel’s pin or either core’s budget to rebuild the plan. All changes stay here.</p>
+<section>
+<label>Board profile<select id="target"><option>Alpha · RP2040</option><option>Delta · RP2350</option></select></label>
+<label>Pulse → destination<select id="route"><option>Keep A</option><option selected>A → B at frame 64</option></select></label>
+<label>Panel module · first GPIO<select id="pin"><option>2</option><option>4</option><option value="5">5 · shared with bus</option></select></label>
+<label>Core 0 · panel RR cycles<input id="rr" type="number" value="30000" min="0"></label>
+<label>Core 1 · voice PB cycles<input id="pb" type="number" value="60000" min="0"></label>
+<button id="reset">Reset</button>
+</section>
+<p id="status" role="status"></p>
+<div id="trace"></div>
+<p id="stats"></p>
+<section><button id="play">Preview repeated PCM</button><button id="stop">Stop</button><button id="save">Export plan + image</button></section>
+<p>Each column shows 32 samples and its destination. Preview repeats the 128-sample digital fixture for one second with a fade. The JSON includes the exact 1,140-byte loader image as Base64, its digest, the frame-64 route command and the trace. Keep them together.</p>
+<details><summary>Allocation and decision</summary><pre id="report"></pre></details>
+<details open><summary>What was tested</summary>
+<p>WebAssembly executes the portable Pulse source with the host loader and a portable port copy. The browser does not execute Arm instructions. Native and WASM agree on both routes. The recorded Arm emulator comparison covers A → B with default pins. Panel and bus are resource models.</p>
+<p>150 MHz and cycle limits are synthetic. Emulator instruction counts cannot qualify real deadlines. Hardware timing and deployment remain unqualified.</p>
+<p>miniMIDI Labs · NevynIt, MIT. Stack Boot R212 compiler, R234 linker, R236 loader and R253 allocator. DSP-VM R35 envelope, R213 Pulse and R252 audit. Probe Hub R204 blocks, Audio Buffers R207 memory and Virtual Rig R270 admission and R274 workbench.</p></details>
+<script type="module">
+/*PROVIDER*/
+const el=id=>document.getElementById(id)
+let current,source,session,serial=0
+function stop(){serial++;source?.stop();source=null}
+const sound=soundToggle({start:s=>session=s,stop,hide:true,warn:m=>el('status').textContent=m})
+function refresh(){
+ stop()
+ current=null
+ el('save').disabled=el('play').disabled=true
+ el('trace').replaceChildren()
+ el('report').textContent=el('stats').textContent=''
+ try{
+ const edit={target:el('target').selectedIndex,route:el('route').selectedIndex,pin:+el('pin').value,pb:el('pb').valueAsNumber,rr:el('rr').valueAsNumber}
+ const plan=prepare(edit)
+ const {allocation,decision,rows}=plan
+ el('status').className=''
+ el('status').textContent='Ready for simulation · '+allocation.cpu+' · 48 kHz'
+ for(const {first,sink,pcm} of rows){
+ const fig=document.createElement('figure')
+ fig.className=sink
+ fig.innerHTML='<figcaption>'+first+' → '+sink+'</figcaption><canvas width="256" height="112"></canvas><small>Peak '+Math.max(...pcm.map(Math.abs))+'</small>'
+ const ctx=fig.querySelector('canvas').getContext('2d')
+ ctx.fillStyle=sink==='A'?'#86e5cd':'#aaaaff'
+ pcm.forEach((v,i)=>ctx.fillRect(i*8,56,7,-v/110||1))
+ el('trace').append(fig)
+ }
+ el('stats').textContent=decision.cores.map(c=>'Core '+c.core+' · '+c.spare+' spare cycles').join('   /   ')
+ el('report').textContent=JSON.stringify({allocation,decision},null,2)
+ current=plan
+ el('save').disabled=el('play').disabled=false
+ }catch(e){el('status').className='error';el('status').textContent='Rejected · '+e.message}
+}
+document.oninput=refresh
+el('reset').onclick=()=>{
+ for(const [id,value] of Object.entries({target:0,route:1,pin:0}))el(id).selectedIndex=value
+ el('pb').value=60000;el('rr').value=30000;refresh()
+}
+el('stop').onclick=stop
+el('play').onclick=async()=>{
+ stop()
+ if(!sound.enabled){el('status').textContent='Enable sound first, then preview.';return}
+ const token=serial
+ await sound.ready
+ if(token!==serial||!session?.current()||!current)return
+ const c=session.context,b=c.createBuffer(1,48000,48000),lane=b.getChannelData(0)
+ const pcm=current.rows.flatMap(r=>r.pcm)
+ for(let i=0;i<lane.length;i++)lane[i]=pcm[i%128]/65536*Math.min(1,i/480,(47999-i)/480)
+ source=c.createBufferSource();source.buffer=b;source.connect(session.output);source.start()
+ el('status').textContent='Preview started · synthetic timing only'
+}
+el('save').onclick=()=>{
+ if(!current)return
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)+'\n'],{type:'application/json'}))
+ a.download='Pulse-'+current.allocation.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+refresh()
+</script></html>

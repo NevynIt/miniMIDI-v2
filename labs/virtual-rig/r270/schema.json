@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "miniMIDI.TIME/1"
+    },
+    "mode": {
+      "const": "synthetic"
+    },
+    "node": {
+      "enum": [
+        "Alpha",
+        "Delta"
+      ]
+    },
+    "image": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "frames": {
+      "const": 32
+    },
+    "rate": {
+      "const": 48000
+    },
+    "hz": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "events": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "cores": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "pb": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "rr": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "service": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "irq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "contention": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "dispatch": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "margin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "pb",
+          "rr",
+          "service",
+          "irq",
+          "contention",
+          "dispatch",
+          "margin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "jobs": {
+      "type": "object",
+      "properties": {
+        "bus": {
+          "type": "object",
+          "properties": {
+            "self": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "memory": {
+              "const": "sram"
+            },
+            "calls": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "self",
+            "memory",
+            "calls"
+          ],
+          "additionalProperties": false
+        },
+        "panel": {
+          "type": "object",
+          "properties": {
+            "self": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "memory": {
+              "enum": [
+                "sram",
+                "bounded"
+              ]
+            },
+            "calls": {
+              "type": "object",
+              "properties": {
+                "bus": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                }
+              },
+              "required": [
+                "bus"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "self",
+            "memory",
+            "calls"
+          ],
+          "additionalProperties": false
+        },
+        "voice": {
+          "type": "object",
+          "properties": {
+            "self": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "memory": {
+              "const": "sram"
+            },
+            "calls": {
+              "type": "object",
+              "properties": {
+                "bus": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                }
+              },
+              "required": [
+                "bus"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "self",
+            "memory",
+            "calls"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "bus",
+        "panel",
+        "voice"
+      ],
+      "additionalProperties": false
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "deferrals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "waitFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "jitterFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "leadFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "deferrals",
+        "waitFrames",
+        "jitterFrames",
+        "leadFrames"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "mode",
+    "node",
+    "image",
+    "frames",
+    "rate",
+    "hz",
+    "events",
+    "cores",
+    "jobs",
+    "service"
+  ],
+  "additionalProperties": false
+}

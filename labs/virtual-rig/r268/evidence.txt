@@ -1,0 +1,41 @@
+R204/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+R209/SHA256SUMS: OK
+R215/SHA256SUMS: OK
+R240/SHA256SUMS: OK
+R258/SHA256SUMS: OK
+R282/SHA256SUMS: OK
+PASS standalone PCM vs 36 interleaved renders of 3072 stereo frames each 7b3ba18de2aa2cdf944cdbe0fa1b45d42aea8275d2d5760957a043f080ba7e43
+   text	   data	    bss	    dec	    hex	filename
+    492	      0	      0	    492	    1ec	build/cortex-m0plus.o
+         U action_step
+         U mc_put_bytes
+         U memcpy
+         U memset
+         U surface_attach
+         U surface_detach
+         U surface_encode
+         U surface_poll
+         U surface_refresh
+room.c:2:6:room_connect	8	static
+room.c:10:6:room_leave	8	static
+room.c:16:15:room_send	152	static
+room.c:32:12:room_step	128	static
+   text	   data	    bss	    dec	    hex	filename
+    474	      0	      0	    474	    1da	build/cortex-m33.o
+         U action_step
+         U mc_put_bytes
+         U memcpy
+         U memset
+         U surface_attach
+         U surface_detach
+         U surface_encode
+         U surface_poll
+         U surface_refresh
+room.c:2:6:room_connect	8	static
+room.c:10:6:room_leave	8	static
+room.c:16:15:room_send	144	static
+room.c:32:12:room_step	120	static
+ccf83719dbd71cc3b016000e1358cd9b5b6be99e53cc71f3eabd77b4c8cdd7dc  build/action.wasm
+93e01329b08c2ab00bd30351b3695fc3494c1d70a59183a08b4cc9e3f6b71fea  build/cortex-m0plus.o
+58d8ba6b80011c4c67a3175e446f920112b8104223136ae64c3645d0afbab776  build/cortex-m33.o

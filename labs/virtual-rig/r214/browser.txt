@@ -1,0 +1,5 @@
+Frame 32 · 800 ticks A 400 · B 200 · RR 1 (100) · Next 0 Frame 64 · 700 ticks A 300 · B 200 · RR 0 (100) · Next 1
+Frame 32 · 701 ticks Over budgetA 401 · B 200 · Deferred · Next 1 Frame 64 · 700 ticks A 300 · B 200 · RR 1 (100) · Next 0
+Frame 32 · 1000 ticks Over budgetA 700 · B 200 · Deferred · Next 1 Frame 64 · 700 ticks A 300 · B 200 · RR 1 (100) · Next 0
+Frame 32 · 1001 ticks MissA 701 · B 200 · Deferred · Next 1 Frame 64 · 700 ticks A 300 · B 200 · RR 1 (100) · Next 0
+PASS core 1 RR miss, 375px, Labs anchor

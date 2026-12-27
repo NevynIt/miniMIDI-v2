@@ -1,0 +1,31 @@
+R252/SHA256SUMS: OK
+R253/SHA256SUMS: OK
+R234/SHA256SUMS: OK
+R214/scheduler.c: OK
+R214/scheduler.h: OK
+R214/golden.csv: OK
+R214/build/demo.wasm: OK
+Alpha 5bee3fb56ed49fdfe67ec29eac1737726735e8bd32eea297fb63bc075fef1009 1818 5280 synthetic PASS, strict unqualified
+Delta 1901cf07c6e7a6f0b895e634e5f26877f5a251ebcc3eaa94b2e878548fea2047 1308 4236 synthetic PASS, strict unqualified
+cores.1.pb 80000 PASS
+cores.1.pb 80001 core 1 period exceeded
+cores.1.pb 53000 PASS
+cores.1.pb 52999 core 1 PB reservation exceeded
+cores.0.rr 22999 core 0 RR reservation exceeded
+jobs.bus.self null bus bound
+jobs.voice.calls.bus 0 bus multiplicity bound
+jobs.voice.calls {} voice call closure
+jobs.bus.memory bounded bus outside PB SRAM
+jobs.voice.memory flash voice memory
+cores.0.irq undefined core 0 interference and budget fields
+cores.1.contention null contention bound
+service.leadFrames 136 PASS
+service.leadFrames 135 insufficient service lead
+service.deferrals 2 insufficient service lead
+service.waitFrames -1 waitFrames bound
+hz 119999999 core 1 period exceeded
+frames 64 clock mismatch
+events 5 events bound
+image stale allocation or image mismatch
+mode physical synthetic profiles only
+jobs.voice.self 4294967295 voice inclusive bound

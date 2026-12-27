@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Core timing · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:3vw;background:#111719;color:#ecf0ee;font:16px/1.5 system-ui}a{color:#8cede2}header{display:flex;justify-content:space-between}header a{font-weight:bold;text-decoration:none}h1{font-size:clamp(32px,6vw,57px);letter-spacing:-.05em;margin-bottom:0}p,small{color:#bdcbcd}section{display:flex;flex-wrap:wrap;gap:14px}label{flex:1 1 270px;background:#1f292d;border-radius:12px;padding:16px}input{width:100%;accent-color:#66ded5}output{float:right;color:#82ede0}button{background:#324549;color:white;padding:9px 14px;border:0;border-radius:7px;cursor:pointer;font:inherit}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}figure{margin:0 0 16px}div{display:flex;height:19px;background:#273436;margin:5px 0;position:relative}div:after{content:'';position:absolute;left:71.42857%;height:25px;top:-3px;border-left:2px solid white}i{background:#69cec0}i+i{background:#6996cc}i+i+i{background:#c9a1f2}i+i+i+i{background:#9da6ac}b{color:#ffbc71}strong{color:#ff9283}summary{cursor:pointer}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs">▥ miniMIDI</a><span>Virtual Rig · FW-E02</span></header>
+<h1>When a job runs late</h1>
+<p>Move a slider to change the second block. Watch core 0 keep its next turn when mandatory work runs long. Core 1 runs independently.</p>
+<section><label>Core 0 · first PB <output id="a"></output><input id="pb" type="range" min="100" max="900" value="401">Limit 400, including a 100 tick call</label>
+<label>Core 1 · RR step <output id="b"></output><input id="rr" type="range" min="10" max="700" value="100">Limit 150 per turn</label></section>
+<p><button data-p="400">At budget</button> <button data-p="401">Defer turn</button> <button data-p="700">At deadline</button> <button data-p="701">Miss by one</button></p>
+<p>Bars show <span style="color:#69cec0">PB A</span>, <span style="color:#86baff">PB B</span>, <span style="color:#c9a1f2">round robin</span> and service. White marks the 1,000 tick deadline. Times are synthetic.</p>
+<article id="trace" aria-live="polite"></article>
+<details><summary>How to read this trace</summary><p>Every 32 frames both per-block jobs run in order. A returning overrun defers the optional round-robin job without advancing the cursor. A late RR step consumes its turn. A deadline fault flags the block for the caller. Later frames keep advancing.</p>
+<p>Actual C scheduler compiled to WebAssembly. First four of 12,500 blocks at 48 kHz, Crossing event fixture. The timer advances by scripted amounts. No device cycles or audio output. These limits cannot qualify real-time deployment.</p>
+<p>miniMIDI Labs · NevynIt, MIT · Probe Hub R204 entries, Sequencer R206 clock, Audio Buffers R207 tracks, Virtual Rig R164 events and R214 scheduler.</p></details>
+<script>
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM_BYTES'),c=>c.charCodeAt(0)))).exports
+const $=id=>document.getElementById(id)
+function update(){
+ const p=+$('pb').value,r=+$('rr').value
+ $('a').value=p;$('b').value=r
+ const error=x.replay(p,r)
+ if(error){$('trace').textContent='Replay failed at check '+error;return}
+ $('trace').innerHTML=[0,1].map(core=>{
+ let html='<section style="display:block"><h2>Core '+core+'</h2>'
+ for(let i=core;i<8;i+=2){
+ const [frame,,a,b,id,c,cursor,total,over,deferred,late,miss]=new Uint32Array(x.memory.buffer,+x.rows+56*i,14)
+ html+='<figure>Frame '+frame+' · '+total+' ticks '+(miss?'<strong>Miss</strong>':over||late?'<b>Over budget</b>':'')+
+ '<div>'+[a,b,c,100].map(n=>'<i style="width:'+n/14+'%"></i>').join('')+'</div><small>A '+a+' · B '+b+' · '+(deferred?'Deferred':'RR '+id+' ('+c+')')+' · Next '+cursor+'</small></figure>'
+ }
+ return html+'</section>'
+ }).join('')
+}
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{$('pb').value=button.dataset.p;$('rr').value=100;update()}
+$('pb').oninput=$('rr').oninput=update
+update()
+</script></html>

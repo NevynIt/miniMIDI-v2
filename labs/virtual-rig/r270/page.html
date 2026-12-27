@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing admission · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:3vw;background:#111719;color:#ecf0ee;font:16px/1.5 system-ui}a{color:#8cede2}header,section{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{font-weight:bold;text-decoration:none}h1{font-size:clamp(32px,6vw,57px);letter-spacing:-.05em;margin-bottom:0}p,small{color:#bdcbcd}label,article{flex:1 1 270px;background:#1f292d;border-radius:12px;padding:14px}input,progress{width:100%;accent-color:#66ded5}progress{height:24px}output{float:right;color:#82ede0}select{background:#324549;color:white;padding:9px;border:0;border-radius:7px;cursor:pointer;font:inherit;max-width:100%}b{color:#ffbc71}h2{color:#82ede0;margin-bottom:0}h2.bad{color:#ff9984}pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs">▥ miniMIDI</a><span>Virtual Rig · FW-T03-TIME</span></header>
+<h1>Will the block fit?</h1>
+<p>32 frames at 48 kHz give each simulated 150 MHz core 100,000 cycles. Try a bigger voice reservation or shorten the panel’s lead time.</p>
+<section><label>Allocation <select id="node"><option>Alpha</option><option>Delta</option></select></label>
+<label>Try a fault <select id="fault"><option>None</option><option>Unbounded callee</option><option>PB reads flash</option><option>Missing IRQ bound</option><option>RR over budget</option></select></label>
+<label>Voice reservation <output id="budget"></output><input type="range" min="40000" max="95000" step="1000" value="60000" id="pb"></label>
+<label>Panel lead in frames <output id="lead"></output><input type="range" min="64" max="192" value="160" id="frames"></label></section>
+<h2 role="status" id="status"></h2>
+<p id="detail"></p><section id="cards"></section>
+<p><b>Strict hardware admission unavailable.</b> These cycle budgets are synthetic. Emulator instructions cannot establish device cycles.</p>
+<h3>Pulse instruction trace</h3>
+<label style="display:block">Audit case <output id="case"></output><input type="range" id="index" min="0" max="100"></label>
+<p id="audit"></p>
+<details open><summary>Scheduler trace · separate 1,000 tick fixture</summary>
+<p id="trace"></p></details>
+<details><summary>Current profile and decision</summary><pre id="report"></pre></details>
+<p>miniMIDI Labs · NevynIt, MIT. Stack Boot R253 allocation, DSP-VM R252 Pulse audit, Virtual Rig R214 scheduler and R270 validator. No audio or hardware access.</p>
+<script type="module">
+VALIDATOR
+const inputs=INPUTS,base=PROFILE
+const $=id=>document.getElementById(id)
+function update(){
+ const n=inputs.nodes[$('node').selectedIndex],p=structuredClone(base)
+ p.node=n.id;p.image=n.hash
+ $('budget').value=p.cores[1].pb=+$('pb').value
+ $('lead').value=p.service.leadFrames=+$('frames').value
+ switch($('fault').selectedIndex){
+ case 1:p.jobs.bus.self=null;break
+ case 2:p.jobs.voice.memory='flash';break
+ case 3:delete p.cores[0].irq;break
+ case 4:p.cores[0].rr=22999
+ }
+ const r=assess(inputs,p)
+ $('status').className=r.accepted?'':'bad'
+ $('status').textContent=r.accepted?'Synthetic profile fits':'Rejected · '+r.error
+ $('detail').textContent=r.requiredFrames?'Panel needs '+r.requiredFrames+' frames including one deferred block, completion, wait and jitter.':'Check the first failed bound in the decision below.'
+ $('cards').innerHTML=r.cores.map(c=>'<article>Core '+c.core+' · '+c.reserved+' reserved<progress max="'+r.period+'" value="'+c.reserved+'"></progress>PB '+c.pb+' · RR '+c.rr+' · Spare '+c.spare+'</article>').join('')
+ const i=+$('index').value
+ $('case').value=i
+ $('audit').textContent=n.cpu+' · '+n.counts[i]+' instructions · observed maximum '+n.observed+' · audit cap '+n.cap
+ $('report').textContent=JSON.stringify({profile:p,report:r},null,2)
+}
+$('trace').textContent=inputs.rows.filter(row=>row[1]===0&&row[0]===32).map(row=>'PB A '+row[2]+' → '+row[7]+' ticks · '+(row[9]?'RR deferred':'RR ran')+(row[11]?' · deadline missed':'')).join(' / ')
+document.oninput=update
+update()
+</script></html>

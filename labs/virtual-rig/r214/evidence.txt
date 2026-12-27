@@ -1,0 +1,21 @@
+PASS 8 PB jobs, 16 events, sparse RR rotation, empty peer
+PASS admission, alias, concurrent refusal, peer progress, duplicate tick, reserve and recovery
+PC bytes scheduler 912 trace 144
+   text	   data	    bss	    dec	    hex	filename
+   1512	      0	      0	   1512	    5e8	build/cortex-m0plus.o
+         U __atomic_compare_exchange_4
+         U memcpy
+         U memset
+scheduler.c:17:5:sched_init	128	static
+scheduler.c:43:5:sched_run	104	static
+   text	   data	    bss	    dec	    hex	filename
+   1220	      0	      0	   1220	    4c4	build/cortex-m33.o
+         U memcpy
+         U memset
+scheduler.c:17:5:sched_init	64	static
+scheduler.c:43:5:sched_run	88	static
+f5b4c4caea810460515a64d5e43b2e09a632928d270f7b91a68dd738fe99e613  build/demo
+e7fb3e7414020f7b62b5665e1e32e1a204a968c0a7da93077e2fdea46cce90e5  build/demo.wasm
+956403e042ad62a24bb7bd3b1b5d4fc1613661968a726337e284faf5d1d7d6fe  build/cortex-m0plus.o
+c30dc5ade9e2197654a1388b6b5e4b42fecaedd1bb1c45f8c8b37d4e4626c15e  build/cortex-m33.o
+PASS

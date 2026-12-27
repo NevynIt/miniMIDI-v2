@@ -1,0 +1,1066 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing admission · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:3vw;background:#111719;color:#ecf0ee;font:16px/1.5 system-ui}a{color:#8cede2}header,section{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{font-weight:bold;text-decoration:none}h1{font-size:clamp(32px,6vw,57px);letter-spacing:-.05em;margin-bottom:0}p,small{color:#bdcbcd}label,article{flex:1 1 270px;background:#1f292d;border-radius:12px;padding:14px}input,progress{width:100%;accent-color:#66ded5}progress{height:24px}output{float:right;color:#82ede0}select{background:#324549;color:white;padding:9px;border:0;border-radius:7px;cursor:pointer;font:inherit;max-width:100%}b{color:#ffbc71}h2{color:#82ede0;margin-bottom:0}h2.bad{color:#ff9984}pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs">▥ miniMIDI</a><span>Virtual Rig · FW-T03-TIME</span></header>
+<h1>Will the block fit?</h1>
+<p>32 frames at 48 kHz give each simulated 150 MHz core 100,000 cycles. Try a bigger voice reservation or shorten the panel’s lead time.</p>
+<section><label>Allocation <select id="node"><option>Alpha</option><option>Delta</option></select></label>
+<label>Try a fault <select id="fault"><option>None</option><option>Unbounded callee</option><option>PB reads flash</option><option>Missing IRQ bound</option><option>RR over budget</option></select></label>
+<label>Voice reservation <output id="budget"></output><input type="range" min="40000" max="95000" step="1000" value="60000" id="pb"></label>
+<label>Panel lead in frames <output id="lead"></output><input type="range" min="64" max="192" value="160" id="frames"></label></section>
+<h2 role="status" id="status"></h2>
+<p id="detail"></p><section id="cards"></section>
+<p><b>Strict hardware admission unavailable.</b> These cycle budgets are synthetic. Emulator instructions cannot establish device cycles.</p>
+<h3>Pulse instruction trace</h3>
+<label style="display:block">Audit case <output id="case"></output><input type="range" id="index" min="0" max="100"></label>
+<p id="audit"></p>
+<details open><summary>Scheduler trace · separate 1,000 tick fixture</summary>
+<p id="trace"></p></details>
+<details><summary>Current profile and decision</summary><pre id="report"></pre></details>
+<p>miniMIDI Labs · NevynIt, MIT. Stack Boot R253 allocation, DSP-VM R252 Pulse audit, Virtual Rig R214 scheduler and R270 validator. No audio or hardware access.</p>
+<script type="module">
+// Inputs are the trusted, reduced R253/R252 bundle produced by prepare.mjs.
+export function assess(inputs,p){
+ const cores=[],jobs={}
+ const result={format:'miniMIDI.TIME-REPORT/1',strict:false,physical:false,
+   qualification:'unqualified',reason:'No final cycle bound or physical interference evidence',cores,jobs}
+ function require(ok,why){if(!ok)throw Error(why)}
+ function fields(o,keys,label){
+  require(o&&typeof o==='object'&&!Array.isArray(o)&&
+   Object.keys(o).sort().join('|')===keys.split(' ').sort().join('|')&&
+   Object.keys(o).length===keys.split(' ').length,label+' fields')
+ }
+ function num(v,key,min=0,max=0xffffffff){
+  require(Number.isSafeInteger(v)&&v>=min&&v<=max,key+' bound')
+  return v
+ }
+ try{
+  fields(p,'format mode node image frames rate hz events cores jobs service','profile')
+  require(p.format==='miniMIDI.TIME/1'&&p.mode==='synthetic','synthetic profiles only')
+  const n=inputs.nodes.find(n=>n.id===p.node)
+  require(n&&n.hash===p.image,'allocation or image mismatch')
+  require(p.frames===32&&n.frames===32&&p.rate===n.rate,'clock mismatch')
+  num(p.events,'events',0,4)
+  const period=Math.floor(num(p.hz,'clock',1)*32/p.rate)
+  require(period>0&&period<=0xffffffff,'period')
+  result.period=period
+  fields(p.jobs,n.entries.map(e=>e.id).join(' '),'job')
+  const active=new Set()
+  function charge(entry,pb){
+   const id=entry.id,j=p.jobs[id]
+   require(!active.has(id),'recursive '+id)
+   active.add(id)
+   fields(j,'self memory calls',id)
+   require(j.memory==='sram'||j.memory==='bounded',id+' memory')
+   require(!pb||(!entry.psram&&j.memory==='sram'),id+' outside PB SRAM')
+   require(!entry.psram||j.memory==='bounded',id+' placement mismatch')
+   let cost=num(j.self,id,1)
+   const deps=n.entries.filter(e=>entry.requires.includes(e.id)&&e.kind==='Callable')
+   require(j.calls&&typeof j.calls==='object'&&!Array.isArray(j.calls)&&Object.keys(j.calls).length===deps.length,id+' call closure')
+   for(const dep of deps){
+    const count=num(j.calls[dep.id],dep.id+' multiplicity',1,32)
+    cost=num(cost+count*charge(dep,pb),id+' inclusive',1)
+   }
+   active.delete(id)
+   jobs[id]=cost
+   return cost
+  }
+  require(Array.isArray(p.cores)&&p.cores.length===2,'two cores required')
+  for(const [core,c] of p.cores.entries()){
+   const keys='pb rr service irq contention dispatch margin'
+   fields(c,keys,'core '+core+' interference and budget')
+   const reserved=keys.split(' ').reduce((s,k)=>s+num(c[k],k),0)
+   let pb=0,rr=0,turns=0
+   for(const e of n.entries.filter(e=>e.core===core)){
+    if(e.kind==='PB')pb+=charge(e,true)
+    if(e.kind==='RR'){turns++;rr=Math.max(rr,charge(e,false))}
+   }
+   cores.push({core,pb,rr,turns,reserved,spare:period-reserved})
+   require(pb<=c.pb,'core '+core+' PB reservation exceeded')
+   require(rr<=c.rr,'core '+core+' RR reservation exceeded')
+   require(reserved<=period,'core '+core+' period exceeded')
+  }
+  const s=p.service
+  fields(s,'deferrals waitFrames jitterFrames leadFrames','service')
+  for(const k of Object.keys(s))num(s[k],k)
+  // Worst request just after its turn, plus a full block for completion.
+  const interval=(Math.max(...cores.map(c=>c.turns))+s.deferrals+1)*32+s.waitFrames+s.jitterFrames
+  result.requiredFrames=interval
+  require(interval<=s.leadFrames,'insufficient service lead')
+  return {...result,accepted:true}
+ }catch(e){return {...result,accepted:false,error:e.message}}
+}
+const inputs={
+  "nodes": [
+    {
+      "id": "Alpha",
+      "cpu": "cortex-m0plus",
+      "hash": "5bee3fb56ed49fdfe67ec29eac1737726735e8bd32eea297fb63bc075fef1009",
+      "entries": [
+        {
+          "id": "bus",
+          "kind": "Callable",
+          "core": 0,
+          "requires": [],
+          "psram": false
+        },
+        {
+          "id": "panel",
+          "kind": "RR",
+          "core": 0,
+          "requires": [
+            "bus"
+          ],
+          "psram": false
+        },
+        {
+          "id": "voice",
+          "kind": "PB",
+          "core": 1,
+          "requires": [
+            "panel",
+            "bus"
+          ],
+          "psram": false
+        }
+      ],
+      "rate": 48000,
+      "frames": 32,
+      "counts": [
+        1735,
+        1735,
+        1735,
+        1735,
+        1693,
+        1758,
+        1755,
+        1757,
+        1712,
+        1778,
+        1772,
+        1776,
+        1731,
+        1798,
+        1789,
+        1795,
+        1750,
+        1818,
+        1806,
+        1814,
+        1814,
+        1815,
+        1812,
+        1815,
+        1816,
+        1813,
+        1812,
+        1813,
+        1810,
+        1815,
+        1816,
+        1813,
+        1816,
+        1817,
+        1814,
+        1813,
+        1814,
+        1811,
+        1812,
+        1813,
+        1810,
+        1813,
+        1814,
+        1811,
+        1810,
+        1811,
+        1808,
+        1815,
+        1816,
+        1813,
+        1816,
+        1817,
+        1814,
+        1813,
+        1814,
+        1811,
+        1816,
+        1817,
+        1814,
+        1817,
+        1818,
+        1815,
+        1814,
+        1815,
+        1812,
+        1813,
+        1814,
+        1811,
+        1814,
+        1815,
+        1812,
+        1811,
+        1812,
+        1809,
+        1812,
+        1813,
+        1810,
+        1813,
+        1814,
+        1811,
+        1810,
+        1811,
+        1808,
+        1813,
+        1814,
+        1811,
+        1814,
+        1815,
+        1812,
+        1811,
+        1812,
+        1809,
+        1810,
+        1811,
+        1808,
+        1811,
+        1812,
+        1809,
+        1808,
+        1809,
+        1806
+      ],
+      "cap": 5280,
+      "stack": 180,
+      "events": 4,
+      "observed": 1818
+    },
+    {
+      "id": "Delta",
+      "cpu": "cortex-m33",
+      "hash": "1901cf07c6e7a6f0b895e634e5f26877f5a251ebcc3eaa94b2e878548fea2047",
+      "entries": [
+        {
+          "id": "bus",
+          "kind": "Callable",
+          "core": 0,
+          "requires": [],
+          "psram": false
+        },
+        {
+          "id": "panel",
+          "kind": "RR",
+          "core": 0,
+          "requires": [
+            "bus"
+          ],
+          "psram": true
+        },
+        {
+          "id": "voice",
+          "kind": "PB",
+          "core": 1,
+          "requires": [
+            "panel",
+            "bus"
+          ],
+          "psram": false
+        }
+      ],
+      "rate": 48000,
+      "frames": 32,
+      "counts": [
+        1177,
+        1179,
+        1241,
+        1241,
+        1228,
+        1196,
+        1195,
+        1195,
+        1244,
+        1212,
+        1210,
+        1210,
+        1260,
+        1228,
+        1225,
+        1225,
+        1276,
+        1244,
+        1240,
+        1240,
+        1308,
+        1308,
+        1307,
+        1308,
+        1308,
+        1307,
+        1307,
+        1307,
+        1306,
+        1308,
+        1308,
+        1307,
+        1308,
+        1308,
+        1307,
+        1307,
+        1307,
+        1306,
+        1307,
+        1307,
+        1306,
+        1307,
+        1307,
+        1306,
+        1306,
+        1306,
+        1305,
+        1308,
+        1308,
+        1307,
+        1308,
+        1308,
+        1307,
+        1307,
+        1307,
+        1306,
+        1308,
+        1308,
+        1307,
+        1308,
+        1308,
+        1307,
+        1307,
+        1307,
+        1306,
+        1307,
+        1307,
+        1306,
+        1307,
+        1307,
+        1306,
+        1306,
+        1306,
+        1305,
+        1307,
+        1307,
+        1306,
+        1307,
+        1307,
+        1306,
+        1306,
+        1306,
+        1305,
+        1307,
+        1307,
+        1306,
+        1307,
+        1307,
+        1306,
+        1306,
+        1306,
+        1305,
+        1306,
+        1306,
+        1305,
+        1306,
+        1306,
+        1305,
+        1305,
+        1305,
+        1304
+      ],
+      "cap": 4236,
+      "stack": 176,
+      "events": 4,
+      "observed": 1308
+    }
+  ],
+  "rows": [
+    [
+      0,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      0,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      32,
+      0,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      1,
+      9
+    ],
+    [
+      32,
+      1,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      1,
+      9
+    ],
+    [
+      64,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      64,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      0,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      1,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      0,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      32,
+      0,
+      400,
+      200,
+      1,
+      100,
+      0,
+      800,
+      0,
+      0,
+      0,
+      0,
+      1,
+      9
+    ],
+    [
+      32,
+      1,
+      300,
+      200,
+      1,
+      150,
+      0,
+      750,
+      0,
+      0,
+      0,
+      0,
+      1,
+      9
+    ],
+    [
+      64,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      64,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      0,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      1,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      0,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      32,
+      0,
+      401,
+      200,
+      8,
+      0,
+      1,
+      701,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      32,
+      1,
+      300,
+      200,
+      1,
+      151,
+      0,
+      751,
+      0,
+      0,
+      1,
+      0,
+      1,
+      9
+    ],
+    [
+      64,
+      0,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      64,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      1,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      0,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      32,
+      0,
+      700,
+      200,
+      8,
+      0,
+      1,
+      1000,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      32,
+      1,
+      300,
+      200,
+      1,
+      400,
+      0,
+      1000,
+      0,
+      0,
+      1,
+      0,
+      1,
+      9
+    ],
+    [
+      64,
+      0,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      64,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      1,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      0,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      32,
+      0,
+      701,
+      200,
+      8,
+      0,
+      1,
+      1001,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      32,
+      1,
+      300,
+      200,
+      1,
+      401,
+      0,
+      1001,
+      0,
+      0,
+      1,
+      1,
+      1,
+      9
+    ],
+    [
+      64,
+      0,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ],
+    [
+      64,
+      1,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      0,
+      300,
+      200,
+      0,
+      100,
+      1,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      96,
+      1,
+      300,
+      200,
+      1,
+      100,
+      0,
+      700,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ]
+  ]
+},base={
+  "format":"miniMIDI.TIME/1",
+  "mode":"synthetic",
+  "node":"Alpha",
+  "image":"5bee3fb56ed49fdfe67ec29eac1737726735e8bd32eea297fb63bc075fef1009",
+  "frames":32, "rate":48000, "hz":150000000, "events":4,
+  "cores":[
+    {"pb":0,"rr":30000,"service":6000,"irq":4000,"contention":2000,"dispatch":2000,"margin":6000},
+    {"pb":60000,"rr":0,"service":6000,"irq":4000,"contention":2000,"dispatch":2000,"margin":6000}
+  ],
+  "jobs":{
+    "bus":{"self":3000,"memory":"sram","calls":{}},
+    "panel":{"self":17000,"memory":"bounded","calls":{"bus":2}},
+    "voice":{"self":50000,"memory":"sram","calls":{"bus":1}}
+  },
+  "service":{"deferrals":1,"waitFrames":32,"jitterFrames":8,"leadFrames":160}
+}
+const $=id=>document.getElementById(id)
+function update(){
+ const n=inputs.nodes[$('node').selectedIndex],p=structuredClone(base)
+ p.node=n.id;p.image=n.hash
+ $('budget').value=p.cores[1].pb=+$('pb').value
+ $('lead').value=p.service.leadFrames=+$('frames').value
+ switch($('fault').selectedIndex){
+ case 1:p.jobs.bus.self=null;break
+ case 2:p.jobs.voice.memory='flash';break
+ case 3:delete p.cores[0].irq;break
+ case 4:p.cores[0].rr=22999
+ }
+ const r=assess(inputs,p)
+ $('status').className=r.accepted?'':'bad'
+ $('status').textContent=r.accepted?'Synthetic profile fits':'Rejected · '+r.error
+ $('detail').textContent=r.requiredFrames?'Panel needs '+r.requiredFrames+' frames including one deferred block, completion, wait and jitter.':'Check the first failed bound in the decision below.'
+ $('cards').innerHTML=r.cores.map(c=>'<article>Core '+c.core+' · '+c.reserved+' reserved<progress max="'+r.period+'" value="'+c.reserved+'"></progress>PB '+c.pb+' · RR '+c.rr+' · Spare '+c.spare+'</article>').join('')
+ const i=+$('index').value
+ $('case').value=i
+ $('audit').textContent=n.cpu+' · '+n.counts[i]+' instructions · observed maximum '+n.observed+' · audit cap '+n.cap
+ $('report').textContent=JSON.stringify({profile:p,report:r},null,2)
+}
+$('trace').textContent=inputs.rows.filter(row=>row[1]===0&&row[0]===32).map(row=>'PB A '+row[2]+' → '+row[7]+' ticks · '+(row[9]?'RR deferred':'RR ran')+(row[11]?' · deadline missed':'')).join(' / ')
+document.oninput=update
+update()
+</script></html>

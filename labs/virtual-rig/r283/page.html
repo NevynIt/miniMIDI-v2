@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worker recovery · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:3vw;background:#111719;color:#ecf0ee;font:16px/1.5 system-ui}a{color:#8cede2}header,section{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}header a{font-weight:bold;text-decoration:none}h1{font-size:clamp(32px,6vw,57px);letter-spacing:-.05em;margin-bottom:0}p,small{color:#bdcbcd}article,label{flex:1 1 210px;background:#1f292d;border-radius:12px;padding:14px}input,canvas{width:100%;accent-color:#86e5cd}canvas{height:170px;background:#192125;border-radius:10px}button,select{background:#324549;color:white;padding:10px;border:0;border-radius:7px;cursor:pointer;font:inherit;max-width:100%}button:hover{background:#446265}#play{background:#86e5cd;color:#152627}output,strong{color:#86e5cd;font-weight:bold}.gap strong{color:#ffaf74}section{margin:12px 0}summary{cursor:pointer}code{overflow-wrap:anywhere}article{min-height:145px}meter{width:100%;height:20px}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs">▥ miniMIDI</a><span>Virtual Rig · FW-G02</span><button data-sound>Enable sound</button></header>
+<h1>One worker drops out</h1>
+<p>Choose a worker to reload. Follow three independent Pulse voices while the controller rejects a bad readback, retries and issues a new ticket. The stereo backing continues throughout.</p>
+<section><select id="target" aria-label="Recovery scenario"><option>Uninterrupted</option><option>Reload worker 1</option><option selected>Reload worker 2</option><option>Reload worker 3</option></select>
+<button id="before">Before</button><button id="gap">Gap</button><button id="join">Rejoin</button></section>
+<canvas id="chart" width="1470" height="300" aria-label="Per-block worker peaks, top to bottom 1 to 3. Orange marks missing blocks."></canvas>
+<section><label>Receiver block <output id="number"></output><input type="range" min="0" max="97" id="seek" value="34"></label><strong id="lead"></strong></section>
+<section id="cards" aria-live="polite"></section>
+<p id="summary"></p>
+<section><button id="play">Preview repeated stereo</button><button id="stop">Stop</button><span id="status" role="status"></span></section>
+<p>Playback repeats the full captured 98-block mix with a fade. The white line inspects one block. Each card pairs the delivered ticket with the worker’s current next-block counter and cumulative simulated SWD operations.</p>
+<details open><summary>What matched?</summary>
+<p>All delivered stereo samples match a local reference with the same two-block lead and missing-worker policy. Compare the uninterrupted run to see which worker lanes also match without masking the gap. A gap silences one lane for 128 frames. The first two blocks prime the receiver.</p>
+<p id="match"></p><code id="digest"></code><p id="log"></p></details>
+<details><summary>Evidence and credits</summary><p>Recorded software runs at 48 kHz. Each worker has its own emulated M33 memory. The sender clocks have staggered service times. Virtual TDM carries PCM and control copies. No measured bus latency, hardware timing or board access.</p>
+<p>miniMIDI Labs · NevynIt, MIT. R254 Stack Boot virtual SWD, R237 Audio Buffers transport, R225 DSP-VM transform, R226 Patchbay mixer, R282 Virtual Rig slice and R283 replay. Based on <a href="https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp">Jill’s DSP engine</a>.</p></details>
+<script type="module">
+/*SOUND*/
+const runs=RUN_DATA
+const $=id=>document.getElementById(id)
+let session,source,serial=0
+function stop(){serial++;source?.stop();source=null;$('status').textContent=''}
+const sound=soundToggle({start:s=>session=s,stop,hide:true,warn:m=>$('status').textContent=m})
+function draw(){
+ const target=$('target').selectedIndex,run=runs[target],b=+$('seek').value,row=run.trace[b]
+ $('number').value=b+' · frame '+b*32
+ $('lead').textContent=b<2?'Priming':'Source '+row.source+' → '+b+' · 64 frames'
+ const g=$('chart').getContext('2d')
+ g.clearRect(0,0,1470,300)
+ $('cards').replaceChildren()
+ for(let i=0;i<3;i++){
+ run.trace.forEach((v,j)=>{
+ const missing=j>=2&&!v.tickets[i]
+ const h=missing?39:Math.max(1,v.peaks[i]/150)
+ g.fillStyle=missing?'#ffa270':['#7fe7ca','#a3acff','#79c8ec'][i]
+ g.fillRect(j*15,50+i*100-h,12,2*h)
+ })
+ const card=document.createElement('article')
+ const tag=row.tickets[i]
+ card.className=tag?'':'gap'
+ card.innerHTML='Worker '+(i+1)+' · <strong>'+(tag?'Ticket '+tag:b<2?'Priming':'Missing')+'</strong><meter aria-label="Peak" max="6000" value="'+row.peaks[i]+'"></meter>Peak '+row.peaks[i]+' · '+({144:'Note on',128:'Note off'}[row.notes[i]]||'No event')+'<br>Next '+row.clocks[i]+' · SWD '+row.swd[i]
+ $('cards').append(card)
+ }
+ g.fillStyle='white';g.fillRect(b*15,0,3,300)
+ $('summary').textContent='Backing L / R peaks '+row.peaks.slice(3).join(' / ')+' · '+(target?'Rejoin at source frame 1152, receiver frame 1216.':'No reload.')
+ $('match').textContent='Unchanged lanes · '+['Worker 1','Worker 2','Worker 3','Backing L','Backing R'].filter((_,i)=>run.lanes[i]===runs[0].lanes[i]).join(', ')
+ $('digest').textContent='Stereo SHA-256 · '+run.mix
+ $('log').textContent=target?'Worker '+target+' · '+run.log.slice(-12).map(([,op,d])=>d||op).join(' → '):'Cold start only'
+}
+$('target').onchange=()=>{stop();draw()}
+$('seek').oninput=draw
+for(const [id,n] of [['before',33],['gap',34],['join',38]])$(id).onclick=()=>{$('seek').value=n;draw()}
+$('stop').onclick=stop
+$('play').onclick=async()=>{
+ stop()
+ if(!sound.enabled){$('status').textContent='Enable sound first.';return}
+ const t=serial
+ await sound.ready
+ if(t!==serial||!session?.current())return
+ const pcm=new Int16Array(Uint8Array.from(atob(runs[$('target').selectedIndex].audio),c=>c.charCodeAt(0)).buffer)
+ const c=session.context,b=c.createBuffer(2,50176,48000)
+ for(let j=0;j<2;j++){
+ const lane=b.getChannelData(j)
+ for(let i=0;i<lane.length;i++)lane[i]=pcm[(2*i+j)%pcm.length]/65536*Math.min(1,i/480,(lane.length-i)/480)
+ }
+ source=c.createBufferSource();source.buffer=b;source.connect(session.output);source.start()
+ $('status').textContent='Stereo preview started'
+}
+draw()
+</script></html>

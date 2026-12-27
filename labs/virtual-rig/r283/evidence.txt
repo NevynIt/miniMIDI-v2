@@ -1,0 +1,12 @@
+reload 0 local = remote 0e4af4186a17c6e664e866bbf47e61db20b864d957218013cfc9a9b8dc997ee2 SWD counts [6, 6, 6]
+reload 1 local = remote a9c3c04dc0650e2a9803699680f6a3c6576e724497543cd450adf0103d969b9c SWD counts [15, 6, 6]
+reload 2 local = remote 0d2d15e26f06e079707ea2af249f5fb19cfe0ffaf47b8afe29d14ad26bfc4920 SWD counts [6, 15, 6]
+reload 3 local = remote 742ce74f043a2c45f9ea53d1b0c234054281f4b9b0d44e90d0099517f7fbb1ae SWD counts [6, 6, 15]
+build/0.json: OK
+build/0.pcm: OK
+build/1.json: OK
+build/1.pcm: OK
+build/2.json: OK
+build/2.pcm: OK
+build/3.json: OK
+build/3.pcm: OK
