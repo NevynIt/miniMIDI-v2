@@ -10,3 +10,10 @@ ports:
     bus: i2c
     role: controller
     native: {sda: [GP6], scl: [GP7]}
+wiring:
+  pins: [GP2, GP3, GP4, GP5, GP6, GP7, GP10, GP11, GP12, GP13]
+  reserved: []
+  routes:
+    - {id: card, bus: spi, mode: native, resource: spi0, pins: {sck: GP2, mosi: GP3, miso: GP4}}
+    - {id: audio, bus: i2s, mode: pio, resource: audioTX, pins: {bclk: GP10, lrclk: GP11, din: GP12}}
+    - {id: link, bus: tdm, mode: pio, resource: tdmTX, pins: {bclk: GP10, fs: GP11, data: GP12}, peerPins: {bclk: GP10, fs: GP11, data: GP13}}

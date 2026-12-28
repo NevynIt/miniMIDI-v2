@@ -1,0 +1,11 @@
+kind: hardware-design
+version: 1
+name: Virtual rig
+primary: main
+components:
+  - {id: main, profile: host, revision: 1}
+buses: []
+connections: []
+groups: []
+assembly: []
+locks: []

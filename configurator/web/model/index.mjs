@@ -1,3 +1,4 @@
+import {choices, checkWiring} from './wiring.mjs'
 import {load, dump, CORE_SCHEMA} from '../vendor/js-yaml.mjs'
 import {profileV1, designV1, requireThat} from './schema.mjs'
 
@@ -48,10 +49,96 @@ export function inspect(design, profiles) {
       issues.push({code: 'invalid-primary', component: c.id})
     for (const port of p.ports) {
       if (port.role === 'controller') continue
-      issues.push({code: 'unconnected', component: c.id, port: port.id})
-      if (port.address?.choices)
+      const link = design.connections.find(l => l.component === c.id && l.port === port.id)
+      if (!link) issues.push({code: 'unconnected', component: c.id, port: port.id})
+      if (port.address?.choices && link?.address === undefined)
         issues.push({code: 'choose-address', component: c.id, port: port.id})
     }
   }
-  return {resolved, warnings, issues, incomplete: issues.length > 0}
+  const report = checkWiring(design, resolved)
+  issues.push(...report.wiringIssues)
+  return {...report, resolved, warnings, issues, incomplete: issues.length > 0}
+}
+
+export function describe(issue) {
+  return issue.message ?? [issue.component, issue.port, issue.code.replaceAll('-', ' '), issue.profile].filter(Boolean).join(' · ')
+}
+
+function connection(d,id) {
+  const c = d.connections.find(c => c.id === id)
+  requireThat(c,id,'existing connection')
+  return c
+}
+
+export function options(d,profiles,id) {
+  return structuredClone(choices(d,inspect(d,profiles).resolved,connection(d,id)))
+}
+
+export function edit(design,{type,connection:id,signal,value}) {
+  // YAML aliases must not make one manual edit change another participant.
+  const d = JSON.parse(JSON.stringify(validate(design,'hardware-design')))
+  const c = connection(d,id)
+  const matches = l => l.connection === id && l.signal === signal
+  if (type === 'group') {
+    for (const [key,pin] of Object.entries(value)) {
+      requireThat(!Object.hasOwn(c.pins,key) && !d.locks.some(l => l.connection === id && l.signal === key),id,'open signal')
+      c.pins[key] = pin
+    }
+  } else if (type === 'lock') {
+    requireThat(typeof value === 'boolean' && Object.hasOwn(c.pins,signal),id,'assigned signal and boolean')
+    d.locks = d.locks.filter(l => !matches(l))
+    if (value) d.locks.push({connection:id,signal})
+  } else if (type === 'address') {
+    if (value === null) delete c.address
+    else c.address = value
+  } else {
+    requireThat(type === 'pin' && typeof signal === 'string' && !d.locks.some(matches),id,'unlocked pin')
+    if (value === null) delete c.pins[signal]
+    else c.pins[signal] = value
+  }
+  return validate(d,'hardware-design')
+}
+
+export function proposals(d,profiles) {
+  const {resolved,issues} = inspect(d,profiles)
+  const existing = new Set(issues.map(describe))
+  const result = []
+  function offer(action,message) {
+    const next = inspect(edit(d,action),profiles).issues
+    if (next.length < issues.length && next.every(i => existing.has(describe(i))))
+      result.push({action,message})
+  }
+  for (const c of d.connections) {
+    const {signals,pins,addresses,method,locked} = choices(d,resolved,c)
+    if (!Object.keys(c.pins).length && signals.length > 1 && !locked.length) {
+      const bus = d.buses.find(b => b.id === c.bus)
+      const board = resolved.get(bus?.controller)
+      const tuples = (board?.wiring?.routes ?? []).filter(r => r.bus === bus?.type).map(r => r.pins)
+      if (bus?.type === 'i2c') {
+        for (const {native} of board?.ports ?? []) {
+          if (!native) continue
+          for (const sda of native.sda)
+            for (const scl of native.scl) tuples.push({sda,scl})
+        }
+      }
+      for (const tuple of tuples) {
+        const freeCS = bus.type === 'spi' && !tuple.cs
+        for (const cs of freeCS ? pins : [null]) {
+          const value = Object.fromEntries(signals.map(k => [k,tuple[k.toLowerCase()] ?? (k.toLowerCase() === 'cs' ? cs : null)]))
+          if (!Object.values(value).every(Boolean)) continue
+          offer({type:'group',connection:c.id,value}, c.component + ' → ' + Object.values(value).join(', '))
+        }
+      }
+    }
+    for (const signal of signals) {
+      if (locked.includes(signal)) continue
+      for (const value of pins) {
+        if (value === c.pins[signal]) continue
+        offer({type:'pin',connection:c.id,signal,value}, c.component + ' ' + signal + ' → ' + value)
+      }
+    }
+    for (const value of addresses)
+      offer({type:'address',connection:c.id,value}, c.component + ' → 0x' + value.toString(16) + ' using ' + method)
+  }
+  return result
 }
