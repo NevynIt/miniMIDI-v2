@@ -88,7 +88,7 @@ This milestone covers the first step of the planned workflow.
 
 ## Scope and verification
 
-The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). See the [diagram and firmware handoff checks](evidence/H22.md) for reproduction steps and limits.
+The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). See the [diagram and firmware handoff checks](evidence/H22.md) and [USB routing checks](evidence/H23.md) for reproduction steps and limits.
 
 ## Starting evidence
 
