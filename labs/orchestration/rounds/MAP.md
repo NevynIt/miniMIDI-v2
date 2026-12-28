@@ -509,6 +509,43 @@ flowchart LR
     R502["R502 · consumer-engineer"]
     R503["R503 · consumer-engineer"]
     R504["R504 · consumer-engineer"]
+    R505["R505 · cpp-architect"]
+    R506["R506 · cpp-editor"]
+    R507["R507 · cpp-docs"]
+    R508["R508 · cpp-consumer"]
+    R509["R509 · cpp-reviewer"]
+    R510["R510 · cpp-editor"]
+    R511["R511 · cpp-docs"]
+    R512["R512 · cpp-reviewer"]
+    R513["R513 · cpp-docs"]
+    R514["R514 · cpp-consumer"]
+    R515["R515 · cpp-editor"]
+    R516["R516 · cpp-reviewer"]
+    R518["R518 · cpp-docs"]
+    R519["R519 · cpp-author"]
+    R520["R520 · cpp-consumer"]
+    R521["R521 · cpp-editor"]
+    R522["R522 · cpp-docs"]
+    R523["R523 · cpp-editor"]
+    R524["R524 · cpp-reader"]
+    R525["R525 · cpp-auditor"]
+    R517["R517 · coordinator"]
+    R526["R526 · cpp-reader"]
+    R527["R527 · cpp-editor"]
+    R528["R528 · cpp-docs"]
+    R529["R529 · cpp-author"]
+    R530["R530 · cpp-editor"]
+    R531["R531 · cpp-reader"]
+    R534["R534 · cpp-author"]
+    R535["R535 · cpp-reader"]
+    R532["R532 · cpp-auditor"]
+    R533["R533 · coordinator"]
+    R536["R536 · cpp-author"]
+    R537["R537 · cpp-architect"]
+    R538["R538 · cpp-consumer"]
+    R539["R539 · cpp-auditor"]
+    R540["R540 · cpp-editor"]
+    R541["R541 · coordinator"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -1470,6 +1507,44 @@ flowchart LR
     R450 --> R502
     R454 --> R503
     R457 --> R504
+    R505 --> R507
+    R505 --> R508
+    R505 --> R510
+    R506 --> R510
+    R507 --> R511
+    R510 --> R511
+    R509 --> R511
+    R505 --> R512
+    R508 --> R512
+    R511 --> R513
+    R508 --> R514
+    R513 --> R515
+    R514 --> R515
+    R512 --> R515
+    R515 --> R516
+    R518 --> R522
+    R519 --> R522
+    R520 --> R522
+    R521 --> R522
+    R522 --> R523
+    R523 --> R524
+    R523 --> R525
+    R524 --> R525
+    R525 --> R517
+    R526 --> R529
+    R527 --> R529
+    R528 --> R529
+    R529 --> R530
+    R530 --> R531
+    R531 --> R534
+    R534 --> R535
+    R535 --> R532
+    R532 --> R533
+    R536 --> R540
+    R537 --> R540
+    R538 --> R540
+    R539 --> R540
+    R540 --> R541
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -2081,4 +2156,41 @@ flowchart LR
 | R502 API-D11-consumer-2 — Independent consumer 2 for D11 | R450 | — | R453 | — |
 | R503 API-D12-consumer-1 — Independent consumer 1 for D12 | R454 | — | R457 | — |
 | R504 API-D12-consumer-2 — Independent consumer 2 for D12 | R457 | — | R460 | — |
+| R505 CPP-L01 — Integrated named headers, provenance and CMake package | — | — | R507 R508 R510 R512 | — |
+| R506 CPP-L02 — Editorial style guide, terminology policy and review checklist | — | — | R510 | — |
+| R507 CPP-L03 — API extraction, documentation model and coverage tooling | R505 | — | R511 | — |
+| R508 CPP-L04 — Independent migration of existing compiled examples | R505 | — | R512 R514 | — |
+| R509 CPP-L05 — Initial bibliography, credits registry and license inventory | — | — | R511 | — |
+| R510 CPP-L06 — Shared glossary, context resolution and preview data | R505 R506 | — | R511 | — |
+| R511 CPP-L07 — Documentation website, navigation, search and interactive previews | R507 R510 R509 | — | R513 | — |
+| R512 CPP-L08 — Integrated library regression checks against approved evidence | R505 R508 | — | R515 | — |
+| R513 CPP-L09 — Complete Windows API documentation and class pages | R511 | — | R515 | — |
+| R514 CPP-L10 — Interactive history, lookahead and delay examples | R508 | — | R515 | — |
+| R515 CPP-L11 — Mandatory editorial pass over the complete pilot | R513 R514 R512 | — | R516 | — |
+| R516 CPP-L12 — Technical validation, accessibility and independent usability review | R515 | — | — | — |
+| R518 CPP-P01 — Declaration ownership | — | — | R522 | — |
+| R519 CPP-P02 — Independent narrative | — | — | R522 | — |
+| R520 CPP-P03 — Musical instructions | — | — | R522 | — |
+| R521 CPP-P04 — Glossary and editorial training | — | — | R522 | — |
+| R522 CPP-P05 — Rendered guide integration | R518 R519 R520 R521 | — | R523 | — |
+| R523 CPP-P06 — Developmental editing | R522 | — | R524 R525 | — |
+| R524 CPP-P07 — Unassisted reader | R523 | — | R525 | — |
+| R525 CPP-P08 — Independent release audit | R523 R524 | — | R517 | — |
+| R517 CPP-L13 — Local pilot publication and acceptance checkpoint | R525 | — | — | — |
+| R526 CPP-A01 — Cold reading baseline | — | — | R529 | — |
+| R527 CPP-A02 — Instruction audit and reusable editorial training | — | — | R529 | — |
+| R528 CPP-A03 — Visual judgment and teaching aids | — | — | R529 | — |
+| R529 CPP-A04 — Rewrite instructions and assemble | R526 R527 R528 | — | R530 | — |
+| R530 CPP-A05 — Read the assembled pages and edit | R529 | — | R531 | — |
+| R531 CPP-A06 — Fresh reader comparison | R530 | — | R534 | — |
+| R534 CPP-A09 — Correct Ticket and Track guidance | R531 | — | R535 | — |
+| R535 CPP-A10 — Read corrected pages independently | R534 | — | R532 | — |
+| R532 CPP-A07 — Independent review of clarity and behavior | R535 | — | R533 | — |
+| R533 CPP-A08 — Local review checkpoint | R532 | — | — | — |
+| R536 CPP-B01 — Purpose before examples | — | — | R540 | — |
+| R537 CPP-B02 — Audit implicit decisions | — | — | R540 | — |
+| R538 CPP-B03 — Arithmetic profiles and v1 | — | — | R540 | — |
+| R539 CPP-B04 — Movement and coherent releases | — | — | R540 | — |
+| R540 CPP-B05 — Independent editorial review | R536 R537 R538 R539 | — | R541 | — |
+| R541 CPP-B06 — Grill with Docs decision checkpoint | R540 | — | — | — |
 | R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 | — | — | — |
