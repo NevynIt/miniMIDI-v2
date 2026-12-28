@@ -26,3 +26,5 @@ All shown fields are required. Unknown fields fail. IDs start with an ASCII lett
 [Profile](../examples/pico.yaml) types are board, peripheral and platform. Source is a nonempty citation. Ports can be empty. An i2c controller port lists candidate native SDA and SCL pins on one controller. The example is a narrow subset with no wiring assignment. An [addressed device](../examples/oled.yaml) declares fixed or alternatively `address: {choices: [60, 61], method: Solder bridge}` using integers 8 through 119. Minimal spi device and i2s sink ports use id, bus, role and signals (a nonempty list of signal IDs). These describe requirements only.
 
 [Design](../examples/design.yaml) primary references a component ID or is null for a blank draft. Components reference catalogue IDs and saved revisions. See [wiring](wiring.md) for buses, connections, board constraints and locks. See [assembly](assembly.md) for reusable groups and wire progress.
+
+See [expanded routing](expansion.md) for native pairs, SDIO, codecs and I²C branches.
