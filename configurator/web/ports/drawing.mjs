@@ -91,7 +91,7 @@ function arrange(graph, options, positions) {
       if (options.compact) {
         n.w = 156
         if (n.cpu) n.title = n.title.split(' · ').slice(1).join(' · ')
-        if (n.primary) {
+        if (n.primary && !options.debug) {
           n.title = n.title.replace(' A0', '')
           n.sub = 'Base pins · TDM'
         }
@@ -410,15 +410,17 @@ export function draw(canvas, graph, opts, positions, actions) {
       const dx = u - x
       const t =
         compute && overview
-          ? x +
-            dx *
-              (opts.compact
-                ? e.kind === 'clock'
-                  ? 0.65
-                  : 0.38
-                : e.kind === 'clock'
-                  ? 0.26
-                  : 0.14)
+          ? opts.debug
+            ? col
+            : x +
+              dx *
+                (opts.compact
+                  ? e.kind === 'clock'
+                    ? 0.65
+                    : 0.38
+                  : e.kind === 'clock'
+                    ? 0.26
+                    : 0.14)
           : overview
             ? x + dx * 0.5
             : col

@@ -1,7 +1,8 @@
 // The same editable endpoints feed both projections. Fold *after* following switch paths.
 import { usbCircuit, usbTerminals } from './usb-graph.mjs'
+import { assignmentText } from '../model/compute.mjs'
 import { netIndex } from '../model/hardware.mjs'
-import { computeBoards, addWorkers } from './compute.mjs'
+import { computeBoards, addWorkers, addDebug } from './compute.mjs'
 import {
   busPath,
   upstream,
@@ -16,6 +17,9 @@ export const palette = {
   i2s: '#137865',
   codec: '#007966',
   clock: '#7853bb',
+  swclk: '#7150b3',
+  swdio: '#12639c',
+  run: '#a04422',
   i2c: '#007993',
   gpio: '#b03765',
   pcb: '#496a81',
@@ -33,6 +37,9 @@ export const labels = {
   i2s: 'I²S',
   codec: 'Codec',
   clock: 'Clock',
+  swclk: 'SWD clock',
+  swdio: 'SWD data',
+  run: 'Reset',
   i2c: 'I²C',
   gpio: 'Control',
   pcb: 'PCB net',
@@ -87,23 +94,29 @@ const signalNames = {
 const titleCase = (s) =>
   s.replace(/miniMIDI /g, '').replace(/ \(discovery only\)/, '')
 const networkTag = (net) =>
-  net === 'USB_MODE'
-    ? 'switch'
-    : /USB/.test(net)
-      ? 'usb'
-      : /^(GND|AGND|[+])/.test(net)
-        ? 'power'
-        : /SDA|SCL/.test(net)
-          ? 'i2c'
-          : /BCLK|(_|^)FS($|_)/.test(net)
-            ? 'clock'
-            : /TDM|MCU_D/.test(net)
-              ? 'tdm'
-              : /CODEC/.test(net)
-                ? 'codec'
-                : /^SD_/.test(net)
-                  ? 'spi'
-                  : 'pcb'
+  /SWCLK/.test(net)
+    ? 'swclk'
+    : /SWDIO/.test(net)
+      ? 'swdio'
+      : /RST_REQ|_RUN$/.test(net)
+        ? 'run'
+        : net === 'USB_MODE'
+          ? 'switch'
+          : /USB/.test(net)
+            ? 'usb'
+            : /^(GND|AGND|[+])/.test(net)
+              ? 'power'
+              : /SDA|SCL/.test(net)
+                ? 'i2c'
+                : /BCLK|(_|^)FS($|_)/.test(net)
+                  ? 'clock'
+                  : /TDM|MCU_D/.test(net)
+                    ? 'tdm'
+                    : /CODEC/.test(net)
+                      ? 'codec'
+                      : /^SD_/.test(net)
+                        ? 'spi'
+                        : 'pcb'
 const sortSignal = (s) =>
   [
     'data',
@@ -130,6 +143,7 @@ export function makeGraph(
     focus = '',
     preview,
     chip = '',
+    debug = false,
     endpoint: destination = '',
   } = {},
 ) {
@@ -198,8 +212,8 @@ export function makeGraph(
           return title + (addresses.length ? ' ' + addresses.join('/') : '')
         })
       for (const board of boards) {
-        names.push(board.cpus.length + ' × RP2350A · A0 draft')
-        names.push(board.cpus.map((c) => c.ref).join(' · '))
+        names.push(board.cpus.length + ' × RP2350A')
+        names.push('SWD · U1 → U2, U3, U4')
       }
       return add(
         key,
@@ -222,7 +236,7 @@ export function makeGraph(
         tap(lane),
         2,
         lane.label + ' · Shared TDM',
-        'Compute A0 · candidate',
+        'Compute · U1 controls U2–U4',
         'tdm',
         { members: [...lane.lanes.keys()], compute: lane.id },
       )
@@ -258,11 +272,12 @@ export function makeGraph(
     pinView = layer === 'local'
   if (layer === 'compute') {
     const board = compute.find((b) => b.id === target) ?? compute[0]
-    if (board) {
+    if (board && debug) addDebug(board, add, link, chip)
+    else if (board) {
       const input = add(
         tap(board),
         0,
-        board.label + ' · Compute A0',
+        board.label + ' · Compute',
         board.lanes.size ? 'Base pins · shared TDM' : 'No TDM inputs assigned',
         'tdm',
         { primary: true },
@@ -311,6 +326,15 @@ export function makeGraph(
           m.device + ' ' + m.kind + ' ' + m.nominalBytes / 1048576 + ' MiB',
           'The chips share QSPI data. Confirm fitted capacity and timing before allocating buffers.',
         )
+      const module = compute.find((b) => b.id === site?.id)
+      if (module)
+        addDebug(
+          module,
+          add,
+          link,
+          cpu.id === module.cpus[0].id ? '' : cpu.id,
+          cpu.id,
+        )
       if (cpu.usb) usbTerminals(cpu.usb, preview, mode, a, 1, name, add, link)
       const groups = new Map([
         [
@@ -352,7 +376,7 @@ export function makeGraph(
               r.net,
               'Board-level connection. Firmware has to select a driver.',
             )
-      if (!links.length && board)
+      if ((!links.length || (module && cpu.ref !== 'U1')) && board)
         for (const r of cpu.gpio.filter(
           (r) => r.net && r.net !== 'NC' && !r.net.startsWith('unconnected-'),
         ))
@@ -414,9 +438,7 @@ export function makeGraph(
         const ends = (nets.get(row.net) ?? []).filter(
           (pair) => pair !== cpu.ref + '.' + row.pad,
         )
-        const assignments = row.users.map(
-          (u) => u.connection + ' ' + u.signal.toUpperCase(),
-        )
+        const assignments = row.users.map(assignmentText)
         const net = row.net?.startsWith('unconnected-') ? 'NC' : row.net
         const destination =
           ends.join('  ·  ') || assignments.join('  ·  ') || row.state
@@ -855,9 +877,7 @@ export function makeGraph(
         const key = tap(board)
         if (blocks.has(key)) addWorkers(board, key, mode, 3, add, link)
         else if (!board.lanes.size && blocks.has(board.host)) {
-          blocks
-            .get(board.host)
-            .lines.push('4 × RP2350A · A0 draft', 'U1 · U2 · U3 · U4')
+          blocks.get(board.host).lines.push('4 × RP2350A', 'U1 · U2 · U3 · U4')
           blocks.get(board.host).compute = board.id
         }
       }

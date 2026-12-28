@@ -125,7 +125,7 @@ export function buildStack({base, bays, sd = true}, profiles) {
   }
   const types = new Set(stacks.flat())
   if (types.has('wireless')) notes.push('Wireless Processing receives D0–D3. Only D0 can drive the MCU bus.')
-  if (types.has('compute')) notes.push('Compute is a candidate design. Its four workers share one discovery module.')
+  if (types.has('compute')) notes.push('The Base discovers each Compute board at one address. U1 starts U2, U3 and U4 over SWD.')
   if (types.has('led')) notes.push('LED uses the default TERM0 data selector. Check its power selector separately.')
   if (types.has('ui')) notes.push('UI assumes a display fitted at 0x3C.')
   if (design.buses.some(b => b.type === 'tdm'))

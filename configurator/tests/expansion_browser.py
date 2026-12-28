@@ -4,17 +4,18 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright, expect
-from replay_browser import Rig
+from replay_browser import reference_button, Rig
 from end_to_end_browser import progress, reuse
 
 
 def reference(r, file):
     if not r.loc('#references').evaluate('d => d.open'):
-        r.hit('#references summary')
-    r.loc('#reference').select_option(file)
-    name = r.loc('#reference option:checked').inner_text().removeprefix('SDIO · ')
-    r.hit('#load-reference')
+        r.hit('#references > summary')
+    entry = reference_button(r.p, file)
+    name = entry.locator('strong').inner_text()
+    r.hit(entry)
     expect(r.loc('#name')).to_have_value(name)
+    r.expand()
     r.check()
 
 
@@ -29,10 +30,10 @@ def panels(r):
         r.hit('.sections a[href="#' + key + '"]')
         expect(panel).to_have_attribute('open', '')
     r.hit('#diagram > .panel:first-child > summary')
-    r.hit('#to-block')
+    r.hit('.sections a[href="#diagram"]')
     expect(r.loc('#blocks')).to_be_visible()
     r.hit('article > .panel > summary')
-    r.hit('#to-editor')
+    r.hit('.sections a[href="#project"]')
     expect(r.loc('#source')).to_have_value(original)
     expect(r.loc('#source')).to_be_focused()
     expect(r.loc('#bus-root')).to_have_attribute('open', '')
@@ -43,27 +44,27 @@ def panels(r):
 def context(r):
     reference(r, 'isolated.yaml')
     r.hit('[data-instance="left"]')
-    expect(r.loc('#context')).to_contain_text('Profile YAML · left')
-    expect(r.loc('#context')).to_contain_text('I²C OLED')
-    r.hit('#to-editor')
+    expect(r.loc('#instance')).to_have_value('left')
+    expect(r.loc('#caption')).to_contain_text('I²C OLED')
+    r.hit('.sections a[href="#project"]')
     expect(r.loc('#source')).to_be_focused()
-    expect(r.loc('#context')).to_be_in_viewport()
-    bar = r.loc('#context').bounding_box()
+    expect(r.loc('#instance')).to_be_in_viewport()
+    bar = r.loc('.sections').bounding_box()
     label = r.loc('label[for=instance]').bounding_box()
     assert label['y'] >= bar['y'] + bar['height'], 'Sticky header obscures the selected instance'
     r.loc('#instance').select_option('right')
     expect(r.loc('[data-instance="right"]')).to_have_attribute('aria-pressed','true')
-    r.hit('#to-block')
+    r.hit('.sections a[href="#diagram"]')
     expect(r.loc('[data-instance="right"]')).to_be_focused()
-    r.hit('#to-editor')
+    r.hit('.sections a[href="#project"]')
     src = r.loc('#source')
     src.fill(src.input_value().replace('I²C OLED','Tour OLED'))
     expect(r.loc('#blocks .block').filter(has_text='Tour OLED')).to_have_count(2)
     src.fill('invalid: [')
     r.hit('#project')
     src.fill('draft: [')
-    r.loc('#reference').select_option('sdio.yaml')
-    r.hit('#load-reference')
+    r.hit('#references > summary')
+    r.hit(reference_button(r.p, 'sdio.yaml'))
     expect(r.loc('#name')).to_have_value('Pico • Twin displays')
     r.p.wait_for_function('window.promptText !== undefined')
     assert 'Replace this design' in r.p.evaluate('window.promptText')

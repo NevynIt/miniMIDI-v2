@@ -48,33 +48,19 @@ html {
     line-height: 44px;
   }
 }
-.assembly:not(:empty),
-#guide {
+.assembly:not(:empty) {
   background: white;
   border: 1px solid #c8d6dd;
   border-radius: 12px;
   padding: 14px;
   margin: 15px 0;
 }
-#guide {
-  padding: 0;
-}
-#guide summary,
 .assembly summary {
   cursor: pointer;
   color: #08665d;
   font-weight: 650;
   min-height: 44px;
   padding: 12px 0;
-}
-#guide summary {
-  padding-inline: 13px;
-}
-#guide ol {
-  margin: 0 15px 12px 0;
-}
-#guide li {
-  padding-bottom: 7px;
 }
 .assembly fieldset {
   margin: 0;
@@ -208,25 +194,6 @@ html {
   background: #fff0d9;
   padding: 9px;
 }
-#context {
-  position: sticky;
-  top: var(--bar);
-  z-index: 4;
-  height: 56px;
-  font-size: 14px;
-}
-html {
-  scroll-padding-top: calc(var(--bar) + 62px);
-}
-#notice:not(:empty) {
-  top: calc(var(--bar) + 56px);
-}
-@media (min-width: 981px) {
-  article {
-    top: calc(var(--bar) + 56px);
-    max-height: calc(100vh - var(--bar) - 56px);
-  }
-}
 #parts {
   max-height: 52vh;
   overflow-y: auto;
@@ -254,6 +221,7 @@ html {
   display: none;
 }
 .panel > summary::after {
+  flex-shrink: 0;
   content: '';
   width: 8px;
   height: 8px;
@@ -323,3 +291,15 @@ html {
 #stack-bays fieldset > div > span { font-size: 13px; color: #42637a }
 #builder button { min-height: 42px }
 #stack-base { width: 100% }
+
+@media (max-width: 680px) {
+  main > * {
+    padding: 6px 12px;
+  }
+  #library {
+    padding-top: 12px;
+  }
+  .panel + .panel {
+    margin-top: 8px;
+  }
+}

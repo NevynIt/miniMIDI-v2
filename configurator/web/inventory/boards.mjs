@@ -5,7 +5,7 @@ export const boards = {
   "compact": "Compact Base",
   "codec": "Audio",
   "ui": "UI",
-  "compute": "Compute · candidate floorplan",
+  "compute": "Compute",
   "cv": "Eurorack CV",
   "led": "LED",
   "processing": "Processing",

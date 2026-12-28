@@ -7,7 +7,7 @@ export function computeBoards(d, h) {
   for (const p of h.positions.filter((p) => p.type === 'compute')) {
     const cpus = h.processors.filter((cpu) => cpu.board === p.id)
     const plan = h.services.find(
-      (s) => s.board === p.id && s.kind === 'candidate',
+      (s) => s.board === p.id && s.kind === 'compute',
     )
     if (!cpus.length || !plan) continue
     const lanes = new Map()
@@ -75,7 +75,16 @@ export function addWorkers(board, from, mode, rank, add, link, only = '') {
         upstream +
         ' ↔ ' +
         pins +
-        ' · Compute A0 candidate'
+        ' · ' +
+        signals
+          .map(
+            (s) =>
+              plan.tdm.find(
+                (path) => path.cpu === cpu.id && path.pin === s.local,
+              )?.via,
+          )
+          .filter(Boolean)
+          .join(' / ')
       const net = host + '.' + upstream + '.' + names
       const range = (s) =>
         signals.length === 4
@@ -107,6 +116,9 @@ export function addWorkers(board, from, mode, rank, add, link, only = '') {
           missing: signals.some(
             (s) =>
               !s.remote ||
+              !plan.tdm.some(
+                (path) => path.cpu === cpu.id && path.pin === s.local,
+              ) ||
               !cpu.gpio.some(
                 (g) => g.pin === s.local && g.net === 'N' + i + '_' + s.net,
               ),
@@ -146,5 +158,48 @@ export function addWorkers(board, from, mode, rank, add, link, only = '') {
         data.forEach((s, j) => connect([bundle[j]], [s], 'tdm'))
       }
     }
+  }
+}
+
+// Identical net names on two stacked boards are independent local signals.
+export function addDebug(board, add, link, only = '', selected = '') {
+  function processor(end, coordinator) {
+    const title = board.label + ' · ' + end.ref + ' · RP2350A'
+    const primary = selected ? selected === end.cpu : coordinator
+    return add(
+      'cpu:' + end.cpu,
+      primary ? 0 : 1,
+      title,
+      coordinator ? 'SWD controller' : 'SWD target',
+      'swdio',
+      { cpu: end.cpu, primary },
+    )
+  }
+  for (const { signal, via, bidirectional, from, to } of board.plan.debug) {
+    if (only && only !== to.cpu) continue
+    const a = processor(from, true),
+      b = processor(to, false)
+    const source = from.pin + ' ' + (signal === 'RUN' ? 'RESET' : signal)
+    const target = signal + ' · P' + to.pad
+    const details = [
+      board.label +
+        ' · ' +
+        from.ref +
+        ' ' +
+        from.pin +
+        ' (pad ' +
+        from.pad +
+        ')',
+      from.net,
+      via,
+      to.net,
+      to.ref + ' ' + signal + ' (pad ' + to.pad + ')',
+    ].join(bidirectional ? ' ↔ ' : ' → ')
+    link(a, b, source, target, via, signal.toLowerCase(), details, {
+      pin: from.pin,
+      host: from.cpu,
+      net: from.cpu + '.' + from.net,
+      dir: bidirectional ? 2 : 1,
+    })
   }
 }

@@ -104,7 +104,6 @@ export function mountStack(library, apply, inspectBoard) {
   }
   sd.onchange = review
   $('stack-parts').onclick = () => inspectBoard(base.value)
-  $('stack-example').onclick = () => load({base:'baseTwo', sd:true, bays:[['processing','ui'],['audio','led'],[],[]]})
   use.onclick = () => {
     try {
       const {design} = build()

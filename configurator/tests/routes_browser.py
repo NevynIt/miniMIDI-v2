@@ -24,6 +24,7 @@ def reopen(r, name):
 
 def trace(r):
     loc = r.loc
+    r.hit('.sections a[href="#wiring"]')
     search = loc('#wiring .bus-finder input')
     search.fill('2A 0x18')
     expect(loc('#wiring .bus:not([hidden])')).to_have_count(1)
@@ -81,7 +82,7 @@ def large_stack(r, source):
     loc = r.loc
     r.load('#open', source)
     expect(loc('#pin-totals')).to_contain_text('21 processors', timeout=15000)
-    expect(loc('#pd-stack')).to_have_attribute('open', '')
+    expect(loc('#pd-stack')).not_to_have_attribute('open', '')
     expect(loc('#wiring .bus')).to_have_count(31)
     boards = ['bay3h1', 'bay3h2', 'bay4h1', 'bay4h2']
     ids = {f'{board}-compute-U{i}' for board in boards for i in range(1,5)}
@@ -110,7 +111,7 @@ def large_stack(r, source):
 
 def run(r, origin):
     loc = r.loc
-    r.hit('#open-compute')
+    r.p.goto(origin+'?example=compute')
     workers(r, 'bay1h1')
     trace(r)
     result = reopen(r, 'compute')
@@ -138,5 +139,5 @@ if __name__ == '__main__':
         browser = pw.chromium.launch()
         for touch in (False, True):
             run(Rig(browser, origin, touch, Path(tmp)), origin)
-            print('PASS', 'touch' if touch else 'desktop', 'switches, Compute chips, starters and file round trip')
+            print('PASS', 'touch' if touch else 'desktop', 'switches, Compute chips, direct links and file round trip')
         browser.close()

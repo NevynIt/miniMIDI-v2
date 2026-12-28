@@ -53,7 +53,7 @@ The board profile lists available additions under `usb.add`. An onboard circuit 
 
 A switchable board instance uses `usbMode: detect`, `usbMode: low` or `usbMode: high`. Omitting the field on a switchable board means detection at boot. The selector's default supplies the initial drawing position. The preview itself is never a measured value.
 
-**Save design** includes a portable v3 snapshot. Open older downloads in the current editor, resolve any missing profiles and save again. The standalone reader checks the saved snapshot against the design, embedded profiles and PCB data. From the configurator directory run the following command.
+**Save design** includes a portable snapshot with USB routing (v3, or v4 for designs with Compute). Open older downloads in the current editor, resolve any missing profiles and save again. The standalone reader checks the saved snapshot against the design, embedded profiles and PCB data. From the configurator directory run the following command.
 
 ```sh
 node firmware-input.mjs design.yaml > hardware.json

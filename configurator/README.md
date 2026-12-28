@@ -2,28 +2,29 @@
 
 [Hardware Designer implementation plan](PLAN.md) · [Decisions](docs/adr/)
 
-## Try the Hardware Designer
+## Hardware Designer
 
-Start with the board you have and describe the parts you want to connect. The designer lets you save unfinished work and check it before you assemble anything. All edits happen in your browser. The editor has no access to the board.
+[Open Hardware Designer in Labs](https://ai.dweomyr.it/minimidi/configurator/). A new workspace starts empty. Open a saved YAML file, choose a reference design or add a main board from **Component library**. The project stays in your browser. Download your changes before leaving the page.
 
-Open the [Hardware Designer](https://ai.dweomyr.it/minimidi/configurator/) in Labs. The [hosting notes](HOST.md) describe the authenticated route. For a local copy run this command from the repository root and open [the editor](http://127.0.0.1:8115/).
+Every section starts closed, including when you open a large design. Use the section headings or the links at the top to open the tools you need. **Design & components** shows the project name even when folded.
 
-```sh
-python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
-```
+### Choose a reference design
 
-1. Choose **Raspberry Pi Pico**, then **I²C OLED**. The display block shows the address it expects. The board and the display each have a profile in your library.
-2. Select the display and open **Profile**. Change `fixed: 60` to `fixed: 61` to describe a different display. The diagram now shows 0x3d. This edits the shared profile for every instance of that display. It cannot change a physical address.
-3. Switch to **Design** to see which parts this project uses. You can edit the same design in YAML or on the diagram. A syntax error leaves the last valid diagram visible. Use **Save raw YAML** to keep an unfinished text edit.
-4. Choose **Save design** to take the wiring, used profiles, PCB data and diagram positions with you in one YAML file. In a new tab, choose **Open design** and select that file. **Save library ZIP** also preserves profiles that you have yet to use. If a local profile has a higher revision, review the warning before saving again.
+Open **Reference designs** or use **Designs** in the navigation bar. Expand a board family and select a project. Each entry opens an editable hardware design. The editor asks before replacing your work.
 
-The [YAML reference](web/model/README.md) describes the files. The [standard library](web/standard.zip) is an editable starting point. Portable designs can use up to 8 MiB. The [profile and ZIP limits](evidence/H03.md) still apply to library files.
+- **Raspberry Pi Pico** includes a single OLED, two displays behind an I²C switch, SPI or four-bit SD storage, and a playback design with an I²S DAC.
+- **Raspberry Pi Pico 2** includes display, storage and USB projects. The combined audio setup connects an OLED, an SDIO card reader, an I²S DAC and two USB ports.
+- **miniMIDI** includes complete stacks with Audio, UI, Processing, LED or Compute boards. The dual Compute design has eight processors on two Compute boards in addition to the Base processor.
 
-## Start small or explore a stack
+### Edit and save
 
-For a first design, open a Pico 2 with an OLED and a microSD reader. Choose [SPI](https://ai.dweomyr.it/minimidi/configurator/?example=pico) to use four pins for the card or [four-bit SDIO](https://ai.dweomyr.it/minimidi/configurator/?example=pico&card=sdio) to try a six-pin PIO layout. The display stays on GP6 and GP7. You can edit either example and save your own copy.
+Select a component in **Blocks** and open **YAML** to see its profile. **Selected instance** identifies the component. Editing a shared profile changes every component using that revision. Switch to **Design** to change the project instead. If the YAML contains a syntax error, the diagram keeps showing the last valid design.
 
-To understand a larger design, start with **Port diagram**. **Choose a board** lists the occupied positions. For example, 1A sits next to the Base in bay 1 and 1B sits above it. Projects with more than twelve buses open with the position list visible when they have a stack. Open **GPIO**, **Blocks** or **Handoff** from the navigation bar when you need the details.
+**Save design** downloads the wiring, used profiles, board data and diagram positions in one YAML file. **Save raw YAML** preserves just the current editor text, including unfinished edits. **Save library ZIP** also preserves profiles you have yet to use. The [YAML reference](web/model/README.md) explains the portable format. Designs can use up to 8 MiB. The [profile and ZIP limits](evidence/H03.md) apply to the [standard library](web/standard.zip) and your own files.
+
+### Navigate a stack
+
+Open **Port diagram** and expand **Choose a board** to see the occupied positions. Position 1A sits next to the Base in bay 1 and 1B sits above it.
 
 ### Trace a device through the switches
 
@@ -33,9 +34,11 @@ In **Wiring**, search for `2A 0x18` and choose **Trace**. Choose the codec from 
 
 ### See the four processors on Compute
 
-[Open Compute](https://ai.dweomyr.it/minimidi/configurator/?example=compute). The Base discovers one board. Inside it, four RP2350A processors share the same four TDM data lines and clock pair. U1 also starts the other three processors. Choose **Wires & pins**, select **U4**, then select its heading to inspect all 30 GPIOs. **All four** shows the shared wiring for that board.
+In **Port diagram**, select **Compute** and choose the board by position. The Base discovers one board per position. Each Compute contains four RP2350A processors.
 
-The [Compute A0 design](../hardware/compute/README.md) is a proposal. These connections describe the planned wiring. The firmware planner still needs to assign the time slots.
+- **Shared TDM** traces the four bidirectional lanes on GP2–GP5 and the clock pair on GP14 and GP15. All four processors share these signals. The firmware assigns time slots.
+- **Debug & reset** shows how U1 starts the other processors. Select GP16 to trace the shared SWD clock. GP17, GP18 and GP19 carry data for U2, U3 and U4 respectively. GP20, GP21 and GP22 control the three reset transistors. On the receiving processors, SWCLK, SWDIO and RUN use dedicated package pads 24, 25 and 26.
+- Select a processor heading to inspect all 30 GPIOs, or a wire to see its contacts and intermediate parts. The [Compute wiring table](../hardware/compute/candidate_pin_connections.csv) and [pin map](../hardware/compute/gpio_map.csv) supply these paths.
 
 ## Plan USB ports
 
@@ -48,7 +51,7 @@ The [Compute A0 design](../hardware/compute/README.md) is a proposal. These conn
 [Open the two-stack example](https://ai.dweomyr.it/minimidi/configurator/?example=stack). The Base has a local microSD reader. Processing adds a second reader on another processor. Although both chips use GP16 through GP19, they can talk to their own cards independently.
 
 - Choose **Overview** to see what the paths carry. **Wires & pins** shows the two ends of each signal. **Both SDs** isolates the readers. The names above the blocks tell you which processor owns each set of pins.
-- Choose **Trace GP20** to follow one bit clock to Processing and the Audio codec. A dot marks a junction. Crossing lines alone do not connect. Select a participant and use **Show in Wiring** to inspect the assignment.
+- Choose **Audio clock** to follow one bit clock to Processing and the Audio codec. A dot marks a junction. Crossing lines alone do not connect. Select a participant and use **Show in Wiring** to inspect the assignment.
 - Choose **Follow codec** to see the same chip on its audio and control paths. In **I²C paths**, channel 1 on the Base switch leads to the Audio board. Channel 0 on its switch leads to the codec at 0x18.
 - **All connections** keeps the wires that cross a group boundary visible. Folded boards list their devices. Select a shared trace to see its participants or **Expand all** to inspect the individual parts. **Signals** simplifies the drawing by leaving the branches behind the root switch to **I²C paths**.
 - **Stack headers** pairs all 28 contacts at one board boundary, including supply, ground and unused contacts. Choose the next board to continue up a stack. **Local I/O** covers memory, USB and control. **GPIO traces** follows each processor pad to other contacts on its PCB.
@@ -59,11 +62,11 @@ Open **GPIO** to see the pin ledger. Select a processor and search for a pin, ne
 
 ## Assemble miniMIDI v2
 
-In **Library**, open **Build a miniMIDI stack**. Try the two-stack example to see a Processing board under a UI board and an Audio board under an LED panel. Or choose a Base and add your boards one layer at a time, starting next to the Base. The Two-slot Base has two more bays underneath. A Spacer takes a position and changes the address of the next board. UI and LED finish a stack.
+In **Library**, open **Build a miniMIDI stack**. Choose a Base and add your boards one layer at a time, starting next to the Base. The Two-slot Base has two more bays underneath. A Spacer takes a position and changes the address of the next board. UI and LED finish a stack.
 
 Expand **Review connections and limits** to check the plan. **Create wired design** builds the buses and locks the prewired signals. It asks before replacing an existing project. Expand a board in **Blocks** to edit its connections. Save the project as YAML to keep both the initial layout and your changes. **Recall design layout** copies the original positions back into the builder. Creating another design from them generates fresh wiring and discards manual changes if you approve the replacement.
 
-Choose **Parts** next to a layer or open **Board internals**. Search Audio for `TLV320`, expand U1 and tap a net to see the other pads it reaches. The [inventory](evidence/H19.md) covers 12 board designs, including the candidate Compute layout. The [stack builder](evidence/H20.md) uses functional endpoints to represent boards. Fixed parts such as resistors belong to the board inventory.
+Choose **Parts** next to a layer or open **Board internals**. Search Audio for `TLV320`, expand U1 and tap a net to see the other pads it reaches. The [inventory](evidence/H19.md) covers 12 board designs. The [stack builder](evidence/H20.md) uses functional endpoints to represent boards. Fixed parts such as resistors belong to the board inventory.
 
 ## Check a programmable route
 
@@ -71,20 +74,18 @@ On a Pico, choose GP3 and GP4 for an OLED. The designer uses the board’s PIO c
 
 The miniMIDI Base provides the common TDM clock pair. In **Handoff**, compare the clock and data assignments across the participants. Firmware must still schedule the data lanes, assign time slots and check actual PIO resources. A clear design check does not verify power, clearance, drivers or timing.
 
-## Explore the wiring on a phone
+## Inspect wiring on a phone
 
 Tap any section heading to fold or reopen it. The top links reopen their destination. You can hide Wiring while editing a profile and return to the same expanded buses.
 
-Expand **Reference designs**, choose a project and tap **Open reference**. Save any work you want to keep first. The library includes 24 profiles and ten editable projects.
+The library includes 24 profiles and 19 editable projects. The following projects exercise different wiring choices.
 
 - **Pico • Alternate I²C** starts on GP8 and GP9. In Wiring, choose an SDA and SCL pair and press **Apply pair**. Pico and Pico 2 each offer 42 native pairs per controller. Check the wiring for conflicts with the other components.
 - **Pico • Twin displays** uses two displays with address 0x3C. Each has its own switch branch. Move them onto the same branch to see the address conflict. The design assumes only one branch is active at a time.
 - **Pico 2 • Four-bit microSD** shows the six signals for a four-bit SD connection using PIO. Compare it with the SPI card in **Four-slot Base • Audio and UI**. Follow the codec’s I²C control and TDM audio connections separately.
 - Try the two-slot and Compact Base variants to compare connector positions. **Four-slot Base • Discovery and MCU lanes** shows how the Base identifies boards and supplies the shared clock and data lines. See [coverage and board sources](evidence/H14.md) for what each profile models.
 
-Tap a block to see its name and profile revision in the bar above the diagram. **Editor** takes you to the YAML and **Block** takes you back. Check the heading before editing. **Design YAML** changes this project. **Profile YAML** changes every instance that uses that profile, including both displays in the twin display example.
-
-## Try a wiring conflict
+## Resolve a wiring conflict
 
 Download the [display and card design](web/examples/conflict.yaml) and choose **Open design**. The display and card reader both use GP6. Under **Wiring**, open the cards bus and the reader. Unlock CS, the signal that selects the card, and choose **Find suggestions**. Decline the move to GP5 and check that GP6 remains assigned. Accept the move to see the corrected wiring and YAML. You can save either version.
 
@@ -104,9 +105,17 @@ This milestone covers the first step of the planned workflow.
 4. Compare the design with the connected device. Explain what was detected, tested or left for the user to confirm. Prepare compatible packages and install what is needed.
 5. Select a rack or another saved setup. Preserve the user's designs and musical data when changing setups.
 
+## Run locally
+
+From the repository root run the following command and open [the local editor](http://127.0.0.1:8115/). The [hosting notes](HOST.md) describe the authenticated Labs route.
+
+```sh
+python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
+```
+
 ## Scope and verification
 
-The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). See the [diagram and firmware handoff checks](evidence/H22.md), [USB routing checks](evidence/H23.md) and [Compute and bus checks](evidence/H24.md) for reproduction steps and limits.
+The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). See the [diagram and firmware handoff checks](evidence/H22.md), [USB routing checks](evidence/H23.md), [Compute and bus checks](evidence/H24.md) and [workspace and debug path checks](evidence/H25.md) for reproduction steps and limits.
 
 ## Starting evidence
 

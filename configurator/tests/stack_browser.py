@@ -8,7 +8,10 @@ from replay_browser import Rig
 
 def run(r):
     r.hit('#builder > summary')
-    r.hit('#stack-example')
+    r.loc('#stack-base').select_option('baseTwo')
+    for bay, parts in enumerate([['processing', 'ui'], ['audio', 'led']]):
+        for n, part in enumerate(parts):
+            r.loc(f'#bay-{bay}-{n}').select_option(part)
     expect(r.loc('#stack-build')).to_be_enabled()
     r.hit('#stack-bays button[aria-label="Top 2 layer 1 parts"]')
     expect(r.loc('#inventory select').first).to_have_value('codec')
@@ -16,6 +19,8 @@ def run(r):
     expect(r.loc('#inventory')).to_contain_text('TLV320AIC3101')
     r.hit('#internals > summary')
     r.hit('#stack-build')
+    r.expand()
+    r.hit('#builder > summary')
     expect(r.loc('#blocks')).to_contain_text('Processing')
     expect(r.loc('#handoff')).to_contain_text('GP20/GP21')
     expect(r.loc('#handoff')).to_contain_text('GP27')
@@ -32,6 +37,7 @@ def run(r):
     r.check()
     r.load('#open', path)
     expect(r.loc('#blocks')).to_contain_text('Processing')
+    r.hit('#builder > summary')
     r.hit('#stack-restore')
     expect(r.loc('#stack-base')).to_have_value('baseTwo')
     expect(r.loc('#bay-0-0')).to_have_value('processing')

@@ -9,7 +9,7 @@ from replay_browser import Rig
 
 def run(r, touch):
     page, loc = r.p, r.loc
-    r.hit('#open-twin')
+    page.goto(r.url + '?example=stack')
     expect(loc('#pd-wires')).to_have_attribute('aria-pressed', 'true')
     expect(loc('#pin-totals')).to_contain_text('60 GPIOs')
     expect(loc('#pin-totals')).to_contain_text('536 parts')

@@ -263,5 +263,14 @@
     ],
     "title": "Trace mux branches and show Compute processors",
     "brief": "Show the actual I²C chain in Wiring and the four processors per Compute board in both port views. Simplify the starting choices with editable examples and keep technical details available. Verify the large design in private, desktop and touch, then update the existing Labs site. No inference service, hardware or push."
+  },
+  "R571": {
+    "id": "H25",
+    "owner": "coordinator",
+    "needs": [
+      "R570"
+    ],
+    "title": "Compact workspace and Compute debug paths",
+    "brief": "Remove starter prompts, the Pico walkthrough and duplicate navigation. Open Hardware Designer with all sections collapsed and offer complete reference projects by board family. Include Compute SWD, reset and TDM paths in the diagrams and portable handoff. Replay the supplied stack privately on desktop and phone, then update the existing Labs site. Browser only. No hardware access or push. See [shared behaviour](../../../docs/one-minimidi.md)."
   }
 }

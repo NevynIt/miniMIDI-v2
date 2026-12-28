@@ -91,7 +91,7 @@ button:disabled {
 main {
   display: grid;
   grid-template-columns: minmax(244px, 21%) 1fr minmax(330px, 31%);
-  min-height: calc(100vh - 70px);
+  align-content: start;
 }
 main > * {
   min-width: 0;
@@ -237,7 +237,7 @@ nav button[aria-pressed='true']:hover {
 #remove {
   color: #a03928;
 }
-nav {
+article nav {
   margin: 15px 0;
 }
 textarea {
@@ -356,24 +356,32 @@ textarea {
   max-height: 150px;
   overflow: auto;
 }
-#references {
-  margin-bottom: 18px;
-  border: 1px solid #bdd5d2;
-  border-radius: 10px;
-  padding: 0 12px;
-  background: #eff9f7;
-}
-#references summary {
+#design-list summary {
   cursor: pointer;
-  min-height: 44px;
-  padding: 11px 0;
-  color: #08665d;
+  font-size: 14px;
+  color: #174657;
+  padding: 12px 4px;
   font-weight: 650;
 }
-#references button {
-  margin-bottom: 12px;
+#design-list summary span {
+  float: right;
+  font-size: 13px;
+  color: #516579;
+  font-weight: 500;
 }
-#reference,
+.design-family + .design-family {
+  border-top: 1px solid #dce5eb;
+}
+#design-list button {
+  width: 100%;
+  margin: 0 0 6px;
+  text-align: left;
+}
+#design-list small {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+}
 #instance {
   display: block;
   width: 100%;
@@ -385,38 +393,6 @@ textarea {
   border-radius: 8px;
   padding: 6px;
   background: white;
-}
-#context {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 2vw;
-  background: #172e42;
-  color: white;
-}
-#context div {
-  flex: 1;
-  min-width: 0;
-}
-#context strong,
-#context small {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#context small {
-  margin: 0;
-  color: #a1e9d9;
-}
-#context button {
-  background: #26475e;
-  border-color: #587688;
-  color: white;
-  padding-inline: 10px;
-}
-#context button:hover {
-  background: #08665d;
 }
 #blocks .block[aria-pressed='true'] strong:before {
   content: 'Selected';

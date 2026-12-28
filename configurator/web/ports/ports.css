@@ -2,6 +2,8 @@
   padding: 14px 2vw 0;
   border-bottom: 1px solid #dce5eb;
 }
+#port-workbench:not(:has(> .panel:not([hidden]))),
+.sections a[hidden],
 #port-workbench [hidden] {
   display: none !important;
 }
@@ -32,7 +34,6 @@
   font-weight: 500;
   flex: 1 1 200px;
 }
-#port-intro,
 #pd-detail,
 .pd-tools,
 .pd-tabs,
@@ -42,14 +43,6 @@
   align-items: center;
   flex-wrap: wrap;
 }
-#port-intro {
-  background: #e2f5ee;
-  padding: 12px 16px;
-  border: 1px solid #aed7cf;
-  border-radius: 12px;
-  margin-bottom: 14px;
-}
-#port-intro > div,
 #pd-detail > div {
   flex: 1 1 240px;
   min-width: 0;
@@ -76,7 +69,6 @@
 #port-workbench button:hover:enabled {
   color: #05594d;
 }
-#port-workbench #open-twin,
 #port-workbench [aria-pressed='true'] {
   color: white;
   background: #09695e;
@@ -391,6 +383,9 @@
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+  .sections:has(a[hidden]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   .sections a {
     display: flex;
     align-items: center;
@@ -611,16 +606,6 @@
     height: clamp(370px, 46dvh, 475px);
   }
 }
-#port-intro .starters {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  flex: 0 1 auto;
-}
-#port-intro label {
-  margin: 0;
-}
 #pd-workers,
 #pd-bus-path {
   color: #204866;
@@ -650,6 +635,9 @@
   height: clamp(490px, 73vh, 810px);
 }
 @media (max-width: 700px) {
+  #ports.pd-computing.pd-debug:not(.usb-portrait) #pd-map {
+    height: 390px;
+  }
   #ports.pd-computing.pd-worker-list #pd-map {
     height: 660px;
   }
@@ -658,19 +646,6 @@
   height: 292px;
 }
 @media (max-width: 700px) {
-  #port-intro > button {
-    flex: auto;
-  }
-  #port-intro .starters {
-    width: 100%;
-    margin-bottom: 5px;
-  }
-  #port-intro .starters label {
-    width: 100%;
-  }
-  #port-intro .starters :is(select, button) {
-    flex: 1;
-  }
   #port-workbench #worker-focus button {
     padding: 6px;
   }
@@ -738,4 +713,40 @@
   overflow-wrap: anywhere;
   min-width: 0;
   flex: 1 1 270px;
+}
+
+@media (max-width: 680px) {
+  #port-workbench {
+    padding: 12px 12px 0;
+    border: 0;
+  }
+  #port-workbench .panel:not([open]) {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0 0 8px;
+  }
+  #port-workbench .panel:not([open]) > summary {
+    margin: 0;
+    padding: 0 12px;
+  }
+  #port-workbench .panel:not([open]) > summary span {
+    display: none;
+  }
+}
+#pd-workers .pd-tools + .pd-tools {
+  margin-top: 6px;
+}
+#pd-workers small {
+  margin-bottom: 0;
+}
+#current-design {
+  margin: 0;
+  color: #35566d;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#current-design:not(:empty) {
+  padding-bottom: 4px;
 }

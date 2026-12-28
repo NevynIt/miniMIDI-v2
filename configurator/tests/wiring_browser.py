@@ -2,6 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import os
+from replay_browser import expand_workspace, open_workspace
 from playwright.sync_api import sync_playwright
 
 base = os.environ.get('CONFIGURATOR_URL', 'http://127.0.0.1:8115/')
@@ -11,7 +12,10 @@ examples = Path(os.environ.get('R552_ROOT', '.')) / 'web/examples'
 def upload(button, file):
     with p.expect_file_chooser() as picker:
         p.click(button)
-    picker.value.set_files(file)
+    if button == '#open':
+        open_workspace(p, picker.value, file)
+    else:
+        picker.value.set_files(file)
 
 
 def download(name):
@@ -28,7 +32,8 @@ def visit(width):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('dialog', lambda d: d.accept())
     page.goto(base)
-    page.wait_for_selector('#parts button')
+    page.wait_for_selector('#parts button', state='attached')
+    expand_workspace(page)
     return page
 
 

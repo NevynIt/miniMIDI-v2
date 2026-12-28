@@ -1,15 +1,23 @@
+import { computeWiring } from './compute-links.mjs'
 import { boards } from './boards.mjs'
 
 export async function loadBoard(id) {
   if (!Object.hasOwn(boards, id)) throw Error('Unknown miniMIDI board')
   const url = new URL(id + '.json', import.meta.url)
+  let board
   if (url.protocol === 'file:' && globalThis.process?.versions?.node) {
     const { readFile } = await import('node:fs/promises')
-    return JSON.parse(await readFile(url, 'utf8'))
+    board = JSON.parse(await readFile(url, 'utf8'))
+  } else {
+    const response = await fetch(url)
+    if (!response.ok) throw Error('Could not load ' + boards[id] + ' inventory.')
+    board = await response.json()
   }
-  const response = await fetch(url)
-  if (!response.ok) throw Error('Could not load ' + boards[id] + ' inventory.')
-  return response.json()
+  if (id === 'compute') {
+    board.sources.push(...computeWiring.sources)
+    board.parts.push(...structuredClone(computeWiring.parts))
+  }
+  return board
 }
 
 function node(tag, text = '') {
@@ -40,7 +48,7 @@ function partView(part, trace) {
     .filter(Boolean).join(' · ')
   return fold(title, box => {
     box.append(properties({
-      Footprint: part.footprint || 'Bill of materials only',
+      Footprint: part.footprint || '—',
       Sheet: part.sheet, ...part.bom,
     }))
     if (part.pins.length) box.append(node('strong', 'Pad → net'))

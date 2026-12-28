@@ -1,7 +1,7 @@
 """Independent expanded checks. Run from configurator with the browser venv."""
 from pathlib import Path
 from playwright.sync_api import expect
-from replay_browser import cases, run
+from replay_browser import reference_button, cases, run
 from end_to_end_browser import fresh, progress, reuse
 
 designs = Path('web/designs')
@@ -9,11 +9,12 @@ designs = Path('web/designs')
 
 def reference(r, file):
     if not r.loc('#references').evaluate('d => d.open'):
-        r.hit('#references summary')
-    r.loc('#reference').select_option(file)
-    r.hit('#load-reference')
+        r.hit('#references > summary')
+    entry = reference_button(r.p, file)
+    r.hit(entry)
     name = (designs / file).read_text().split('name: ')[1].splitlines()[0]
     expect(r.loc('#name')).to_have_value(name)
+    r.expand()
     r.check()
 
 
@@ -28,16 +29,16 @@ def reopen(r, name):
 def editor(r):
     reference(r, 'isolated.yaml')
     r.hit('[data-instance="right"]')
-    r.hit('#to-editor')
+    r.hit('.sections a[href="#project"]')
     src = r.loc('#source')
     expect(src).to_be_focused()
-    expect(r.loc('#context')).to_be_in_viewport()
-    expect(r.loc('#context')).to_contain_text('Profile YAML · right')
+    expect(r.loc('#instance')).to_be_in_viewport()
+    expect(r.loc('#instance')).to_have_value('right')
     r.loc('#instance').select_option('left')
-    r.hit('#to-block')
+    r.hit('.sections a[href="#diagram"]')
     expect(r.loc('[data-instance="left"]')).to_be_focused()
-    r.hit('#to-editor')
-    expect(r.loc('#context')).to_contain_text('Profile YAML · left')
+    r.hit('.sections a[href="#project"]')
+    expect(r.loc('#instance')).to_have_value('left')
     src.fill(src.input_value().replace('I²C OLED', 'Stage meter'))
     blocks = r.loc('#blocks .block').filter(has_text='Stage meter')
     expect(blocks).to_have_count(2)
@@ -49,11 +50,10 @@ def editor(r):
     expect(r.loc('#add-bus')).to_be_disabled()
     # Dismiss the actual replacement dialog instead of the runner's default accept.
     if not r.loc('#references').evaluate('d => d.open'):
-        r.hit('#references summary')
-    r.loc('#reference').select_option('base.yaml')
+        r.hit('#references > summary')
     r.dismiss_dialogs = True
     with r.p.expect_event('dialog') as prompt:
-        r.hit('#load-reference')
+        r.hit(reference_button(r.p, 'base.yaml'))
     assert 'Replace this design' in prompt.value.message
     expect(src).to_have_value('components: [')
     r.hit('#profile')

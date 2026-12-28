@@ -5,7 +5,6 @@ import {
   portableDesign,
   unpackDesign,
 } from './model/hardware.mjs'
-import { buildStack } from './stack.mjs'
 import { boards } from './inventory/boards.mjs'
 import { loadBoard } from './inventory/index.mjs'
 import {
@@ -62,6 +61,8 @@ const component = () => design.components.find((c) => c.id === selected)
 const selectedProfile = () => latest(component()?.profile)
 const broken = (key) => drafts.get(key)?.error
 const notice = (message) => ($('notice').textContent = message)
+const count = (items, one, many = one + 's') =>
+  items.length + ' ' + (items.length === 1 ? one : many)
 const hex = (n) => '0x' + n.toString(16).padStart(2, '0')
 
 function portView(port) {
@@ -158,6 +159,8 @@ function render(editing = false) {
       ['missing-primary', 'invalid-primary'].includes(i.code),
     )
   $('name').value = design.name
+  $('current-design').textContent =
+    design.name === 'Untitled design' ? '' : design.name
   $('name').disabled = !!broken(PROJECT)
   $('step').textContent = target
     ? 'Choose your primary board or platform.'
@@ -181,10 +184,8 @@ function render(editing = false) {
     $('parts').append(item)
   }
   $('status').textContent = check.incomplete
-    ? 'Incomplete draft'
-    : design.stack
-      ? 'Wiring checks clear · hardware untested'
-      : 'Draft · unchecked'
+    ? 'Incomplete design'
+    : 'Wiring checks clear'
   $('blocks').replaceChildren()
   if (!design.components.length) {
     const empty = node('div', '', 'empty')
@@ -227,7 +228,7 @@ function render(editing = false) {
     for (const cpu of h.processors.filter(
       (cpu) => cpu.host === c.id && cpu.host !== cpu.id,
     ))
-      head.append(node('small', cpu.ref + ' · ' + cpu.platform + ' · A0 draft'))
+      head.append(node('small', cpu.ref + ' · ' + cpu.platform))
     if (p?.usbPort)
       block.append(
         node(
@@ -299,13 +300,6 @@ function render(editing = false) {
           'Local revision ' + p.revision + ' · Source: ' + p.source,
         ),
       )
-      if (p.ports.some((port) => port.address))
-        details.append(
-          node(
-            'p',
-            'An I²C address tells the board which device should respond. Editing a fixed address describes different hardware. It cannot change the fitted display.',
-          ),
-        )
       if (p.usb || p.usbPort)
         details.append(
           button('USB ports', () => explorer.usb(c.usb?.processor ?? c.id)),
@@ -363,7 +357,7 @@ function render(editing = false) {
     commit: (next) => changeDesign(next, selected),
   })
   if (h.review.length && !check.incomplete) {
-    $('status').textContent = 'Review board differences · hardware untested'
+    $('status').textContent = 'Review board differences'
     for (const s of h.review) $('checks').append(node('div', s, 'warn'))
   }
   explorer.update({
@@ -403,19 +397,11 @@ function render(editing = false) {
   $('profile').setAttribute('aria-pressed', String(!project))
   const shared = project ? p : current(active)
   const matches = project || p === shared
-  const instance = c?.id || 'No block'
   const context = shared
     ? shared.name + ' · ' + shared.id + ' r' + shared.revision
     : c
       ? 'Missing profile · ' + c.profile
       : design.name
-  $('context-title').textContent =
-    (project ? 'Design YAML' : 'Profile YAML') + ' · ' + instance
-  $('context-profile').textContent =
-    (matches ? '' : 'Editing another profile · ') + context
-  $('context').title =
-    $('context-title').textContent + ' · ' + $('context-profile').textContent
-  $('to-block').disabled = !c
   $('instance').replaceChildren()
   for (const part of design.components) {
     if (view.hidden.has(part.id)) continue
@@ -449,14 +435,18 @@ function render(editing = false) {
     $('source').value = drafts.get(active)?.text ?? write(current(active))
   const profile = current(active)
   const preview = project
-    ? design.components.map((c) => c.id).join(' · ')
+    ? [
+        count(design.components, 'component'),
+        count(design.buses, 'bus', 'buses'),
+        count(design.connections, 'connection'),
+      ].join(' · ')
     : [
         profile.name,
         ...profile.ports.map((port) =>
           port.address?.fixed ? hex(port.address.fixed) : port.id,
         ),
       ].join(' · ')
-  $('preview').textContent = preview ? 'Preview · ' + preview : 'Empty design'
+  $('preview').textContent = preview
   $('error').textContent = broken(active)
     ? 'Showing the last valid diagram. Fix the text or revert.\n' +
       broken(active)
@@ -568,14 +558,6 @@ function jumpEditor() {
     .querySelector('label[for=instance]')
     .scrollIntoView({ block: 'start' })
 }
-$('to-editor').onclick = jumpEditor
-$('to-block').onclick = () => {
-  openPanel($('blocks'))
-  const block = $('blocks').querySelector('[aria-pressed=true]')
-  block?.focus({ preventScroll: true })
-  block?.scrollIntoView({ block: 'center' })
-}
-
 function replaceDesign(input) {
   const snapshot = unpackDesign(input)
   const next = snapshot.design
@@ -629,21 +611,17 @@ function replaceDesign(input) {
   active = PROJECT
   resetAssembly()
   explorer.reset()
-  if (next.buses.length > 12) {
-    $('pd-stack').open = !!next.stack
-    for (const id of ['blocks', 'groups', 'checklist', 'handoff', 'source'])
-      $(id).closest('.panel').open = false
-    $('wiring').closest('.panel').open = true
-  }
+  for (const section of document.querySelectorAll('details[open]'))
+    section.open = false
   changeDesign(next, next.primary, true)
-  $('ports').open = true
+  window.scrollTo(0, 0)
   if (restored.length)
     notice('Restored embedded profiles · ' + restored.join(', '))
   return true
 }
 $('open').onclick = () =>
   pick(async (file) => {
-    if (replaceDesign(await files.readDesign(file))) $('ports').scrollIntoView()
+    replaceDesign(await files.readDesign(file))
   })
 
 async function referenceAsset(file) {
@@ -651,57 +629,43 @@ async function referenceAsset(file) {
   if (!res.ok) throw Error('Could not open ' + file + '.')
   return res
 }
-let references
+async function openReference(file) {
+  const response = await referenceAsset(file)
+  return replaceDesign(await files.readDesign(await response.blob()))
+}
 $('references').ontoggle = async () => {
-  if (!$('references').open || references) return
-  $('description').textContent = 'Loading reference designs…'
+  const list = $('design-list')
+  if (!$('references').open || list.children.length) return
+  list.textContent = 'Loading designs…'
   try {
-    const list = await (await referenceAsset('index.json')).json()
-    if (
-      !Array.isArray(list) ||
-      !list.length ||
-      list.some(
-        (r) =>
-          !r.name ||
-          !r.description ||
-          !/^[-a-zA-Z0-9_.]+[.]ya?ml$/.test(r.file),
+    const items = await (await referenceAsset('index.json')).json()
+    const sections = new Map()
+    for (const { file, family, name, description } of items) {
+      if (
+        !name ||
+        !family ||
+        !description ||
+        !/^[-a-zA-Z0-9_]+[.]ya?ml$/.test(file)
       )
-    )
-      throw Error('No valid reference designs found.')
-    references = list
-    const select = $('reference')
-    select.replaceChildren(
-      ...list.map(
-        (r) =>
-          new Option(
-            r.file === 'sdio.yaml' && !r.name.includes('SDIO')
-              ? 'SDIO · ' + r.name
-              : r.name,
-            r.file,
-          ),
-      ),
-    )
-    select.onchange = () =>
-      ($('description').textContent = list[select.selectedIndex].description)
-    select.onchange()
-    select.disabled = $('load-reference').disabled = false
+        throw Error('Invalid reference design.')
+      if (!sections.has(family)) {
+        const group = node('details', '', 'design-family')
+        group.append(node('summary', family))
+        sections.set(family, group)
+      }
+      const entry = button('', () => attempt(() => openReference(file)))
+      entry.dataset.design = file
+      entry.append(node('strong', name), node('small', description))
+      sections.get(family).append(entry)
+    }
+    if (!sections.size) throw Error('No reference designs found.')
+    for (const group of sections.values())
+      group.firstChild.append(node('span', String(group.childElementCount - 1)))
+    list.replaceChildren(...sections.values())
   } catch (e) {
-    $('description').textContent = e.message + ' Close and reopen to retry.'
+    list.textContent = e.message + ' Close and reopen to retry.'
   }
 }
-$('load-reference').onclick = () =>
-  attempt(async () => {
-    const file = $('reference').value
-    const response = await referenceAsset(file)
-    if (file !== $('reference').value) return
-    if (replaceDesign(await files.readDesign(await response.blob()))) {
-      if (file === 'usb.yaml') explorer.usb()
-      else {
-        openPanel($('blocks'))
-        $('diagram').scrollIntoView()
-      }
-    }
-  })
 $('save').onclick = () =>
   attempt(async () => {
     if (
@@ -763,10 +727,7 @@ $('load').onclick = () =>
   })
 
 function openPanel(target) {
-  if (target.id === 'ports' && target.hidden) {
-    $('port-intro').scrollIntoView()
-    return
-  }
+  if (target.hidden) return
   const panel = target.closest('.panel') || target.querySelector('.panel')
   if (panel) panel.open = true
   return panel
@@ -776,11 +737,18 @@ function visitSection(hash) {
   const target = $(hash.slice(1))
   if (!target) return
   const panel = openPanel(target)
-  if (target === $('guide')) target.open = true
   if (!panel) return
-  const destination = target === $('guide') ? target : panel
-  destination.scrollIntoView()
-  destination.querySelector('summary').focus({ preventScroll: true })
+  if (target === $('project')) return jumpEditor()
+  if (target === $('diagram')) {
+    const block = $('blocks').querySelector('[aria-pressed=true]')
+    if (block) {
+      block.focus({ preventScroll: true })
+      block.scrollIntoView({ block: 'center' })
+      return
+    }
+  }
+  panel.scrollIntoView()
+  panel.querySelector('summary').focus({ preventScroll: true })
 }
 
 for (const link of document.querySelectorAll('.sections a')) {
@@ -819,7 +787,7 @@ else {
   profiles = (await example()).profiles
   render()
   notice(
-    'File tools unavailable. Editing bundled examples only. Use Save raw YAML for each document or reload with files.mjs installed.',
+    'File tools are unavailable. Use Save raw YAML to keep your edits and reload to retry.',
   )
 }
 
@@ -832,71 +800,31 @@ $('internals').ontoggle = () => {
 }
 syncStack = mountStack(
   () => profiles,
-  (next) => {
-    if (replaceDesign(next)) {
-      openPanel($('blocks'))
-      $('ports').scrollIntoView()
-    }
-  },
+  replaceDesign,
   (id) => inventory()(id),
 )
 syncStack(design)
 
-function openPico(kind) {
-  return attempt(async () => {
-    const input = await referenceAsset(
-      'pico-oled-' + (kind === 'sdio' ? 'sdio' : 'spi') + '.yaml',
-    )
-    if (replaceDesign(await files.readDesign(await input.blob())))
-      $('ports').scrollIntoView()
-  })
-}
-$('open-pico').onclick = () => openPico($('start-card').value)
-$('open-pico').disabled = !files || !profiles.some((p) => p.id === 'pico2')
-function openCompute() {
-  attempt(() => {
-    const { design: sample } = buildStack(
-      { base: 'baseTwo', sd: true, bays: [['compute', 'ui'], ['audio']] },
-      profiles,
-    )
-    sample.name = 'Compute A0 · Four RP2350A processors, UI and Audio'
-    if (replaceDesign(sample)) explorer.compute()
-  })
-}
-$('open-compute').onclick = openCompute
-$('open-compute').disabled = !profiles.some((p) => p.id === 'compute')
-function openTwin() {
-  attempt(() => {
-    const { design: sample } = buildStack(
-      {
-        base: 'baseTwo',
-        sd: true,
-        bays: [
-          ['processing', 'ui'],
-          ['audio', 'led'],
-        ],
-      },
-      profiles,
-    )
-    sample.name = 'Twin stacks · Processing, UI, Audio and LED'
-    if (replaceDesign(sample)) $('ports').scrollIntoView({ block: 'start' })
-  })
-}
-$('open-twin').onclick = openTwin
-$('open-twin').disabled = !profiles.some((p) => p.id === 'baseTwo')
+// Keep existing bookmarks working. All designs, including linked ones, use the library files.
 const params = new URLSearchParams(location.search)
-if (params.get('example') === 'pico') await openPico(params.get('card'))
-if (params.get('example') === 'compute') openCompute()
-if (params.get('example') === 'stack') {
-  openTwin()
-  if (design.stack && params.get('view') === 'usb') explorer.usb()
-  if (design.stack && params.get('view') === 'codec')
-    explorer.bus('bay2h1Local')
-}
-
-if (params.get('example') === 'usb')
+const linked = new Map([
+  [
+    'pico',
+    params.get('card') === 'sdio'
+      ? 'pico-oled-sdio.yaml'
+      : 'pico-oled-spi.yaml',
+  ],
+  ['compute', 'compute.yaml'],
+  ['stack', 'twin-stack.yaml'],
+  ['usb', 'usb.yaml'],
+])
+const example = params.get('example')
+if (linked.has(example))
   await attempt(async () => {
-    const input = await referenceAsset('usb.yaml')
-    if (replaceDesign(await files.readDesign(await input.blob())))
-      explorer.usb()
+    if (!(await openReference(linked.get(example)))) return
+    if (example === 'compute') explorer.compute()
+    else if (example === 'usb' || params.get('view') === 'usb') explorer.usb()
+    else if (example === 'stack' && params.get('view') === 'codec')
+      explorer.bus('bay2h1Local')
+    else openPanel($('ports')).scrollIntoView()
   })

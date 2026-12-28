@@ -25,38 +25,18 @@
   <div id="notice" role="alert"></div>
   <nav class="sections" aria-label="Design sections">
     <a href="#library">Library</a>
+    <a href="#references">Designs</a>
+    <a href="#diagram">Blocks</a>
     <a href="#ports">Port diagram</a>
     <a href="#pin-audit">GPIO</a>
-    <a href="#diagram">Blocks</a>
     <a href="#wiring">Wiring</a>
-    <a href="#project">YAML</a>
     <a href="#groups">Groups</a>
     <a href="#checklist">Checklist</a>
     <a href="#handoff">Handoff</a>
-    <a href="#guide" id="start-link">Quick start</a>
+    <a href="#project">YAML</a>
   </nav>
-  <div id="context">
-    <div aria-live="polite">
-      <strong id="context-title"></strong><small id="context-profile"></small>
-    </div>
-    <button id="to-block">Block</button><button id="to-editor">Editor</button>
-  </div>
   <div id="port-workbench">
-    <div id="port-intro">
-      <div><strong>Start from a design</strong>
-        <small>Open a working draft and adjust the parts or connections. You can also start with a board from the library.</small></div>
-      <div class="starters">
-        <label for="start-card">Pico 2 · OLED + microSD</label>
-        <select id="start-card" aria-label="Card interface">
-          <option value="spi">SPI</option>
-          <option value="sdio">SDIO · 4-bit</option>
-        </select>
-        <button id="open-pico">Open Pico 2</button>
-      </div>
-      <button id="open-twin" disabled>Open two-stack example</button>
-      <button id="open-compute" disabled>Explore Compute</button>
-    </div>
-    <details class="panel" id="ports" open hidden>
+    <details class="panel" id="ports" hidden>
       <summary><h2>Port diagram</h2><span id="port-title"></span></summary>
       <details id="pd-stack" hidden>
         <summary>Choose a board</summary>
@@ -75,14 +55,18 @@
         <button id="pd-wide">Full screen</button>
       </div>
       <div id="pd-workers" hidden>
+        <div class="pd-tools" role="group" aria-label="Compute connections">
+          <button id="pd-tdm">Shared TDM</button>
+          <button id="pd-debug">Debug &amp; reset</button>
+        </div>
         <div class="pd-tools" id="worker-focus" aria-label="Choose processors to trace"></div>
-        <small>Compute A0 is a proposed layout. All four RP2350A chips share the clock and data lines. U1 also boots the other three. Select a chip heading to inspect its GPIOs.</small>
+        <small id="compute-info"></small>
       </div>
       <div id="pd-bus-path" hidden></div>
       <div id="usb-controls" hidden></div>
       <div id="pd-board">
         <svg id="pd-map" role="group" aria-label="Interactive hardware connections" xmlns="http://www.w3.org/2000/svg"></svg>
-        <div id="pd-nothing" hidden>No connections in this view. Try All connections or add a participant in Wiring.</div>
+        <div id="pd-nothing" hidden>No connections in this view.</div>
         <div class="pd-zoom">
           <button id="pd-less" aria-label="Zoom out">−</button><button id="pd-more" aria-label="Zoom in">+</button>
           <button id="pd-fit">Fit all</button><button id="pd-undo" disabled>Undo</button><button id="pd-reset">Auto layout</button>
@@ -139,12 +123,11 @@
   </div>
   <main>
     <aside id="library">
-      <details class="panel" open>
+      <details class="panel">
         <summary><h2>Component library</h2></summary>
         <details id="builder" class="kit">
           <summary>Build a miniMIDI stack</summary>
           <p>Choose a Base and add boards from the Base outwards. Each bay has four positions.</p>
-          <button id="stack-example">Try a two-stack example</button>
           <label for="stack-base">Base model</label>
           <select id="stack-base">
             <option value="base">Four-slot Base</option>
@@ -163,74 +146,53 @@
           <summary>Board internals</summary>
           <div id="inventory"></div>
         </details>
-        <details id="references">
-          <summary>Reference designs</summary>
-          <label for="reference">Choose a starting design</label>
-          <select id="reference" disabled></select>
-          <p id="description" role="status"></p>
-          <button id="load-reference" disabled>Open reference</button>
-        </details>
         <p id="step"></p>
         <div id="parts"></div>
         <div class="tools">
           <button id="load">Import YAML or ZIP</button
           ><button id="export">Save library ZIP</button>
         </div>
-        <a href="./standard.zip" download>Download original standard ZIP ↓</a>
+        <a href="./standard.zip" download>Download standard library</a>
         <p>
-          Keep your edited library with your design. Changes stay in this tab
-          until you download them.
+          Download a copy to keep your library changes.
         </p>
+      </details>
+      <details class="panel" id="references">
+        <summary><h2>Reference designs</h2></summary>
+        <div id="design-list" aria-live="polite"></div>
       </details>
     </aside>
     <section id="diagram">
-      <details class="panel" open>
-        <summary><h2>Design &amp; components</h2></summary>
+      <details class="panel">
+        <summary><h2>Design &amp; components<small id="current-design"></small></h2></summary>
         <label for="name">Design name</label>
         <input id="name" value="Untitled design" />
         <div class="line">
           <span id="status"></span>
         </div>
-        <details id="guide">
-          <summary>Try wiring a Pico and display</summary>
-          <ol>
-            <li>In Library choose Raspberry Pi Pico, then add an OLED.</li>
-            <li>
-              Under Wiring choose I²C, add a bus and connect the display port.
-            </li>
-            <li>
-              Choose GP6 for SDA and GP7 for SCL, or use Find suggestions and
-              review the proposed pins.
-            </li>
-            <li>
-              Follow each wire in Checklist. Mark it connected only after fitting
-              it. Save design to keep your progress.
-            </li>
-          </ol>
-        </details>
         <div id="blocks"></div>
         <div id="checks" aria-live="polite"></div>
         <div id="selection"></div>
       </details>
-      <details class="panel" open>
+      <details class="panel">
         <summary><h2>Wiring · Buses &amp; pins</h2></summary>
         <div id="wiring"></div>
       </details>
-      <details class="panel" open>
+      <details class="panel">
         <summary><h2>Reusable groups</h2></summary>
         <div class="assembly" id="groups"></div>
       </details>
-      <details class="panel" open>
+      <details class="panel">
         <summary><h2>Wiring checklist</h2></summary>
         <div class="assembly" id="checklist"></div>
       </details>
-      <details class="panel" open>
+      <details class="panel">
         <summary><h2>Firmware handoff</h2></summary>
         <div class="assembly" id="handoff"></div>
       </details>
     </section>
     <article>
-      <details class="panel" open>
+      <details class="panel">
         <summary><h2>YAML editor</h2></summary>
         <nav aria-label="YAML source">
           <button id="project">Design</button

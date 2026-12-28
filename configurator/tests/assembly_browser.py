@@ -21,8 +21,7 @@ def assembly(r):
     for key, value in [('component', 'oled'), ('signal', 'sda'), ('colour', 'blue')]:
         r.p.get_by_label('Filter by ' + key).select_option(value)
     expect(cards).to_have_count(1)
-    r.hit('#start-link')
-    assert r.loc('#guide').evaluate('n=>n.open')
+    expect(r.loc('#start-link, #guide')).to_have_count(0)
     r.hit('a[href="#groups"]')
     r.loc('#group-name').fill('Panel')
     group = r.loc('#groups')

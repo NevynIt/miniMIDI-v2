@@ -1,4 +1,6 @@
 // Physical evidence, indexed separately from editable routing. No allocation happens here.
+import { computeWiring } from '../inventory/compute-links.mjs'
+import { computePlan } from './compute.mjs'
 import { usbPCB } from './usb-pcb.mjs'
 import { pads } from '../inventory/pads.mjs'
 import { boards } from '../inventory/boards.mjs'
@@ -276,8 +278,8 @@ export function hardware(d, check, inventories) {
           : null
       const net = chip[pad] || candidate?.Net || null
       if (candidate && chip[pad] && chip[pad] !== candidate.Net)
-        differences.push(id + ' ' + pin + ' differs from the Compute floorplan')
-      const users = used.get(host + '.' + pin) ?? []
+        differences.push(id + ' ' + pin + ' differs from the Compute pin map')
+      const users = [...(used.get(host + '.' + pin) ?? [])]
       const reserved = !!w?.reserved?.includes(pin)
       const internal = pico && !w?.pins.includes(pin)
       const clash = users.some((u) =>
@@ -441,12 +443,16 @@ export function hardware(d, check, inventories) {
         })
     }
     if (type === 'compute')
-      put('candidate', {
-        workers: ['U1', 'U2', 'U3', 'U4'],
-        receiver: ['GP2', 'GP3', 'GP4', 'GP5'],
-        clock: ['GP14', 'GP15'],
-        bootCoordinator: 'U1',
-      })
+      put(
+        'compute',
+        computePlan(
+          d,
+          boardsUsed[type],
+          processors.filter((cpu) => cpu.board === board),
+          p,
+          differences,
+        ),
+      )
     if (type === 'codec')
       put('audio', {
         codec: 'U1',
@@ -488,7 +494,7 @@ export function hardware(d, check, inventories) {
     }
   }
   return {
-    version: 3,
+    version: boardsUsed.compute ? 4 : 3,
     profiles,
     positions,
     bindings,
@@ -509,7 +515,7 @@ export function hardware(d, check, inventories) {
       'Confirm fitted options, USB roles, storage media, power and actual performance.',
     ],
     evidence:
-      'Design data only. Header pairs use matching contact numbers. Compute is a candidate floorplan. Component presence, fitting and signal integrity are unverified.',
+      'Design data only. Header pairs use matching contact numbers. Component presence, fitting and signal integrity are unverified.',
   }
 }
 // Detach shared references and omit undefined properties before entering the YAML schema.
@@ -532,7 +538,7 @@ export function portableDesign(design, profiles, inventory) {
 export function unpackDesign(design) {
   const data = design.extensions?.portable
   if (!data) return { design, profiles: [], boards: {} }
-  if (![1, 2, 3].includes(data.version) || !Array.isArray(data.profiles))
+  if (![1, 2, 3, 4].includes(data.version) || !Array.isArray(data.profiles))
     throw Error('Unsupported portable hardware data.')
   const profiles = data.profiles.map((p) => validate(p, 'hardware-profile'))
   inspect(design, profiles)
@@ -568,7 +574,16 @@ export function unpackDesign(design) {
           )
         )
           throw Error('Invalid saved part ' + type + '.' + ref)
-      saved[type] = board
+      // Older snapshots include the processor pads but omit the parts between them.
+      if (type === 'compute' && data.version < 4) {
+        const extra = packedBoard(computeWiring)
+        saved[type] = {
+          ...board,
+          name: boards.compute,
+          sources: [...new Set([...board.sources, ...extra.sources])],
+          parts: { ...extra.parts, ...board.parts },
+        }
+      } else saved[type] = board
     }
   }
   return { design: copy, profiles, boards: saved }
@@ -577,9 +592,9 @@ export function unpackDesign(design) {
 export function firmwareInput(design) {
   const { design: d, profiles, boards } = unpackDesign(design)
   const data = design.extensions?.portable
-  if (data?.version !== 3)
+  if (![3, 4].includes(data?.version) || (data.version === 3 && boards.compute))
     throw Error(
-      'Reopen and save a portable v3 project in Hardware Designer first.',
+      'Reopen and save the design in Hardware Designer first. Compute requires portable v4. Other designs use v3.',
     )
   const report = inspect(d, profiles)
   if (

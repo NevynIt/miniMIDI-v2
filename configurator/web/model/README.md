@@ -42,7 +42,7 @@ Two extension fields travel with the project. Each has its own version.
 | Field | What the next tool can use |
 | --- | --- |
 | `extensions.portable.profiles` | Each resolved profile and revision once. Missing profiles remain visible in the review list. |
-| `positions`, `bindings`, `boards` inside portable v3 | Each board placement, its component references, source paths, tables and a single parts list for each PCB type. Combine placement and reference to distinguish two copies of U1. |
+| `positions`, `bindings`, `boards` inside the portable snapshot | Each board placement, its component references, source paths, tables and a single parts list for each PCB type. Combine placement and reference to distinguish two copies of U1. |
 | `processors` | Per-processor pins, package pads, PCB nets, ownership, users, memory devices, USB connectors and nominal resources. The PCB tables record candidate and optional parts too. |
 | `processors[].usb` | Resolved physical ports, selector, simultaneous routes, required operating modes and GPIO reservations. |
 | `headers` | Each pair of mating connectors and the two local net names at every numbered contact. The two sides can have different names. |
@@ -54,6 +54,16 @@ A board's parts map uses the reference as the key. Each value contains the compo
 
 The editor loads the saved PCB data and imports missing profile revisions. A newer local revision becomes active with a warning. A different local copy at the same revision requires confirmation before replacement. Saving regenerates the derived tables from the current graph. A download can contain an unfinished design. Inspect the review list before allocating resources.
 
+### Compute connections
+
+For each Compute position, find the entry with `kind: compute` in `services`. The board ID identifies the physical position. The same signal names on two Compute boards describe separate local circuits.
+
+- `debug` contains three paths per target. Each path names the source GPIO, both package pads, the intervening part and both net names. Only SWDIO is bidirectional. RUN reaches the target through a transistor. SWCLK branches from one output on U1.
+- `tdm` traces each processor's six signals to J100. The `connections` array refers back to the editable lane links. A clock path can serve all four links at once.
+- A GPIO user points either to an editable `connection` or to a fixed `service` path. Follow `via` in the board's parts map to inspect intermediate contacts. The processor's dedicated debug pads are separate from its GPIO list.
+
+Opening an older Compute project preserves its saved components, connector assignments and package pads. The editor adds missing interconnects from the Compute wiring table. Save the result to regenerate the paths. The reader checks those paths against the saved pin data.
+
 ### Read a download outside the editor
 
 From the configurator directory run the following command with Node.
@@ -62,6 +72,6 @@ From the configurator directory run the following command with Node.
 node firmware-input.mjs design.yaml > hardware.json
 ```
 
-The reader accepts portable v3. Open an earlier download in Hardware Designer and save it again to include USB routing. The reader loads the embedded profiles and PCB data without fetching a catalogue. It validates the graph and compares the derived snapshot with the editable wiring. It drops the drawing positions from the output. Exit code 0 means the model reported no outstanding differences. Code 2 returns usable JSON with issues to review. Code 1 reports malformed, unsupported or stale input. Reopen an edited project in Hardware Designer and use **Save design** to refresh the snapshot.
+The reader accepts portable v4 for designs with Compute boards and v3 for other designs. Open an earlier download in Hardware Designer and save it again to include the current wiring. The editable design remains version 1. The reader loads the embedded profiles and PCB data without fetching a catalogue. It validates the graph and compares the derived snapshot with the editable wiring. It drops the drawing positions from the output. Exit code 0 means the model reported no outstanding differences. Code 2 returns usable JSON with issues to review. Code 1 reports malformed, unsupported or stale input. Reopen an edited project in Hardware Designer and use **Save design** to refresh the snapshot.
 
 The check establishes internal consistency. Confirm fitted components, power and usable memory on the device before relying on them. The firmware designer must still choose task placement, drivers, memory budgets, PIO resources, DMA and TDM transmit schedules.

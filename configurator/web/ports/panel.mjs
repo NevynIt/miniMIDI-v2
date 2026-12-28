@@ -5,6 +5,7 @@ import { shownMode } from '../model/usb.mjs'
 import { usbControls } from './usb-panel.mjs'
 import { makeGraph, labels, palette } from './graph.mjs'
 import { draw } from './drawing.mjs'
+import { assignmentText } from '../model/compute.mjs'
 import { netIndex } from '../model/hardware.mjs'
 
 const $ = (id) => document.getElementById(id)
@@ -145,9 +146,7 @@ function audit(h, show) {
       const peers = (nets.get(row.net) ?? []).filter(
         (pair) => pair !== cpu.ref + '.' + row.pad,
       )
-      const connections = row.users
-        .map((u) => u.connection + ' ' + u.signal.toUpperCase())
-        .join(' · ')
+      const connections = row.users.map(assignmentText).join(' · ')
       const cells = [
         row.pin,
         row.pad ?? '—',
@@ -286,6 +285,7 @@ function navigatorForStack(d, h, show) {
 export function portExplorer() {
   let mode = 'wires',
     layer = 'all',
+    debug = false,
     chip = '',
     endpoint = '',
     target = '',
@@ -325,6 +325,11 @@ export function portExplorer() {
         ),
       )
   }
+  for (const id of ['pd-tdm', 'pd-debug'])
+    $(id).onclick = () => {
+      debug = id === 'pd-debug'
+      refresh()
+    }
   $('pd-layer').onchange = (e) => {
     chip = endpoint = ''
     layer = e.target.value
@@ -363,8 +368,10 @@ export function portExplorer() {
   function update(state) {
     const { d, check, view, h, select, layout, disabled } = state
     panel.hidden = !d.components.length
-    $('port-intro').hidden = !panel.hidden
     audit(h, switchTo)
+    for (const id of ['ports', 'pin-audit'])
+      document.querySelector('.sections a[href="#' + id + '"]').hidden =
+        $(id).hidden
     if (panel.hidden) return
     const compute = computeBoards(d, h)
     navigatorForStack(d, h, switchTo)
@@ -396,7 +403,7 @@ export function portExplorer() {
       d.buses.some((b) => b.id === c.bus && ['spi', 'sdio'].includes(b.type)),
     )
     $('pd-clock').hidden = !clock?.bclk
-    $('pd-clock').textContent = 'Trace ' + (clock?.bclk ?? 'clock')
+    $('pd-clock').textContent = 'Audio clock'
     $('pd-clock').onclick = () => {
       mode = 'wires'
       switchTo('audio', '', clock.bclk)
@@ -411,10 +418,12 @@ export function portExplorer() {
     const types = [
       ['all', 'All connections'],
       ['signals', 'Signals'],
-      ['i2c', 'I²C paths'],
-      ['audio', 'Audio & TDM'],
-      ['storage', 'Storage'],
     ]
+    if (d.buses.some((bus) => bus.type === 'i2c'))
+      types.push(['i2c', 'I²C paths'])
+    if (d.buses.some((bus) => ['tdm', 'i2s'].includes(bus.type)))
+      types.push(['audio', 'Audio & TDM'])
+    if (cards.length) types.push(['storage', 'Storage'])
     if (compute.length) types.push(['compute', 'Compute boards'])
     if (d.buses.length) types.push(['bus', 'One bus'])
     const usbTargets = [...check.usb.values()].sort(
@@ -482,13 +491,20 @@ export function portExplorer() {
       $('pd-target').hidden = !targets.length
       $('pd-compute').hidden = boardView || !compute.length
       $('pd-workers').hidden = !boardView
+      $('pd-shortcuts').hidden = boardView || local || headers || busView
       $('pd-bus-path').hidden = !busView
       if (boardView) {
         const board = compute.find((b) => b.id === target)
-        if (!board.cpus.some((c) => c.id === chip)) chip = ''
+        const choicesForView = debug ? board.cpus.slice(1) : board.cpus
+        if (!choicesForView.some((c) => c.id === chip)) chip = ''
+        $('pd-tdm').setAttribute('aria-pressed', !debug)
+        $('pd-debug').setAttribute('aria-pressed', debug)
+        $('compute-info').textContent = debug
+          ? 'U1 uses GP16 for the shared SWD clock. Each target has its own data line and reset control. Select a wire to see both ends.'
+          : 'All four processors share the TDM clock and data lines. U1 starts the other three over SWD. Select a heading to inspect the processor pins.'
         const choices = [
-          ['', 'All four'],
-          ...board.cpus.map((c) => [c.id, c.ref]),
+          ['', debug ? 'All targets' : 'All four'],
+          ...choicesForView.map((c) => [c.id, c.ref]),
         ]
         const buttons = choices.map(([id, label]) => {
           const b = text('button', label)
@@ -601,9 +617,10 @@ export function portExplorer() {
             bus.type === 'i2c' &&
             (!!endpoint || terminals.length <= 2)))
       panel.classList.toggle('pd-computing', boardView)
+      panel.classList.toggle('pd-debug', boardView && debug)
       panel.classList.toggle(
         'pd-worker-list',
-        boardView && !chip && mode === 'wires',
+        boardView && !debug && !chip && mode === 'wires',
       )
       const opts = {
         portrait,
@@ -612,6 +629,7 @@ export function portExplorer() {
         layer,
         target,
         chip: boardView ? chip : '',
+        debug: boardView && debug,
         endpoint,
         focus: local || headers || boardView || busView ? '' : target,
         preview,
@@ -646,6 +664,7 @@ export function portExplorer() {
         layer,
         target,
         ...(simple ? ['portrait'] : []),
+        ...(opts.debug ? ['debug'] : []),
         ...(usb && check.usb.has(target)
           ? [
               shownMode(check.usb.get(target), preview).id,
@@ -708,7 +727,9 @@ export function portExplorer() {
             : usb
               ? 'Select a line to follow the data path. Driver and power checks still apply.'
               : boardView
-                ? 'Select a clock or data line to see which chips share it. The firmware assigns time slots.'
+                ? debug
+                  ? 'Select GP16 to trace the clock to each target. SWDIO carries data in both directions. The RUN pin controls reset.'
+                  : 'Select a clock or data line to see which chips share it. The firmware assigns time slots.'
                 : busView
                   ? 'Select a connection to see both endpoints. Open Wiring to change the design.'
                   : layer === 'services'
@@ -815,6 +836,7 @@ export function portExplorer() {
     reset() {
       $('pd-stack').open = false
       mode = 'wires'
+      debug = false
       layer = ''
       chip = endpoint = target = query = ''
       lastKey = null

@@ -140,7 +140,7 @@ export function groupBlocks(view, check, design, h) {
       for (const cpu of h.processors.filter(
         (cpu) => internal.includes(cpu.host) && cpu.host !== cpu.id,
       ))
-        b.append(el('small', cpu.ref + ' · ' + cpu.platform + ' · A0 draft'))
+        b.append(el('small', cpu.ref + ' · ' + cpu.platform))
       for (const c of design.connections) {
         const bus = design.buses.find((b) => b.id === c.bus)
         if (

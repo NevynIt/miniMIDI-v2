@@ -1,6 +1,7 @@
 """Run from configurator with the Labs server active. Simulate prefix removal locally."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from replay_browser import expand_workspace, open_workspace
 from playwright.sync_api import sync_playwright
 import os, re
 
@@ -25,7 +26,10 @@ def save(p,selector,folder):
 def load(p,selector,file):
     with p.expect_file_chooser() as grab:
         p.locator(selector).click()
-    grab.value.set_files(file)
+    if selector == '#open':
+        open_workspace(p, grab.value, file)
+    else:
+        grab.value.set_files(file)
 def visit(b,narrow=False):
     p=b.new_page(viewport={'width':360 if narrow else 1360,'height':800},is_mobile=narrow,has_touch=narrow)
     p.on('pageerror', lambda e: errors.append(str(e)))
@@ -33,6 +37,7 @@ def visit(b,narrow=False):
     p.set_default_timeout(4000)
     p.goto(mount+('index.html' if narrow else ''))
     p.wait_for_load_state('networkidle')
+    expand_workspace(p)
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert p.locator('.brand').get_attribute('href')=='/minimidi'
     return p
@@ -100,6 +105,7 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     # Chromium downloads bypass request interception. Exercise the real asset server.
     p.unroute("**/*")
     p.goto(BASE+"/")
+    expand_workspace(p)
     assert save(p,catalogue,folder).read_bytes()==Path('web/standard.zip').read_bytes()
     p.close()
     assert not errors, errors

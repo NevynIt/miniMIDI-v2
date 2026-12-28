@@ -49,6 +49,32 @@ def run():
         sys.exit('FAILED ' + ', '.join(failures))
 
 
+def expand_workspace(page):
+    """Prepare a fully visible workbench for tests that edit several panels at once."""
+    page.evaluate("""() => {
+        for (const summary of document.querySelectorAll('details.panel:not(#references):not([hidden]):not([open]) > summary'))
+            summary.click()
+    }""")
+
+
+def open_workspace(page, chooser, path):
+    before = page.evaluate_handle("document.querySelector('#parts button')")
+    chooser.set_files(path)
+    page.wait_for_function("previous => document.querySelector('#parts button') !== previous || document.querySelector('#notice').textContent",
+                           arg=before, timeout=15000)
+    before.dispose()
+    expand_workspace(page)
+
+
+def reference_button(page, file):
+    """Expand only the matching board family in the reference library."""
+    entry = page.locator(f'#design-list [data-design="{file}"]')
+    group = page.locator('.design-family').filter(has=page.locator(f'[data-design="{file}"]'))
+    if not group.evaluate('d => d.open'):
+        group.locator('summary').click()
+    return entry
+
+
 class Rig:
     dismiss_dialogs = False
 
@@ -65,7 +91,11 @@ class Rig:
         self.p.on('dialog', lambda d: d.dismiss() if self.dismiss_dialogs else d.accept())
         self.p.goto(self.url)
         self.loc = self.p.locator
-        self.loc('#parts button').first.wait_for()
+        self.loc('#parts button').first.wait_for(state='attached')
+        expand_workspace(self.p)
+
+    def expand(self):
+        expand_workspace(self.p)
 
     def hit(self, item):
         if isinstance(item, str):
@@ -87,7 +117,10 @@ class Rig:
     def load(self, button, path):
         with self.p.expect_file_chooser() as picker:
             self.hit(button)
-        picker.value.set_files(path)
+        if button == '#open':
+            open_workspace(self.p, picker.value, path)
+        else:
+            picker.value.set_files(path)
 
     def save(self, name):
         with self.p.expect_download() as grab:
