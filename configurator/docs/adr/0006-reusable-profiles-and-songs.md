@@ -15,3 +15,5 @@ A rack slot in storage is distinct from a module slot within a rack. Loading a s
 These are distinct purposes. Each rack still uses the [same format when exported](0005-performance-export.md).
 
 Loading a rack never switches or installs firmware automatically. Compatibility is checked against the active firmware. The four device configuration levels are Hardware, Firmware, Rack and Song (Canzone in Italian). Rack replaces the earlier term “performance” to distinguish the instrument configuration from playing music.
+
+Measure compatibility overhead before adopting a mechanism. Compare the same rack on its original firmware and a compatible variant against a prepared baseline. Separate dependency checks at load time (elapsed time, CPU, peak RAM and storage reads) from recurring audio processing (worst block time and missed deadlines). Test missing dependencies as well as successful loads. This is a validation requirement, not a measured result.
