@@ -34,7 +34,32 @@ const signals = (v, path) => {
     id(pin, path + '.' + key)
   }
 }
-const protocol = one('i2c', 'sdio', 'spi', 'i2s', 'tdm')
+const protocol = one('i2c', 'sdio', 'spi', 'i2s', 'tdm', 'gpio')
+const extensions = optional((value,path) => {
+  // Preserve vendor metadata on round trips. No extension changes routing rules.
+  requireThat(value && Object.getPrototypeOf(value) === Object.prototype, path, 'extension mapping')
+  const seen = new Set()
+  function visit(v) {
+    if (v === null || typeof v !== 'object') {
+      requireThat(typeof v !== 'number' || Number.isFinite(v), path, 'finite numbers')
+      return
+    }
+    requireThat(!seen.has(v), path, 'metadata without aliases')
+    seen.add(v)
+    Object.values(v).forEach(visit)
+  }
+  visit(value)
+})
+function stack(v,path) {
+  const size = v?.base === 'compact' ? 2 : 4
+  record({base:one('base','baseTwo','compact'), sd:one(true,false), bays:(bays,at) => {
+    requireThat(Array.isArray(bays) && bays.length === size,at,size + ' bays')
+    bays.forEach((bay,i) => {
+      requireThat(Array.isArray(bay) && bay.length <= 4,at+'['+i+']','up to four positions')
+      bay.forEach((part,j) => id(part,at+'['+i+']['+j+']'))
+    })
+  }})(v,path)
+}
 const pins = list(id, 1)
 const address = check(v => Number.isInteger(v) && v >= 8 && v <= 119, 'I²C address 8..119')
 function port(v, path) {
@@ -44,6 +69,9 @@ function port(v, path) {
   } else if (v?.bus === 'i2c') {
     const rule = v.address?.choices ? {choices: list(address, 2), method: text} : {fixed: address}
     record({...fields, role: one('device'), address: record(rule), channels: optional(revision)})(v, path)
+  } else if (v?.bus === 'gpio') {
+    record({...fields, role:one('device'), signals:pins})(v,path)
+    requireThat(v.signals.length === 1 && v.signals[0] === 'data',path + '.signals','[data]')
   } else if (v?.bus === 'sdio' || (v?.bus === 'tdm' && v.role === 'codec')) {
     const card = v.bus === 'sdio'
     record({...fields, role: one(card ? 'device' : 'codec'), signals: pins})(v,path)
@@ -56,15 +84,18 @@ function port(v, path) {
 }
 export const profileV1 = record({
   kind: one('hardware-profile'), version: one(1), id, revision, name: text,
-  type: one('board', 'peripheral', 'platform'), source: text, ports: list(port),
+  type: one('board', 'peripheral', 'platform'), source: text, ports: list(port), extensions,
   wiring: optional(record({
     pins, reserved: list(id),
+    pio: optional(list(one('i2c','spi','sdio','i2s','tdm'))),
+    terminals: optional(pins), oneSwitchAtATime: optional(one(true,false)),
+    tdm: optional(record({bclk:id,fs:id,data:pins})),
     routes: list(record({id, bus: protocol, mode: one('native', 'pio'), pins: signals,
       resource: id, peerPins: optional(signals)}))
   }))
 })
 export const designV1 = record({
-  kind: one('hardware-design'), version: one(1), name: text,
+  kind: one('hardware-design'), version: one(1), name: text, stack:optional(stack), extensions,
   primary: (v, path) => { if (v !== null) id(v, path) },
   components: list(record({id, profile: id, revision})),
   buses: list(record({id, type: protocol, controller: id,

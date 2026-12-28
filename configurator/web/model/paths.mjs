@@ -32,6 +32,10 @@ export function busPaths(d,resolved,issue) {
         issue('mux-channel',bus.id + ' requires channel 0 through ' + (port.channels-1) + ' on ' + connection)
       if (bus.controller !== parent.controller)
         issue('mux-controller',bus.id + ' must use ' + parent.controller + ' like ' + parent.id)
+      // Base firmware closes a bay's previous height switch before opening another.
+      // Keep the switches themselves visible to detect duplicate strap addresses.
+      if (resolved.get(parent.controller)?.wiring?.oneSwitchAtATime)
+        selections.set('switch:' + parent.id,connection)
       selections.set(connection,channel)
       bus = parent
     }

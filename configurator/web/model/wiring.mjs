@@ -1,3 +1,4 @@
+import {programmable, physicalRoutes} from './pio.mjs'
 import {busPaths, visible} from './paths.mjs'
 const unique = items => [...new Set(items)]
 const nativePorts = p => p?.ports.filter(port => port.native) ?? []
@@ -33,6 +34,12 @@ function implementations(p, type, pins, peer, codec) {
     if (type === 'tdm' && !codec && !Object.keys(pins).every(k => peer[k] === route.peerPins?.[k])) continue
     result.push(route)
   }
+  for (const tuple of physicalRoutes(p?.wiring,type))
+    if (Object.keys(tuple).length === Object.keys(pins).length &&
+        Object.keys(tuple).every(k => tuple[k] === pins[k]))
+      result.push({resource:type === 'gpio' ? pins.data : 'lane' + pins.data, mode:type === 'gpio' ? 'native' : 'pio'})
+  if (programmable(p?.wiring,type,pins,codec))
+    result.push({mode:'pio',resource:'PIO-' + type})
   return result.sort((a,b) => Number(a.mode === 'pio') - Number(b.mode === 'pio'))
 }
 
@@ -45,14 +52,14 @@ export function checkWiring(d, resolved) {
   for (const [component,p] of resolved)
     for (const pin of p.wiring?.reserved ?? []) fixed.push(component + ' reserves ' + pin)
 
-  function claim(board, pin, net, label) {
+  function claim(board, pin, net, label, dedicated = false) {
     const key = board + '.' + pin
     const previous = claims.get(key)
     if (previous && previous.net !== net)
       issue('pin-conflict', key + ' is used by both ' + previous.label + ' and ' + label)
     else claims.set(key,{net,label})
     const p = resolved.get(board)
-    if (!available(p).includes(pin) || p?.wiring?.reserved.includes(pin)) {
+    if (!available(p).includes(pin) || (!dedicated && p?.wiring?.reserved.includes(pin))) {
       issue('unavailable', key + ' is unavailable for ' + label)
       return false
     }
@@ -88,11 +95,13 @@ export function checkWiring(d, resolved) {
     const path = paths.get(b.id)
     const root = path.root
     const codec = port.role === 'codec'
-    const tdm = b.type === 'tdm' && !codec
+    const follower = b.type === 'tdm' && !codec
+    const tdm = follower && resolved.get(c.component).type === 'board'
     if (b.type === 'tdm') deferred.push(root + ' slot allocation and clock timing')
-    if (tdm) {
-      if (!['bclk','fs','data'].every(k => signals.includes(k)) || resolved.get(c.component).type !== 'board')
-        issue('tdm-peer', name + ' needs a peer board with BCLK, FS and data')
+    if (follower) {
+      if (!['bclk','fs','data'].every(k => signals.includes(k)) || signals.length !== 3 ||
+          (!tdm && (resolved.get(c.component).type !== 'peripheral' || c.peerPins)))
+        issue('tdm-peer', name + ' needs a peer with BCLK, FS and data. Only a separate board needs peer pins.')
       if (c.clock !== 'follower') issue('clock', name + ' must follow BCLK and FS from ' + b.controller)
     } else if (c.clock || c.peerPins) issue('unexpected', name + ' has TDM fields on ' + b.type)
     if (port.address) {
@@ -114,11 +123,16 @@ export function checkWiring(d, resolved) {
     let valid = true
     for (const [signal,pin] of Object.entries(pins)) {
       const label = name + '.' + signal.toUpperCase()
-      const net = b.type === 'spi' && signal === 'cs' ? c.id + ':cs' : root + '.' + signal
+      const lane = b.type === 'tdm' && !['bclk','fs'].includes(signal)
+      const net = b.type === 'spi' && signal === 'cs' ? c.id + ':cs' :
+        lane ? root + '.' + signal + '.' + pin : root + '.' + signal
       if (shared.has(net) && shared.get(net) !== pin)
         issue('split-bus', net + ' must use one pin across participants')
       shared.set(net,pin)
-      if (!claim(b.controller,pin,net,label)) valid = false
+      const physical = b.type === 'tdm' ? [pins.bclk,pins.fs,signal,pin].join(':') : net
+      const dedicated = (follower && signal === 'data' && p?.wiring?.tdm?.data.includes(pin)) ||
+        (b.type === 'gpio' && signal === 'data' && p?.wiring?.terminals?.includes(pin))
+      if (!claim(b.controller,pin,physical,label,dedicated)) valid = false
     }
     if (tdm) for (const [signal,pin] of Object.entries(peer))
       if (!claim(c.component,pin,b.id + '.' + signal,name + '.' + signal)) valid = false
@@ -126,7 +140,7 @@ export function checkWiring(d, resolved) {
       issue('missing-signal', name + ' needs ' + signals.join(', ') + (tdm ? ' at both ends' : ''))
       continue
     }
-    const exact = map => Object.keys(map).length === signals.length &&
+    const exact = map => map && Object.keys(map).length === signals.length &&
       Object.keys(map).every(k => signals.includes(k.toLowerCase()))
     const matches = valid && exact(c.pins) && (!tdm || exact(c.peerPins))
       ? implementations(p,b.type,pins,peer,codec) : []
@@ -136,10 +150,18 @@ export function checkWiring(d, resolved) {
     }) ?? matches[0]
     route.mode = best?.mode ?? 'unsupported'
     if (!best) {
-      issue('unsupported', name + ' has no declared implementation for this signal group')
+      issue('unsupported', name + ' has no declared implementation for this signal group' +
+        (p?.wiring?.pio?.includes(b.type) ? (b.type === 'tdm' ?
+          '. Choose consecutive BCLK/FS pins and a separate data lane or consecutive DIN/DOUT pair.' :
+          '. Choose consecutive available pins in signal order.') : ''))
       continue
     }
     route.resource = best.resource
+    if (b.type === 'tdm') {
+      route.clockResource = b.controller + ' BCLK/FS ' + pins.bclk + '/' + pins.fs
+      route.dataResource = b.controller + ' data ' + (codec ? pins.din + '/' + pins.dout : pins.data)
+      deferred.push('Clock PIO · ' + route.clockResource, 'Data PIO · ' + route.dataResource)
+    }
     if (best.mode === 'native') {
       const key = b.controller + '.' + best.resource
       if (resources.has(key) && resources.get(key) !== root)

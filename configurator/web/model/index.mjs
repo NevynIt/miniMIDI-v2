@@ -1,3 +1,4 @@
+import {flexibleGroups, physicalRoutes} from './pio.mjs'
 import {checkAssembly, updateProgress, reconcile, wireState} from './assembly.mjs'
 export {addGroup, extractGroup, instantiate, wireState, reconcile, removeConnection} from './assembly.mjs'
 import {choices, checkWiring} from './wiring.mjs'
@@ -106,6 +107,8 @@ export function edit(design,{type,connection:id,signal,value}) {
 
 export function proposals(d,profiles) {
   const {resolved,issues} = inspect(d,profiles)
+  // A proposal must remove at least one issue. Avoid probing every pin on a complete stack.
+  if (!issues.length) return []
   const existing = new Set(issues.map(describe))
   const result = []
   function offer(action,message) {
@@ -135,11 +138,17 @@ export function proposals(d,profiles) {
             for (const scl of native.scl) tuples.push({sda,scl})
         }
       }
+      tuples.push(...physicalRoutes(board?.wiring,bus?.type),
+        ...flexibleGroups(board?.wiring,bus?.type,signals,c.pins))
+      const seen = new Set()
       for (const tuple of tuples) {
         const freeCS = bus.type === 'spi' && !tuple.cs
         for (const cs of freeCS ? pins : [null]) {
           const value = Object.fromEntries(signals.map(k => [k,tuple[k.toLowerCase()] ?? (k.toLowerCase() === 'cs' ? cs : null)]))
           if (!Object.values(value).every(Boolean)) continue
+          const key = Object.values(value).join(',')
+          if (seen.has(key)) continue
+          seen.add(key)
           if (Object.entries(c.pins).some(([k,pin]) => value[k] !== pin)) continue
           for (const key of Object.keys(c.pins)) delete value[key]
           if (locked.some(key => Object.hasOwn(value,key))) continue
