@@ -30,9 +30,12 @@ cd /workspace/miniMIDI-v2
 # Contracts uses the reviewed web tree in the primary Labs checkout.
 python3 -u -m http.server 8112 --bind 0.0.0.0 --directory labs/contract-design/web &
 contracts_pid=$!
+# The C++ guide has a separate Labs route and publication tree.
+python3 -u -m http.server 8114 --bind 0.0.0.0 --directory labs/minimidi-cpp/web &
+cpp_pid=$!
 shutdown() {
     trap - TERM INT
-    kill "$contracts_pid" 2>/dev/null || true
+    kill "$cpp_pid" "$contracts_pid" 2>/dev/null || true
     codex remote-control stop || true
     pulseaudio --kill || true
     exit 0
