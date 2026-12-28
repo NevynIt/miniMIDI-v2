@@ -1,0 +1,52 @@
+# Handing a guide to the next author
+
+Keep this file and check.py out of the site. Publish play.md by section. The second-level headings are existing page or article keys, including the case and double colon in nested classes. Hide the keys. Use the existing page title, then promote the first level of visible headings to match the page hierarchy. Render paragraphs, inline code and escaped fenced code. Preserve blank lines inside programs.
+
+Replace the old introductions, including the starter commands and tutorial lesson strings. Keep the download action next to Run the starter, the complete checked program after the tutorial opening and each original windows.cpp excerpt immediately after its matching step. Keep step anchors and class links stable. Place class narratives before extracted declarations and member details. Link mentioned classes, recipes, demo and headings through the site link helper. Pair Borrow with Transfer and Replace with Ticket in both directions. Keep diagrams, search, glossary context, private labels, source links, demo controls, credit records, Emscripten notices and license intact. Never infer a member's contract from the surrounding narrative. Recheck snippets after rendering by comparing code text with the source fences.
+
+## Page map
+
+Paths are relative to the lab. H means include/minimidi/windows.hpp and covers both declarations and owner obligations in comments. W means documentation/windows.cpp. Each row gives the purpose, action, evidence and likely wrong inference.
+
+| Key | Goal and action | Source | Watch for |
+|---|---|---|---|
+| start | Diagnose clipping by changing the mix and check | starter/main.cpp and CMakeLists.txt, web/miniMIDI.tar.gz | Expecting sound or leaving the original test |
+| concepts | Size a delay by counting frames | H Pcm and Block, assumed example rate | Counting stereo samples as time |
+| minimidi/windows.hpp | Choose storage or clock index | H aliases and types | Expecting playback |
+| class-Pcm | Mix and move a hit | H sample and add | Assuming bounds checks or delayed clipping |
+| class-Track | Prepare, write ahead and move | H assertions, prepare, locate, cell, advance and owner comments | Treating a pointer as permanent or a target as a distance |
+| tutorials | Run one continuous example | W main | Disabling assertions |
+| step-Setup | Reserve an array | W Setup, H prepare | Reinitializing by preparing twice |
+| step-Mix | Put a softer hit ahead | W Mix, H edit | Confusing frame and block offsets |
+| step-Advance | Recover the peak | W Advance, H last_block | Expecting a rewind |
+| step-Borrow | Predict blocked reuse | W Borrow, H advance | Assuming a partial move |
+| step-Replace | Recover from short input | W Replace, H receive and complete | Expecting old content after failure |
+| class-Track::Transfer | Copy and release audio | H begin, borrow, receive and timing comments | Assuming one transfer per slot |
+| class-Track::Ticket | Reject a stale return | H Ticket and complete | Equating accepted ticket with successful input |
+| headers | Find the pilot | PLAN.md mapping, RECOVERY.md | Assuming all guides exist |
+| api | Locate a member | documentation/windows.py classes | Calling private helpers |
+| architecture | Trace storage | H base and cell, documentation/windows.py diagrams | Reading includes as audio flow |
+| cookbook | Pick a step | W sections | Running an isolated excerpt |
+| playground | Compare sound and inspection | web/demo and examples | Expecting inspector edits in playback |
+| glossary | Choose a meaning | documentation/glossary | Assuming sequencer semantics |
+| research | Check design against simulated use | provenance.json and W | Inferring hardware timing |
+| downloads | Extract the package | web/miniMIDI.tar.gz | Copying config alone |
+| credits | Trace original work | documentation/build_site.py credits, references.json | Losing example attribution |
+
+## Repeat the method on another header
+
+Pick one audible or visible change. Write down who initiates it, what remains alive, and the first operation that can fail. Read both the implementation and the comments. A pointer can remain physically valid after the permission to use it ends. Turn that distinction into an example with visible scopes. Start each linked class from an empty browser tab and check whether the first action still makes sense.
+
+**Before** “Resolve once per job per port.”
+
+**After** “When you mix this block, ask edit for your output pointer once. If it is null, skip that output. Finish writing before you advance or send a block to the recorder.”
+
+“Keep the pointer until the address changes” sounds helpful but fails when a slot is reused. Show the braces and check a newly acquired pointer after advancing. Never test a lifetime rule by deliberately using an expired pointer.
+
+**Before** “Validate completion.”
+
+**After** “The writer stopped after a failed take. Return its original ticket with false. If complete returns true, the track accepted the report and cleared the block.”
+
+“Retry whenever complete returns false” could loop forever on an old ticket. Keep the second take active while delivering the first report twice. Check that the new slot stays protected. This is the Ticket program in play.md.
+
+For the next header, pair a normal action with one changed input and a safe failure. Compile the exact displayed text against the distributed headers. Extend check.py with the new program and expected result, including a check that distinguishes two plausible readings. Reopen the output at phone width, follow links from the middle of the lesson and record ambiguities for the editor. Leave independent assessment material out of publication.
