@@ -269,5 +269,54 @@
     ],
     "title": "Read corrected pages independently",
     "brief": "Two new unassisted readings of the corrected rendered text, including the direct Ticket passage and class headings."
+  },
+  "R536": {
+    "id": "B01",
+    "owner": "cpp-author",
+    "needs": [],
+    "title": "Purpose before examples",
+    "brief": "Draft review/introduction.md for windows.hpp from source and consumers. Explain purpose, boundaries, main constructs, relationships, invariants, user choices and why use it. Plain connected prose, no tutorial or code needed to understand it. Distinguish storage track vs music track, timeline vs memory. Propose reading order."
+  },
+  "R537": {
+    "id": "B02",
+    "owner": "cpp-architect",
+    "needs": [],
+    "title": "Audit implicit decisions",
+    "brief": "Create review/choices.md. Inventory assumptions with source locations, evidence from experiments and consumers, alternatives and cost. Distinguish established requirements from policy. Include arithmetic, storage constraints, clearing, transfer ownership. Map dependencies for two design discussions."
+  },
+  "R538": {
+    "id": "B03",
+    "owner": "cpp-consumer",
+    "needs": [],
+    "title": "Arithmetic profiles and v1",
+    "brief": "Use /reference/miniMIDI read-only. Trace actual v1 arithmetic defines with pins and credit. In review/arithmetic/ only run reproducible isolated C++ probes for whole-build signed 16-bit fixed point vs float32, explicit accumulation and saturation choices. Compare code complexity, storage, numerical outcomes, generated sizes and available offline targets. Flag ABI/config mismatches and limits on timing claims. No production edits. Include README.md."
+  },
+  "R539": {
+    "id": "B04",
+    "owner": "cpp-auditor",
+    "needs": [],
+    "title": "Movement and coherent releases",
+    "brief": "In review/migration.md independently challenge API and costs. Trace callers, test absolute advance vs delta advance and seek semantics including overflow, reverse, overlap and pending transfers. Propose breaking-change register, migration checks and immutable consistent full header, example, doc and package snapshots with rollback, keeping historical contracts intact. No release yet. Place optional probes in review/migration/."
+  },
+  "R540": {
+    "id": "B05",
+    "owner": "cpp-editor",
+    "needs": [
+      "R536",
+      "R537",
+      "R538",
+      "R539"
+    ],
+    "title": "Independent editorial review",
+    "brief": "Edit review/introduction.md for comprehension before examples. Cross-check all review findings, highlight contradictions and distinguish open choices. Write review/discussion.md with short evidence-linked options in ordinary language and two staged decision conversations. Preserve semantics."
+  },
+  "R541": {
+    "id": "B06",
+    "owner": "coordinator",
+    "needs": [
+      "R540"
+    ],
+    "title": "Grill with Docs decision checkpoint",
+    "brief": "Verify the preparation and pause for Jill. Discuss responsibilities and numeric policy first, then dependent movement, storage and migration decisions. Record confirmed terms and decisions as they settle. No API or publication changes during preparation."
   }
 }

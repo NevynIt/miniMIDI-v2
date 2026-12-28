@@ -5638,6 +5638,46 @@ Resources offline
 
 Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Verify local site, record open issues, stop watcher and pause for Jill.
 
+## R536 | cpp-author | L | CPP-B01 — Purpose before examples
+
+Resources offline
+
+Draft review/introduction.md for windows.hpp from source and consumers. Explain purpose, boundaries, main constructs, relationships, invariants, user choices and why use it. Plain connected prose, no tutorial or code needed to understand it. Distinguish storage track vs music track, timeline vs memory. Propose reading order.
+
+## R537 | cpp-architect | L | CPP-B02 — Audit implicit decisions
+
+Resources offline
+
+Create review/choices.md. Inventory assumptions with source locations, evidence from experiments and consumers, alternatives and cost. Distinguish established requirements from policy. Include arithmetic, storage constraints, clearing, transfer ownership. Map dependencies for two design discussions.
+
+## R538 | cpp-consumer | L | CPP-B03 — Arithmetic profiles and v1
+
+Resources offline
+
+Use /reference/miniMIDI read-only. Trace actual v1 arithmetic defines with pins and credit. In review/arithmetic/ only run reproducible isolated C++ probes for whole-build signed 16-bit fixed point vs float32, explicit accumulation and saturation choices. Compare code complexity, storage, numerical outcomes, generated sizes and available offline targets. Flag ABI/config mismatches and limits on timing claims. No production edits. Include README.md.
+
+## R539 | cpp-auditor | L | CPP-B04 — Movement and coherent releases
+
+Resources offline
+
+In review/migration.md independently challenge API and costs. Trace callers, test absolute advance vs delta advance and seek semantics including overflow, reverse, overlap and pending transfers. Propose breaking-change register, migration checks and immutable consistent full header, example, doc and package snapshots with rollback, keeping historical contracts intact. No release yet. Place optional probes in review/migration/.
+
+## R540 | cpp-editor | L | CPP-B05 — Independent editorial review
+
+Requires R536 R537 R538 R539
+
+Resources offline
+
+Edit review/introduction.md for comprehension before examples. Cross-check all review findings, highlight contradictions and distinguish open choices. Write review/discussion.md with short evidence-linked options in ordinary language and two staged decision conversations. Preserve semantics.
+
+## R541 | coordinator | L | CPP-B06 — Grill with Docs decision checkpoint
+
+Requires R540
+
+Resources offline
+
+Verify the preparation and pause for Jill. Discuss responsibilities and numeric policy first, then dependent movement, storage and migration decisions. Record confirmed terms and decisions as they settle. No API or publication changes during preparation.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185
