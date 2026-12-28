@@ -98,7 +98,7 @@ export function assemblyView(d, refresh) {
   return { roots, hidden, members, trace, refresh }
 }
 
-export function groupBlocks(view, check) {
+export function groupBlocks(view, check, design) {
   for (const g of view.roots) {
     const open = expanded.has(g.id)
     const b = button(
@@ -131,7 +131,11 @@ export function groupBlocks(view, check) {
         el('span', issues.map(model.describe).join(' · '), 'group-warning'),
       )
     for (const p of g.ports) b.append(el('span', p.id + ' → ' + p.bus, 'port'))
-    if (!g.ports.length) b.append(el('span', 'No external ports', 'port'))
+    if (design.stack && /^bay[1-4]h[1-4]$/.test(g.id)) {
+      const paths = design.connections.filter(c => g.components.includes(c.component))
+      const names = new Set(paths.map(c => c.bus.startsWith('bay') && c.bus.endsWith('Local') ? 'Local I²C' : c.bus))
+      b.append(el('span', [...names].join(' · '), 'port'))
+    } else if (!g.ports.length) b.append(el('span', 'No external ports', 'port'))
     $('blocks').append(b)
   }
 }
@@ -596,7 +600,8 @@ function handoff({ d, check }, all) {
             ', ' +
             (route?.mode || 'unresolved') +
             ')' +
-            (route?.resource ? ' · ' + route.resource : '')
+            (route?.resource ? ' · ' + route.resource : '') +
+            (route?.clockResource ? ' · Clock ' + route.clockResource + ' · Data ' + route.dataResource : '')
           )
         })
       return (

@@ -32,7 +32,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server:
                 const active = await f.readLibrary(new File([new Uint8Array(zip)], 'mine.zip'))
                 const draft = await f.readDesign(new File([yaml], 'draft.yaml'))
                 const {warnings, resolved} = inspect(draft, active)
-                return active.length === 20 && resolved.get('screen').ports[0].address.fixed === 61
+                return active.length === 22 && resolved.get('screen').ports[0].address.fixed === 61
                     && warnings[0].saved === 1 && warnings[0].current === 2
             }""", files)
             assert not any("standard.zip" in r for r in requests)

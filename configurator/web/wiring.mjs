@@ -1,7 +1,8 @@
+import { flexibleGroups } from './model/pio.mjs'
 import { busPath } from './bus-view.mjs'
 import * as model from './model/index.mjs'
 
-const names = { i2c: 'I²C', spi: 'SPI', i2s: 'I²S', tdm: 'TDM', sdio: 'SDIO' }
+const names = { i2c: 'I²C', spi: 'SPI', i2s: 'I²S', tdm: 'TDM', sdio: 'SDIO', gpio: 'GPIO' }
 // Preserve the catalogue's preferred order within each set of pairs.
 function adjacent({ sda, scl } = {}) {
   const first = /^(.*?)([0-9]+)$/.exec(sda ?? '')
@@ -288,6 +289,9 @@ export function wiring(
           (route?.resource ? ' · ' + route.resource : ''),
       ),
     )
+    if (route?.clockResource) {
+      body.append(tag('p', 'Shared clock · ' + route.clockResource + ' / Data · ' + route.dataResource))
+    }
     const compatible = d.buses.filter(
       (b) => visible(b) && b.type === bus.type && b.controller !== c.component,
     )
@@ -354,6 +358,11 @@ export function wiring(
           for (const scl of ctrl.native.scl)
             pairs.push({ sda, scl, controller: ctrl.id })
       }
+      const board = check.resolved.get(bus.controller)?.wiring
+      for (const {sda,scl} of flexibleGroups(board,'i2c',opts.signals,{})) {
+        if (!pairs.some(p => p.sda === sda && p.scl === scl))
+          pairs.push({sda, scl, controller:'PIO'})
+      }
       if (pairs.length) {
         const id = 'pair-' + c.id
         pairs.sort((a, b) => adjacent(b) - adjacent(a))
@@ -363,7 +372,7 @@ export function wiring(
         ])
         const selected = c.pins.sda + ':' + c.pins.scl
         const pair = field(
-          'Native pins (SDA / SCL)',
+          'Pin pair (SDA / SCL)',
           [['', 'Choose a pair'], ...options],
           options.some(([key]) => key === selected) ? selected : '',
         )
@@ -486,7 +495,7 @@ export function wiring(
       input.lastChild.id = id
       input.lastChild.disabled = locked
       row.append(input)
-      if (bus.type === 'tdm' && port?.role !== 'codec') {
+      if (bus.type === 'tdm' && port?.role !== 'codec' && check.resolved.get(c.component)?.type === 'board') {
         const peerInput = field(
           c.component + ' · ' + name,
           [
@@ -567,7 +576,7 @@ export function wiring(
         )
         offers.append(card)
       }
-      if (bus.type === 'i2c' && proposals.length > 1) {
+      if (proposals.length > 1 && (bus.type === 'i2c' || proposals.some(p => p.action.type === 'group'))) {
         const isPair = (item) =>
           item.action.type === 'group' && adjacent(item.action.value)
         proposals.sort((a, b) => isPair(b) - isPair(a))
@@ -717,7 +726,7 @@ export function wiring(
               pins: {},
             }
             if (bus.type === 'tdm' && portFor(c)?.role !== 'codec')
-              Object.assign(c, { clock: 'follower', peerPins: {} })
+              Object.assign(c, { clock: 'follower' }, check.resolved.get(component)?.type === 'board' ? {peerPins:{}} : {})
             apply(
               () => ({ ...d, connections: [...d.connections, c] }),
               'link-' + c.id,

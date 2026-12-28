@@ -4,6 +4,8 @@ import {
   groupBlocks,
   resetAssembly,
 } from './assembly.mjs'
+import { mountStack } from './stack-view.mjs'
+import { mountInventory } from './inventory/index.mjs'
 import * as model from './model/index.mjs'
 import { wiring, detach } from './wiring.mjs'
 const { read, write, inspect } = model
@@ -124,7 +126,9 @@ function selectedProfileMissing() {
   return primary && !latest(primary.profile)
 }
 
+let syncStack
 function render(editing = false) {
+  syncStack?.(design)
   const check = inspect(design, profiles)
   const view = assemblyView(design, () => render())
   const target =
@@ -157,7 +161,7 @@ function render(editing = false) {
   }
   $('status').textContent = check.incomplete
     ? 'Incomplete draft'
-    : 'Draft · unchecked'
+    : design.stack ? 'Wiring checks clear · hardware untested' : 'Draft · unchecked'
   $('blocks').replaceChildren()
   if (!design.components.length) {
     const empty = node('div', '', 'empty')
@@ -167,7 +171,7 @@ function render(editing = false) {
     )
     $('blocks').append(empty)
   }
-  groupBlocks(view, check)
+  groupBlocks(view, check, design)
   if (!component() || view.hidden.has(selected))
     selected = design.components.find((c) => !view.hidden.has(c.id))?.id
   for (const c of design.components) {
@@ -674,3 +678,18 @@ else {
     'File tools unavailable. Editing bundled examples only. Use Save raw YAML for each document or reload with files.mjs installed.',
   )
 }
+
+let showBoard
+function inventory() {
+  return (showBoard ??= mountInventory($('inventory')))
+}
+$('internals').ontoggle = () => {
+  if ($('internals').open) inventory()
+}
+syncStack = mountStack(() => profiles, next => {
+  if (replaceDesign(next)) {
+    openPanel($('blocks'))
+    $('diagram').scrollIntoView()
+  }
+}, id => inventory()(id))
+syncStack(design)

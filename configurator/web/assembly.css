@@ -270,3 +270,56 @@ html {
 .panel > summary:hover {
   background: #cfeae4;
 }
+.kit {
+  background: #f5f8fc;
+  border: 1px solid #d3dee6;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  padding: 0 10px;
+  overflow-wrap: anywhere;
+}
+.kit[open] { padding-bottom: 12px }
+.kit summary {
+  padding: 12px 0;
+  color: #134d66;
+  font-weight: 650;
+  cursor: pointer;
+}
+#builder label, #builder small { display: block; margin: 10px 0 }
+#builder input[type=checkbox] { width: auto }
+#builder button { margin: 4px 0; font-size: 14px; padding: 8px }
+#stack-bays fieldset {
+  min-width: 0;
+  border: 1px solid #c7d7e1;
+  background: white;
+  border-radius: 8px;
+  margin: 12px 0;
+  padding: 6px;
+}
+#stack-bays legend { color: #16445d; font-weight: 700 }
+#stack-bays fieldset > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#stack-bays select { flex: 1; min-width: 0; width: 0; font-size: 16px; padding-inline: 5px }
+#stack-build { background: #036860; color: white; width: 100% }
+#stack-preview details { max-height: 270px; overflow: auto }
+#builder select, #inventory select {
+  border: 1px solid #b8cad5;
+  border-radius: 7px;
+  min-height: 42px;
+  background: white;
+  padding: 6px;
+  font-size: 16px;
+  color: #18374e;
+}
+#builder label:has(input) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#stack-bays fieldset > div { margin-block: 4px }
+#stack-bays fieldset > div > span { font-size: 13px; color: #42637a }
+#builder button { min-height: 42px }
+#stack-base { width: 100% }

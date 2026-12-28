@@ -70,22 +70,26 @@ def controllers(r):
     src = r.loc('#source')
     src.fill(text)
     panel = r.loc('#handoff')
+    expect(panel).to_contain_text('PIO-i2c')
+    src.fill(text.replace('scl: GP1}', 'scl: GP5}'))
     expect(panel).to_contain_text('i2c0 cannot serve separate buses')
     expect(panel).not_to_contain_text('0x3c is shared')
     src.fill(text.replace('{sda: GP0, scl: GP1}', '{}'))
     r.hit('#bus-second > summary')
     r.hit('#link-other > summary')
     link = r.loc('#link-other')
-    pair = link.get_by_label('Native pins (SDA / SCL)')
+    pair = link.get_by_label('Pin pair (SDA / SCL)')
     options = pair.locator('option').all_text_contents()[1:]
     pins = set(range(23)) | {26, 27, 28}
     expected = {f'i2c{a//2%2} · GP{a} / GP{b}' for a in pins for b in pins
                 if a % 2 == 0 and b % 4 == a % 4 + 1}
-    assert set(options) == expected and len(options) == 84
+    programmable = {f'PIO · GP{a} / GP{a+1}' for a in pins if a%2 and a+1 in pins}
+    assert set(options) == expected | programmable and len(expected) == 84
     r.hit(link.get_by_text('Find suggestions'))
     offers = link.get_by_label('Suggested changes')
     labels = [s for s in offers.locator('option').all_text_contents() if ' / ' in s]
-    assert set(labels) == {s for s in expected if s.startswith('i2c1')}, labels
+    assert {s for s in labels if not s.startswith('PIO')} == {s for s in expected if s.startswith('i2c1')}, labels
+    assert 'PIO-i2c · GP1 / GP2' in labels
     before = src.input_value()
     offers.select_option(label='i2c1 · GP26 / GP27')
     assert src.input_value() == before

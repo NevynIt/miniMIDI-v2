@@ -42,6 +42,28 @@
     <aside id="library">
       <details class="panel" open>
         <summary><h2>Component library</h2></summary>
+        <details id="builder" class="kit">
+          <summary>Build a miniMIDI stack</summary>
+          <p>Choose a Base and add boards from the Base outwards. Each bay has four positions.</p>
+          <button id="stack-example">Try a two-stack example</button>
+          <label for="stack-base">Base model</label>
+          <select id="stack-base">
+            <option value="base">Four-slot Base</option>
+            <option value="baseTwo">Two-slot Base</option>
+            <option value="compact">Compact Base</option>
+          </select>
+          <button id="stack-parts">Base parts</button>
+          <label><input id="stack-sd" type="checkbox" checked /> Include SPI microSD</label>
+          <div id="stack-bays"></div>
+          <div id="stack-preview" role="status"></div>
+          <button id="stack-build" disabled>Create wired design</button>
+          <button id="stack-restore" disabled>Recall design layout</button>
+          <small>Rebuilding starts a new design. Save any manual edits first. Check power and clearance separately.</small>
+        </details>
+        <details id="internals" class="kit">
+          <summary>Board internals</summary>
+          <div id="inventory"></div>
+        </details>
         <details id="references">
           <summary>Reference designs</summary>
           <label for="reference">Choose a starting design</label>

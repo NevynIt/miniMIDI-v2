@@ -77,7 +77,7 @@ def routing(r):
     reference(r,'alternative.yaml')
     r.hit('#bus-displayBus > summary')
     r.hit('#link-screenLink > summary')
-    pair = r.p.get_by_label('Native pins (SDA / SCL)')
+    pair = r.p.get_by_label('Pin pair (SDA / SCL)')
     pair.select_option('GP6:GP7')
     assert 'sda: GP8' in r.p.input_value('#source')
     r.hit(r.p.get_by_text('Apply pair'))
@@ -121,11 +121,13 @@ def pickers(r):
     bus = r.wire('i2c')
     r.hit('#project')
     original = r.p.input_value('#source')
-    picker = bus.get_by_label('Native pins (SDA / SCL)')
+    picker = bus.get_by_label('Pin pair (SDA / SCL)')
     r.hit(bus.get_by_text('Find suggestions'))
     offers = bus.get_by_label('Suggested changes')
     for menu in [picker, offers]:
         labels = [x for x in menu.locator('option').all_text_contents() if ' / ' in x]
+        assert any('GP1 / GP2' in x and x.startswith('PIO') for x in labels)
+        labels = [x for x in labels if not x.startswith('PIO')]
         assert len(labels) == 84, len(labels)
         assert all(x.startswith(('i2c0 · ', 'i2c1 · ')) for x in labels)
         pairs = [tuple(int(pin[2:]) for pin in text.split(' · ')[1].split(' / ')) for text in labels]
