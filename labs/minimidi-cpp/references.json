@@ -1,0 +1,3693 @@
+{
+  "licenses": {
+    "Project": "MIT for project-owned material. Retain Copyright (c) 2026 NevynIt and the full permission notice in LICENSE. Separate notices govern embedded dependencies.",
+    "Upstream": "Citation only. Terms unverified here. Check the original license before copying or adapting material.",
+    "Lua": "MIT. Retain Copyright (C) 1994-2025 Lua.org, PUC-Rio and the permission notice embedded in D09/player.html."
+  },
+  "sources": [
+    {
+      "id": "plan-1",
+      "title": "Qt — QList class reference",
+      "author": "Qt Project",
+      "url": "https://doc.qt.io/qt-6/qlist.html",
+      "revision": "Qt 6",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Design inspiration",
+      "contribution": "Class organization, member lists and cross-references",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-2",
+      "title": "NumPy — reshape reference",
+      "author": "NumPy contributors",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.reshape.html",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Design inspiration",
+      "contribution": "Parameter documentation, return values and worked examples",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-3",
+      "title": "Django documentation",
+      "author": "Django Software Foundation",
+      "url": "https://docs.djangoproject.com/en/stable/",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Design inspiration",
+      "contribution": "Separation of tutorials, conceptual material, how-to guides and reference documentation",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-4",
+      "title": "Python standard library",
+      "author": "Python Software Foundation",
+      "url": "https://docs.python.org/3/library/index.html",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Design inspiration",
+      "contribution": "Browsable API organization",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-5",
+      "title": "Python glossary",
+      "author": "Python Software Foundation",
+      "url": "https://docs.python.org/3/glossary.html",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Design inspiration",
+      "contribution": "Linked technical terminology",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-6",
+      "title": "MediaWiki Page Previews",
+      "author": "MediaWiki contributors",
+      "url": "https://www.mediawiki.org/wiki/Page_Previews",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Design inspiration",
+      "contribution": "Contextual explanations without interrupting reading",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-7",
+      "title": "Google Developer Documentation Style Guide",
+      "author": "Google",
+      "url": "https://developers.google.com/style/tone",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Clear, conversational and respectful developer documentation",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-8",
+      "title": "Google — Abbreviations",
+      "author": "Google",
+      "url": "https://developers.google.com/style/abbreviations",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Consistent introduction and use of abbreviations",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-9",
+      "title": "Google Technical Writing — Clear sentences",
+      "author": "Google",
+      "url": "https://developers.google.com/tech-writing/one/clear-sentences",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Precise verbs, concrete subjects and readable explanations",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-10",
+      "title": "Google Technical Writing — Self-editing",
+      "author": "Google",
+      "url": "https://developers.google.com/tech-writing/two/editing",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Editorial review techniques",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-11",
+      "title": "Microsoft Writing Style Guide",
+      "author": "Microsoft",
+      "url": "https://learn.microsoft.com/en-us/style-guide/brand-voice-above-all-simple-human",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Approachable, human-centered language",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-12",
+      "title": "GitLab Documentation Workflow",
+      "author": "GitLab",
+      "url": "https://docs.gitlab.com/development/documentation/workflow/",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Editorial responsibilities and technical verification",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-13",
+      "title": "GitLab Language Guidelines",
+      "author": "GitLab",
+      "url": "https://docs.gitlab.com/development/documentation/styleguide/language/",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Consistent technical language",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-14",
+      "title": "Write the Docs — Style Guides",
+      "author": "Write the Docs",
+      "url": "https://www.writethedocs.org/guide/writing/style-guides/",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Project-specific editorial conventions",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-15",
+      "title": "W3C — Content on Hover or Focus",
+      "author": "W3C",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Accessible preview behavior",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-16",
+      "title": "W3C — Tooltip Pattern",
+      "author": "W3C",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Distinction between informational tooltips and interactive previews",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-17",
+      "title": "Doxygen customization and XML output",
+      "author": "Doxygen contributors",
+      "url": "https://www.doxygen.nl/manual/customize.html",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Structured C++ documentation extraction",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-18",
+      "title": "Clang documentation",
+      "author": "LLVM Project",
+      "url": "https://clang.llvm.org/docs/",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Proposed independent C++ declaration analysis",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-19",
+      "title": "Emscripten documentation",
+      "author": "Emscripten contributors",
+      "url": "https://emscripten.org/docs/",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Browser compilation and executable examples",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-20",
+      "title": "C++ community discussion on library documentation",
+      "author": "r/cpp participants",
+      "url": "https://www.reddit.com/r/cpp/comments/15yw0pv/",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Design inspiration",
+      "contribution": "Community perspectives on choosing documentation examples",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "plan-21",
+      "title": "Hacker News discussion on examples of good documentation",
+      "author": "Hacker News participants",
+      "url": "https://news.ycombinator.com/item?id=33682599",
+      "revision": "Unpinned plan link",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Design inspiration",
+      "contribution": "Community perspectives on choosing documentation examples",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "license",
+      "title": "MIT license",
+      "author": "NevynIt and miniMIDI contributors",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/LICENSE",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Project copyright and permission notice",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "experience",
+      "title": "One miniMIDI experience",
+      "author": "NevynIt and miniMIDI contributors",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/docs/one-minimidi.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Shared behavior and replay expectations",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "terms",
+      "title": "Glossary map",
+      "author": "NevynIt and miniMIDI contributors",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/GLOSSARY-MAP.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Domain terminology and original glossaries",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "firmware",
+      "title": "Firmware rounds",
+      "author": "NevynIt and miniMIDI contributors",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/firmware-rounds/README.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Module research behind the contracts",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "Circuit interchange research",
+      "author": "NevynIt and miniMIDI contributors",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/orchestration/rounds/CIRCUIT.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Tracks and Rhythm preservation constraints",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "R470 processing audit",
+      "author": "NevynIt and miniMIDI contributors",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03/audit/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Module coverage behind D03R and D04R",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "tests",
+      "title": "Usable C++ APIs",
+      "author": "NevynIt and miniMIDI contributors",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/USABILITY.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent examples and usability tests",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "D01",
+      "title": "D01 · Shared memory & circular buffers",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D01/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D01-examples",
+      "title": "D01 examples",
+      "author": "Contract Design team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D01/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D01"
+      ]
+    },
+    {
+      "id": "D01-decisions",
+      "title": "D01 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D01/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D01"
+      ]
+    },
+    {
+      "id": "D01-analysis",
+      "title": "D01 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D01/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D01"
+      ]
+    },
+    {
+      "id": "D01-planner-1",
+      "title": "D01 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D01/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D01"
+      ]
+    },
+    {
+      "id": "D01-planner-2",
+      "title": "D01 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D01/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D01"
+      ]
+    },
+    {
+      "id": "D01-runtime-1",
+      "title": "D01 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D01/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D01"
+      ]
+    },
+    {
+      "id": "D01-runtime-2",
+      "title": "D01 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D01/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D01"
+      ]
+    },
+    {
+      "id": "D02",
+      "title": "D02 · MIDI events & communication streams",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D02/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D02-examples",
+      "title": "D02 examples",
+      "author": "Contract Design team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D02/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D02"
+      ]
+    },
+    {
+      "id": "D02-decisions",
+      "title": "D02 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D02/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D02"
+      ]
+    },
+    {
+      "id": "D02-analysis",
+      "title": "D02 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D02/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D02"
+      ]
+    },
+    {
+      "id": "D02-planner-1",
+      "title": "D02 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D02/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D02"
+      ]
+    },
+    {
+      "id": "D02-planner-2",
+      "title": "D02 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D02/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D02"
+      ]
+    },
+    {
+      "id": "D02-runtime-1",
+      "title": "D02 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D02/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D02"
+      ]
+    },
+    {
+      "id": "D02-runtime-2",
+      "title": "D02 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D02/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D02"
+      ]
+    },
+    {
+      "id": "D03",
+      "title": "D03 · Processing jobs & voices",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D03/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Superseded by D03R",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D03-examples",
+      "title": "D03 examples",
+      "author": "Contract Design team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D03/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03"
+      ]
+    },
+    {
+      "id": "D03-decisions",
+      "title": "D03 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D03/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03"
+      ]
+    },
+    {
+      "id": "D03-analysis",
+      "title": "D03 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03"
+      ]
+    },
+    {
+      "id": "D03-planner-1",
+      "title": "D03 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03"
+      ]
+    },
+    {
+      "id": "D03-planner-2",
+      "title": "D03 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03"
+      ]
+    },
+    {
+      "id": "D03-runtime-1",
+      "title": "D03 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03"
+      ]
+    },
+    {
+      "id": "D03-runtime-2",
+      "title": "D03 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03"
+      ]
+    },
+    {
+      "id": "D03R",
+      "title": "Voice slots & processing jobs · D03R",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D03R/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D03R-examples",
+      "title": "D03R examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D03R/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03R"
+      ]
+    },
+    {
+      "id": "D03R-decisions",
+      "title": "D03R decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D03R/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03R"
+      ]
+    },
+    {
+      "id": "D03R-analysis",
+      "title": "D03R prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03R/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03R"
+      ]
+    },
+    {
+      "id": "D03R-planner-1",
+      "title": "D03R review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03R/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03R"
+      ]
+    },
+    {
+      "id": "D03R-planner-2",
+      "title": "D03R review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03R/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03R"
+      ]
+    },
+    {
+      "id": "D03R-runtime-1",
+      "title": "D03R review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03R/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03R"
+      ]
+    },
+    {
+      "id": "D03R-runtime-2",
+      "title": "D03R review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03R/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03R"
+      ]
+    },
+    {
+      "id": "D03R-consumer-1",
+      "title": "D03R independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03R/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03R"
+      ]
+    },
+    {
+      "id": "D03R-consumer-2",
+      "title": "D03R independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D03R/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D03R"
+      ]
+    },
+    {
+      "id": "D04",
+      "title": "D04 · Callable libraries",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D04/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Superseded by D04R",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D04-examples",
+      "title": "D04 examples",
+      "author": "Contract Design team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D04/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04"
+      ]
+    },
+    {
+      "id": "D04-decisions",
+      "title": "D04 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D04/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04"
+      ]
+    },
+    {
+      "id": "D04-analysis",
+      "title": "D04 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04"
+      ]
+    },
+    {
+      "id": "D04-planner-1",
+      "title": "D04 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04"
+      ]
+    },
+    {
+      "id": "D04-planner-2",
+      "title": "D04 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04"
+      ]
+    },
+    {
+      "id": "D04-runtime-1",
+      "title": "D04 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04"
+      ]
+    },
+    {
+      "id": "D04-runtime-2",
+      "title": "D04 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04"
+      ]
+    },
+    {
+      "id": "D04R",
+      "title": "Callable libraries · D04R",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D04R/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D04R-examples",
+      "title": "D04R examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D04R/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04R"
+      ]
+    },
+    {
+      "id": "D04R-decisions",
+      "title": "D04R decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D04R/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04R"
+      ]
+    },
+    {
+      "id": "D04R-analysis",
+      "title": "D04R prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04R/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04R"
+      ]
+    },
+    {
+      "id": "D04R-planner-1",
+      "title": "D04R review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04R/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04R"
+      ]
+    },
+    {
+      "id": "D04R-planner-2",
+      "title": "D04R review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04R/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04R"
+      ]
+    },
+    {
+      "id": "D04R-runtime-1",
+      "title": "D04R review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04R/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04R"
+      ]
+    },
+    {
+      "id": "D04R-runtime-2",
+      "title": "D04R review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04R/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04R"
+      ]
+    },
+    {
+      "id": "D04R-consumer-1",
+      "title": "D04R independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04R/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04R"
+      ]
+    },
+    {
+      "id": "D04R-consumer-2",
+      "title": "D04R independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D04R/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D04R"
+      ]
+    },
+    {
+      "id": "D05",
+      "title": "HAL and asynchronous transfers · D05",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D05/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D05-examples",
+      "title": "D05 examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D05/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D05"
+      ]
+    },
+    {
+      "id": "D05-decisions",
+      "title": "D05 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D05/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D05"
+      ]
+    },
+    {
+      "id": "D05-analysis",
+      "title": "D05 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D05/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D05"
+      ]
+    },
+    {
+      "id": "D05-planner-1",
+      "title": "D05 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D05/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D05"
+      ]
+    },
+    {
+      "id": "D05-planner-2",
+      "title": "D05 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D05/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D05"
+      ]
+    },
+    {
+      "id": "D05-runtime-1",
+      "title": "D05 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D05/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D05"
+      ]
+    },
+    {
+      "id": "D05-runtime-2",
+      "title": "D05 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D05/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D05"
+      ]
+    },
+    {
+      "id": "D05-consumer-1",
+      "title": "D05 independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D05/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D05"
+      ]
+    },
+    {
+      "id": "D05-consumer-2",
+      "title": "D05 independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D05/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D05"
+      ]
+    },
+    {
+      "id": "D06",
+      "title": "Cooperative scheduling · D06",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D06/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D06-examples",
+      "title": "D06 examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D06/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D06"
+      ]
+    },
+    {
+      "id": "D06-decisions",
+      "title": "D06 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D06/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D06"
+      ]
+    },
+    {
+      "id": "D06-analysis",
+      "title": "D06 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D06/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D06"
+      ]
+    },
+    {
+      "id": "D06-planner-1",
+      "title": "D06 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D06/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D06"
+      ]
+    },
+    {
+      "id": "D06-planner-2",
+      "title": "D06 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D06/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D06"
+      ]
+    },
+    {
+      "id": "D06-runtime-1",
+      "title": "D06 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D06/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D06"
+      ]
+    },
+    {
+      "id": "D06-runtime-2",
+      "title": "D06 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D06/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D06"
+      ]
+    },
+    {
+      "id": "D06-consumer-1",
+      "title": "D06 independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D06/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D06"
+      ]
+    },
+    {
+      "id": "D06-consumer-2",
+      "title": "D06 independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D06/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D06"
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "Streaming and storage · D07",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D07/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D07-examples",
+      "title": "D07 examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D07/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D07"
+      ]
+    },
+    {
+      "id": "D07-decisions",
+      "title": "D07 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D07/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D07"
+      ]
+    },
+    {
+      "id": "D07-analysis",
+      "title": "D07 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D07/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D07"
+      ]
+    },
+    {
+      "id": "D07-planner-1",
+      "title": "D07 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D07/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D07"
+      ]
+    },
+    {
+      "id": "D07-planner-2",
+      "title": "D07 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D07/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D07"
+      ]
+    },
+    {
+      "id": "D07-runtime-1",
+      "title": "D07 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D07/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D07"
+      ]
+    },
+    {
+      "id": "D07-runtime-2",
+      "title": "D07 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D07/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D07"
+      ]
+    },
+    {
+      "id": "D07-consumer-1",
+      "title": "D07 independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D07/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D07"
+      ]
+    },
+    {
+      "id": "D07-consumer-2",
+      "title": "D07 independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D07/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D07"
+      ]
+    },
+    {
+      "id": "D08",
+      "title": "Interaction and shared state · D08",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D08/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D08-examples",
+      "title": "D08 examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D08/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D08"
+      ]
+    },
+    {
+      "id": "D08-decisions",
+      "title": "D08 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D08/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D08"
+      ]
+    },
+    {
+      "id": "D08-analysis",
+      "title": "D08 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D08/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D08"
+      ]
+    },
+    {
+      "id": "D08-planner-1",
+      "title": "D08 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D08/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D08"
+      ]
+    },
+    {
+      "id": "D08-planner-2",
+      "title": "D08 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D08/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D08"
+      ]
+    },
+    {
+      "id": "D08-runtime-1",
+      "title": "D08 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D08/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D08"
+      ]
+    },
+    {
+      "id": "D08-runtime-2",
+      "title": "D08 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D08/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D08"
+      ]
+    },
+    {
+      "id": "D08-consumer-1",
+      "title": "D08 independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D08/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D08"
+      ]
+    },
+    {
+      "id": "D08-consumer-2",
+      "title": "D08 independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D08/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D08"
+      ]
+    },
+    {
+      "id": "D09",
+      "title": "Optional Lua turns · D09",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D09/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D09-examples",
+      "title": "D09 examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D09/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    },
+    {
+      "id": "D09-decisions",
+      "title": "D09 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D09/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    },
+    {
+      "id": "D09-analysis",
+      "title": "D09 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D09/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    },
+    {
+      "id": "D09-planner-1",
+      "title": "D09 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D09/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    },
+    {
+      "id": "D09-planner-2",
+      "title": "D09 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D09/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    },
+    {
+      "id": "D09-runtime-1",
+      "title": "D09 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D09/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    },
+    {
+      "id": "D09-runtime-2",
+      "title": "D09 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D09/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    },
+    {
+      "id": "D09-consumer-1",
+      "title": "D09 independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D09/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    },
+    {
+      "id": "D09-consumer-2",
+      "title": "D09 independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D09/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    },
+    {
+      "id": "D10",
+      "title": "Native linking and module packaging · D10",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D10/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D10-examples",
+      "title": "D10 examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D10/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D10"
+      ]
+    },
+    {
+      "id": "D10-decisions",
+      "title": "D10 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D10/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D10"
+      ]
+    },
+    {
+      "id": "D10-analysis",
+      "title": "D10 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D10/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D10"
+      ]
+    },
+    {
+      "id": "D10-planner-1",
+      "title": "D10 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D10/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D10"
+      ]
+    },
+    {
+      "id": "D10-planner-2",
+      "title": "D10 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D10/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D10"
+      ]
+    },
+    {
+      "id": "D10-runtime-1",
+      "title": "D10 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D10/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D10"
+      ]
+    },
+    {
+      "id": "D10-runtime-2",
+      "title": "D10 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D10/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D10"
+      ]
+    },
+    {
+      "id": "D10-consumer-1",
+      "title": "D10 independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D10/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D10"
+      ]
+    },
+    {
+      "id": "D10-consumer-2",
+      "title": "D10 independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D10/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D10"
+      ]
+    },
+    {
+      "id": "D11",
+      "title": "Browser configuration and validation · D11",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D11/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D11-examples",
+      "title": "D11 examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D11/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D11"
+      ]
+    },
+    {
+      "id": "D11-decisions",
+      "title": "D11 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D11/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D11"
+      ]
+    },
+    {
+      "id": "D11-analysis",
+      "title": "D11 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D11/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D11"
+      ]
+    },
+    {
+      "id": "D11-planner-1",
+      "title": "D11 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D11/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D11"
+      ]
+    },
+    {
+      "id": "D11-planner-2",
+      "title": "D11 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D11/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D11"
+      ]
+    },
+    {
+      "id": "D11-runtime-1",
+      "title": "D11 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D11/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D11"
+      ]
+    },
+    {
+      "id": "D11-runtime-2",
+      "title": "D11 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D11/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D11"
+      ]
+    },
+    {
+      "id": "D11-consumer-1",
+      "title": "D11 independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D11/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D11"
+      ]
+    },
+    {
+      "id": "D11-consumer-2",
+      "title": "D11 independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D11/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D11"
+      ]
+    },
+    {
+      "id": "D12",
+      "title": "Distributed processing and deployment · D12",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D12/contract.hpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Reused source code",
+      "contribution": "Approved header for L01 import",
+      "license": "Project",
+      "changes": "Original preserved. Import changes tracked by L01",
+      "used_by": [
+        "PLAN.md §2"
+      ]
+    },
+    {
+      "id": "D12-examples",
+      "title": "D12 examples",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D12/examples.cpp",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Executable usage examples",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D12"
+      ]
+    },
+    {
+      "id": "D12-decisions",
+      "title": "D12 decisions",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D12/DECISIONS.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Architectural trade-offs",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D12"
+      ]
+    },
+    {
+      "id": "D12-analysis",
+      "title": "D12 prior research",
+      "author": "Contract Architect",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D12/v1/analysis.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Original comparisons, dates and source notices",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D12"
+      ]
+    },
+    {
+      "id": "D12-planner-1",
+      "title": "D12 review 1",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D12/reviews/planner-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D12"
+      ]
+    },
+    {
+      "id": "D12-planner-2",
+      "title": "D12 review 2",
+      "author": "Planner Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D12/reviews/planner-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Admission and dependencies",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D12"
+      ]
+    },
+    {
+      "id": "D12-runtime-1",
+      "title": "D12 review 1",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D12/reviews/runtime-1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D12"
+      ]
+    },
+    {
+      "id": "D12-runtime-2",
+      "title": "D12 review 2",
+      "author": "Runtime Reviewer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D12/reviews/runtime-2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Execution bounds and failures",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D12"
+      ]
+    },
+    {
+      "id": "D12-consumer-1",
+      "title": "D12 independent pass 1",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D12/consumers/1/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D12"
+      ]
+    },
+    {
+      "id": "D12-consumer-2",
+      "title": "D12 independent pass 2",
+      "author": "Consumer Engineer",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/contracts/D12/consumers/2/review.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Independent usage and extensibility checks",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D12"
+      ]
+    },
+    {
+      "id": "V01",
+      "title": "V01 · Direct shared windows",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/experiments/V01/README.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Offline validation and replay instructions",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "V01-demo",
+      "title": "V01 interactive example",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/V01/index.html",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Published experiment snapshot",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "V01"
+      ]
+    },
+    {
+      "id": "V02",
+      "title": "V02 · One native kernel, many voices",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/experiments/V02/README.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Offline validation and replay instructions",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "V02-demo",
+      "title": "V02 interactive example",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/V02/index.html",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Published experiment snapshot",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "V02"
+      ]
+    },
+    {
+      "id": "V03",
+      "title": "V03 · One MIDI window across the chain",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/experiments/V03/README.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Offline validation and replay instructions",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "V03-demo",
+      "title": "V03 interactive example",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/V03/index.html",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Published experiment snapshot",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "V03"
+      ]
+    },
+    {
+      "id": "V04",
+      "title": "V04 · Whole-range transfers",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/experiments/V04/README.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Offline validation and replay instructions",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "V04-demo",
+      "title": "V04 interactive example",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/V04/index.html",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Published experiment snapshot",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "V04"
+      ]
+    },
+    {
+      "id": "V08",
+      "title": "V08 · Hear the handoff",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/experiments/V08/README.md",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Offline validation and replay instructions",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "PLAN.md §11"
+      ]
+    },
+    {
+      "id": "V08-demo",
+      "title": "V08 interactive example",
+      "author": "miniMIDI validation team",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/V08/index.html",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Published experiment snapshot",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "V08"
+      ]
+    },
+    {
+      "id": "prior-1",
+      "title": "NevynIt/miniMIDI · mod_DSP.h",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_DSP.h",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on shared memory & circular buffers, processing jobs & voices, voice slots & processing jobs, callable libraries, streaming and storage, direct shared windows",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D01-analysis",
+        "D03-analysis",
+        "D03R-analysis",
+        "D04-analysis",
+        "D04R-analysis",
+        "D07-analysis",
+        "V01"
+      ]
+    },
+    {
+      "id": "prior-2",
+      "title": "NevynIt/miniMIDI · mod_USB_Audio.cpp",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_USB_Audio.cpp",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on shared memory & circular buffers, streaming and storage, direct shared windows",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D01-analysis",
+        "D07-analysis",
+        "V01"
+      ]
+    },
+    {
+      "id": "prior-3",
+      "title": "PortAudio/portaudio · pa_ringbuffer.h",
+      "author": "PortAudio/portaudio",
+      "url": "https://github.com/PortAudio/portaudio/blob/v19.7.0/src/common/pa_ringbuffer.h",
+      "revision": "v19.7.0",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on shared memory & circular buffers",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D01-analysis"
+      ]
+    },
+    {
+      "id": "prior-4",
+      "title": "C++ working draft, data races",
+      "author": "ISO C++ working group",
+      "url": "https://eel.is/c++draft/intro.races",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on shared memory & circular buffers",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D01-analysis"
+      ]
+    },
+    {
+      "id": "prior-5",
+      "title": "Pico SDK DMA hardware API",
+      "author": "Raspberry Pi",
+      "url": "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on shared memory & circular buffers",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D01-analysis"
+      ]
+    },
+    {
+      "id": "prior-6",
+      "title": "NevynIt/miniMIDI · msg_MIDI.cpp",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/msg_MIDI.cpp",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on midi events & communication streams",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D02-analysis"
+      ]
+    },
+    {
+      "id": "prior-7",
+      "title": "NevynIt/miniMIDI · mod_USB_MIDI.cpp",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_USB_MIDI.cpp",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on midi events & communication streams, interaction and shared state",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D02-analysis",
+        "D08-analysis"
+      ]
+    },
+    {
+      "id": "prior-8",
+      "title": "MIDI Association MIDI 1.0 summary",
+      "author": "The MIDI Association",
+      "url": "https://midi.org/summary-of-midi-1-0-messages",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on midi events & communication streams",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D02-analysis"
+      ]
+    },
+    {
+      "id": "prior-9",
+      "title": "hathach/tinyusb · midi_device.c",
+      "author": "hathach/tinyusb",
+      "url": "https://github.com/hathach/tinyusb/blob/0.18.0/src/class/midi/midi_device.c",
+      "revision": "0.18.0",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on midi events & communication streams",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D02-analysis"
+      ]
+    },
+    {
+      "id": "prior-10",
+      "title": "free-audio/clap · events.h",
+      "author": "free-audio/clap",
+      "url": "https://github.com/free-audio/clap/blob/1.2.2/include/clap/events.h",
+      "revision": "1.2.2",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on midi events & communication streams, processing jobs & voices",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D02-analysis",
+        "D03-analysis"
+      ]
+    },
+    {
+      "id": "prior-11",
+      "title": "NevynIt/miniMIDI · envelope.h",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp/envelope.h",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on processing jobs & voices",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D03-analysis"
+      ]
+    },
+    {
+      "id": "prior-12",
+      "title": "NevynIt/miniMIDI · exec_asm.cpp",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp/exec_asm.cpp",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on processing jobs & voices, voice slots & processing jobs, interaction and shared state",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D03-analysis",
+        "D03R-analysis",
+        "D08-analysis"
+      ]
+    },
+    {
+      "id": "prior-13",
+      "title": "free-audio/clap · plugin.h",
+      "author": "free-audio/clap",
+      "url": "https://github.com/free-audio/clap/blob/1.2.2/include/clap/plugin.h",
+      "revision": "1.2.2",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on processing jobs & voices",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D03-analysis"
+      ]
+    },
+    {
+      "id": "prior-14",
+      "title": "Faust architecture manual",
+      "author": "GRAME",
+      "url": "https://faustdoc.grame.fr/manual/architectures/",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on processing jobs & voices",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D03-analysis"
+      ]
+    },
+    {
+      "id": "prior-15",
+      "title": "ARM-software/CMSIS-DSP · arm_mult_q15.c",
+      "author": "ARM-software/CMSIS-DSP",
+      "url": "https://github.com/ARM-software/CMSIS-DSP/blob/v1.16.2/Source/BasicMathFunctions/arm_mult_q15.c",
+      "revision": "v1.16.2",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on processing jobs & voices",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D03-analysis"
+      ]
+    },
+    {
+      "id": "prior-16",
+      "title": "free-audio/clap · plugin.h",
+      "author": "free-audio/clap",
+      "url": "https://raw.githubusercontent.com/free-audio/clap/1.2.2/include/clap/plugin.h",
+      "revision": "1.2.2",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on voice slots & processing jobs",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D03R-analysis"
+      ]
+    },
+    {
+      "id": "prior-17",
+      "title": "free-audio/clap · LICENSE",
+      "author": "free-audio/clap",
+      "url": "https://raw.githubusercontent.com/free-audio/clap/1.2.2/LICENSE",
+      "revision": "1.2.2",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on voice slots & processing jobs",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D03R-analysis"
+      ]
+    },
+    {
+      "id": "prior-18",
+      "title": "juce-framework/JUCE · juce_Synthesiser.h",
+      "author": "juce-framework/JUCE",
+      "url": "https://raw.githubusercontent.com/juce-framework/JUCE/8.0.4/modules/juce_audio_basics/synthesisers/juce_Synthesiser.h",
+      "revision": "8.0.4",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on voice slots & processing jobs",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D03R-analysis"
+      ]
+    },
+    {
+      "id": "prior-19",
+      "title": "juce-framework/JUCE · LICENSE.md",
+      "author": "juce-framework/JUCE",
+      "url": "https://raw.githubusercontent.com/juce-framework/JUCE/8.0.4/LICENSE.md",
+      "revision": "8.0.4",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on voice slots & processing jobs",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D03R-analysis"
+      ]
+    },
+    {
+      "id": "prior-20",
+      "title": "NevynIt/miniMIDI · exec_asm.cpp #L103-L177",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp/exec_asm.cpp#L103-L177",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04-analysis",
+        "D04R-analysis"
+      ]
+    },
+    {
+      "id": "prior-21",
+      "title": "LV2 Worker 1.2",
+      "author": "LV2 contributors",
+      "url": "https://lv2plug.in/ns/ext/worker",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04-analysis"
+      ]
+    },
+    {
+      "id": "prior-22",
+      "title": "Zephyr message queues",
+      "author": "Zephyr Project",
+      "url": "https://docs.zephyrproject.org/latest/kernel/services/data_passing/message_queues.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04-analysis"
+      ]
+    },
+    {
+      "id": "prior-23",
+      "title": "raspberrypi/pico-sdk · queue.c",
+      "author": "raspberrypi/pico-sdk",
+      "url": "https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/common/pico_util/queue.c",
+      "revision": "2.1.1",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04-analysis"
+      ]
+    },
+    {
+      "id": "prior-24",
+      "title": "SDK queue API",
+      "author": "Raspberry Pi",
+      "url": "https://www.raspberrypi.com/documentation/pico-sdk/high_level.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04-analysis"
+      ]
+    },
+    {
+      "id": "prior-25",
+      "title": "PortAudio v19 callback guidance",
+      "author": "PortAudio contributors",
+      "url": "https://portaudio.com/docs/v19-doxydocs/writing_a_callback.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04-analysis"
+      ]
+    },
+    {
+      "id": "prior-26",
+      "title": "lv2/lv2 · worker.h",
+      "author": "lv2/lv2",
+      "url": "https://raw.githubusercontent.com/lv2/lv2/v1.18.10/include/lv2/worker/worker.h",
+      "revision": "v1.18.10",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04R-analysis"
+      ]
+    },
+    {
+      "id": "prior-27",
+      "title": "libuv/libuv · request.rst",
+      "author": "libuv/libuv",
+      "url": "https://raw.githubusercontent.com/libuv/libuv/v1.50.0/docs/src/request.rst",
+      "revision": "v1.50.0",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04R-analysis"
+      ]
+    },
+    {
+      "id": "prior-28",
+      "title": "libuv/libuv · LICENSE",
+      "author": "libuv/libuv",
+      "url": "https://raw.githubusercontent.com/libuv/libuv/v1.50.0/LICENSE",
+      "revision": "v1.50.0",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04R-analysis"
+      ]
+    },
+    {
+      "id": "prior-29",
+      "title": "GCC developer options",
+      "author": "GNU Project",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Developer-Options.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on callable libraries",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D04R-analysis"
+      ]
+    },
+    {
+      "id": "prior-30",
+      "title": "NevynIt/miniMIDI · mod_USB.cpp",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_USB.cpp",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on hal and asynchronous transfers, cooperative scheduling",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D05-analysis",
+        "D06-analysis"
+      ]
+    },
+    {
+      "id": "prior-31",
+      "title": "NevynIt/miniMIDI · mod_DSP.cpp",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_DSP.cpp",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on hal and asynchronous transfers, cooperative scheduling",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D05-analysis",
+        "D06-analysis"
+      ]
+    },
+    {
+      "id": "prior-32",
+      "title": "raspberrypi/pico-sdk · dma.h",
+      "author": "raspberrypi/pico-sdk",
+      "url": "https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/rp2_common/hardware_dma/include/hardware/dma.h",
+      "revision": "2.1.1",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on hal and asynchronous transfers, cooperative scheduling",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D05-analysis",
+        "D06-analysis"
+      ]
+    },
+    {
+      "id": "prior-33",
+      "title": "torvalds/linux · client.rst",
+      "author": "torvalds/linux",
+      "url": "https://github.com/torvalds/linux/blob/v6.12/Documentation/driver-api/dmaengine/client.rst",
+      "revision": "v6.12",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on hal and asynchronous transfers",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D05-analysis"
+      ]
+    },
+    {
+      "id": "prior-34",
+      "title": "hathach/tinyusb · audio_device.h",
+      "author": "hathach/tinyusb",
+      "url": "https://github.com/hathach/tinyusb/blob/0.18.0/src/class/audio/audio_device.h",
+      "revision": "0.18.0",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on hal and asynchronous transfers",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D05-analysis"
+      ]
+    },
+    {
+      "id": "prior-35",
+      "title": "Linux deadline scheduling",
+      "author": "Linux kernel contributors",
+      "url": "https://docs.kernel.org/scheduler/sched-deadline.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on cooperative scheduling",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D06-analysis"
+      ]
+    },
+    {
+      "id": "prior-36",
+      "title": "raspberrypi/pico-sdk · watchdog.h",
+      "author": "raspberrypi/pico-sdk",
+      "url": "https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/rp2_common/hardware_watchdog/include/hardware/watchdog.h",
+      "revision": "2.1.1",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on cooperative scheduling",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D06-analysis"
+      ]
+    },
+    {
+      "id": "prior-37",
+      "title": "FatFs disk_write",
+      "author": "ChaN",
+      "url": "https://elm-chan.org/fsw/ff/doc/dwrite.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on streaming and storage",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D07-analysis"
+      ]
+    },
+    {
+      "id": "prior-38",
+      "title": "carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico · no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+      "author": "carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+      "url": "https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+      "revision": "Unpinned",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on streaming and storage",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D07-analysis"
+      ]
+    },
+    {
+      "id": "prior-39",
+      "title": "LV2 Patch",
+      "author": "LV2 contributors",
+      "url": "https://lv2plug.in/ns/ext/patch",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on interaction and shared state",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D08-analysis"
+      ]
+    },
+    {
+      "id": "prior-40",
+      "title": "RFC 9110 §13.1.1",
+      "author": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on interaction and shared state",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D08-analysis"
+      ]
+    },
+    {
+      "id": "prior-41",
+      "title": "JUCE AudioProcessorValueTreeState",
+      "author": "JUCE",
+      "url": "https://docs.juce.com/master/classjuce_1_1AudioProcessorValueTreeState.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on interaction and shared state",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D08-analysis"
+      ]
+    },
+    {
+      "id": "prior-42",
+      "title": "NevynIt/miniMIDI · App.cpp",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/App.cpp",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on optional lua turns, native linking and module packaging, browser configuration and validation",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D09-analysis",
+        "D10-analysis",
+        "D11-analysis"
+      ]
+    },
+    {
+      "id": "prior-43",
+      "title": "NevynIt/miniMIDI · mod_Lua.cpp",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_Lua.cpp",
+      "revision": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on optional lua turns",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D09-analysis"
+      ]
+    },
+    {
+      "id": "prior-44",
+      "title": "Lua 5.4 manual on C continuations",
+      "author": "Lua.org, PUC-Rio",
+      "url": "https://www.lua.org/manual/5.4/manual.html#4.5",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on optional lua turns",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D09-analysis"
+      ]
+    },
+    {
+      "id": "prior-45",
+      "title": "Lua 5.4 hook rules",
+      "author": "Lua.org, PUC-Rio",
+      "url": "https://www.lua.org/manual/5.4/manual.html#lua_sethook",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on optional lua turns",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D09-analysis"
+      ]
+    },
+    {
+      "id": "prior-46",
+      "title": "Lua 5.4 debug source",
+      "author": "Lua.org, PUC-Rio",
+      "url": "https://www.lua.org/source/5.4/ldebug.c.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on optional lua turns",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D09-analysis"
+      ]
+    },
+    {
+      "id": "prior-47",
+      "title": "FreeRTOS/FreeRTOS-Kernel · portasm.c",
+      "author": "FreeRTOS/FreeRTOS-Kernel",
+      "url": "https://raw.githubusercontent.com/FreeRTOS/FreeRTOS-Kernel/V11.2.0/portable/GCC/ARM_CM33_NTZ/non_secure/portasm.c",
+      "revision": "V11.2.0",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on optional lua turns",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D09-analysis"
+      ]
+    },
+    {
+      "id": "prior-48",
+      "title": "Lua archive",
+      "author": "Lua.org, PUC-Rio",
+      "url": "https://www.lua.org/ftp/lua-5.4.8.tar.gz",
+      "revision": "5.4.8",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Redistributed asset",
+      "contribution": "Lua runtime in the historical D09 player",
+      "license": "Lua",
+      "changes": "Compiled into the historical player only",
+      "used_by": [
+        "D09-player"
+      ]
+    },
+    {
+      "id": "prior-49",
+      "title": "System V ELF gABI 4.3 draft §6",
+      "author": "Xinuos",
+      "url": "https://gabi.xinuos.com/elf/06-reloc.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on native linking and module packaging",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D10-analysis"
+      ]
+    },
+    {
+      "id": "prior-50",
+      "title": "ARM-software/abi-aa · aaelf32.rst",
+      "author": "ARM-software/abi-aa",
+      "url": "https://github.com/ARM-software/abi-aa/blob/2025Q1/aaelf32/aaelf32.rst",
+      "revision": "2025Q1",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on native linking and module packaging",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D10-analysis"
+      ]
+    },
+    {
+      "id": "prior-51",
+      "title": "GNU ld 2.44 options",
+      "author": "GNU Project",
+      "url": "https://sourceware.org/binutils/docs-2.44/ld/Options.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on native linking and module packaging",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D10-analysis"
+      ]
+    },
+    {
+      "id": "prior-52",
+      "title": "JSON Schema validation draft 2020-12",
+      "author": "JSON Schema contributors",
+      "url": "https://json-schema.org/draft/2020-12/json-schema-validation",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on browser configuration and validation",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D11-analysis"
+      ]
+    },
+    {
+      "id": "prior-53",
+      "title": "Zephyr devicetree syntax",
+      "author": "Zephyr Project",
+      "url": "https://docs.zephyrproject.org/latest/build/dts/intro-syntax-structure.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on browser configuration and validation",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D11-analysis"
+      ]
+    },
+    {
+      "id": "prior-54",
+      "title": "RFC 8785",
+      "author": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc8785.html",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on browser configuration and validation",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D11-analysis"
+      ]
+    },
+    {
+      "id": "prior-55",
+      "title": "NevynIt/miniMIDI · mod_DSP.h #L66-L74",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/9359436d5cf6137abbd656464a5a588884ff2297/src/mod_DSP.h#L66-L74",
+      "revision": "9359436d5cf6137abbd656464a5a588884ff2297",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on distributed processing and deployment",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D12-analysis"
+      ]
+    },
+    {
+      "id": "prior-56",
+      "title": "NevynIt/miniMIDI · mod_USB_Audio.cpp #L171-L225",
+      "author": "NevynIt/miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI/blob/9359436d5cf6137abbd656464a5a588884ff2297/src/mod_USB_Audio.cpp#L171-L225",
+      "revision": "9359436d5cf6137abbd656464a5a588884ff2297",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on distributed processing and deployment",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D12-analysis"
+      ]
+    },
+    {
+      "id": "prior-57",
+      "title": "Raspberry Pi RP2350 datasheet, debug architecture",
+      "author": "Raspberry Pi",
+      "url": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=86",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on distributed processing and deployment",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D12-analysis",
+        "D12"
+      ]
+    },
+    {
+      "id": "prior-58",
+      "title": "IETF RFC 3550 §5.1",
+      "author": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc3550.html#section-5.1",
+      "revision": "See original citation",
+      "recorded": "2026-12-28",
+      "consulted": null,
+      "kind": "Technical reference",
+      "contribution": "Prior work on distributed processing and deployment",
+      "license": "Upstream",
+      "changes": "None",
+      "used_by": [
+        "D12-analysis",
+        "D12"
+      ]
+    },
+    {
+      "id": "D09-player",
+      "title": "D09 player and embedded Lua notice",
+      "author": "miniMIDI contributors and Lua.org, PUC-Rio",
+      "url": "https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D09/player.html",
+      "revision": "356ea53d844d1619f36b96af73f9c667891fe229",
+      "recorded": "2026-12-28",
+      "consulted": "2026-12-28",
+      "kind": "Technical reference",
+      "contribution": "Historical build and dependency notice",
+      "license": "Project",
+      "changes": "None",
+      "used_by": [
+        "D09"
+      ]
+    }
+  ]
+}
