@@ -1,0 +1,920 @@
+[
+  {
+    "id": "audio-block",
+    "name": "block",
+    "context": "audio",
+    "aliases": [
+      "audio block",
+      "time slot",
+      "slot"
+    ],
+    "preview": "A block groups 32 consecutive audio frames in miniMIDI.",
+    "explanation": "All channels cover the same interval. Divide 32 by the sample rate to find its duration in seconds.",
+    "examples": [
+      "At 48,000 frames per second, one block lasts about 0.67 milliseconds."
+    ],
+    "related": [
+      "audio-sample-rate",
+      "audio-frame",
+      "cpp-block-index",
+      "memory-slot"
+    ],
+    "apis": [
+      "minimidi::Block"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/audio-buffers/GLOSSARY.md",
+        "locator": "Git blob 6f7a77245ad01893f2881f7aae61a007b2a17acb, lines 72-74",
+        "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 17-18",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "cpp-block-index",
+    "name": "Block",
+    "context": "cpp",
+    "aliases": [
+      "block index"
+    ],
+    "preview": "Block is the unsigned number identifying an interval in a performance.",
+    "explanation": "Divide the absolute frame number by 32 and discard the remainder. The largest valid index is last_block.",
+    "examples": [
+      "Frames 32 through 63 belong to block 1."
+    ],
+    "related": [
+      "audio-block",
+      "scheduling-offset"
+    ],
+    "apis": [
+      "minimidi::Block",
+      "minimidi::last_block",
+      "minimidi::Track::current"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 17-18",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 48-55",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "audio-frame",
+    "name": "frame",
+    "context": "audio",
+    "aliases": [
+      "audio frame"
+    ],
+    "preview": "A frame collects the samples for one instant across all channels.",
+    "explanation": "A frame number counts time even when storage wraps.",
+    "examples": [
+      "A stereo frame contains one left sample and one right sample."
+    ],
+    "related": [
+      "audio-sample",
+      "audio-block"
+    ],
+    "apis": [
+      "minimidi::Pcm"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/audio-buffers/GLOSSARY.md",
+        "locator": "Git blob 6f7a77245ad01893f2881f7aae61a007b2a17acb, lines 11-13",
+        "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 7-14",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "audio-sample",
+    "name": "sample",
+    "context": "audio",
+    "aliases": [
+      "audio sample"
+    ],
+    "preview": "A sample is one channel’s signal value at one instant.",
+    "explanation": "A miniMIDI PCM window stores signed 16-bit samples.",
+    "examples": [
+      "In a silent window all 32 values are zero."
+    ],
+    "related": [
+      "audio-frame",
+      "audio-pcm"
+    ],
+    "apis": [
+      "minimidi::Pcm"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/audio-buffers/GLOSSARY.md",
+        "locator": "Git blob 6f7a77245ad01893f2881f7aae61a007b2a17acb, lines 11-13",
+        "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 7-14",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "audio-sample-rate",
+    "name": "sample rate",
+    "context": "audio",
+    "aliases": [],
+    "preview": "The sample rate counts audio frames per second.",
+    "explanation": "One hertz means one cycle per second. A kilohertz is a thousand hertz.",
+    "examples": [
+      "At 48 kilohertz, 48 frames span one millisecond."
+    ],
+    "related": [
+      "audio-frame",
+      "audio-block"
+    ],
+    "apis": [],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/audio-buffers/GLOSSARY.md",
+        "locator": "Git blob 6f7a77245ad01893f2881f7aae61a007b2a17acb, lines 72-74",
+        "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "audio-pcm",
+    "name": "pulse-code modulation",
+    "context": "audio",
+    "aliases": [
+      "PCM"
+    ],
+    "preview": "Pulse-code modulation represents a signal as a sequence of numbers sampled at regular intervals.",
+    "explanation": "A Pcm window holds 32 signed 16-bit values for one channel and occupies 64 bytes.",
+    "examples": [
+      "Eight windows require 512 bytes before counting the track object."
+    ],
+    "related": [
+      "audio-sample",
+      "audio-saturation",
+      "memory-window"
+    ],
+    "apis": [
+      "minimidi::Pcm"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 7-15",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "audio-saturation",
+    "name": "saturation",
+    "context": "audio",
+    "aliases": [
+      "saturating mix"
+    ],
+    "preview": "Saturation holds a sum at the nearest limit when it exceeds the sample range.",
+    "explanation": "Pcm::add limits the result to −32768 through 32767. Supply a frame index from 0 through 31.",
+    "examples": [
+      "Adding 1000 to 32000 stores 32767."
+    ],
+    "related": [
+      "audio-pcm",
+      "audio-sample"
+    ],
+    "apis": [
+      "minimidi::Pcm::add"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 7-14",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "music-track",
+    "name": "track",
+    "context": "music",
+    "aliases": [
+      "performance track"
+    ],
+    "preview": "A track is a part of a performance you can control independently.",
+    "explanation": "Each part can have at most one active pattern at a time.",
+    "examples": [
+      "Give bass and drums separate tracks to change the bass pattern independently."
+    ],
+    "related": [
+      "cpp-track",
+      "music-voice"
+    ],
+    "apis": [],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/orchestration/GLOSSARY.md",
+        "locator": "Git blob 974a8fd0462fd065161477dccb860e6da5ab92c0, lines 213-215",
+        "credit": "miniMIDI Performance, paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "music-voice",
+    "name": "voice",
+    "context": "music",
+    "aliases": [],
+    "preview": "A voice plays one sounding part of an instrument, including its release tail.",
+    "explanation": "A note can still occupy a voice after you release the key.",
+    "examples": [
+      "Hold a three-note chord on an instrument that assigns one voice per note and three voices sound together."
+    ],
+    "related": [
+      "music-track"
+    ],
+    "apis": [],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/orchestration/GLOSSARY.md",
+        "locator": "Git blob 974a8fd0462fd065161477dccb860e6da5ab92c0, lines 289-291",
+        "credit": "miniMIDI Performance, paraphrased for the pilot"
+      },
+      {
+        "source": "labs/dsp-vm/GLOSSARY.md",
+        "locator": "Git blob ed30991d67c3e7d6995f7967e144ed8cbf9cf581, lines 25-26",
+        "credit": "miniMIDI DSP-VM, paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "architecture-port",
+    "name": "port",
+    "context": "architecture",
+    "aliases": [],
+    "preview": "A port is a named input or output for a signal.",
+    "explanation": "One audio port carries one channel.",
+    "examples": [
+      "Use two audio ports for the left and right sides of a stereo output."
+    ],
+    "related": [
+      "architecture-route",
+      "audio-frame"
+    ],
+    "apis": [],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/patchbay/GLOSSARY.md",
+        "locator": "Git blob b779c1a1ee6ef94a3c38cc4b0ce26ea487b23de3, lines 11-13",
+        "credit": "miniMIDI Patchbay, paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "architecture-route",
+    "name": "route",
+    "context": "architecture",
+    "aliases": [],
+    "preview": "A route connects an output to a compatible input.",
+    "explanation": "An audio connection carries a single channel.",
+    "examples": [
+      "Route a mono instrument output to a mixer input to feed that channel to the mixer."
+    ],
+    "related": [
+      "architecture-port"
+    ],
+    "apis": [],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/patchbay/GLOSSARY.md",
+        "locator": "Git blob b779c1a1ee6ef94a3c38cc4b0ce26ea487b23de3, lines 15-17",
+        "credit": "miniMIDI Patchbay, paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "cpp-track",
+    "name": "Track",
+    "context": "cpp",
+    "aliases": [],
+    "preview": "A Track gives you access to blocks around a current position in caller-provided storage.",
+    "explanation": "One owner calls its methods. The track reuses slots as time advances and cannot be copied.",
+    "examples": [
+      "Prepare eight slots with two reserved ahead and you have room for five past blocks."
+    ],
+    "related": [
+      "music-track",
+      "memory-slot",
+      "cpp-template"
+    ],
+    "apis": [
+      "minimidi::Track"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-41",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 46-55",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-slot",
+    "name": "slot",
+    "context": "memory",
+    "aliases": [
+      "storage slot",
+      "Slots"
+    ],
+    "preview": "A slot holds one window in reusable storage.",
+    "explanation": "Slots must be a nonzero power of two no greater than INT32_MAX. The track wraps positions with a bit mask.",
+    "examples": [
+      "With eight slots, blocks 100 and 108 use the same position at different times."
+    ],
+    "related": [
+      "audio-block",
+      "cpp-track",
+      "scheduling-advance"
+    ],
+    "apis": [
+      "minimidi::Track::slots"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 23-41",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/audio-buffers/GLOSSARY.md",
+        "locator": "Git blob 6f7a77245ad01893f2881f7aae61a007b2a17acb, lines 19-21",
+        "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-window",
+    "name": "window",
+    "context": "memory",
+    "aliases": [],
+    "preview": "A window holds the data for one block.",
+    "explanation": "The Window type must be trivial and copy-assignable. Its size must be a multiple of 64 bytes and value initialization must produce silence or an empty interval.",
+    "examples": [
+      "A Pcm window fills one 64-byte slot."
+    ],
+    "related": [
+      "architecture-window",
+      "audio-pcm",
+      "cpp-template"
+    ],
+    "apis": [
+      "minimidi::Track"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-27",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 48-53",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "architecture-window",
+    "name": "track window",
+    "context": "architecture",
+    "aliases": [
+      "window"
+    ],
+    "preview": "The track window spans all the blocks currently within reach.",
+    "explanation": "It includes the past, the current block and the reserved future. A transfer can temporarily restrict access.",
+    "examples": [
+      "With five past blocks and two ahead, offsets run from −5 through +2."
+    ],
+    "related": [
+      "memory-window",
+      "memory-history",
+      "scheduling-lookahead"
+    ],
+    "apis": [
+      "minimidi::Track"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/audio-buffers/GLOSSARY.md",
+        "locator": "Git blob 6f7a77245ad01893f2881f7aae61a007b2a17acb, lines 85-91",
+        "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-41",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-history",
+    "name": "history",
+    "context": "memory",
+    "aliases": [
+      "track history"
+    ],
+    "preview": "History is the space a track reserves for blocks before the current one.",
+    "explanation": "Subtract one current block and Future from Slots. At startup, past positions can hold silent padding.",
+    "examples": [
+      "With eight slots and two ahead, read five blocks back for a delay of 160 frames."
+    ],
+    "related": [
+      "scheduling-lookahead",
+      "scheduling-offset"
+    ],
+    "apis": [
+      "minimidi::Track::history"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/audio-buffers/GLOSSARY.md",
+        "locator": "Git blob 6f7a77245ad01893f2881f7aae61a007b2a17acb, lines 89-91",
+        "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-50",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "scheduling-lookahead",
+    "name": "lookahead",
+    "context": "scheduling",
+    "aliases": [
+      "Future",
+      "future blocks"
+    ],
+    "preview": "Lookahead reserves space for blocks ahead of the current one.",
+    "explanation": "Future must be smaller than Slots. Leave enough block numbers after the starting position for this reservation.",
+    "examples": [
+      "With Future set to two, you can prepare offsets +1 and +2."
+    ],
+    "related": [
+      "memory-history",
+      "scheduling-advance"
+    ],
+    "apis": [
+      "minimidi::Track::future"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 23-26",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-41",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 48-50",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "scheduling-offset",
+    "name": "block offset",
+    "context": "scheduling",
+    "aliases": [
+      "delta",
+      "offset"
+    ],
+    "preview": "A block offset counts intervals relative to the current block.",
+    "explanation": "Zero selects the current block. Negative values reach back and positive values reach ahead.",
+    "examples": [
+      "At block 12, offset −1 selects block 11 if history allows it."
+    ],
+    "related": [
+      "cpp-block-index",
+      "memory-history",
+      "memory-view"
+    ],
+    "apis": [
+      "minimidi::Track::read",
+      "minimidi::Track::edit"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 35-38",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 55-64",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "scheduling-advance",
+    "name": "advance",
+    "context": "scheduling",
+    "aliases": [],
+    "preview": "An advance moves the track to a requested block or confirms its current position.",
+    "explanation": "The track clears newly exposed slots. It rejects an unprepared track, backward movement, a target beyond last_block minus Future or reuse of a busy slot. Failure preserves the slots.",
+    "examples": [
+      "If a transfer prevents reuse, skip affected work and catch up after retirement."
+    ],
+    "related": [
+      "memory-slot",
+      "memory-transfer"
+    ],
+    "apis": [
+      "minimidi::Track::advance"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 65-78",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-ownership",
+    "name": "ownership",
+    "context": "memory",
+    "aliases": [
+      "owner"
+    ],
+    "preview": "Ownership identifies who controls access to a resource.",
+    "explanation": "One owner calls track methods. Keep the caller’s array alive and exclusively reserved for the track.",
+    "examples": [
+      "A successful prepare clears the array. Calling prepare again returns false."
+    ],
+    "related": [
+      "memory-view",
+      "cpp-track"
+    ],
+    "apis": [
+      "minimidi::Track::prepare"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-22",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 46-54",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-view",
+    "name": "local view",
+    "context": "memory",
+    "aliases": [
+      "view"
+    ],
+    "preview": "A local view gives temporary access to a window through a pointer.",
+    "explanation": "A null pointer means unavailable. A receive blocks both reading and editing that slot. A borrow still permits reading.",
+    "examples": [
+      "Check the pointer before reading and finish using it before advancing or submitting a transfer."
+    ],
+    "related": [
+      "memory-lifetime",
+      "memory-transfer",
+      "scheduling-offset"
+    ],
+    "apis": [
+      "minimidi::Track::read",
+      "minimidi::Track::edit"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-22",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 35-38",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 56-64",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-lifetime",
+    "name": "lifetime",
+    "context": "memory",
+    "aliases": [],
+    "preview": "Lifetime is the period during which an object exists.",
+    "explanation": "A view can expire while the underlying array is still alive.",
+    "examples": [
+      "After advancing, ask for a fresh view even if the array address stayed the same."
+    ],
+    "related": [
+      "memory-ownership",
+      "memory-view"
+    ],
+    "apis": [
+      "minimidi::Track"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-22",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 46-53",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-transfer",
+    "name": "transfer",
+    "context": "memory",
+    "aliases": [],
+    "preview": "A transfer lets an external agent access one window under the track owner’s control.",
+    "explanation": "Only one transfer can be active per track. Synchronize handoff and return. Null data means no submission.",
+    "examples": [
+      "While a borrow is active, a second request returns null data even for a different slot."
+    ],
+    "related": [
+      "memory-borrow",
+      "memory-receive",
+      "memory-ticket"
+    ],
+    "apis": [
+      "minimidi::Track::Transfer"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 80-88",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 110-118",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-borrow",
+    "name": "borrow",
+    "context": "memory",
+    "aliases": [],
+    "preview": "A borrow lends a window for reading.",
+    "explanation": "Concurrent readers are allowed. Retire the transfer before conflicting access, another submission or reuse of the slot.",
+    "examples": [
+      "With five history slots, retire a borrow of block 10 before advancing to 16."
+    ],
+    "related": [
+      "memory-transfer",
+      "memory-view"
+    ],
+    "apis": [
+      "minimidi::Track::borrow"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 81-92",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-receive",
+    "name": "receive",
+    "context": "memory",
+    "aliases": [],
+    "preview": "A receive gives an external writer exclusive access to replace a window.",
+    "explanation": "There is no initial clear. Fill every logical field before reporting success and retire before reading. Use edit for overlays.",
+    "examples": [
+      "If only 20 samples arrive, fill the remaining 12 with silence before reporting a successful PCM receive."
+    ],
+    "related": [
+      "memory-transfer",
+      "memory-ticket"
+    ],
+    "apis": [
+      "minimidi::Track::receive"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 93-108",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "memory-ticket",
+    "name": "ticket",
+    "context": "memory",
+    "aliases": [],
+    "preview": "A ticket identifies one transfer on its owning track.",
+    "explanation": "Return it unchanged after the agent has stopped accessing the data, even on cancellation. Drain duplicate callbacks before reusing the track address.",
+    "examples": [
+      "For a matching active receive, complete with success set to false returns true for ticket acceptance and empties the window."
+    ],
+    "related": [
+      "memory-transfer",
+      "memory-receive"
+    ],
+    "apis": [
+      "minimidi::Track::Ticket",
+      "minimidi::Track::complete"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 80-88",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 100-108",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "cpp-template",
+    "name": "template",
+    "context": "cpp",
+    "aliases": [
+      "class template"
+    ],
+    "preview": "A class template describes a family of types using parameters.",
+    "explanation": "Track takes a window type and two compile-time counts. Its static assertions reject invalid combinations.",
+    "examples": [
+      "Choosing six slots fails the power-of-two check."
+    ],
+    "related": [
+      "cpp-specialization",
+      "cpp-track"
+    ],
+    "apis": [
+      "minimidi::Track"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 23-27",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "cpp-specialization",
+    "name": "specialization",
+    "context": "cpp",
+    "aliases": [],
+    "preview": "A specialization is a particular form of a template for a set of arguments.",
+    "explanation": "Changing the slot count changes the track type.",
+    "examples": [
+      "Track<Pcm, 8, 2> and Track<Pcm, 16, 2> are distinct types."
+    ],
+    "related": [
+      "cpp-template",
+      "memory-window"
+    ],
+    "apis": [
+      "minimidi::Track"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 23-27",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      },
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-41",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "cpp-constexpr",
+    "name": "constexpr",
+    "context": "cpp",
+    "aliases": [],
+    "preview": "A constexpr variable has a value available at compile time.",
+    "explanation": "Track exposes its history capacity as a constant for each specialization.",
+    "examples": [
+      "For Track<Pcm, 8, 2>, a compile-time check can confirm that history equals five."
+    ],
+    "related": [
+      "cpp-template",
+      "memory-history"
+    ],
+    "apis": [
+      "minimidi::Track::history"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-41",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  },
+  {
+    "id": "cpp-noexcept",
+    "name": "noexcept",
+    "context": "cpp",
+    "aliases": [],
+    "preview": "A function declared noexcept promises that no exception will escape it.",
+    "explanation": "Check the documented result for ordinary failure.",
+    "examples": [
+      "An already prepared track reports false from prepare even though the function is noexcept."
+    ],
+    "related": [
+      "cpp-track",
+      "memory-ownership"
+    ],
+    "apis": [
+      "minimidi::Track::prepare"
+    ],
+    "demos": [],
+    "references": [
+      {
+        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 48-54",
+        "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
+      }
+    ]
+  }
+]

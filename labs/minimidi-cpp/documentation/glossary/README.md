@@ -22,7 +22,7 @@ All fields are required. Strings are trimmed, nonempty plain text. Lists contain
 
 Use `music`, `audio`, `midi`, `architecture`, `scheduling`, `memory`, `hardware`, `cpp`, `distributed` or `validation` for context. Document additions here before use.
 
-Illustrative record only, based on the [Windows contract](../../../contract-design/web/D01/contract.hpp). The related ID illustrates a second sense in a future complete dataset.
+Illustrative record only, based on the [Windows contract](../../../contract-design/web/D01/contract.hpp). See [the shared entries](entries.json) for both senses and the current source references.
 
 ```json
 [
