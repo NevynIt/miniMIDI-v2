@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:780px;padding:5vw;background:#10202a;color:#fff;font:17px/1.5 system-ui}a{color:#8fefe2}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;line-height:1.04}header,section{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}button,select{font:inherit;padding:10px;border:none;border-radius:6px;max-width:100%;background:#284352;color:white}button{cursor:pointer}#play{background:#9df2c9;color:#10202a}canvas,progress{width:100%;accent-color:#ffc190}article{padding:18px;background:#1a303d;border-radius:14px;margin:20px auto}output{color:#ffc190}small{color:#c1d9df}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><small>Contracts · V08</small></header>
+<h1>Hear the handoff</h1>
+<p>Follow a sample lane through two flips. Choose a missing slot to hear the other lane hold through both gaps.</p>
+<section><select id="mode" aria-label="Score"><option>Tracks · flip</option><option>Tracks · missing</option><option>Rhythm · flip</option><option>Rhythm · missing</option><option>Tracks · chord</option><option>Scene · choke</option></select>
+<label><input id="remote" type="checkbox" checked> Remote · 64 frames</label></section>
+<article><canvas width="680" height="160" aria-label="Mixed waveform"></canvas>
+<progress value="0" max="1" aria-label="Position"></progress>
+<output></output><p id="info"></p>
+<section><button id="play">Play</button><button id="mute" aria-pressed="false">Mute</button><button id="stop">Stop</button></section></article>
+<small>Offline simulation at 48 kHz. The C++ slice runs in WebAssembly. Both schedules play after lead compensation. The preview soft clips the mix and repeats it for two seconds. The short scene is slowed 16×. Synthetic samples and square waves illustrate timing only.</small>
+<p>miniMIDI Labs · Circuit reference R200 · <a href="slice.cpp" download>Source</a> · <a href="CHECKS.md">Checks</a></p>
+<script>/*WASM*/</script>
+<script>
+const $=s=>document.querySelector(s)
+Slice().then(x=>{
+ let ctx,gain,source,data,timer,muted=false
+ function stop(){
+ cancelAnimationFrame(timer)
+ if(source){source.onended=null;source.stop();source.disconnect();source=null}
+ $('progress').value=0
+ }
+ function draw(){
+ stop()
+ const m=$('#mode').selectedIndex,r=+$('#remote').checked
+ const n=m===5?128:24000,p=x._replay(m,r)/4
+ const cuts=[]
+ data=Float32Array.from({length:n},(_,i)=>{
+ if(x.HEAPU32[p+i*4+1])cuts.push(i)
+ return .76*Math.tanh(x.HEAPF32[p+i*4]*.55)
+ })
+ const c=$('canvas').getContext('2d')
+ c.clearRect(0,0,680,160);c.strokeStyle='#8fefe2';c.beginPath()
+ data.forEach((v,i)=>c.lineTo(i*680/n,80-v*550));c.stroke()
+ $('output').textContent='Cut frames · '+cuts.join(' / ')
+ $('#info').textContent=x.HEAPU32[p+96129]+' voice calls · '+x.HEAPU32[p+96130]+' service turns · '+(r?'two nodes':'local')
+ }
+ $('#mode').onchange=$('#remote').onchange=draw
+ $('#mute').onclick=e=>{
+ muted=!muted;e.target.textContent=muted?'Unmute':'Mute'
+ e.target.setAttribute('aria-pressed',String(muted))
+ if(gain)gain.gain.value=muted?0:1
+ }
+ $('#stop').onclick=stop
+ $('#play').onclick=()=>{
+ stop()
+ ctx??=new AudioContext();ctx.resume()
+ if(!gain){gain=ctx.createGain();gain.connect(ctx.destination)}
+ gain.gain.value=muted?0:1
+ const b=ctx.createBuffer(1,96000,48000),a=b.getChannelData(0),scale=data.length===128?16:1
+ for(let i=0;i<a.length;i++)a[i]=data[Math.floor(i/scale)%data.length]*Math.min(1,i/300,(96000-i)/300)
+ source=ctx.createBufferSource();source.buffer=b;source.connect(gain);source.onended=stop
+ const start=ctx.currentTime;source.start()
+ function update(){$('progress').value=((ctx.currentTime-start)*48000/scale/data.length)%1;timer=requestAnimationFrame(update)}
+ update()
+ }
+ window.addEventListener('pagehide',stop);draw()
+})
+</script></html>
