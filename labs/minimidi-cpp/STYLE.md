@@ -122,6 +122,79 @@ A *track window* spans several blocks. Draw two rows of block numbers before and
 
 For a glossary preview, read the title and first sentence in isolation. “A transfer lets an external agent access one window under the track owner’s control” needs three prior definitions. “A transfer gives another reader or writer temporary access to one block of a track” identifies who does what and for how long. In the full entry, explain how to recognize failure and what to do. In the article, teach the action even if the reader disables previews. Keep the original citations and choose the sense explicitly using the [glossary guide](documentation/glossary/README.md).
 
+## Audit an instruction at the point of use
+
+Read a paragraph once for the story. Then imagine a reader arriving from a search result with the preceding screen covered. Open that exact address. Start at the first visible line and follow the first instruction literally. A correct warning above the landing point can still be missing for this reader.
+
+For each caution, reconstruct the event in your notes. Who controls the next action? What must happen first? What goes wrong if they skip it? What would they see on success or failure, and how could they proceed safely? Check the answer against the implementation. Write only the missing connections into the page. A caption, the preceding sentence and a visible result can share the work. A closed disclosure or a hover preview cannot carry a prerequisite.
+
+Choose a disposition for each instruction.
+
+| Decision | Counterexample | Better treatment |
+|---|---|---|
+| Keep | Expanding “Press Play” into a paragraph about the browser audio clock delays the first sound. | Keep the short command beside the button and tell the listener what to hear. |
+| Explain | “Check it before writing” identifies neither the failure nor its consequence. | Name the pointer, the unavailable block, the access to skip and where to look for the cause. |
+| Move | Starting the first recording with the maximum ticket count makes a remote limit sound like a likely setup error. | Put exhaustion in the method reference. Keep the instruction to send nothing on a null result beside the submission. |
+| Remove | “Try again” after a failed transfer can suggest sending a second request while the first is active. | Remove the unconditional retry. Identify what must change before another attempt. |
+
+### Work through a failed write
+
+**Weak edit.** “Always validate the pointer.” More emphasis leaves the reader guessing how a pointer can be invalid.
+
+**Useful edit.** “Ask for the block with `track.edit(1)`. The pointer tells you where its samples live. If `!next` is true, you have no block to write to. Skip the write. Check that preparation succeeded, that the track reserves a block ahead and that nobody holds this slot for a transfer. When you get a pointer, finish writing before advancing or starting a transfer.”
+
+Use the local variable name from the actual example. If the example returns from the program, say so. If processing continues in a running instrument, describe what work can safely be skipped. Never turn a suggested recovery into a library guarantee. In particular, a valid pointer can lead to a silent sample. A null pointer has no sample to inspect.
+
+### Separate a prediction from an error path
+
+Compare three superficially similar lines in the [lesson](documentation/windows.cpp).
+
+- `assert(block)` checks the lesson’s prediction that a pointer exists. With assertions enabled a false prediction stops the program. It does not repair the missing access.
+- `assert(!track.advance(6))` checks that the move was refused. Here the expected failure makes the test pass. Show the unchanged current position and the reason the held slot matters.
+- `assert(track.prepare(storage))` also performs setup. If `NDEBUG` disables the assertion, setup disappears. A later write can then try to use a null pointer. Keep the build warning at every entry where the example can be copied, including the complete-program anchor.
+
+For application code, show the ordinary call and a branch on its result. The [starter](starter/main.cpp) calls prepare in an `if` and returns a nonzero status on failure. In a shell, check the status immediately after running the program. A quiet terminal alone cannot distinguish that early exit from successful completion.
+
+When auditing another header, preprocess its teaching example with and without assertions and compare the operations that remain. For this pilot, run the following from the library directory. The first command shows two preparation attempts in main. The second shows none. Use preprocessing only for this comparison. Do not execute the incomplete variant.
+
+```sh
+c++ -std=c++17 -Iinclude -E -P documentation/windows.cpp | sed -n '/^int main()/,$p' | grep -c 'track.prepare(storage)'
+c++ -std=c++17 -DNDEBUG -Iinclude -E -P documentation/windows.cpp | sed -n '/^int main()/,$p' | grep -c 'track.prepare(storage)'
+```
+
+A zero count makes `grep` exit with status 1. In a scripted check, account for that expected result and separately check that preprocessing succeeded.
+
+### Give each verb an actor
+
+“Cancel, complete and reuse the buffer” collapses three different moments into one. Trace the last access in the [Windows contract](../contract-design/web/D01/contract.hpp), lines 80–108.
+
+> The owner is the code that calls the track methods. It lends a block to a worker, such as a recorder, by sending the data pointer and ticket together. The worker finishes accessing the samples and sends the unchanged ticket and outcome back. The application must coordinate both exchanges so each side sees the other’s finished writes.
+>
+> Asking the worker to cancel cannot prove it has stopped. Until you have confirmation, keep the storage alive and skip work that would conflict. Only the owner calls `complete`. Check its return value before assuming the loan has ended. A rejected ticket leaves the track unchanged.
+
+Now test the counterexample. A matching ticket with a failed receive can still be accepted. The owner sees true, but the replacement is empty. A failed borrow preserves the original data. Finally, separate reuse of a slot from reuse of a track address. Before placing a new track at the same address, drain every callback, including duplicates. Otherwise an old report could match a new request.
+
+### Check the starting state before counting steps
+
+“Read −1 to see the click” works at only one point in the inspector sequence. Start once from a fresh page, once after an extra advance and once after a write. If the same instruction gives different results, name the starting state and the least disruptive way to restore it.
+
+> To repeat the experiment, press Restart track. Look for block 0 and 12000 under +2. Advance three times. At block 3 the click sits at −1. If the melody is playing, it continues while you restart the inspector.
+
+Avoid resetting unrelated work. “Reset all” would also stop playback and restore the sound controls. For a refused edit, distinguish an unchanged sample from an unchanged screen. The action log can update even when the write fails.
+
+### Decide what the reader needs to see
+
+State the likely mistaken prediction before choosing a visual. Compare the smallest alternatives independently of the prose edit.
+
+| Mistaken prediction | Choice and reason |
+|---|---|
+| A null pointer means a zero sample. | Use words and the guarded line of code. An all-zero waveform would reinforce the mistake. |
+| Block 8 needs a ninth slot. | Reuse the two rows in Architecture. Label block time separately from storage and show where slot 0 is reused. A list of eight addresses hides the change over time. |
+| Advancing moves the sound into another physical box. | Use the existing inspector to follow the offset. Explain that its boxes show positions relative to now. Pair it with the fixed storage example. Another player would add controls without showing the missing relationship. |
+| The worker stopped when the owner requested cancellation. | A short ordered account of request, last access, confirmation and completion is sufficient. A timer would imply a guarantee the API never makes. |
+
+Read each caption before revealing the explanation. Identify what the labels count and what stays fixed. For an interaction, make one change, check the outcome and restore the initial state by keyboard and touch. Repeat with sound off and without relying on motion, color or hover. Keep the result in text. Use compiled behavior or a checked trace for any model. Record the rejected alternative and what a new reader still had to guess.
+
 ## Read the result cold
 
 The author, editor and reviewer each open the actual rendering independently. For a first visit, use a fresh browser context with no search history. Enter once through the main page and again through a deep link. Put away source files and previous review notes. Follow the visible instructions literally. Record the first guess, pause, wrong turn or missing prerequisite in the reader’s own words. Do not repair a confusing page by explaining it aloud.
@@ -129,6 +202,12 @@ The author, editor and reviewer each open the actual rendering independently. Fo
 Repeat with previews off, then with keyboard focus and touch on a narrow screen. Read captions beside their diagrams. Check the words visible in loading, success, failure and reset states. Download the same files a reader receives and run the printed commands. Inspect the result before consulting the implementation. A passing build can coexist with a reader who cannot tell whether the demonstration makes sound.
 
 When a reading fails, locate the earliest sentence that allowed the wrong interpretation. If someone expects the silent inspector to change the melody, explain the two independent tracks before the first inspector action. A note below the results comes too late. Revise the sequence, replay it from a clean start and return the candidate for fresh independent reading. Authors and editors know the intent. Their walkthroughs cannot replace a blind reader. Keep evaluation tasks, answers and feedback private. Never reuse a reader who has seen feedback.
+
+### Keep independent reading separate
+
+For the [instruction and visual review](WORKFLOW.md), use separate fresh GPT-6 Luna low sessions for unassisted use and for critical reading. Give each only the rendered material allowed by the stage. Keep the article source, expected outcomes, project history and prior reports out of both sessions. An editor who knows the code can verify a quote or reproduce a failure later. That editor cannot supply a fresh first impression.
+
+For each material finding retain the exact visible words, revision, address, starting state and observed consequence. Distinguish an observed failure from a plausible mistaken inference. The author records a disposition and rationale against the finding. An independent reviewer repeats the check on the edited revision and records what happened. Leave unresolved items open even if every link and example passes.
 
 ## Record the editorial decision
 
