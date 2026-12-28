@@ -1,0 +1,571 @@
+import * as model from './model/index.mjs'
+
+const names = { i2c: 'I²C', spi: 'SPI', i2s: 'I²S', tdm: 'TDM' }
+function tag(type, text = '', cls = '') {
+  const el = document.createElement(type)
+  el.textContent = text
+  el.className = cls
+  return el
+}
+function action(text, run, cls = '') {
+  const el = tag('button', text, cls)
+  el.onclick = run
+  return el
+}
+function field(name, values, value, change) {
+  const label = tag('label', name)
+  const select = tag('select')
+  for (const entry of values) {
+    const [key, title] = Array.isArray(entry) ? entry : [entry, entry]
+    select.add(new Option(title, key))
+  }
+  if (value !== undefined) select.value = value
+  if (change) select.onchange = () => change(select.value)
+  label.append(select)
+  return label
+}
+function uid(base, list) {
+  let id = base,
+    n = 2
+  while (list.some((item) => item.id === id)) id = base + '-' + n++
+  return id
+}
+function without(d, buses, links) {
+  return {
+    ...d,
+    buses: d.buses.filter((b) => !buses.includes(b)),
+    connections: d.connections.filter((c) => !links.includes(c)),
+  }
+}
+function removable(d, links, notice) {
+  const lock = d.locks.find((l) => links.some((c) => c.id === l.connection))
+  if (lock) {
+    notice(
+      'Unlock ' +
+        lock.connection +
+        ' · ' +
+        lock.signal.toUpperCase() +
+        ' before removing its wiring.',
+    )
+    return false
+  }
+  return (
+    !links.length ||
+    confirm(
+      'Remove these connections and their pin assignments? ' +
+        links.map((c) => c.id).join(', '),
+    )
+  )
+}
+export function detach(d, id, notice) {
+  const buses = d.buses.filter((b) => b.controller === id)
+  const links = d.connections.filter(
+    (c) => c.component === id || buses.some((b) => c.bus === b.id),
+  )
+  if (!removable(d, links, notice)) return
+  return without(d, buses, links)
+}
+
+export function wiring(root, d, profiles, check, invalid, commit, notice) {
+  const expanded = new Set(
+    [...root.querySelectorAll('details[open]')].map((e) => e.id),
+  )
+  const prior = new Map(
+    [...root.querySelectorAll('select[data-choice]')].map((e) => [
+      e.dataset.choice,
+      e.value,
+    ]),
+  )
+  root.replaceChildren()
+  if (!model.options) {
+    root.append(
+      tag(
+        'p',
+        'Wiring requires the bus checker and matching board library. You can still edit components and YAML.',
+      ),
+    )
+    return
+  }
+  if (!d.components.length && !d.buses.length && !d.connections.length) {
+    root.append(tag('p', 'Choose a board to start planning buses and pins.'))
+    return
+  }
+  const heading = tag('h2', 'Buses & pins')
+  const panel = tag('fieldset')
+  panel.disabled = invalid
+  root.append(
+    heading,
+    tag(
+      'p',
+      invalid
+        ? 'Repair Design YAML to resume wiring.'
+        : 'Plan signal paths here. Lock a wire to prevent changes. Locks do not mark assembly or verify hardware.',
+    ),
+    panel,
+  )
+
+  function details(parent, id, title) {
+    const item = tag('details')
+    item.id = id
+    item.open = expanded.has(id)
+    item.append(tag('summary', title))
+    parent.append(item)
+    return item
+  }
+  function remember(label, key) {
+    const select = label.lastChild
+    select.dataset.choice = key
+    if ([...select.options].some((o) => o.value === prior.get(key)))
+      select.value = prior.get(key)
+    return select
+  }
+  function apply(make, focus) {
+    try {
+      commit(make())
+    } catch (error) {
+      notice(error.message)
+      wiring(root, d, profiles, check, invalid, commit, notice)
+    }
+    const el = document.getElementById(focus)
+    if (!el) return
+    for (let n = el; n; n = n.parentElement)
+      if (n.tagName === 'DETAILS') n.open = true
+    const target = el.matches('details') ? el.firstChild : el
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'nearest' })
+  }
+  const boards = d.components.filter(
+    (c) => check.resolved.get(c.id)?.type === 'board',
+  )
+  if (boards.length) {
+    const tools = tag('div', '', 'wire-tools')
+    const controller = field(
+      'Controller',
+      boards.map((c) => c.id),
+      boards.find((c) => c.id === d.primary)?.id,
+    )
+    const type = field('Bus type', Object.entries(names))
+    const owner = remember(controller, 'controller'),
+      protocol = remember(type, 'protocol')
+    const create = action(
+      'Add bus',
+      () => {
+        const bus = {
+          id: uid(protocol.value, d.buses),
+          type: protocol.value,
+          controller: owner.value,
+        }
+        apply(() => ({ ...d, buses: [...d.buses, bus] }), 'bus-' + bus.id)
+      },
+      'positive',
+    )
+    create.id = 'add-bus'
+    tools.append(controller, type, create)
+    panel.append(tools)
+  } else
+    panel.append(
+      tag(
+        'p',
+        'No physical board selected. Logical targets need no GPIO assignments.',
+      ),
+    )
+
+  const options = new Map(
+    d.connections.map((c) => [c.id, model.options(d, profiles, c.id)]),
+  )
+  function relevant(issue, c) {
+    return (
+      issue.connection === c.id ||
+      issue.message.includes(c.component + '.' + c.port) ||
+      issue.message.startsWith(c.id + ' ') ||
+      issue.message.startsWith(c.bus + '.')
+    )
+  }
+  function participant(parent, bus, c) {
+    const opts = options.get(c.id)
+    const port = check.resolved
+      .get(c.component)
+      ?.ports.find((p) => p.id === c.port)
+    const role = c.clock || port?.role || 'unresolved'
+    const route = check.routes.find((r) => r.connection === c.id)
+    const box = details(
+      parent,
+      'link-' + c.id,
+      c.component + ' · ' + c.port + ' / ' + role,
+    )
+    box.className = 'endpoint'
+    const body = tag('div', '', 'pin-body')
+    box.append(body)
+    body.append(
+      tag('small', c.id + ' · Pin group: ' + (route?.mode || 'pending')),
+    )
+    const compatible = d.buses.filter(
+      (b) => b.type === bus.type && b.controller !== c.component,
+    )
+    if (compatible.length > 1) {
+      const move = field(
+        'Move port to bus',
+        compatible.map((b) => [b.id, b.id + ' · ' + b.controller]),
+        bus.id,
+        (value) => {
+          const next = structuredClone(d)
+          next.connections.find((x) => x.id === c.id).bus = value
+          apply(() => next, box.id)
+        },
+      )
+      move.lastChild.disabled = !!opts.locked.length
+      body.append(
+        move,
+        tag(
+          'small',
+          'Moving keeps the pin names and rechecks them on the new bus. Unlock all signals first.',
+        ),
+      )
+    }
+    const path = tag('span', '', 'path')
+    box.firstChild.append(path)
+    const signals = [
+      ...new Set([
+        ...opts.signals,
+        ...Object.keys(c.pins),
+        ...Object.keys(c.peerPins ?? {}),
+      ]),
+    ]
+    function change(type, value, id, signal) {
+      apply(() => model.edit(d, { type, connection: c.id, value, signal }), id)
+    }
+    if (port?.address?.fixed)
+      path.append(tag('span', '0x' + port.address.fixed.toString(16)))
+    if (c.address !== undefined && !opts.addresses.includes(c.address)) {
+      body.append(
+        action('Clear incompatible address 0x' + c.address.toString(16), () =>
+          change('address', null, box.id),
+        ),
+      )
+    }
+    if (opts.addresses.length) {
+      const id = 'address-' + c.id
+      const addr = field(
+        'I²C address · ' + opts.method,
+        [
+          ['', 'Choose'],
+          ...opts.addresses.map((n) => [n, '0x' + n.toString(16)]),
+        ],
+        c.address ?? '',
+        (v) => change('address', v ? Number(v) : null, id),
+      )
+      addr.lastChild.id = id
+      body.append(addr)
+    }
+    if (bus.type === 'tdm') {
+      const clock = field(
+        'Peer clock role',
+        c.clock
+          ? ['follower', 'driver']
+          : [['', 'Choose role'], 'follower', 'driver'],
+        c.clock ?? '',
+        (value) =>
+          apply(() => {
+            const next = structuredClone(d)
+            next.connections.find((x) => x.id === c.id).clock = value
+            return next
+          }, box.id),
+      )
+      clock.lastChild.disabled = !!opts.locked.length
+      body.append(clock)
+    }
+    for (const signal of signals) {
+      const locked = opts.locked.includes(signal)
+      const name = signal.toUpperCase()
+      const pin = c.pins[signal]
+      const peer = c.peerPins?.[signal]
+      const id = 'pin-' + c.id + ':' + signal
+      path.append(
+        tag(
+          'span',
+          (pin || '—') +
+            ' ─ ' +
+            name +
+            (c.peerPins ? ' ─ ' + (peer || '—') : '') +
+            (locked ? ' • locked' : ''),
+        ),
+      )
+      const row = tag('div', '', 'wire-tools wire-row')
+      row.setAttribute('role', 'group')
+      row.setAttribute(
+        'aria-label',
+        c.component + ' · ' + c.port + ' signal ' + name,
+      )
+      const choices = (current) => [
+        ['', 'Unassigned'],
+        ...new Set([...opts.pins, ...(current ? [current] : [])]),
+      ]
+      const input = field(
+        bus.controller + ' · ' + name,
+        choices(pin),
+        pin || '',
+        (v) => change('pin', v || null, id, signal),
+      )
+      input.lastChild.id = id
+      input.lastChild.disabled = locked
+      row.append(input)
+      if (bus.type === 'tdm') {
+        const peerInput = field(
+          c.component + ' · ' + name,
+          [
+            ['', 'Unassigned'],
+            ...new Set([
+              ...(check.resolved.get(c.component)?.wiring?.pins || []),
+              ...(peer ? [peer] : []),
+            ]),
+          ],
+          peer || '',
+          (v) =>
+            apply(() => {
+              const next = structuredClone(d)
+              const target = next.connections.find((x) => x.id === c.id)
+              const pins = (target.peerPins ??= {})
+              if (v) pins[signal] = v
+              else delete pins[signal]
+              return next
+            }, id + '-peer'),
+        )
+        peerInput.lastChild.id = id + '-peer'
+        peerInput.lastChild.disabled = locked
+        row.append(peerInput)
+      }
+      const lock = action((locked ? 'Unlock ' : 'Lock ') + name, () =>
+        change('lock', !locked, id + '-lock', signal),
+      )
+      lock.disabled = !locked && !pin
+      lock.id = id + '-lock'
+      row.append(lock)
+      body.append(row)
+    }
+    for (const issue of check.wiringIssues) {
+      if (relevant(issue, c)) {
+        body.append(tag('div', issue.message, 'warn'))
+      }
+    }
+    const offers = tag('div')
+    offers.setAttribute('aria-live', 'polite')
+    const suggest = action('Find suggestions', () => {
+      offers.replaceChildren()
+      const proposals = model
+        .proposals(d, profiles)
+        .filter((p) => p.action.connection === c.id)
+      if (!proposals.length)
+        offers.append(
+          tag(
+            'p',
+            'No local repair found for this port. Check locks, missing pins and other participants.',
+          ),
+        )
+      for (const proposal of proposals) {
+        const next = model.edit(d, proposal.action)
+        const remaining = new Set(
+          model.inspect(next, profiles).issues.map(model.describe),
+        )
+        const resolved = check.issues
+          .map(model.describe)
+          .filter((text) => !remaining.has(text))
+        const card = tag('div', '', 'proposal')
+        const summary =
+          proposal.action.type === 'group'
+            ? Object.entries(proposal.action.value)
+                .map(([signal, pin]) => signal.toUpperCase() + ' → ' + pin)
+                .join(' · ')
+            : proposal.message
+        card.append(
+          tag('strong', summary),
+          tag('p', 'Resolves: ' + resolved.join(' · ')),
+          action('Accept', () => apply(() => next, box.id), 'positive'),
+          action('Decline', () => {
+            card.replaceChildren(tag('span', 'Declined. Wiring unchanged.'))
+            suggest.focus()
+          }),
+        )
+        offers.append(card)
+      }
+    })
+    body.append(suggest, offers)
+    body.append(
+      action(
+        'Disconnect ' + c.component,
+        () => {
+          if (removable(d, [c], notice))
+            apply(() => without(d, [], [c]), parent.id)
+        },
+        'danger',
+      ),
+    )
+  }
+  for (const bus of d.buses) {
+    const links = d.connections.filter((c) => c.bus === bus.id)
+    const box = details(
+      panel,
+      'bus-' + bus.id,
+      names[bus.type] + ' · ' + bus.id,
+    )
+    box.className = 'bus ' + bus.type
+    const map = tag('span', '', 'network')
+    map.append(
+      tag(
+        'span',
+        bus.controller +
+          ' · ' +
+          (bus.type === 'tdm' ? 'clock driver' : 'controller'),
+        'origin',
+      ),
+    )
+    const branches = tag('span', '', 'branches')
+    for (const c of links) {
+      const port = check.resolved
+        .get(c.component)
+        ?.ports.find((p) => p.id === c.port)
+      const branch = tag('span', '', 'branch')
+      branch.append(
+        tag('b', c.component + ' · ' + (c.clock || port?.role || c.port)),
+      )
+      const signals = options.get(c.id).signals
+      const address = port?.address?.fixed ?? c.address
+      if (address !== undefined)
+        branch.append(tag('span', 'Address 0x' + address.toString(16)))
+      if (check.wiringIssues.some((i) => relevant(i, c)))
+        branch.append(tag('small', 'Review pins or port', 'attention'))
+      branch.append(
+        tag(
+          'span',
+          signals
+            .map(
+              (s) =>
+                s.toUpperCase() +
+                ' ' +
+                (c.pins[s] || '—') +
+                (c.peerPins ? ' → ' + (c.peerPins[s] || '—') : ''),
+            )
+            .join(' · '),
+        ),
+      )
+      branches.append(branch)
+    }
+    if (!links.length)
+      branches.append(tag('span', 'Add a participant', 'branch'))
+    map.append(branches)
+    box.firstChild.append(map)
+    for (const c of links) participant(box, bus, c)
+    const endpoints = []
+    for (const c of d.components) {
+      if (c.id === bus.controller) continue
+      for (const port of check.resolved.get(c.id)?.ports || []) {
+        if (
+          port.bus !== bus.type ||
+          port.role === 'controller' ||
+          d.connections.some((x) => x.component === c.id && x.port === port.id)
+        )
+          continue
+        endpoints.push([
+          c.id + ':' + port.id,
+          c.id + ' · ' + port.id + ' (' + port.role + ')',
+        ])
+      }
+    }
+    if (endpoints.length) {
+      const tools = tag('div', '', 'wire-tools')
+      const target = field('Available port', endpoints)
+      const port = remember(target, 'port:' + bus.id)
+      tools.append(
+        target,
+        action(
+          'Connect port',
+          () => {
+            const [component, portId] = port.value.split(':')
+            const c = {
+              id: uid(component + '-' + portId, d.connections),
+              component,
+              port: portId,
+              bus: bus.id,
+              pins: {},
+            }
+            if (bus.type === 'tdm')
+              Object.assign(c, { clock: 'follower', peerPins: {} })
+            apply(
+              () => ({ ...d, connections: [...d.connections, c] }),
+              'link-' + c.id,
+            )
+          },
+          'positive',
+        ),
+      )
+      box.append(tools)
+    } else
+      box.append(
+        tag(
+          'small',
+          'No free ' +
+            names[bus.type] +
+            ' ports. Add a matching component or disconnect an existing port.',
+        ),
+      )
+    box.append(
+      action(
+        'Remove bus',
+        () => {
+          if (removable(d, links, notice))
+            apply(() => without(d, [bus], links), 'add-bus')
+        },
+        'danger',
+      ),
+    )
+  }
+  for (const c of d.connections.filter(
+    (c) => !d.buses.some((b) => b.id === c.bus),
+  )) {
+    panel.append(
+      tag(
+        'p',
+        c.id +
+          ' refers to missing bus ' +
+          c.bus +
+          '. Restore the bus in Design YAML or disconnect this port.',
+      ),
+      action('Disconnect ' + c.id, () => {
+        if (removable(d, [c], notice))
+          apply(() => without(d, [], [c]), 'add-bus')
+      }),
+    )
+  }
+  if (check.wiringIssues.length) {
+    const list = tag('div', '', 'wire-alerts')
+    list.setAttribute('aria-live', 'polite')
+    for (const issue of check.wiringIssues) {
+      const affected = d.connections.filter((c) => relevant(issue, c))
+      const row = tag('div', issue.message, 'warn')
+      for (const c of affected)
+        row.append(
+          action('Edit ' + c.id, () => {
+            const el = document.getElementById('link-' + c.id)
+            if (!el) return
+            el.parentElement.open = el.open = true
+            el.firstChild.focus()
+          }),
+        )
+      list.append(row)
+    }
+    panel.append(list)
+  }
+  if (check.fixed.length || check.deferred.length) {
+    const notes = details(
+      panel,
+      'resource-notes',
+      'Reservations & firmware choices',
+    )
+    for (const [label, items] of [
+      ['Fixed', check.fixed],
+      ['Decide in firmware', check.deferred],
+    ]) {
+      if (items.length) notes.append(tag('strong', label))
+      for (const item of items) notes.append(tag('p', item))
+    }
+  }
+}

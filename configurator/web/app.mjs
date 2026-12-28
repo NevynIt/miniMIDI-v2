@@ -1,3 +1,4 @@
+import { wiring, detach } from './wiring.mjs'
 import { read, write, inspect } from './model/index.mjs'
 
 const $ = (id) => document.getElementById(id)
@@ -51,7 +52,8 @@ function portView(port) {
   if (port.native)
     for (const [signal, pins] of Object.entries(port.native))
       row.append(node('small', signal.toUpperCase() + ' · ' + pins.join(', ')))
-  if (port.signals) row.append(node('small', port.signals.join(' · ')))
+  if (Array.isArray(port.signals))
+    row.append(node('small', port.signals.join(' · ')))
   const a = port.address
   if (a)
     row.append(
@@ -190,7 +192,7 @@ function render(editing = false) {
       ),
     )
   for (const i of check.issues) {
-    if (!design.components.length) continue
+    if (!design.components.length || check.wiringIssues?.includes(i)) continue
     const message = {
       'missing-primary': 'Choose a primary board.',
       'invalid-primary': 'A peripheral cannot be the primary board.',
@@ -202,7 +204,7 @@ function render(editing = false) {
       unconnected: i.component + ' · ' + i.port + ' is unconnected.',
       'choose-address': i.component + ' needs an address choice.',
     }[i.code]
-    $('checks').append(node('div', message))
+    if (message) $('checks').append(node('div', message))
   }
   const c = component(),
     p = selectedProfile()
@@ -229,9 +231,11 @@ function render(editing = false) {
       )
     }
     const remove = button('Remove component', () => {
+      const next = detach(design, c.id, notice)
+      if (!next) return
       changeDesign(
         {
-          ...design,
+          ...next,
           primary: design.primary === c.id ? null : design.primary,
           components: design.components.filter((x) => x !== c),
         },
@@ -243,12 +247,18 @@ function render(editing = false) {
     remove.disabled = !!broken(PROJECT)
     details.append(
       remove,
-      node(
-        'small',
-        'Ports show capabilities. Wiring is not available in this version.',
-      ),
+      node('small', 'Ports describe capabilities. Plan connections below.'),
     )
   }
+  wiring(
+    $('wiring'),
+    design,
+    profiles,
+    check,
+    !!broken(PROJECT),
+    (next) => changeDesign(next, selected),
+    notice,
+  )
   const project = active === PROJECT
   $('project').setAttribute('aria-pressed', String(project))
   $('profile').disabled = !p

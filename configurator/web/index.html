@@ -4,6 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hardware Designer · miniMIDI</title>
   <link rel="stylesheet" href="./app.css" />
+  <link rel="stylesheet" href="./wiring.css" />
   <header>
     <a href="/minimidi" aria-label="miniMIDI Labs" class="brand"
       ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
@@ -42,9 +43,14 @@
         <h2>Port diagram</h2>
         <span id="status"></span>
       </div>
+      <nav class="jump" aria-label="Design sections">
+        <a href="#blocks">Components</a><a href="#wiring">Buses &amp; pins</a
+        ><a href="#project">YAML</a>
+      </nav>
       <div id="blocks"></div>
       <div id="checks" aria-live="polite"></div>
       <div id="selection"></div>
+      <div id="wiring"></div>
     </section>
     <article>
       <h2>YAML editor</h2>
