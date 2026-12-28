@@ -1,7 +1,7 @@
 'use strict';
 const el = id => document.getElementById(id);
 const show = (id, value) => el(id).textContent = value;
-WindowsLab().then(start).catch(() => show('status', 'The example could not load. Check that windows.js is available and reload the page.'));
+WindowsLab().then(start).catch(() => show('status', 'The player could not start. Keep windows.js beside index.html and reload.'));
 
 function start(m) {
   const size = 92160, duration = size / 48000;
@@ -19,7 +19,7 @@ function start(m) {
 
   function cursor() {
     const index = Math.floor(clock() / duration * 16);
-    show('beat', 'Step ' + (index + 1) + ' / 16');
+    show('beat', 'Step ' + (index + 1) + ' of 16');
     for (const row of ['dry','wet']) {
       Array.from(el(row).children).forEach((bar,i) => bar.classList.toggle('active', i === index));
     }
@@ -40,7 +40,7 @@ function start(m) {
     cancelAnimationFrame(frame);
     cursor();
     show('play', '▶ Play');
-    show('status', pause ? 'Paused' : 'Stopped');
+    show('status', pause ? 'Paused. Press Play to continue from here.' : 'Stopped at the start of the melody.');
   }
 
   function play() {
@@ -60,7 +60,7 @@ function start(m) {
     started = ctx.currentTime - offset;
     source.start(0, offset);
     show('play', 'Pause');
-    show('status', 'Playing · 125 BPM');
+    show('status', 'Looping at 125 beats per minute.');
     cursor();
   }
 
@@ -79,7 +79,7 @@ function start(m) {
       await ctx.resume();
       if (pending && planes) play();
     } catch {
-      show('status', 'Audio unavailable. Check your browser audio settings.');
+      show('status', 'Sound could not start. Allow audio in your browser and press Play again.');
     } finally {
       pending = false;
     }
@@ -97,15 +97,15 @@ function start(m) {
     if (!ptr) {
       planes = null;
       halt();
-      show('route', 'render(5, ' + Number(edit) + ') returned nullptr.');
-      show('lag', 'Unavailable');
-      show('error', 'This melody supports delays of one to four steps. Select 120–480 ms to enable Play.');
+      show('route', 'Five steps would repeat the sound 900 blocks later.');
+      show('lag', 'No echo');
+      show('error', 'Five steps exceed the melody’s four-step limit. Choose 120 to 480 ms, then press Play.');
       return;
     }
     planes = m.HEAPF32.slice(ptr / 4, ptr / 4 + 2 * size);
     show('error', '');
     show('lag', steps * 120 + ' ms');
-    show('route', 'Write +2 → read 0' + (edit ? ' → edit −1' : '') + ' → read −' + steps * 180 + ' blocks');
+    show('route', 'The echo repeats the sound from ' + steps * 180 + ' blocks ago' + (edit ? ', one octave higher.' : ' at its original pitch.'));
     for (let i = 0; i < 32; i++) {
       let sum = 0;
       for (let j = 0; j < 5760; j++) sum += planes[i * 5760 + j] ** 2;
@@ -121,10 +121,10 @@ function start(m) {
   function inspect(message) {
     show('result', message);
     const line = document.createElement('li');
-    line.textContent = m._position() + ' · ' + message;
+    line.textContent = 'Block ' + m._position() + ' · ' + message;
     el('trace').prepend(line);
     if (el('trace').children.length > 5) el('trace').lastChild.remove();
-    show('now', 'Block ' + m._position() + ' · 5 history / 1 now / 2 ahead');
+    show('now', 'Block ' + m._position() + ' · 5 past · 1 current · 2 ahead');
     el('cells').replaceChildren();
     for (let i = -5; i <= 2; i++) {
       const cell = document.createElement('div');
@@ -140,19 +140,20 @@ function start(m) {
   function restart() {
     el('trace').replaceChildren();
     el('offset').value = -1;
-    inspect(m._restart() && m._stamp(2,12000) ? 'edit(+2) wrote 12000' : 'Setup failed. Select Restart track to try again.');
+    inspect(m._restart() && m._stamp(2,12000) ? 'The click starts at +2 with a sample of 12000.' : 'The click is missing. Press Restart track to set it up again.');
   }
   el('clear').onclick = restart;
-  el('advance').onclick = () => inspect(m._step() ? 'advance succeeded' : 'advance failed. Select Restart track to start over.');
+  el('advance').onclick = () => inspect(m._step() ? 'Now moved forward one block.' : 'The track could not move. Press Restart track to begin again.');
   for (const id of ['read','write']) {
     el(id).onclick = () => {
       const n = el('offset').valueAsNumber;
-      if (!Number.isInteger(n) || n < -6 || n > 3) return inspect('Enter a whole number from −6 to +3.');
+      if (!Number.isInteger(n) || n < -6 || n > 3) return inspect('Enter a whole number from −5 to +2 to reach a block.');
       const write = id === 'write';
       const value = write ? m._stamp(n,-6000) : m._sample(n);
       const rejected = write ? !value : value === 65536;
-      inspect((write ? 'edit' : 'read') + '(' + n + ')' +
-        (rejected ? ' returned nullptr. Choose an offset from −5 to +2.' : write ? ' wrote −6000' : ' returned sample ' + value));
+      inspect('Offset ' + n + ' · ' +
+        (rejected ? 'Outside this track. Nothing changed. Choose −5 through +2.' :
+          write ? 'The first sample is now −6000.' : 'The first sample is ' + value + '.'));
     };
   }
 

@@ -1,48 +1,82 @@
-# Trace a click and edit its history
+# Change a click after recording it
 
-Run these commands from the directory containing LICENSE and include/.
-The first command builds the independent Consumer Engineer's D01 example.
-The program prints sample values without playing audio. Both readers first see 12000. After the edit, both read −6000 from history.
+Suppose you want the echo to change while the recording stays the same.
+Run the click example to see which value each reader gets. It prints
+numbers in your terminal and leaves your speakers silent.
+
+## Follow one sample
+
+From the directory containing LICENSE and include/, use a C++17 compiler.
 
 ```sh
-g++ -std=c++17 -Iinclude examples/D01/examples.cpp -o click
-./click
-bash examples/build.sh D01
+g++ -std=c++17 -Iinclude examples/D01/examples.cpp -o /tmp/click
+/tmp/click
 ```
 
-The last command needs Linux, Bash, GCC, Node and an active Emscripten SDK.
-It runs the native checks, builds a native listening library and tests the
-compiled WebAssembly without opening an audio device. Find the outputs in the
-temporary directory printed at startup. Set PREFIX to an absolute installation
-prefix to use its include directory.
+Look for `click 12000 history -6000 -6000 range rejected 1`.
 
-In D01/listen.cpp, render(delaySteps, edited) returns two consecutive arrays
-of 92160 floats each at 48 kHz. Copy both before rendering again. The first
-array contains the direct signal. The second contains audio read from history one to four steps
-later (120 ms per step). Set edited to 1 to hear the echo an octave higher.
-An invalid delay returns a null pointer. Load listen.js as a classic script,
-await Module(), then call the instance's _render and read HEAPF32 at the
-returned byte offset divided by four.
+1. In `examples/D01/examples.cpp`, the track starts at block 6. A block
+   contains 32 samples of one channel. The program writes 12000 to sample
+   11 of block 8, two blocks ahead.
+2. At block 8, both readers get 12000. The program saves a copy of that
+   number. That copy is the click you see in the output.
+3. At block 9, the program reaches back one block and changes the sample
+   to −6000. Both readers look back and see the new number. The saved
+   copy still holds 12000.
 
-## Sources and credit
+The final 1 means both out-of-range requests failed as expected. Eight
+storage slots give this track five past blocks, one current block and
+two future blocks. An offset of −6 or +3 reaches outside that span.
 
-The miniMIDI Contract Design Consumer Engineers wrote the independent examples
-and listening clients. The migration changes only contract includes in their
-C++ files. Each directory keeps its original stage identifier. See the
-[approved snapshots and individual checks](https://github.com/NevynIt/miniMIDI-v2/tree/efa2eee582d8b635b77f6a93da86a6842cfa7fd0/labs/contract-design/web)
-and the accompanying MIT license. The D01 playback settings come from
-D01/PLAYBACK.md. Application helpers belong to their individual examples.
+If your download includes `examples/windows-demo/README.md`, open it to
+build the audible player. Its separate silent inspector lets you try
+the same edit on sample 0. The smaller source package includes the
+melody code and command-line checks without the browser controls.
 
-## Full repository checkout
+## Check the echo without speakers
 
-Run `bash examples/build.sh` for every available stage, or supply stage names
-such as D03R D04R. The D01 download contains only the pilot. To create it run
-`python3 examples/package.py /tmp/windows.zip`.
+On Linux with Bash, GCC, Node and Emscripten 3.1.64 active, run
+`bash examples/build.sh D01`. Look for `D01 WASM render passed`.
+The script runs the native example, builds a native audio library and
+checks the WebAssembly output in Node. It prints the temporary output
+directory first. To use installed headers, set PREFIX to the absolute
+path of the directory containing include/.
 
-D09 uses the repository's Lua 5.4.8 archive and its bundled license
-(labs/lua-runtime/vendor). Set LUA_ARCHIVE to an absolute path for another
-copy of the same archive. The build needs GNU make and Python 3.
-D10 requires GNU objcopy and the x86-64 Linux linker layout. D11 reuses
-the build identity checks from D11/CHECKS.md and player.html. Its standalone
-WASM and native kernel must match the pinned binaries. Toolchain changes
-can fail these checks. Replay used GCC 12.2.0 and Emscripten 3.1.64.
+To use the resulting D01/listen.js in your own page, load it as a classic
+script. In an async function, request a three-step echo one octave higher.
+
+```js
+const player = await Module();
+const address = player._render(3, 1);
+if (!address) throw new RangeError("Choose one to four steps.");
+const first = address / 4;
+const samples = player.HEAPF32.slice(first, first + 2 * 92160);
+```
+
+The first argument counts steps of 120 milliseconds. The second selects
+the octave change. Use 0 for the original pitch. Check for a null result
+before reading memory. The address counts bytes, so divide by four to
+index the array of four-byte floats. The first 92,160 values hold the
+original sound at 48,000 frames per second. The next 92,160 hold the
+echo. Copy both with slice before another call reuses the storage.
+
+## Build other examples from the repository
+
+Run `bash examples/build.sh D03R D04R` to choose two examples or omit
+the names to build all available examples. To share the small click
+and melody package, run `python3 examples/package.py /tmp/windows.zip`.
+
+- D09 needs GNU make, Python 3 and the Lua 5.4.8 archive under
+  labs/lua-runtime/vendor. Keep the Lua license with the archive.
+  Set LUA_ARCHIVE to an absolute path to use another copy.
+- D10 uses GNU objcopy and the x86-64 Linux linker layout.
+- D11 checks the native kernel and WebAssembly against the approved
+  builds in D11/CHECKS.md and player.html. If the identities differ,
+  check your tools. The original run used GCC 12.2.0 and Emscripten 3.1.64.
+
+The miniMIDI Contract Design Consumer Engineers wrote the independent
+examples and audio programs. The migration changed only the contract
+includes in their C++ files. Each example keeps its own application
+helpers and original directory name. See the accompanying MIT license
+and the [original examples and checks](https://github.com/NevynIt/miniMIDI-v2/tree/efa2eee582d8b635b77f6a93da86a6842cfa7fd0/labs/contract-design/web),
+including D01/PLAYBACK.md for the listening settings.

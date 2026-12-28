@@ -39,22 +39,27 @@ with sync_playwright() as pw:
         assert page.evaluate("original.some((v,i)=>v !== voice.buffer.getChannelData(0)[i])")
         page.check('#solo')
         page.select_option('#time','1')
-        assert '−180' in page.inner_text('#route')
+        assert '180 blocks ago' in page.inner_text('#route')
         page.click('#mute')
         page.wait_for_function('master.gain.value < .001')
         page.click('#mute')
         page.wait_for_function('master.gain.value > .3')
         page.click('#play')
-        assert page.inner_text('#status') == 'Paused'
+        assert page.inner_text('#status').startswith('Paused.')
         page.click('#play')
         page.select_option('#time','5')
-        assert page.is_disabled('#play') and 'nullptr' in page.inner_text('#route')
+        assert page.is_disabled('#play') and 'four-step limit' in page.inner_text('#error')
         page.select_option('#time','4')
         page.click('#play')
         page.click('#stop')
-        assert page.inner_text('#beat') == 'Step 1 / 16'
-        for _ in range(3):
-            page.click('#advance')
+        assert page.inner_text('#beat') == 'Step 1 of 16'
+        page.click('#play')
+        page.wait_for_function("document.querySelector('#play').textContent === 'Pause'")
+        page.evaluate('window.melody = voice')
+        for index in (7, 6, 5, 4):
+            if index != 7:
+                page.click('#advance')
+            assert page.locator('#cells b').nth(index).inner_text() == '12000'
         page.click('#read')
         assert '12000' in page.inner_text('#result')
         page.click('#write')
@@ -63,8 +68,18 @@ with sync_playwright() as pw:
         for n in ('3','-6'):
             page.fill('#offset',n)
             page.click('#write')
-            assert 'nullptr' in page.inner_text('#result')
+            assert 'Nothing changed' in page.inner_text('#result')
+            assert page.locator('#cells b').nth(4).inner_text() == '-6000'
+        page.fill('#offset','-1')
+        page.click('#read')
+        assert '-6000' in page.inner_text('#result')
+        page.click('#clear')
+        assert page.locator('#cells b').nth(7).inner_text() == '12000'
+        assert page.evaluate('voice === melody')
+        assert page.inner_text('#play') == 'Pause'
         page.click('#reset')
+        assert page.inner_text('#status').startswith('Stopped')
+        assert not page.is_checked('#solo') and page.input_value('#volume') == '35'
         assert page.input_value('#time') == '3' and not page.is_checked('#edit')
         assert 'Block 0' in page.inner_text('#now')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
