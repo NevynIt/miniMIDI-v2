@@ -19,3 +19,7 @@ A WeAct RP2350B design can implement a subset of the Base capabilities. Apply on
 ## Operating systems and browsers
 
 On Linux (including Pi Zero), Android, Windows and the browser, describe devices through the interfaces available on that platform. Do not require a Base, a board discovery tree, a Base-driven audio clock or a physical I²S or TDM buffer layout. A particular platform may expose additional hardware interfaces. Keep the logical processing model distinct from the mechanisms used to exchange data with devices.
+
+## Which choices to offer
+
+Both designers should offer a choice only when the target supports it and the user has a meaningful trade-off to make. Use the target's established behavior elsewhere. For example, assess arithmetic options against the processor, available memory and workload. This decision does not prescribe a numeric format for every device in a family.
