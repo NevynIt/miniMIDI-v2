@@ -50,6 +50,8 @@ def run():
 
 
 class Rig:
+    dismiss_dialogs = False
+
     def __init__(self, browser, url, touch, folder):
         self.browser, self.url, self.touch, self.folder = browser, url, touch, folder
         self.errors = []
@@ -60,7 +62,7 @@ class Rig:
                                        is_mobile=self.touch, has_touch=self.touch)
         self.p.set_default_timeout(3000)
         self.p.on('pageerror', lambda e: self.errors.append(str(e)))
-        self.p.on('dialog', lambda d: d.accept())
+        self.p.on('dialog', lambda d: d.dismiss() if self.dismiss_dialogs else d.accept())
         self.p.goto(self.url)
         self.loc = self.p.locator
         self.loc('#parts button').first.wait_for()
