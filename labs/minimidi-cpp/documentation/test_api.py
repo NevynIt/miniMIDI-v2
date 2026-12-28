@@ -64,3 +64,38 @@ template<class T> int evaluate(T note);
     assert len(incomplete['headers'][name]['declarations']) == 2
     assert set(incomplete['declarations'][key]['missing']) == {
         'prose', 'templates/0', 'parameters/0', 'returns'}
+
+    # Same names and argument names must not make these descriptions interchangeable.
+    sample.write_text("""/// Route a voice.
+/// @tparam Voice Outer instrument.
+template<class Voice> struct Rack {
+    /// An independent voice.
+    struct Inner {
+        /** First. @param key Pitch. @return Low. */ int play(int key); /** Second. @param key Note. @return High. */ int play(double key);
+    };
+    /** Other. @param key Tone. @return Outer. */ int play(int key);
+    /** Muted. @param key Silent. @return Invalid. */ void mute(int key);
+    /** Forbidden. @param key Removed. @return Impossible. */ int skip(int key)=delete;
+};
+""")
+    fixture = extract()
+    data = [fixture['declarations'][k] for k in fixture['headers'][name]['declarations']]
+    assert len(data) == 7
+    expected = {
+        'int play(int key)': ('Pitch.', 'Low.'),
+        'int play(double key)': ('Note.', 'High.'),
+        'void mute(int key)': ('Silent.', ''),
+        'int skip(int key)=delete': ('Removed.', ''),
+    }
+    for row in data:
+        doc, = row['documentation']
+        if row['name'] in ('Rack','Inner'):
+            assert doc['returns'] == '' and not doc['parameters'], row['qualified']
+            assert doc['templates'] == ({'Voice':'Outer instrument.'} if row['name']=='Rack' else {})
+        else:
+            pair = expected[row['signature']]
+            if row['qualified'] == 'Rack::play':
+                pair = ('Tone.', 'Outer.')
+            assert (doc['parameters']['key'],doc['returns']) == pair, row
+            assert not doc['templates']
+        assert not row['missing'], row

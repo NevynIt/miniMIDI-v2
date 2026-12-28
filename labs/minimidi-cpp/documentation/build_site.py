@@ -156,10 +156,13 @@ for h,v in headers.items():
         for doc in r['documentation']:
             body += esc(' '.join([doc['brief'],doc['detail']]))
             for group in ('templates','parameters'):
-                for param,text in doc[group].items():
-                    body += f'<p>{esc(param)} — {esc(text)}</p>'
-            if doc['returns']:
-                body += '<p>Return value · '+esc(doc['returns'])+'</p>'
+                for item in r[group]:
+                    param = item['name']
+                    text = doc[group].get(param)
+                    if text:
+                        body += f'<p data-api="{group}">{esc(param)} — {esc(text)}</p>'
+            if r['hasResult'] and doc['returns']:
+                body += '<p data-api="returns">Return value · '+esc(doc['returns'])+'</p>'
         if h == windows.HEADER:
             body += '<p>'+link('step-'+windows.lesson(r),'Checked example')
             for n in windows.CLASSES:

@@ -21,6 +21,26 @@ async function test(browser, mobile) {
       ...[...document.links].filter(a=>a.origin===location.origin && a.hash && !document.getElementById(decodeURIComponent(a.hash.slice(1)))).map(a=>a.hash)]
   }),[])
   assert.equal(await page.locator('section[id$=".hpp"] article').count(),759)
+  // Check visible articles by stable destination, including both publish overloads.
+  const article = name => page.locator('section[id$=".hpp"] article[data-title="'+name+'"]')
+  const track = article('minimidi::Track')
+  await page.goto(base+'#'+encodeURIComponent(await track.getAttribute('id')))
+  await track.waitFor({state:'visible'})
+  assert.doesNotMatch(await track.innerText(), /Return value/)
+  assert.equal(await track.locator('[data-api="templates"]').count(),3)
+  assert.equal(await track.locator('[data-api="parameters"]').count(),0)
+  assert.equal(await article('minimidi::Track::Transfer').locator('[data-api="templates"]').count(),1)
+  assert.equal(await article('minimidi::Track::operator=').locator('[data-api="returns"]').count(),0)
+  const publish = article('minimidi::storage::Revision::publish')
+  assert.equal(await publish.count(),2)
+  for (const entry of await publish.all()) {
+    await page.goto(base+'#'+encodeURIComponent(await entry.getAttribute('id')))
+    await entry.waitFor({state:'visible'})
+    const deleted = /\s*=\s*delete/.test(await entry.locator('pre').first().innerText())
+    assert.equal(/\breturns\b/.test(await entry.innerText()),!deleted)
+  }
+  assert.doesNotMatch(await article('minimidi::processing::Prepare').textContent(),/\breturns\b/)
+  await page.goto(base+'#start')
   const term = page.locator('#start .term').nth(1)
   const popup = page.locator('#popup')
   if (mobile) await term.tap()

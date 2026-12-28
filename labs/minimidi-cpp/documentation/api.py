@@ -37,21 +37,40 @@ def prose(node, path):
 
 
 def explanation(node):
-    result = dict(ref=node.get('id'), brief=prose(node, 'briefdescription'),
-                  parameters={}, templates={}, returns=prose(node, ".//simplesect[@kind='return']"))
-    for tag in ('briefdescription', 'detaileddescription'):
-        for group in node.findall(f'{tag}//parameterlist'):
-            key = {'param': 'parameters', 'templateparam': 'templates'}.get(group.get('kind'))
-            if key:
-                for item in group.findall('parameteritem'):
-                    for name in item.findall('.//parametername'):
-                        result[key][prose(name, '.').rstrip('.')] = prose(item, 'parameterdescription')
+    # A compound owns only its direct descriptions. Its XML subtree also
+    # contains every member's descriptions, even private ones.
+    result = dict(ref=node.get('id'), parameters={}, templates={}, returns='')
+    for tag, field in [('briefdescription', 'brief'), ('detaileddescription', 'detail')]:
         for parent in node.findall(f'{tag}//para'):
             for child in list(parent):
-                if child.tag in ('parameterlist', 'simplesect'):
-                    parent.remove(child)
-    result.update(detail=prose(node, 'detaileddescription'))
+                if child.tag == 'parameterlist':
+                    key = {'param': 'parameters', 'templateparam': 'templates'}.get(child.get('kind'))
+                    if not key:
+                        continue
+                    for item in child.findall('parameteritem'):
+                        for name in item.findall('parameternamelist/parametername'):
+                            result[key][prose(name, '.').rstrip('.')] = prose(item, 'parameterdescription')
+                elif child.tag == 'simplesect' and child.get('kind') == 'return':
+                    result['returns'] = (result['returns'] + ' ' + prose(child, '.')).strip()
+                else:
+                    continue
+                parent.remove(child)
+        result[field] = prose(node, tag)
     return result
+
+
+def unqualified(name):
+    if name.startswith('operator'):
+        return name
+    # Strip template arguments before splitting scopes, including nested
+    # arguments that themselves contain ::, but keep the nested type suffix.
+    while re.search(r'<[^<>]*>', name):
+        name = re.sub(r'<[^<>]*>', '', name)
+    return name.split('::')[-1]
+
+
+def compact(text):
+    return ''.join(text.split())
 
 
 def xml_index(directory):
@@ -67,11 +86,11 @@ def xml_index(directory):
             if loc is None or node.get('kind') in ('file', 'dir'):
                 continue
             name = node.findtext('name') or node.findtext('compoundname')
-            name = re.sub('<.*', '', name).split('::')[-1] if not name.startswith('operator') else name
+            name = unqualified(name)
             key = (loc.get('file'), int(loc.get('line')), name)
-            index[key][node.get('id')] = explanation(node)
+            index[key][node.get('id')] = (node, explanation(node))
             for value in node.findall('enumvalue'):
-                index[key + (value.findtext('name'),)][value.get('id')] = explanation(value)
+                index[key + (value.findtext('name'),)][value.get('id')] = (value, explanation(value))
     if not index:
         raise ValueError('Empty Doxygen inventory')
     return index
@@ -79,6 +98,15 @@ def xml_index(directory):
 
 def digest(value):
     return sha256(value.encode()).hexdigest()[:20]
+
+
+FUNCTIONS = {'FUNCTION_DECL', 'FUNCTION_TEMPLATE', 'CXX_METHOD', 'CONVERSION_FUNCTION'}
+
+
+def is_deleted(cursor):
+    # libclang 14 lacks is_deleted_method. Ignore comments between the tokens.
+    tokens = [t.spelling for t in cursor.get_tokens() if t.kind != cindex.TokenKind.COMMENT]
+    return tokens[-2:] == ['=', 'delete']
 
 
 def inventory(files):
@@ -146,11 +174,14 @@ def inventory(files):
         else:
             if previous and previous['parent']:
                 rows[previous['parent']]['members'].remove(key)
+            deleted = 'delete' in signature and is_deleted(cursor)
+            result = '' if deleted else cursor.result_type.spelling
             row = rows[key] = dict(id=key, qualified=qualified, name=name, kind=kind,
                 parent=scope['id'] if scope else None, members=[],
                 locations=[location] + (previous['locations'] if previous else []),
                 access=cursor.access_specifier.name, signature=signature, type=cursor.type.spelling,
-                returns=cursor.result_type.spelling, parameters=params, templates=templates)
+                deleted=deleted, hasResult=kind in FUNCTIONS and result not in ('', 'void'),
+                returns=result, parameters=params, templates=templates)
             if scope:
                 scope['members'].append(key)
         if parent and parent is not scope:
@@ -180,6 +211,47 @@ def inventory(files):
     return rows, edges
 
 
+def owned_docs(rows, xml):
+    # Group both sides first. A single XML record can still collide with
+    # multiple AST records when Doxygen missed an overload.
+    candidates = defaultdict(dict)
+    for row in rows.values():
+        enum = row['kind'] == 'ENUM_CONSTANT_DECL'
+        owner = rows[row['parent']] if enum else row
+        for loc in owner['locations']:
+            key = (loc['header'], loc['line'], unqualified(owner['name']))
+            if enum:
+                key += (row['name'],)
+            candidates[key][row['id']] = row
+    docs = defaultdict(dict)
+    for key, group in candidates.items():
+        records = xml.get(key, {})
+        for ref, (node, doc) in records.items():
+            matches = list(group.values())
+            if node.get('kind') == 'friend':
+                matches = [r for r in matches if r['kind'] in FUNCTIONS or r['kind'] == 'FRIEND_DECL']
+            if len(matches) > 1 or len(records) > 1:
+                qualified = node.findtext('qualifiedname') or node.findtext('compoundname') or ''
+                matches = [r for r in matches if compact(r['qualified']) == compact(qualified)]
+                args = compact(node.findtext('argsstring') or '')
+                if args:
+                    matches = [r for r in matches if compact(r['signature']).endswith(args)]
+            if len(matches) != 1:
+                continue
+            row = matches[0]
+            target = docs[row['id']]
+            if target.keys() & records.keys():
+                raise ValueError(f"Ambiguous Doxygen ownership for {row['qualified']} at {key}")
+            scoped = doc.copy()
+            for field in ('templates','parameters'):
+                names = {p['name'] for p in row[field]}
+                scoped[field] = {k: v for k, v in doc[field].items() if k in names}
+            if not row['hasResult']:
+                scoped['returns'] = ''
+            target[ref] = scoped
+    return docs
+
+
 def assemble():
     files = {str(p.relative_to('include')): p.read_bytes()
              for p in sorted(Path('include/minimidi').rglob('*.hpp'))}
@@ -191,19 +263,13 @@ def assemble():
                for h,data in files.items()}
     with tempfile.TemporaryDirectory() as tmp:
         xml = xml_index(Path(tmp))
+    by_owner = owned_docs(rows, xml)
     used = set()
     counts = Counter()
     for row in rows.values():
-        docs = {}
-        enum = row['kind'] == 'ENUM_CONSTANT_DECL'
-        owner = rows[row['parent']] if enum else row
         for loc in row['locations']:
             headers[loc['header']]['declarations'].append(row['id'])
-        for loc in owner['locations']:
-            key = (loc['header'], loc['line'], owner['name'] if owner['name'].startswith('operator') else owner['name'].split('<')[0])
-            if enum:
-                key += (row['name'],)
-            docs.update(xml.get(key, {}))
+        docs = by_owner[row['id']]
         row['documentation'] = list(docs.values())
         used.update(docs)
         missing = []
@@ -225,12 +291,12 @@ def assemble():
         for field in ('templates','parameters'):
             for i, item in enumerate(row[field]):
                 if (field == 'parameters' and not item['name'] and len(row[field]) == 1
-                        and '= delete' in row['signature'] and any(
+                        and row['deleted'] and any(
                             'unnamed parameter' in (d['brief'] + d['detail']) for d in docs.values())):
                     continue
                 if not any(d[field].get(item['name']) for d in docs.values()):
                     missing.append(f"{field}/{i}")
-        if row['returns'] and row['returns'] != 'void' and not any(d['returns'] for d in docs.values()):
+        if row['hasResult'] and not any(d['returns'] for d in docs.values()):
             missing.append('returns')
         row['missing'] = missing
         counts.update(x.split('/')[0] for x in missing)
