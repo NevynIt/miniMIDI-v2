@@ -9,3 +9,5 @@ For I²C, the processor acts as controller and the OLED as an addressed device. 
 Each I²C component profile declares a fixed address or the addresses the component supports and how to select them. The designer checks the chosen address against other visible participants and suggests feasible alternatives. A fixed address cannot be reassigned in software.
 
 The designer may suggest a connection or setting and explain why it fits. Apply a suggestion only after the user accepts it. Detecting a conflict does not authorize changing existing wiring or settings.
+
+Users can lock connections that are physically wired. Preserve these locks when saving and reopening a design. Check locked connections for conflicts, but exclude changes to them from suggested solutions until the user unlocks them.
