@@ -1,0 +1,3 @@
+kind: hardware-design
+version: 1
+components: [{id: host, profile: pico, revision: 1}

@@ -1,0 +1,22 @@
+---
+# External inventory export, ordered by label
+name: "Desk: display #2"
+components:
+- id: front
+  revision: 1
+  profile: oled
+- id: host
+  revision: 1
+  profile: pico
+- id: spare
+  revision: 7
+  profile: custom_sd
+primary: host
+locks: []
+assembly: []
+connections: []
+groups: []
+buses: []
+version: 1
+kind: hardware-design
+...
