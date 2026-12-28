@@ -1,0 +1,481 @@
+import { read, write, inspect } from './model/index.mjs'
+
+const $ = (id) => document.getElementById(id)
+const node = (tag, text, cls = '') => {
+  const item = document.createElement(tag)
+  item.textContent = text
+  item.className = cls
+  return item
+}
+function button(text, action, cls) {
+  const item = node('button', text, cls)
+  item.onclick = action
+  return item
+}
+let design = {
+  kind: 'hardware-design',
+  version: 1,
+  name: $('name').value,
+  primary: null,
+  components: [],
+  buses: [],
+  connections: [],
+  groups: [],
+  assembly: [],
+  locks: [],
+}
+let profiles = [],
+  selected,
+  files
+// Profile slots remain stable through edits to revision, name and ID.
+const PROJECT = -1
+let active = PROJECT
+const drafts = new Map()
+const current = (key) => (key === PROJECT ? design : profiles[key])
+const latest = (id) =>
+  profiles.reduce(
+    (best, p) =>
+      p.id === id && (!best || p.revision > best.revision) ? p : best,
+    null,
+  )
+const component = () => design.components.find((c) => c.id === selected)
+const selectedProfile = () => latest(component()?.profile)
+const broken = (key) => drafts.get(key)?.error
+const notice = (message) => ($('notice').textContent = message)
+const hex = (n) => '0x' + n.toString(16).padStart(2, '0')
+
+function portView(port) {
+  const row = node('span', '', 'port ' + port.role)
+  const bus = { i2c: 'I²C', spi: 'SPI', i2s: 'I²S' }[port.bus] || port.bus
+  row.append(node('b', bus + ' · ' + port.role), node('small', port.id))
+  if (port.native)
+    for (const [signal, pins] of Object.entries(port.native))
+      row.append(node('small', signal.toUpperCase() + ' · ' + pins.join(', ')))
+  if (port.signals) row.append(node('small', port.signals.join(' · ')))
+  const a = port.address
+  if (a)
+    row.append(
+      node(
+        'span',
+        a.fixed
+          ? 'Fixed address ' + hex(a.fixed) + ' (' + a.fixed + ')'
+          : a.choices.map(hex).join(' or ') + ' · ' + a.method,
+      ),
+    )
+  return row
+}
+
+function changeDesign(next, selection) {
+  if (broken(PROJECT))
+    return notice('Repair or revert Design YAML before changing blocks.')
+  inspect(next, profiles)
+  design = next
+  selected = selection
+  drafts.delete(PROJECT)
+  notice('')
+  render()
+}
+
+function add(p, target) {
+  let id = p.id,
+    n = 2
+  while (design.components.some((c) => c.id === id)) id = p.id + '-' + n++
+  const part = { id, profile: p.id, revision: p.revision }
+  changeDesign(
+    {
+      ...design,
+      primary: target ? id : design.primary,
+      components: [...design.components, part],
+    },
+    id,
+  )
+  if (component()?.id === id) {
+    show(profiles.indexOf(p), 'blocks')
+    $('blocks').querySelector('[aria-pressed=true]')?.focus()
+  }
+}
+
+function show(key, destination = 'caption') {
+  active = key
+  render()
+  if (destination === 'caption') $('source').focus({ preventScroll: true })
+  $(destination).scrollIntoView({ block: 'nearest' })
+}
+
+function selectedProfileMissing() {
+  const primary = design.components.find((c) => c.id === design.primary)
+  return primary && !latest(primary.profile)
+}
+
+function render(editing = false) {
+  const check = inspect(design, profiles)
+  const target =
+    selectedProfileMissing() ||
+    check.issues.some((i) =>
+      ['missing-primary', 'invalid-primary'].includes(i.code),
+    )
+  $('name').value = design.name
+  $('name').disabled = !!broken(PROJECT)
+  $('step').textContent = target
+    ? 'Choose your primary board or platform.'
+    : 'Add a component to your design.'
+  $('parts').replaceChildren()
+  for (const [i, p] of profiles.entries()) {
+    if (p !== latest(p.id) || (target && p.type === 'peripheral')) continue
+    const item = button('', () => add(p, target))
+    const label = node('span', p.name)
+    label.append(node('small', p.type + ' · r' + p.revision))
+    item.append(label)
+    item.disabled = !!broken(PROJECT)
+    $('parts').append(item)
+  }
+  $('status').textContent = check.incomplete
+    ? 'Incomplete draft'
+    : 'Draft · unchecked'
+  $('blocks').replaceChildren()
+  if (!design.components.length) {
+    const empty = node('div', '', 'empty')
+    empty.append(
+      node('h2', 'Choose a target to start'),
+      node('p', 'Pick a board from the library or open a saved design.'),
+    )
+    $('blocks').append(empty)
+  }
+  if (!component()) selected = design.components[0]?.id
+  for (const c of design.components) {
+    const p = check.resolved.get(c.id)
+    const block = button(
+      '',
+      () => {
+        selected = c.id
+        show(p ? profiles.indexOf(p) : PROJECT, 'selection')
+        $('blocks')
+          .querySelector('[aria-pressed=true]')
+          ?.focus({ preventScroll: true })
+      },
+      'block',
+    )
+    block.setAttribute('aria-pressed', String(selected === c.id))
+    const head = node('strong', p?.name ?? c.profile)
+    head.append(
+      node(
+        'small',
+        (design.primary === c.id ? 'Primary' : (p?.type ?? 'Missing')) +
+          ' · ' +
+          c.id,
+      ),
+    )
+    block.append(head)
+    if (p?.ports.length) block.append(...p.ports.map(portView))
+    else
+      block.append(
+        node('span', p ? 'No ports declared' : 'Profile unavailable', 'port'),
+      )
+    $('blocks').append(block)
+  }
+  $('checks').replaceChildren()
+  for (const w of check.warnings)
+    $('checks').append(
+      node(
+        'div',
+        w.component +
+          ' · ' +
+          w.profile +
+          ' saved at revision ' +
+          w.saved +
+          ', local revision ' +
+          w.current +
+          '. Review before saving with the local revision.',
+        'warn',
+      ),
+    )
+  for (const i of check.issues) {
+    if (!design.components.length) continue
+    const message = {
+      'missing-primary': 'Choose a primary board.',
+      'invalid-primary': 'A peripheral cannot be the primary board.',
+      'missing-profile':
+        i.component +
+        ' needs profile “' +
+        i.profile +
+        '”. Import it to see its ports.',
+      unconnected: i.component + ' · ' + i.port + ' is unconnected.',
+      'choose-address': i.component + ' needs an address choice.',
+    }[i.code]
+    $('checks').append(node('div', message))
+  }
+  const c = component(),
+    p = selectedProfile()
+  $('selection').replaceChildren()
+  if (c) {
+    const details = $('selection')
+    details.append(node('strong', c.id + ' · ' + c.profile))
+    if (p) {
+      details.append(
+        node(
+          'small',
+          'Local revision ' + p.revision + ' · Source: ' + p.source,
+        ),
+      )
+      if (p.ports.some((port) => port.address))
+        details.append(
+          node(
+            'p',
+            'An I²C address tells the board which device should respond. Editing a fixed address describes different hardware. It cannot change the fitted display.',
+          ),
+        )
+      details.append(
+        button('Edit profile YAML', () => show(profiles.indexOf(p))),
+      )
+    }
+    const remove = button('Remove component', () => {
+      changeDesign(
+        {
+          ...design,
+          primary: design.primary === c.id ? null : design.primary,
+          components: design.components.filter((x) => x !== c),
+        },
+        null,
+      )
+      show(PROJECT, 'blocks')
+    })
+    remove.id = 'remove'
+    remove.disabled = !!broken(PROJECT)
+    details.append(
+      remove,
+      node(
+        'small',
+        'Ports show capabilities. Wiring is not available in this version.',
+      ),
+    )
+  }
+  const project = active === PROJECT
+  $('project').setAttribute('aria-pressed', String(project))
+  $('profile').disabled = !p
+  $('profile').setAttribute('aria-pressed', String(!project))
+  $('caption').textContent = project
+    ? 'Design YAML'
+    : 'Profile YAML · ' + current(active).id
+  $('help').textContent = project
+    ? 'Edit the board and component list here. Select a block to edit its shared profile.'
+    : 'Changes affect every use of this profile. Keep the ID to update matching blocks. Increase revision when sharing a correction.'
+  if (!editing)
+    $('source').value = drafts.get(active)?.text ?? write(current(active))
+  const profile = current(active)
+  const preview = project
+    ? design.components.map((c) => c.id).join(' · ')
+    : [
+        profile.name,
+        ...profile.ports.map((port) =>
+          port.address?.fixed ? hex(port.address.fixed) : port.id,
+        ),
+      ].join(' · ')
+  $('preview').textContent = preview ? 'Preview · ' + preview : 'Empty design'
+  $('error').textContent = broken(active)
+    ? 'Showing the last valid diagram. Fix the text or revert.\n' +
+      broken(active)
+    : ''
+  $('source').setAttribute('aria-invalid', String(!!broken(active)))
+  $('reset').hidden = !broken(active)
+  $('pending').replaceChildren()
+  if ([...drafts.values()].some((d) => d.error)) {
+    $('pending').append(
+      node(
+        'p',
+        'Invalid drafts stay in this tab. Save each as raw YAML before leaving.',
+      ),
+    )
+  }
+  for (const [key, d] of drafts)
+    if (d.error)
+      $('pending').append(
+        button(
+          'Repair ' + (key === PROJECT ? 'design' : current(key).id) + ' draft',
+          () => show(key),
+        ),
+      )
+}
+
+function edit(text) {
+  const draft = { text }
+  try {
+    const project = active === PROJECT
+    const value = read(text, project ? 'hardware-design' : 'hardware-profile')
+    const next = profiles.slice()
+    if (!project) next[active] = value
+    inspect(project ? value : design, next)
+    if (project) design = value
+    else profiles = next
+    notice('')
+  } catch (e) {
+    draft.error = e.message
+  }
+  drafts.set(active, draft)
+  render(true)
+}
+$('source').oninput = (e) => edit(e.target.value)
+$('project').onclick = () => show(PROJECT)
+$('profile').onclick = () => show(profiles.indexOf(selectedProfile()))
+$('reset').onclick = () => {
+  if (confirm('Discard this invalid text and restore the last valid YAML?')) {
+    drafts.delete(active)
+    render()
+  }
+}
+$('name').onchange = (e) => {
+  const name = e.target.value.trim()
+  if (name) changeDesign({ ...design, name }, selected)
+  else e.target.value = design.name
+}
+
+function download(blob, name) {
+  const a = node('a', '')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
+async function attempt(action) {
+  notice('')
+  try {
+    await action()
+  } catch (e) {
+    notice(
+      e.message +
+        ' Check the file and try again. For damaged YAML, use Open raw YAML.',
+    )
+  }
+}
+function pick(action) {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.onchange = () => attempt(() => action(input.files[0]))
+  input.click()
+}
+$('raw').onclick = () =>
+  download(
+    new Blob([$('source').value]),
+    (active === PROJECT ? 'design' : current(active).id) + '.draft.yaml',
+  )
+$('restore').onclick = () => {
+  const key = active
+  pick(async (file) => {
+    const text = await file.text()
+    if (
+      !confirm(
+        'Replace the current ' +
+          (key === PROJECT ? 'design' : current(key).id) +
+          ' text with this draft?',
+      )
+    )
+      return
+    active = key
+    $('source').value = text
+    edit(text)
+  })
+}
+$('open').onclick = () =>
+  pick(async (file) => {
+    const next = await files.readDesign(file)
+    inspect(next, profiles)
+    if (
+      (design.components.length ||
+        drafts.has(PROJECT) ||
+        design.name !== 'Untitled design') &&
+      !confirm(
+        'Replace this design and its YAML draft? Download any edits you want to keep first.',
+      )
+    )
+      return
+    drafts.delete(PROJECT)
+    active = PROJECT
+    changeDesign(next, next.primary)
+  })
+$('save').onclick = () =>
+  attempt(async () => {
+    if (
+      broken(PROJECT) &&
+      !confirm(
+        'Save the last valid design? Use Save raw YAML to keep your invalid text.',
+      )
+    )
+      return
+    const { resolved } = inspect(design, profiles)
+    const copy = {
+      ...design,
+      components: design.components.map((c) => ({
+        ...c,
+        revision: resolved.get(c.id)?.revision ?? c.revision,
+      })),
+    }
+    download(await files.writeDesign(copy), 'design.yaml')
+  })
+$('export').onclick = () =>
+  attempt(async () => {
+    if (
+      [...drafts].some(([key, d]) => key !== PROJECT && d.error) &&
+      !confirm(
+        'Save the last valid profiles? Use Save raw YAML for each invalid draft.',
+      )
+    )
+      return
+    download(await files.writeLibrary(profiles), 'library.zip')
+  })
+$('load').onclick = () =>
+  pick(async (file) => {
+    const incoming = await files.readLibrary(file)
+    inspect(design, incoming)
+    const next = profiles.slice(),
+      replaced = []
+    for (const p of incoming) {
+      const index = profiles.findIndex(
+        (q) => q.id === p.id && q.revision === p.revision,
+      )
+      if (index < 0) next.push(p)
+      else if (write(p) !== write(profiles[index])) {
+        replaced.push(index)
+        next[index] = p
+      }
+    }
+    inspect(design, next)
+    if (
+      replaced.length &&
+      !confirm(
+        'Replace these local profiles and their drafts? ' +
+          replaced
+            .map((i) => profiles[i].id + ' r' + profiles[i].revision)
+            .join(', '),
+      )
+    )
+      return
+    replaced.forEach((i) => drafts.delete(i))
+    profiles = next
+    render()
+    notice(
+      'Imported ' +
+        incoming.length +
+        ' profiles. The highest revision of each ID is active.',
+    )
+  })
+
+render()
+const controls = ['open', 'save', 'load', 'export']
+controls.forEach((id) => ($(id).disabled = true))
+await attempt(async () => {
+  files = await import('./files.mjs')
+
+  const standard = await files.standardLibrary()
+  inspect(design, standard)
+  profiles = standard
+  render()
+})
+if (files) controls.forEach((id) => ($(id).disabled = false))
+else {
+  // A partial static checkout can still edit the model's bundled examples.
+  const { example } = await import('./examples/index.mjs')
+  profiles = (await example()).profiles
+  render()
+  notice(
+    'File tools unavailable. Editing bundled examples only. Use Save raw YAML for each document or reload with files.mjs installed.',
+  )
+}
