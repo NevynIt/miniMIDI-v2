@@ -1,0 +1,86 @@
+{
+  "D01": {
+    "header": "windows.hpp",
+    "round": "R383",
+    "commit": "1849d20afadfa6b5a44754b4488567036c44d024",
+    "source": "labs/contract-design/contracts/D01/final/contract.hpp",
+    "sha256": "199d290a3a7a19b5bced53686505701079083269e05d42e7255b399855207225"
+  },
+  "D02": {
+    "header": "midi.hpp",
+    "round": "R390",
+    "commit": "29dfd601b3bfb0fe36403539b1da50f6165921b1",
+    "source": "labs/contract-design/contracts/D02/final/contract.hpp",
+    "sha256": "1aaa0884873ff037091d1f3f20b3ec6b014fd4dd66cc4365b4cd0e145e6288cf"
+  },
+  "D03R": {
+    "header": "processing.hpp",
+    "round": "R479",
+    "commit": "cdcf44caa919773c02e4480f445d1b9b5e8014ed",
+    "source": "labs/contract-design/contracts/D03R/final/contract.hpp",
+    "sha256": "70f12e5d5c8c93d11bc2d8c08a45bcd5a2f365ca4f2c4194286ad9c18f76db13"
+  },
+  "D04R": {
+    "header": "calls.hpp",
+    "round": "R488",
+    "commit": "921ae0ce9ee519f2e130042d43241aa90c8d2fc8",
+    "source": "labs/contract-design/contracts/D04R/final/contract.hpp",
+    "sha256": "b716bd046325253d6920e0271b4aa504e3903da74102a4c8c18c6bd0507014ca"
+  },
+  "D05": {
+    "header": "hal.hpp",
+    "round": "R411",
+    "commit": "1bc8258189cd4e65068630f8813f5276ddeab685",
+    "source": "labs/contract-design/contracts/D05/final/contract.hpp",
+    "sha256": "3085295e020a12ad5be076b4e5889ec8bf4c71d1fc41e1bb2f9f17426068112d"
+  },
+  "D06": {
+    "header": "scheduling.hpp",
+    "round": "R418",
+    "commit": "bdf2f69e0ccdee28ad1c06a2ad148d107bcb95e0",
+    "source": "labs/contract-design/contracts/D06/final/contract.hpp",
+    "sha256": "8171d14d008e7413fe053d5af1c180201bcb8629f0685471e6868c8be585fda3"
+  },
+  "D07": {
+    "header": "storage.hpp",
+    "round": "R425",
+    "commit": "e24f4cba9bb49f2fe8a32910b4ad818aa23fd4bd",
+    "source": "labs/contract-design/contracts/D07/final/contract.hpp",
+    "sha256": "5eab3346cff0a491c221c9d92487bef932b4cb3155cecbe8f542e0b88094415d"
+  },
+  "D08": {
+    "header": "interaction.hpp",
+    "round": "R432",
+    "commit": "a951ba5977f2c82794195c4a0312a0996f6f3ad8",
+    "source": "labs/contract-design/contracts/D08/final/contract.hpp",
+    "sha256": "1fdcc264cacd59f90ced6b328ad69d0200ba45cefacd2b8ccc2c95926d1cf836"
+  },
+  "D09": {
+    "header": "scripting.hpp",
+    "round": "R439",
+    "commit": "9cfaea15f86fc1f9a4ac020dd6f70c9218e98123",
+    "source": "labs/contract-design/contracts/D09/final/contract.hpp",
+    "sha256": "503ee3e4ab2ad1eefd172b0647189ccc02ae3ff4a0badd5ddb51aadf8670e636"
+  },
+  "D10": {
+    "header": "native.hpp",
+    "round": "R446",
+    "commit": "9f8c4f2eeaf93f0e761728ff3ca1c42e88dbed42",
+    "source": "labs/contract-design/contracts/D10/final/contract.hpp",
+    "sha256": "7e75faf66215df19b7eb6b5ff17d7c1f00615dedba691e76add433a2d6c1aa06"
+  },
+  "D11": {
+    "header": "planning.hpp",
+    "round": "R453",
+    "commit": "4bfcdd93af7b1fd54e2abd72d567dd70dad80649",
+    "source": "labs/contract-design/contracts/D11/final/contract.hpp",
+    "sha256": "53ac05cd0b4acb9c00c9cae9dbeb2f8053961e4f11ab7401fcb79cb6f213d906"
+  },
+  "D12": {
+    "header": "distributed.hpp",
+    "round": "R460",
+    "commit": "432bf4afa75a3716f0289ee4262e57f021e44139",
+    "source": "labs/contract-design/contracts/D12/final/contract.hpp",
+    "sha256": "0b65af1c41f5fbd8d46cc73a6bccc7a7b1669f3f5c78ad164d7372810b475492"
+  }
+}
