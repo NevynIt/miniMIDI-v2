@@ -3,7 +3,7 @@
 Layer a kick and a clap at the same instant. The starter adds 24000 and
 12000 to one sample, advances by 32 frames and reads the peak back from
 the previous block. You should see 32767, the largest signed 16-bit value.
-The starter prints this measurement without playing sound.
+The starter prints the result in your terminal. It never opens an audio device.
 
 If you extracted miniMIDI.tar.gz, skip to **Run the installed starter**.
 Use the extracted miniMIDI directory as the prefix. Keep the headers and
@@ -33,7 +33,7 @@ cmake --build first
 ./first/first_block
 ```
 
-Expect `Previous block, first sample = 32767`. Try changing 12000 to 6000 and the expected value in the final check to 30000. Rebuild and run again to see the unclipped sum. Copy the starter directory
+Expect `Previous block, first sample = 32767`. Open `main.cpp` in the installed starter directory. Try changing 12000 to 6000 and the expected value in the final check to 30000. Repeat the last two commands to see the unclipped sum. Copy the starter directory
 to begin your own project. For an existing CMake target named `instrument`,
 add these lines after creating the target.
 

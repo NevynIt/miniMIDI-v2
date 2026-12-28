@@ -360,7 +360,7 @@
       "Slots"
     ],
     "preview": "A slot is a place in memory that holds one block at a time and can later hold a different block.",
-    "explanation": "The block number tells you when the sound belongs. The slot tells you where the data sits. Choose a positive power of two for Slots, up to INT32_MAX. This lets the track use the low bits of the block number to select a position.",
+    "explanation": "The block number identifies a time in the performance. The slot identifies a place in memory. Choose a positive power of two for Slots, up to INT32_MAX. This lets the track use the low bits of the block number to select a position.",
     "examples": [
       "With eight slots, blocks 0 and 8 take turns using slot 0. Once the track reuses that slot, its old audio is gone."
     ],
@@ -462,7 +462,7 @@
     "preview": "History is the space a track keeps for earlier blocks so you can read them again, for instance to make an echo.",
     "explanation": "Start with the total number of storage positions (Slots). Reserve one for now, then subtract the number reserved ahead (Future). The rest hold history. Before playback starts, those positions can contain silence.",
     "examples": [
-      "With eight positions and two ahead, five remain for history. Reading five blocks back delays the sound by 160 frames."
+      "With eight positions and two ahead, five remain for history. Mix the sound from five blocks back into the current output for a delay of 160 frames."
     ],
     "related": [
       "scheduling-lookahead",
@@ -568,7 +568,7 @@
     "preview": "Advancing a track makes the requested block current and clears any storage needed for newly available blocks.",
     "explanation": "Prepare the track first. You can stay at the current block or move forward as far as last_block minus Future. If a transfer still uses a slot you need to reuse, the move fails. A failed advance leaves all slots intact.",
     "examples": [
-      "At block 5 with five blocks of history, moving to 6 releases block 0. If a reader still has it on loan, skip the affected work. After the reader stops and you complete the transfer, catch up to the clock."
+      "At block 5 with five blocks of history, moving to block 6 would reuse the space holding block 0. If a reader still has it on loan, skip the affected work. After the reader stops and you complete the transfer, catch up to the clock."
     ],
     "related": [
       "memory-slot",
@@ -626,7 +626,7 @@
     "aliases": [
       "view"
     ],
-    "preview": "A local view lets your code read or change one block in place for a limited time.",
+    "preview": "A local view lets you read or change a block where it sits in memory, until you advance or start a transfer.",
     "explanation": "Call read to inspect a block or edit to change it. The result is a pointer to the data. If it is null, skip that access. A writer replacing the block prevents both calls. A reader borrowing it still allows reads.",
     "examples": [
       "Call read(0) and check the pointer. If available, copy the first sample. Finish using the pointer before you advance or submit a transfer. You can keep the copied number."
@@ -782,7 +782,7 @@
     "preview": "A ticket lets a track recognize which transfer has finished.",
     "explanation": "The ticket identifies the track and the request. Return it unchanged after confirming the reader or writer has stopped, even if you cancelled the work. Wait for every callback, including duplicates, before reusing the track address.",
     "examples": [
-      "If a writer fails, call complete with the matching active ticket and false once the writer has stopped. A true return means the track accepted the ticket. The failed write leaves the block empty."
+      "If a writer fails, first confirm it has stopped. Then call complete with its active ticket and false. A true return means the track accepted the ticket. The failed write leaves the block empty."
     ],
     "related": [
       "memory-transfer",

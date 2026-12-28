@@ -85,21 +85,21 @@ def tutorial(guide, link):
 def diagrams(headers, header):
     consumers = [header(h) for h,v in headers.items() if HEADER in v['includes']]
     return f"""<h2>Where the sound lives</h2>
-<figure><figcaption>Your mixer asks Track for a block. Track finds its slot in the array you own.</figcaption>
+<figure><figcaption>Each slot in this example holds 32 samples for one channel. Ask Track for a block and it finds the slot in your array.</figcaption>
 <p>Mixer → Track → one of eight slots → 32 samples</p></figure>
-<h2>Which headers to include</h2>
-<p>Arrows point from each consumer to what it uses.</p>
-<figure><figcaption>Clang identifies the headers that include windows.hpp directly. The standard headers it uses appear on the right.</figcaption>
-<p>{', '.join(consumers)} → {header(HEADER)} → <code>cstdint · cstddef · type_traits</code></p></figure>
-<figure><figcaption>Block numbers from oldest to newest, before and after advancing from five to six</figcaption>
+<figure><figcaption>Read each row from oldest to newest. The numbers identify blocks. The first row shows block 5 playing and the second shows block 6.</figcaption>
 <pre>History         Current   Future
 [0][1][2][3][4] → [5] → [6][7]
 [1][2][3][4][5] → [6] → [7][8]</pre>
-<p>Advancing once clears slot zero for block eight. A transfer holding block zero prevents this step.</p></figure>
-<figure><figcaption>External access, coordinated by one owner</figcaption>
-<p>Track → Transfer → external reader or writer → echoed Ticket → complete on the owning track</p>
-<p>Allow time for the agent to finish and send the ticket back before the slot is needed again. Synchronize both the request and the return.
-If a deadline slips, skip conflicting work until the worker stops using the slot and the owner calls complete.</p></figure>"""
+<p>Block 0 drops out of history. Block 8 comes into reach. Both use slot 0, so the track clears that slot for block 8. If a recorder still holds block 0, the move fails and the first row still applies.</p></figure>
+<figure><figcaption>How a recorder returns a block</figcaption>
+<p>Track → Transfer → recorder → original Ticket → owner calls complete</p>
+<p>Allow time for the recorder to copy the data and send back the ticket before the mixer needs the slot again. Synchronize both the request and the return.
+If a deadline slips, skip conflicting work until the recorder stops using the slot and the owner calls complete.</p></figure>
+<h2>Which headers to include</h2>
+<p>To use the audio types, include <code>&lt;minimidi/windows.hpp&gt;</code>. Each arrow points from a file to the headers it includes.</p>
+<figure><figcaption>The files on the left include windows.hpp directly. On the right are the standard C++ headers that windows.hpp includes.</figcaption>
+<p>{', '.join(consumers)} → {header(HEADER)} → <code>cstdint · cstddef · type_traits</code></p></figure>"""
 
 
 def classes(page, rows, link, guide, fields):
@@ -108,11 +108,11 @@ def classes(page, rows, link, guide, fields):
         key = lookup['minimidi::'+name]
         row = rows[key]
         step = next((s for s,n in PAIRS.items() if n==name), lesson(row))
-        instructions = ('<p>Save the program as <code>hit.cpp</code> beside the extracted '
-                        +link('downloads','miniMIDI directory')+'. In a POSIX shell, run</p>'
+        instructions = ('<p>Download and extract the library from '
+                        +link('downloads','Downloads')+'. Save this program as <code>hit.cpp</code> beside the extracted <code>miniMIDI</code> directory. Open a POSIX shell there and run</p>'
                         '<pre>c++ -std=c++17 -IminiMIDI/include hit.cpp -o hit &amp;&amp; ./hit</pre>')
         if name != 'Track':
-            instructions += '<p>Keep assertions enabled. A successful run finishes silently.</p>'
+            instructions += '<p>Keep assertions enabled. Success returns you to the shell without printing anything. An assertion failure stops the program at the failed check.</p>'
         body = guide('class-'+name).replace('</pre>', '</pre>'+instructions, 1)
         body += '<p>'+link('step-'+step,'Try the '+step+' step')+' · '+DEMO+'</p>'
         body += '<hr><h2>Generated C++ reference</h2>'
