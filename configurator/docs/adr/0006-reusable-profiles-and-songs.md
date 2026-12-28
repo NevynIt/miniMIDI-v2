@@ -1,6 +1,6 @@
 # Five file types for the catalogue and device configurations
 
-A hardware profile describes a board or target type, such as a Pico, including capabilities, constraints and meaningful choices. The configurator uses these reusable catalogue entries to build hardware designs.
+A hardware profile describes a board, peripheral or platform type, such as a Pico, OLED or DAC, including capabilities, constraints and meaningful choices. The configurator uses these reusable catalogue entries to build hardware designs.
 
 A hardware design describes one device, including which boards were selected, their peripherals and actual or planned connections. Multiple firmware profiles can target that design.
 
