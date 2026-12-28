@@ -546,6 +546,33 @@ flowchart LR
     R539["R539 · cpp-auditor"]
     R540["R540 · cpp-editor"]
     R541["R541 · coordinator"]
+    R542["R542 · cfg-designer"]
+    R543["R543 · cfg-platform"]
+    R544["R544 · cfg-storage"]
+    R545["R545 · cfg-review"]
+    R546["R546 · coordinator"]
+    R547["R547 · cfg-platform"]
+    R548["R548 · cfg-designer"]
+    R549["R549 · cfg-storage"]
+    R550["R550 · cfg-review"]
+    R551["R551 · coordinator"]
+    R552["R552 · cfg-platform"]
+    R553["R553 · cfg-designer"]
+    R554["R554 · cfg-review"]
+    R555["R555 · cfg-storage"]
+    R556["R556 · cfg-designer"]
+    R557["R557 · cfg-review"]
+    R558["R558 · coordinator"]
+    R559["R559 · cfg-platform"]
+    R560["R560 · cfg-storage"]
+    R561["R561 · cfg-designer"]
+    R562["R562 · cfg-review"]
+    R563["R563 · coordinator"]
+    R564["R564 · cfg-platform"]
+    R565["R565 · cfg-storage"]
+    R566["R566 · cfg-designer"]
+    R567["R567 · coordinator"]
+    R568["R568 · coordinator"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -1545,6 +1572,40 @@ flowchart LR
     R538 --> R540
     R539 --> R540
     R540 --> R541
+    R542 --> R545
+    R543 --> R545
+    R544 --> R545
+    R545 --> R546
+    R546 --> R547
+    R547 --> R548
+    R547 --> R549
+    R547 --> R550
+    R548 --> R551
+    R549 --> R551
+    R550 --> R551
+    R551 --> R552
+    R551 --> R553
+    R552 --> R554
+    R553 --> R554
+    R554 --> R555
+    R554 --> R556
+    R555 --> R557
+    R556 --> R557
+    R557 --> R558
+    R558 --> R559
+    R558 --> R560
+    R558 --> R561
+    R559 --> R562
+    R560 --> R562
+    R561 --> R562
+    R562 --> R563
+    R563 --> R564
+    R563 --> R565
+    R563 --> R566
+    R564 --> R567
+    R565 --> R567
+    R566 --> R567
+    R567 --> R568
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -2193,4 +2254,31 @@ flowchart LR
 | R539 CPP-B04 — Movement and coherent releases | — | — | R540 | — |
 | R540 CPP-B05 — Independent editorial review | R536 R537 R538 R539 | — | R541 | — |
 | R541 CPP-B06 — Grill with Docs decision checkpoint | R540 | — | — | — |
+| R542 CFG-C01 — Hardware Designer and user journey | — | — | R545 | — |
+| R543 CFG-C02 — Hardware feasibility and independent checks | — | — | R545 | — |
+| R544 CFG-C03 — SD setup library and recovery | — | — | R545 | — |
+| R545 CFG-C04 — Independent workflow review | R542 R543 R544 | — | R546 | — |
+| R546 CFG-C05 — Voice discussion checkpoint | R545 | — | R547 | — |
+| R547 CFG-H01 — Profile and design examples | R546 | — | R548 R549 R550 | — |
+| R548 CFG-H02 — First usable editor | R547 | — | R551 | — |
+| R549 CFG-H03 — Catalogue and portable files | R547 | — | R551 | — |
+| R550 CFG-H04 — Independent fixtures | R547 | — | R551 | — |
+| R551 CFG-H05 — Catalogue demo checkpoint | R548 R549 R550 | — | R552 R553 | — |
+| R552 CFG-H06 — Connection feasibility | R551 | — | R554 | — |
+| R553 CFG-H07 — Bus and wiring editor | R551 | — | R554 | — |
+| R554 CFG-H08 — Independent wiring replay | R552 R553 | — | R555 R556 | — |
+| R555 CFG-H09 — Reusable assemblies | R554 | — | R557 | — |
+| R556 CFG-H10 — Assembly checklist | R554 | — | R557 | — |
+| R557 CFG-H11 — Independent end-to-end replay | R555 R556 | — | R558 | — |
+| R558 CFG-H12 — Offline milestone review | R557 | — | R559 R560 R561 | — |
+| R559 CFG-H13 — Bus validation and routing | R558 | — | R562 | — |
+| R560 CFG-H14 — Board catalogue and example designs | R558 | — | R562 | — |
+| R561 CFG-H15 — Mobile selection and bus workflow | R558 | — | R562 | — |
+| R562 CFG-H16 — Independent expanded hardware replay | R559 R560 R561 | — | R563 | — |
+| R563 CFG-H17 — Catalogue integration and release | R562 | — | R564 R565 R566 | — |
+| R564 CFG-H18 — Flexible PIO and shared TDM | R563 | — | R567 | — |
+| R565 CFG-H19 — Board catalogue | R563 | — | R567 | — |
+| R566 CFG-H20 — Stack composer | R563 | — | R567 | — |
+| R567 CFG-H21 — Integration and replay | R564 R565 R566 | — | R568 | — |
+| R568 CFG-H22 — Connected diagrams and portable hardware designs | R567 | — | — | — |
 | R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 | — | — | — |

@@ -3,13 +3,15 @@ import {archiveLimit, documentLimit, pack, unpack} from './catalogue/zip.mjs'
 
 const profile = 'hardware-profile', design = 'hardware-design'
 
+// A portable stack carries one netlist per board type. Profile limits stay small.
+const fileLimit = kind => kind === design ? 8 * 1024 * 1024 : documentLimit
 function limit(size, max) {
   if (size > max) throw new Error('File exceeds ' + max + ' bytes')
 }
 
 function parse(bytes, name, kind = profile) {
   try {
-    limit(bytes.length, documentLimit)
+    limit(bytes.length, fileLimit(kind))
     return read(new TextDecoder('utf-8', {fatal: true}).decode(bytes), kind)
   } catch (error) {
     throw new Error(name + ': ' + error.message, {cause: error})
@@ -18,7 +20,7 @@ function parse(bytes, name, kind = profile) {
 
 function serialize(value, kind) {
   const bytes = new TextEncoder().encode(write(validate(value, kind)))
-  limit(bytes.length, documentLimit)
+  limit(bytes.length, fileLimit(kind))
   return bytes
 }
 
@@ -57,7 +59,7 @@ export async function writeLibrary(profiles) {
 }
 
 export async function readDesign(file) {
-  limit(file.size, documentLimit)
+  limit(file.size, fileLimit(design))
   return parse(new Uint8Array(await file.arrayBuffer()), file.name ?? 'Design', design)
 }
 

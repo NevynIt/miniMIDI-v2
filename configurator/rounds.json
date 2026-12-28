@@ -236,5 +236,14 @@
     ],
     "title": "Integration and replay",
     "brief": "Connect composer and catalogue, test assembly and flexible routing, verify local delivery."
+  },
+  "R568": {
+    "id": "H22",
+    "owner": "coordinator",
+    "needs": [
+      "R567"
+    ],
+    "title": "Connected diagrams and portable hardware designs",
+    "brief": "Implement Jill’s two interactive port views in Hardware Designer, retain named connections across folds, account for processor GPIOs and export standalone YAML for firmware planning. Replay on desktop and phone and publish on the existing authenticated Labs route. No hardware access."
   }
 }

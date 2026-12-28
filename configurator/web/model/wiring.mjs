@@ -134,8 +134,21 @@ export function checkWiring(d, resolved) {
         (b.type === 'gpio' && signal === 'data' && p?.wiring?.terminals?.includes(pin))
       if (!claim(b.controller,pin,physical,label,dedicated)) valid = false
     }
-    if (tdm) for (const [signal,pin] of Object.entries(peer))
-      if (!claim(c.component,pin,b.id + '.' + signal,name + '.' + signal)) valid = false
+    if (tdm) {
+      // A peer can share clock inputs across lanes. Distinct data lanes cannot
+      // occupy a single peer pin even when they use the same TDM bus.
+      const backplane = resolved.get(c.component).extensions?.backplane
+      for (const [signal,pin] of Object.entries(peer)) {
+        const net = [b.controller,pins.bclk,pins.fs,signal,pins[signal]].join(':')
+        if (!claim(c.component,pin,net,name + '.' + signal)) valid = false
+        if (backplane && /^lane[0-3]$/.test(c.port)) {
+          const lane = Number(c.port.at(-1))
+          const expected = {bclk:backplane.clock?.[0],fs:backplane.clock?.[1],data:backplane.receive?.[lane]}
+          if (expected[signal] !== pin || p?.wiring?.tdm?.data[lane] !== pins.data)
+            issue('peer-routing',name+' must use the wired clock and data pins for lane '+lane)
+        }
+      }
+    }
     if (signals.some(k => !Object.hasOwn(pins,k) || (tdm && !Object.hasOwn(peer,k)))) {
       issue('missing-signal', name + ' needs ' + signals.join(', ') + (tdm ? ' at both ends' : ''))
       continue

@@ -2,7 +2,12 @@ import { boards } from './boards.mjs'
 
 export async function loadBoard(id) {
   if (!Object.hasOwn(boards, id)) throw Error('Unknown miniMIDI board')
-  const response = await fetch(new URL(id + '.json', import.meta.url))
+  const url = new URL(id + '.json', import.meta.url)
+  if (url.protocol === 'file:' && globalThis.process?.versions?.node) {
+    const { readFile } = await import('node:fs/promises')
+    return JSON.parse(await readFile(url, 'utf8'))
+  }
+  const response = await fetch(url)
   if (!response.ok) throw Error('Could not load ' + boards[id] + ' inventory.')
   return response.json()
 }

@@ -1,14 +1,14 @@
 kind: hardware-design
 version: 1
-name: Four-slot Base • Discovery only
+name: Four-slot Base • Discovery and MCU lanes
 primary: main
 components:
 - {id: main, profile: base, revision: 1}
 - {id: bays, profile: rootMux, revision: 1}
-- {id: processing, profile: processing, revision: 1}
+- {id: processing, profile: processing, revision: 2}
 - {id: led, profile: led, revision: 1}
-- {id: wireless, profile: wireless, revision: 1}
-- {id: trs, profile: trs, revision: 1}
+- {id: wireless, profile: wireless, revision: 2}
+- {id: trs, profile: trs, revision: 2}
 buses:
 - {id: root, type: i2c, controller: main}
 - id: bay1
@@ -43,6 +43,7 @@ buses:
   type: i2c
   controller: main
   via: {connection: trsSwitch, channel: 0}
+- {id: sharedData, type: tdm, controller: main}
 connections:
 - id: baySelect
   bus: root
@@ -93,6 +94,90 @@ connections:
   component: trs
   port: descriptor
   pins: {sda: GP28, scl: GP29}
+- id: processingD0
+  bus: sharedData
+  component: processing
+  port: lane0
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP24}
+  peerPins: {bclk: GP12, fs: GP13, data: GP8}
+- id: processingD1
+  bus: sharedData
+  component: processing
+  port: lane1
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP25}
+  peerPins: {bclk: GP12, fs: GP13, data: GP9}
+- id: processingD2
+  bus: sharedData
+  component: processing
+  port: lane2
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP26}
+  peerPins: {bclk: GP12, fs: GP13, data: GP10}
+- id: processingD3
+  bus: sharedData
+  component: processing
+  port: lane3
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP27}
+  peerPins: {bclk: GP12, fs: GP13, data: GP11}
+- id: wirelessD0
+  bus: sharedData
+  component: wireless
+  port: lane0
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP24}
+  peerPins: {bclk: GP4, fs: GP5, data: GP16}
+- id: wirelessD1
+  bus: sharedData
+  component: wireless
+  port: lane1
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP25}
+  peerPins: {bclk: GP4, fs: GP5, data: GP6}
+- id: wirelessD2
+  bus: sharedData
+  component: wireless
+  port: lane2
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP26}
+  peerPins: {bclk: GP4, fs: GP5, data: GP7}
+- id: wirelessD3
+  bus: sharedData
+  component: wireless
+  port: lane3
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP27}
+  peerPins: {bclk: GP4, fs: GP5, data: GP15}
+- id: trsD0
+  bus: sharedData
+  component: trs
+  port: lane0
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP24}
+  peerPins: {bclk: GP12, fs: GP13, data: GP8}
+- id: trsD1
+  bus: sharedData
+  component: trs
+  port: lane1
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP25}
+  peerPins: {bclk: GP12, fs: GP13, data: GP9}
+- id: trsD2
+  bus: sharedData
+  component: trs
+  port: lane2
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP26}
+  peerPins: {bclk: GP12, fs: GP13, data: GP10}
+- id: trsD3
+  bus: sharedData
+  component: trs
+  port: lane3
+  clock: follower
+  pins: {bclk: GP20, fs: GP21, data: GP27}
+  peerPins: {bclk: GP12, fs: GP13, data: GP11}
 groups: []
 assembly: []
 locks: []

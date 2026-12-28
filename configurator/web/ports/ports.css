@@ -1,0 +1,466 @@
+#port-workbench {
+  padding: 14px 2vw 0;
+  border-bottom: 1px solid #dce5eb;
+}
+#port-workbench [hidden] {
+  display: none !important;
+}
+#port-workbench .panel {
+  background: white;
+  padding: 0 16px 14px;
+  margin: 0 0 12px;
+  border: 1px solid #cbd9e2;
+  border-radius: 14px;
+}
+#port-workbench .panel:not([open]) {
+  padding-bottom: 0;
+}
+#port-workbench .panel > summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  cursor: pointer;
+  margin: 6px 0;
+  padding: 10px 12px;
+  list-style: none;
+}
+#port-title,
+#pin-totals {
+  color: #476075;
+  font-size: 13px;
+  font-weight: 500;
+  flex: 1 1 200px;
+}
+#port-intro,
+#pd-detail,
+.pd-tools,
+.pd-tabs,
+.pd-zoom {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#port-intro {
+  background: #e2f5ee;
+  padding: 12px 16px;
+  border: 1px solid #aed7cf;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+#port-intro > div,
+#pd-detail > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+#port-workbench :is(button, input, select) {
+  border-radius: 8px;
+  min-height: 39px;
+  font-size: 14px;
+  padding: 8px 12px;
+  max-width: 100%;
+  margin: 0;
+}
+#port-workbench :is(select, input) {
+  border: 1px solid #b6c8d2;
+  background: white;
+  min-width: 0;
+  color: #15304a;
+  width: auto;
+  font-family: inherit;
+}
+#port-workbench button {
+  color: #284658;
+}
+#port-workbench button:hover:enabled {
+  color: #05594d;
+}
+#port-workbench #open-twin,
+#port-workbench [aria-pressed='true'] {
+  color: white;
+  background: #09695e;
+  border-color: #09695e;
+}
+#pd-wide {
+  margin-left: auto !important;
+}
+.pd-tabs {
+  background: #edf3f7;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.pd-tabs button {
+  border: 1px solid transparent;
+  background: transparent;
+}
+#pd-target {
+  flex: 1 1 176px;
+  max-width: 300px !important;
+}
+#pd-board {
+  position: relative;
+  margin: 10px 0 0;
+  background: #f6fafc radial-gradient(#cfdfe9 0.85px, transparent 1px) 0 0 /
+    19px 19px;
+  border: 1px solid #cbdae5;
+  border-radius: 11px;
+  overflow: hidden;
+}
+#pd-map {
+  width: 100%;
+  height: clamp(355px, 55vh, 710px);
+  touch-action: none;
+  display: block;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#pd-map:active,
+.pd-handle:active {
+  cursor: grabbing;
+}
+.pd-handle {
+  cursor: move;
+}
+.pd-handle:hover,
+.pd-handle:focus {
+  filter: brightness(0.93);
+}
+.pd-pin,
+.pd-trace {
+  cursor: pointer;
+}
+.pd-pin:hover text,
+.pd-trace:hover text {
+  font-weight: 850;
+}
+.pd-trace:hover .pd-live,
+.pd-trace:focus .pd-live,
+.pd-lit .pd-live {
+  stroke-width: 4;
+}
+.pd-dim {
+  opacity: 0.27;
+}
+#pd-nothing {
+  position: absolute;
+  inset: 30% 12%;
+  text-align: center;
+  pointer-events: none;
+}
+.pd-zoom {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  gap: 4px;
+  padding: 3px;
+  background: #f6fafcdb;
+  border-radius: 10px;
+}
+.pd-zoom :is(#pd-more, #pd-less) {
+  font-size: 20px;
+  line-height: 18px;
+  min-width: 38px;
+}
+#pd-legend {
+  gap: 7px 17px;
+  padding: 10px 2px;
+  color: #385269;
+  font-size: 12px;
+  font-weight: 640;
+}
+#pd-legend span:before {
+  content: '';
+  display: inline-block;
+  width: 19px;
+  height: 4px;
+  background: var(--swatch);
+  vertical-align: middle;
+  border-radius: 10px;
+  margin-right: 5px;
+}
+#pd-detail {
+  padding: 10px 13px;
+  background: #edf5f8;
+  border-radius: 8px;
+}
+#pd-info {
+  max-height: 105px;
+  overflow: auto;
+}
+.pd-index {
+  margin-top: 10px;
+}
+.pd-index summary {
+  padding: 6px 0;
+  cursor: pointer;
+  color: #116559;
+  font-weight: 640;
+}
+#pd-query,
+#part-board {
+  width: 100% !important;
+}
+#pd-results,
+#pin-rows,
+#part-rows {
+  max-height: 55vh;
+  overflow: auto;
+  margin-top: 8px;
+}
+#pd-results button {
+  text-align: left;
+  display: block;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #dbe6ed;
+  border-radius: 0;
+  font-weight: 500;
+}
+.pd-open {
+  overflow: hidden;
+}
+#ports.pd-wide {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  border-radius: 0;
+  margin: 0;
+}
+#pin-summary {
+  margin: 12px 0;
+}
+#pin-audit table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+  table-layout: fixed;
+}
+#pin-audit :is(td, th) {
+  text-align: left;
+  padding: 7px;
+  border-bottom: 1px solid #d8e3ea;
+}
+#pin-audit th {
+  position: sticky;
+  top: 0;
+  background: #e6f1f5;
+}
+#pin-audit tbody tr:hover {
+  background: #f0f7fa;
+}
+#pin-rows :is(th, td):nth-child(1) {
+  width: 85px;
+}
+#pin-rows :is(th, td):nth-child(2) {
+  width: 54px;
+}
+#pin-rows :is(th, td):nth-child(4) {
+  width: 105px;
+}
+#pin-rows button {
+  padding: 4px 8px;
+  min-height: 30px;
+  font: 600 13px monospace;
+}
+.pd-status {
+  display: inline-block;
+  padding: 3px 7px;
+  background: #edf2f6;
+  border-radius: 5px;
+}
+.pd-status.review,
+.pd-status.unknown {
+  background: #ffe5cf;
+  color: #8a400b;
+}
+.pd-status.assigned,
+.pd-status.shared {
+  background: #d9f7ec;
+  color: #106358;
+}
+@media (max-width: 720px) {
+  #port-workbench {
+    padding: 9px 7px 0;
+  }
+  #port-workbench .panel {
+    padding: 0 8px 10px;
+  }
+  #port-workbench :is(button, select, input) {
+    font-size: 13px;
+    min-height: 42px;
+    padding: 7px;
+  }
+  #port-workbench .panel > summary {
+    gap: 6px;
+    padding: 10px 0;
+  }
+  #port-title,
+  #pin-totals {
+    flex-basis: 100%;
+  }
+  .pd-tools,
+  .pd-tabs {
+    gap: 4px;
+  }
+  .pd-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .pd-tabs button {
+    flex: 1;
+  }
+  #pd-layer,
+  #pd-target {
+    flex: 1 1 41%;
+    width: 40%;
+  }
+  #pd-legend {
+    gap: 5px 10px;
+  }
+  #pd-wide {
+    margin-left: 0 !important;
+  }
+  #pd-expand,
+  #pd-fold,
+  #pd-wide {
+    flex: 1;
+    white-space: nowrap;
+  }
+  #pin-audit :is(select, input) {
+    flex: 1 1 150px;
+  }
+  #pin-audit table,
+  #pin-audit tbody,
+  #pin-audit tr {
+    display: block;
+  }
+  #pin-audit thead {
+    display: none;
+  }
+  #pin-audit tr {
+    padding-bottom: 6px;
+    border-bottom: 1px solid #bccfdc;
+  }
+  #pin-audit tbody tr td:nth-child(n) {
+    display: grid;
+    grid-template-columns: 94px 1fr;
+    width: auto;
+    border: 0;
+    padding: 3px 4px;
+    align-items: center;
+  }
+  #pin-audit td:before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #476579;
+    font-size: 12px;
+  }
+  #pin-audit td > * {
+    justify-self: start;
+  }
+}
+#port-workbench .panel > summary::after {
+  flex-shrink: 0;
+}
+#pd-board {
+  padding-bottom: 44px;
+}
+.pd-wide #pd-map {
+  height: max(360px, calc(100dvh - 337px));
+}
+#pd-legend {
+  min-height: 32px;
+}
+.pd-zoom {
+  bottom: 2px;
+  right: 4px;
+}
+.sections a {
+  white-space: nowrap;
+  padding-inline: clamp(5px, 1vw, 14px);
+}
+@media (max-width: 980px) {
+  :root {
+    --bar: 88px;
+  }
+  .sections {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .sections a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.04;
+    height: 44px;
+    font-size: clamp(10px, 2.95vw, 13px);
+    padding: 0 1px;
+    white-space: normal;
+  }
+  #pd-board {
+    padding-bottom: 46px;
+  }
+  #pd-map {
+    height: 47dvh;
+    min-height: 315px;
+  }
+  #port-title,
+  #pin-totals {
+    flex: 1 1 43%;
+  }
+}
+#port-workbench .pd-tabs button[aria-pressed='true']:hover {
+  color: white;
+  background: #075849;
+}
+
+.pd-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 4px 0;
+}
+#pd-shortcuts button {
+  font-size: 13px;
+  color: #0a655f;
+  background: #f4faf9;
+  border-color: #c1dfd8;
+}
+#pd-detail select {
+  min-width: 0;
+  max-width: min(100%, 290px);
+}
+@media (max-width: 480px) {
+  #pd-board {
+    padding-bottom: 47px;
+  }
+  #pd-board .pd-zoom {
+    gap: 3px;
+    right: 2px;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+  #pd-board .pd-zoom button {
+    font-size: 12px;
+    padding: 6px;
+    min-width: 0;
+  }
+  #pd-board .pd-zoom :is(#pd-less, #pd-more) {
+    min-width: 34px;
+    font-size: 19px;
+  }
+  #pd-shortcuts button {
+    font-size: 12px;
+    flex: 1;
+  }
+  #pd-shortcuts {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+}

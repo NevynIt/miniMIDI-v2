@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="./app.css" />
   <link rel="stylesheet" href="./wiring.css" />
   <link rel="stylesheet" href="./assembly.css" />
+  <link rel="stylesheet" href="./ports/ports.css" />
   <header>
     <a href="/minimidi" aria-label="miniMIDI Labs" class="brand"
       ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
@@ -24,7 +25,9 @@
   <div id="notice" role="alert"></div>
   <nav class="sections" aria-label="Design sections">
     <a href="#library">Library</a>
-    <a href="#diagram">Diagram</a>
+    <a href="#ports">Port diagram</a>
+    <a href="#pin-audit">GPIO</a>
+    <a href="#diagram">Blocks</a>
     <a href="#wiring">Wiring</a>
     <a href="#project">YAML</a>
     <a href="#groups">Groups</a>
@@ -37,6 +40,66 @@
       <strong id="context-title"></strong><small id="context-profile"></small>
     </div>
     <button id="to-block">Block</button><button id="to-editor">Editor</button>
+  </div>
+  <div id="port-workbench">
+    <div id="port-intro">
+      <div><strong>Explore a complete miniMIDI stack</strong>
+        <small>Follow a signal from the Base to Processing, Audio, UI and LED. Inspect both card readers.</small></div>
+      <button id="open-twin" disabled>Open two-stack example</button>
+    </div>
+    <details class="panel" id="ports" open hidden>
+      <summary><h2>Port diagram</h2><span id="port-title"></span></summary>
+      <div class="pd-tools">
+        <div class="pd-tabs" role="group" aria-label="Drawing style">
+          <button id="pd-overview">Overview</button><button id="pd-wires">Wires &amp; pins</button>
+        </div>
+        <select id="pd-layer" aria-label="Connections to show"></select>
+        <select id="pd-target" aria-label="Focus on"></select>
+        <button id="pd-expand">Expand all</button>
+        <button id="pd-fold">Group all</button>
+        <button id="pd-wide">Full screen</button>
+      </div>
+      <div id="pd-board">
+        <svg id="pd-map" role="group" aria-label="Interactive hardware connections" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="pd-nothing" hidden>No connections in this view. Try All connections or add a participant in Wiring.</div>
+        <div class="pd-zoom">
+          <button id="pd-less" aria-label="Zoom out">−</button><button id="pd-more" aria-label="Zoom in">+</button>
+          <button id="pd-fit">Fit all</button><button id="pd-undo" disabled>Undo</button><button id="pd-reset">Auto layout</button>
+        </div>
+      </div>
+      <div class="pd-legend-row"><div class="pd-tools" id="pd-legend"></div>
+        <div class="pd-tools" id="pd-shortcuts">
+          <button id="pd-clock">Trace clock</button><button id="pd-codec">Follow codec</button><button id="pd-cards">Card readers</button>
+        </div>
+      </div>
+      <div id="pd-detail">
+        <div><strong id="pd-count"></strong><small id="pd-info" aria-live="polite"></small></div>
+        <select id="pd-path" aria-label="Trace participant" hidden></select>
+        <button id="pd-go" hidden>Show in Wiring</button>
+        <button id="pd-frame" hidden>Frame</button><button id="pd-clear" hidden>Clear</button>
+      </div>
+      <details class="pd-index" id="pd-index">
+        <summary id="pd-index-title">Find a connection</summary>
+        <input id="pd-query" type="search" placeholder="Find GP20, codec, a device or a bus" aria-label="Filter visible connections" />
+        <div id="pd-results"></div>
+      </details>
+    </details>
+    <details class="panel" id="pin-audit" hidden>
+      <summary><h2>GPIO &amp; PCB inventory</h2><span id="pin-totals"></span></summary>
+      <div class="pd-tools">
+        <select id="pin-cpu" aria-label="Processor"></select>
+        <select id="pin-state" aria-label="GPIO status"></select>
+        <input id="pin-find" type="search" placeholder="Search net, GPIO, part or pad" aria-label="Search GPIO and PCB" />
+        <button id="pin-map">Map these pins</button>
+      </div>
+      <div id="pin-summary"></div>
+      <div id="pin-rows"></div>
+      <details id="part-audit" class="pd-index">
+        <summary>All board positions and PCB parts</summary>
+        <select id="part-board" aria-label="PCB position"></select>
+        <div id="part-rows"></div>
+      </details>
+    </details>
   </div>
   <main>
     <aside id="library">
@@ -86,7 +149,7 @@
     </aside>
     <section id="diagram">
       <details class="panel" open>
-        <summary><h2>Port diagram</h2></summary>
+        <summary><h2>Design &amp; components</h2></summary>
         <label for="name">Design name</label>
         <input id="name" value="Untitled design" />
         <div class="line">

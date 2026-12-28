@@ -1,3 +1,13 @@
+import { portExplorer } from './ports/panel.mjs'
+import {
+  hardware,
+  packedBoard,
+  portableDesign,
+  unpackDesign,
+} from './model/hardware.mjs'
+import { buildStack } from './stack.mjs'
+import { boards } from './inventory/boards.mjs'
+import { loadBoard } from './inventory/index.mjs'
 import {
   assembly,
   assemblyView,
@@ -126,6 +136,9 @@ function selectedProfileMissing() {
   return primary && !latest(primary.profile)
 }
 
+const explorer = portExplorer()
+const pcbs = {}
+let savedBoards = {}
 let syncStack
 function render(editing = false) {
   syncStack?.(design)
@@ -161,7 +174,9 @@ function render(editing = false) {
   }
   $('status').textContent = check.incomplete
     ? 'Incomplete draft'
-    : design.stack ? 'Wiring checks clear · hardware untested' : 'Draft · unchecked'
+    : design.stack
+      ? 'Wiring checks clear · hardware untested'
+      : 'Draft · unchecked'
   $('blocks').replaceChildren()
   if (!design.components.length) {
     const empty = node('div', '', 'empty')
@@ -307,6 +322,41 @@ function render(editing = false) {
     disabled: !!broken(PROJECT),
     commit: (next) => changeDesign(next, selected),
   })
+  const h = hardware(design, check, { ...pcbs, ...savedBoards })
+  if (h.review.length && !check.incomplete) {
+    $('status').textContent = 'Review board differences · hardware untested'
+    for (const s of h.review) $('checks').append(node('div', s, 'warn'))
+  }
+  explorer.update({
+    d: design,
+    check,
+    view,
+    h,
+    disabled: !!broken(PROJECT),
+    select(id) {
+      if (view.hidden.has(id)) view.expand(true, view.hidden.get(id).id)
+      const block = [...$('blocks').querySelectorAll('[data-instance]')].find(
+        (item) => item.dataset.instance === id,
+      )
+      if (block) {
+        openPanel(block)
+        block.click()
+      }
+    },
+    layout(key, positions) {
+      if (broken(PROJECT)) return
+      const maps = { ...design.extensions?.portLayout?.maps }
+      if (Object.keys(positions).length) maps[key] = positions
+      else delete maps[key]
+      const extensions = { ...design.extensions }
+      if (Object.keys(maps).length) extensions.portLayout = { version: 1, maps }
+      else delete extensions.portLayout
+      if (Object.keys(extensions).length) design.extensions = extensions
+      else delete design.extensions
+      drafts.delete(PROJECT)
+      if (active === PROJECT) $('source').value = write(design)
+    },
+  })
   const project = active === PROJECT
   $('project').setAttribute('aria-pressed', String(project))
   $('profile').disabled = !p
@@ -349,7 +399,7 @@ function render(editing = false) {
     $('instance').focus()
   }
   $('help').textContent = project
-    ? 'Edit the board and component list here. Select a block to edit its shared profile.'
+    ? 'Edit the design here. Save design adds the resolved profiles, GPIOs and board netlists. Save raw YAML exports only this draft.'
     : (matches ? '' : 'The selected block does not use this revision. ') +
       'Changes affect all matching instances (' +
       design.components.filter((x) => check.resolved.get(x.id) === shared)
@@ -474,7 +524,9 @@ $('restore').onclick = () => {
 function jumpEditor() {
   openPanel($('source'))
   $('source').focus({ preventScroll: true })
-  document.querySelector('label[for=instance]').scrollIntoView({ block: 'start' })
+  document
+    .querySelector('label[for=instance]')
+    .scrollIntoView({ block: 'start' })
 }
 $('to-editor').onclick = jumpEditor
 $('to-block').onclick = () => {
@@ -484,8 +536,27 @@ $('to-block').onclick = () => {
   block?.scrollIntoView({ block: 'center' })
 }
 
-function replaceDesign(next) {
-  inspect(next, profiles)
+function replaceDesign(input) {
+  const snapshot = unpackDesign(input)
+  const next = snapshot.design
+  const merged = profiles.slice(),
+    conflicts = [],
+    restored = []
+  for (const p of snapshot.profiles) {
+    const i = merged.findIndex(
+      (q) => q.id === p.id && q.revision === p.revision,
+    )
+    if (i < 0) {
+      const local = latest(p.id)
+      if (!local || p.revision > local.revision)
+        restored.push(p.id + ' saved at revision ' + p.revision)
+      merged.push(p)
+    } else if (write(merged[i]) !== write(p)) {
+      conflicts.push(i)
+      merged[i] = p
+    }
+  }
+  inspect(next, merged)
   const inUse =
     drafts.has(PROJECT) ||
     design.name !== 'Untitled design' ||
@@ -502,10 +573,26 @@ function replaceDesign(next) {
     )
   )
     return false
+  if (
+    conflicts.length &&
+    !confirm(
+      'Use the embedded profiles for ' +
+        conflicts.map((i) => profiles[i].id).join(', ') +
+        '? This replaces different local copies and their drafts at the same revision. Cancel to keep this workspace.',
+    )
+  )
+    return false
+  for (const i of conflicts) drafts.delete(i)
+  profiles = merged
+  savedBoards = snapshot.boards
   drafts.delete(PROJECT)
   active = PROJECT
   resetAssembly()
+  explorer.reset()
   changeDesign(next, next.primary, true)
+  $('ports').open = true
+  if (restored.length)
+    notice('Restored embedded profiles · ' + restored.join(', '))
   return true
 }
 $('open').onclick = () =>
@@ -573,14 +660,7 @@ $('save').onclick = () =>
       )
     )
       return
-    const { resolved } = inspect(design, profiles)
-    const copy = {
-      ...design,
-      components: design.components.map((c) => ({
-        ...c,
-        revision: resolved.get(c.id)?.revision ?? c.revision,
-      })),
-    }
+    const copy = portableDesign(design, profiles, { ...pcbs, ...savedBoards })
     download(await files.writeDesign(copy), 'design.yaml')
   })
 $('export').onclick = () =>
@@ -632,6 +712,10 @@ $('load').onclick = () =>
   })
 
 function openPanel(target) {
+  if (target.id === 'ports' && target.hidden) {
+    $('port-intro').scrollIntoView()
+    return
+  }
   const panel = target.closest('.panel') || target.querySelector('.panel')
   if (panel) panel.open = true
   return panel
@@ -663,7 +747,16 @@ controls.forEach((id) => ($(id).disabled = true))
 await attempt(async () => {
   files = await import('./files.mjs')
 
-  const standard = await files.standardLibrary()
+  const [standard] = await Promise.all([
+    files.standardLibrary(),
+    ...Object.keys(boards).map(async (id) => {
+      try {
+        pcbs[id] = packedBoard(await loadBoard(id))
+      } catch (error) {
+        console.warn(error.message)
+      }
+    }),
+  ])
   inspect(design, standard)
   profiles = standard
   render()
@@ -686,10 +779,35 @@ function inventory() {
 $('internals').ontoggle = () => {
   if ($('internals').open) inventory()
 }
-syncStack = mountStack(() => profiles, next => {
-  if (replaceDesign(next)) {
-    openPanel($('blocks'))
-    $('diagram').scrollIntoView()
-  }
-}, id => inventory()(id))
+syncStack = mountStack(
+  () => profiles,
+  (next) => {
+    if (replaceDesign(next)) {
+      openPanel($('blocks'))
+      $('ports').scrollIntoView()
+    }
+  },
+  (id) => inventory()(id),
+)
 syncStack(design)
+
+function openTwin() {
+  attempt(() => {
+    const { design: sample } = buildStack(
+      {
+        base: 'baseTwo',
+        sd: true,
+        bays: [
+          ['processing', 'ui'],
+          ['audio', 'led'],
+        ],
+      },
+      profiles,
+    )
+    sample.name = 'Twin stacks · Processing, UI, Audio and LED'
+    if (replaceDesign(sample)) $('ports').scrollIntoView({ block: 'start' })
+  })
+}
+$('open-twin').onclick = openTwin
+$('open-twin').disabled = !profiles.some((p) => p.id === 'baseTwo')
+if (new URLSearchParams(location.search).get('example') === 'stack') openTwin()

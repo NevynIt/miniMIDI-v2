@@ -95,7 +95,15 @@ export function assemblyView(d, refresh) {
     const pin = signal && $('pin-' + c.id + ':' + signal)
     reveal(pin && !pin.disabled ? pin.id : 'link-' + c.id)
   }
-  return { roots, hidden, members, trace, refresh }
+  function expand(open, id) {
+    for (const root of roots) {
+      if (id && id !== root.id) continue
+      if (open) expanded.add(root.id)
+      else expanded.delete(root.id)
+    }
+    refresh()
+  }
+  return { roots, hidden, members, trace, refresh, expand }
 }
 
 export function groupBlocks(view, check, design) {
@@ -121,6 +129,46 @@ export function groupBlocks(view, check, design) {
     const internal = [...view.hidden]
       .filter(([, owner]) => owner === g)
       .map(([id]) => id)
+    if (!open) {
+      for (const id of internal)
+        b.append(
+          el(
+            'small',
+            id + ' · ' + (check.resolved.get(id)?.name ?? 'Missing profile'),
+          ),
+        )
+      for (const c of design.connections) {
+        const bus = design.buses.find((b) => b.id === c.bus)
+        if (
+          !bus ||
+          internal.includes(c.component) === internal.includes(bus.controller)
+        )
+          continue
+        b.append(
+          el(
+            'span',
+            bus.id +
+              ' · ' +
+              bus.controller +
+              ' ↔ ' +
+              c.component +
+              '.' +
+              c.port +
+              ' · ' +
+              Object.entries(c.pins)
+                .map(
+                  ([s, p]) =>
+                    s.toUpperCase() +
+                    ' ' +
+                    p +
+                    (c.peerPins?.[s] ? ' ↔ ' + c.peerPins[s] : ''),
+                )
+                .join(' · '),
+            'port',
+          ),
+        )
+      }
+    }
     const issues = check.issues.filter(
       (i) =>
         internal.includes(i.component) ||
@@ -132,10 +180,19 @@ export function groupBlocks(view, check, design) {
       )
     for (const p of g.ports) b.append(el('span', p.id + ' → ' + p.bus, 'port'))
     if (design.stack && /^bay[1-4]h[1-4]$/.test(g.id)) {
-      const paths = design.connections.filter(c => g.components.includes(c.component))
-      const names = new Set(paths.map(c => c.bus.startsWith('bay') && c.bus.endsWith('Local') ? 'Local I²C' : c.bus))
+      const paths = design.connections.filter((c) =>
+        g.components.includes(c.component),
+      )
+      const names = new Set(
+        paths.map((c) =>
+          c.bus.startsWith('bay') && c.bus.endsWith('Local')
+            ? 'Local I²C'
+            : c.bus,
+        ),
+      )
       b.append(el('span', [...names].join(' · '), 'port'))
-    } else if (!g.ports.length) b.append(el('span', 'No external ports', 'port'))
+    } else if (!g.ports.length)
+      b.append(el('span', 'No external ports', 'port'))
     $('blocks').append(b)
   }
 }
@@ -601,7 +658,12 @@ function handoff({ d, check }, all) {
             (route?.mode || 'unresolved') +
             ')' +
             (route?.resource ? ' · ' + route.resource : '') +
-            (route?.clockResource ? ' · Clock ' + route.clockResource + ' · Data ' + route.dataResource : '')
+            (route?.clockResource
+              ? ' · Clock ' +
+                route.clockResource +
+                ' · Data ' +
+                route.dataResource
+              : '')
           )
         })
       return (

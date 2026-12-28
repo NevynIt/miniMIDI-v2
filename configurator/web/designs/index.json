@@ -30,8 +30,8 @@
     "file": "compact.yaml"
   },
   {
-    "name": "Four-slot Base • Discovery only",
-    "description": "Processing, LED, Wireless Processing and TRS MIDI descriptors. No payload, power or stack fit checks.",
+    "name": "Four-slot Base • Discovery and MCU lanes",
+    "description": "Processing, LED, Wireless Processing and TRS MIDI descriptors with shared TDM receiver pins. No payload, power or stack fit checks.",
     "file": "discovery.yaml"
   }
 ]

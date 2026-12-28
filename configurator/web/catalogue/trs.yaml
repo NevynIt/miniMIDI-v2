@@ -1,9 +1,9 @@
 kind: hardware-profile
 version: 1
 id: trs
-revision: 1
-name: miniMIDI TRS MIDI (discovery only)
-type: peripheral
+revision: 2
+name: miniMIDI TRS MIDI
+type: board
 source: hardware/trs-midi/README.md • docs/product-guide/miniMIDI-v2.md#L121-L153
 ports:
 - id: switch
@@ -17,3 +17,27 @@ ports:
   bus: i2c
   role: device
   address: {fixed: 80}
+- id: lane0
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+- id: lane1
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+- id: lane2
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+- id: lane3
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+wiring:
+  pins: [GP0, GP1, GP2, GP3, GP4, GP5, GP6, GP7, GP8, GP9, GP10, GP11, GP12, GP13, GP14, GP15, GP16, GP17, GP18, GP19, GP20, GP21, GP22, GP23, GP24, GP25, GP26, GP27, GP28, GP29]
+  reserved: [GP0, GP1, GP2, GP3, GP4, GP5, GP6, GP7, GP14, GP15, GP16, GP17, GP18, GP19, GP20, GP21, GP22, GP23, GP24, GP25, GP26, GP27, GP28, GP29]
+  routes: []
+extensions:
+  backplane:
+    clock: [GP12, GP13]
+    receive: [GP8, GP9, GP10, GP11]

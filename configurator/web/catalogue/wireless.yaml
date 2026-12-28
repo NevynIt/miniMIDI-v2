@@ -1,9 +1,9 @@
 kind: hardware-profile
 version: 1
 id: wireless
-revision: 1
-name: miniMIDI Wireless Processing (discovery only)
-type: peripheral
+revision: 2
+name: miniMIDI Wireless Processing
+type: board
 source: hardware/processing-esp32/assembly/BOM.csv • docs/product-guide/miniMIDI-v2.md#L121-L153
 ports:
 - id: switch
@@ -17,3 +17,32 @@ ports:
   bus: i2c
   role: device
   address: {fixed: 80}
+- id: lane0
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+- id: lane1
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+- id: lane2
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+- id: lane3
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+wiring:
+  pins: [GP0, GP1, GP2, GP3, GP4, GP5, GP6, GP7, GP8, GP9, GP10, GP11, GP12, GP13, GP14, GP15, GP16, GP17, GP18, GP19, GP20, GP21, GP35, GP36, GP37, GP38, GP39, GP40, GP41, GP42, GP43, GP44, GP45, GP46, GP47, GP48]
+  reserved: [GP0, GP1, GP2, GP3, GP8, GP9, GP14, GP17, GP18, GP19, GP20, GP21, GP35, GP36, GP37, GP38, GP39, GP40, GP41, GP42, GP43, GP44, GP45, GP46, GP47, GP48]
+  routes:
+  - id: localCard
+    bus: spi
+    mode: native
+    resource: spi
+    pins: {sck: GP12, mosi: GP11, miso: GP13, cs: GP10}
+extensions:
+  backplane:
+    clock: [GP4, GP5]
+    receive: [GP16, GP6, GP7, GP15]

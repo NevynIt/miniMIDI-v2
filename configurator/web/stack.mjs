@@ -49,9 +49,9 @@ export function buildStack({base, bays, sd = true}, profiles) {
     design.components.push({id, profile, revision: p.revision})
     return id
   }
-  function bus(id, type, via) {
+  function bus(id, type, via, controller = 'main') {
     if (!design.buses.some(b => b.id === id)) {
-      const entry = {id, type, controller: 'main'}
+      const entry = {id, type, controller}
       if (via) entry.via = via
       design.buses.push(entry)
     }
@@ -103,10 +103,19 @@ export function buildStack({base, bays, sd = true}, profiles) {
         link(bus(slot + 'Term0', 'gpio'), part(prefix + '-pixels', 'pixel'), 'input',
           {data: 'GP' + (2 + 4 * bay)})
       } else {
+        const profile = latest.get(type)
+        const peer = profile.extensions?.backplane
         for (let lane = 0; lane < 4; lane++) {
-          const endpoint = part(prefix + '-D' + lane, 'lane')
-          link(bus('MCU_D' + lane, 'tdm'), endpoint, 'audio',
-            {...clocks, data: 'GP' + (24 + lane)}, {clock: 'follower'})
+          const endpoint = peer ? module : part(prefix + '-D' + lane, 'lane')
+          const options = {clock: 'follower'}
+          if (peer) options.peerPins = {bclk: peer.clock[0], fs: peer.clock[1], data: peer.receive[lane]}
+          link(bus(peer ? 'sharedData' : 'MCU_D' + lane, 'tdm'), endpoint, peer ? 'lane' + lane : 'audio',
+            {...clocks, data:'GP' + (24 + lane)}, options)
+        }
+        const socket = profile.wiring?.routes.find(route => route.id === 'localCard')
+        if (socket) {
+          link(bus(prefix + 'Card', 'spi', null, module), part(prefix + '-J6','sd'), 'card', socket.pins)
+          notes.push(title + ' has its own SPI reader. Confirm J6 is fitted and media is present.')
         }
       }
       design.groups.push({id: prefix, name: title, groups: [], ports: [],

@@ -2,7 +2,14 @@ import { flexibleGroups } from './model/pio.mjs'
 import { busPath } from './bus-view.mjs'
 import * as model from './model/index.mjs'
 
-const names = { i2c: 'I²C', spi: 'SPI', i2s: 'I²S', tdm: 'TDM', sdio: 'SDIO', gpio: 'GPIO' }
+const names = {
+  i2c: 'I²C',
+  spi: 'SPI',
+  i2s: 'I²S',
+  tdm: 'TDM',
+  sdio: 'SDIO',
+  gpio: 'GPIO',
+}
 // Preserve the catalogue's preferred order within each set of pairs.
 function adjacent({ sda, scl } = {}) {
   const first = /^(.*?)([0-9]+)$/.exec(sda ?? '')
@@ -290,7 +297,15 @@ export function wiring(
       ),
     )
     if (route?.clockResource) {
-      body.append(tag('p', 'Shared clock · ' + route.clockResource + ' / Data · ' + route.dataResource))
+      body.append(
+        tag(
+          'p',
+          'Shared clock · ' +
+            route.clockResource +
+            ' / Data · ' +
+            route.dataResource,
+        ),
+      )
     }
     const compatible = d.buses.filter(
       (b) => visible(b) && b.type === bus.type && b.controller !== c.component,
@@ -359,9 +374,14 @@ export function wiring(
             pairs.push({ sda, scl, controller: ctrl.id })
       }
       const board = check.resolved.get(bus.controller)?.wiring
-      for (const {sda,scl} of flexibleGroups(board,'i2c',opts.signals,{})) {
-        if (!pairs.some(p => p.sda === sda && p.scl === scl))
-          pairs.push({sda, scl, controller:'PIO'})
+      for (const { sda, scl } of flexibleGroups(
+        board,
+        'i2c',
+        opts.signals,
+        {},
+      )) {
+        if (!pairs.some((p) => p.sda === sda && p.scl === scl))
+          pairs.push({ sda, scl, controller: 'PIO' })
       }
       if (pairs.length) {
         const id = 'pair-' + c.id
@@ -495,7 +515,11 @@ export function wiring(
       input.lastChild.id = id
       input.lastChild.disabled = locked
       row.append(input)
-      if (bus.type === 'tdm' && port?.role !== 'codec' && check.resolved.get(c.component)?.type === 'board') {
+      if (
+        bus.type === 'tdm' &&
+        port?.role !== 'codec' &&
+        check.resolved.get(c.component)?.type === 'board'
+      ) {
         const peerInput = field(
           c.component + ' · ' + name,
           [
@@ -576,7 +600,10 @@ export function wiring(
         )
         offers.append(card)
       }
-      if (proposals.length > 1 && (bus.type === 'i2c' || proposals.some(p => p.action.type === 'group'))) {
+      if (
+        proposals.length > 1 &&
+        (bus.type === 'i2c' || proposals.some((p) => p.action.type === 'group'))
+      ) {
         const isPair = (item) =>
           item.action.type === 'group' && adjacent(item.action.value)
         proposals.sort((a, b) => isPair(b) - isPair(a))
@@ -613,10 +640,16 @@ export function wiring(
     )
   }
   for (const bus of d.buses) {
-    if (!visible(bus)) continue
     const alias = exposed(bus)
     const all = d.connections.filter((c) => c.bus === bus.id)
-    const links = all.filter((c) => !hidden.has(c.component))
+    // A folded board keeps every crossing. Internal stack devices remain traceable too.
+    const links = all.filter(
+      (c) =>
+        d.stack ||
+        !hidden.has(c.component) ||
+        hidden.get(c.component) !== hidden.get(bus.controller),
+    )
+    if (!visible(bus) && !links.length) continue
     const box = details(
       panel,
       'bus-' + bus.id,
@@ -636,7 +669,10 @@ export function wiring(
     map.append(
       tag(
         'span',
-        (hidden.get(bus.controller)?.id || bus.controller) +
+        (hidden.has(bus.controller)
+          ? hidden.get(bus.controller).id + ' / '
+          : '') +
+          bus.controller +
           ' · ' +
           (bus.type === 'tdm' ? 'clock driver' : 'controller'),
         'origin',
@@ -684,7 +720,11 @@ export function wiring(
       branches.append(
         tag(
           'span',
-          all.length - links.length + ' internal participants',
+          'Internal · ' +
+            all
+              .filter((c) => !links.includes(c))
+              .map((c) => c.component + '.' + c.port)
+              .join(', '),
           'branch',
         ),
       )
@@ -726,7 +766,13 @@ export function wiring(
               pins: {},
             }
             if (bus.type === 'tdm' && portFor(c)?.role !== 'codec')
-              Object.assign(c, { clock: 'follower' }, check.resolved.get(component)?.type === 'board' ? {peerPins:{}} : {})
+              Object.assign(
+                c,
+                { clock: 'follower' },
+                check.resolved.get(component)?.type === 'board'
+                  ? { peerPins: {} }
+                  : {},
+              )
             apply(
               () => ({ ...d, connections: [...d.connections, c] }),
               'link-' + c.id,
