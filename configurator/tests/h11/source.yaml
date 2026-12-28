@@ -1,0 +1,18 @@
+kind: hardware-design
+version: 1
+name: Monitor module
+primary: core
+components:
+  - {id: core, profile: pico, revision: 1}
+  - {id: meter, profile: oled, revision: 1}
+buses: [{id: aux, type: i2c, controller: core}]
+connections:
+  - {id: ribbon, bus: aux, component: meter, port: display, pins: {sda: GP6, scl: GP7}}
+locks: [{connection: ribbon, signal: sda}]
+groups:
+  - id: gauge
+    name: Gauge
+    components: [core, meter]
+    groups: []
+    ports: [{id: through, bus: aux}]
+assembly: []
