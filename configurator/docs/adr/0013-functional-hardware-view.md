@@ -13,3 +13,5 @@ The designer may suggest a connection or setting and explain why it fits. Apply 
 Users can lock connections that are physically wired. Preserve these locks when saving and reopening a design. Check locked connections for conflicts, but exclude changes to them from suggested solutions until the user unlocks them.
 
 Use the [Probe Hub R9 wiring explorer](../../../labs/probe-hub/wiring/README.md) as a reference for assembly in the logical view. Let users trace a connection between endpoints, mark individual wires as connected and review completed and remaining work by component, signal or wire colour. A manual check records assembly progress without claiming an electrical test. Marking a wire as connected does not lock it. Unless the user explicitly locks it, the designer may suggest moving the wire. The user can decline without changing the design or the recorded wiring.
+
+Among feasible suggestions, prefer those that move fewer wires already marked as connected. Keep alternatives available when they respect explicit locks.
