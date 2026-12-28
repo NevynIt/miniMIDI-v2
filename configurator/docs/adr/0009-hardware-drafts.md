@@ -7,3 +7,7 @@ Boards and peripherals use the same catalogue profile format. A component profil
 Test the assembled device against the design to see what the hardware can actually identify. Distinguish automatic detection from functional checks and user confirmation. Save the resulting hardware configuration directly on the device or export it as a file for later loading. Keeping a configuration on the device requires suitable persistent storage.
 
 Users can save a group of connected components for reuse in other designs. Preserve the internal connections. On the [miniMIDI stack](../../../docs/product-guide/miniMIDI-v2.md#height-becomes-an-address), distinguish the reusable assembly from its placement on a particular Base. Bay or face and height affect discovery. How the designer presents placement remains open.
+
+## Verify declared wiring
+
+For a custom design, the user identifies the board, connected components and actual pin assignments. The configurator checks that description for conflicts before testing the declared connections. Connecting a board does not authorize exploratory signals on unknown pins. A proposed connection alone is not evidence that the user wired it. If a test lacks the required wiring information, ask for it or leave that connection unverified. Keep automatic discovery on the original Base within its defined discovery interfaces.
