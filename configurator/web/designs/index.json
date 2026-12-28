@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Pico • Alternate I²C",
+    "description": "Use I²C0 on GP8 and GP9 for the OLED.",
+    "file": "alternative.yaml"
+  },
+  {
+    "name": "Pico 2 • Four-bit microSD",
+    "description": "PIO candidate on GP16–21. Driver and resource checks remain open.",
+    "file": "sdio.yaml"
+  },
+  {
+    "name": "Pico • Twin displays",
+    "description": "Two OLEDs at 0x3C. Open one switch channel at a time.",
+    "file": "isolated.yaml"
+  },
+  {
+    "name": "Four-slot Base • Audio and UI",
+    "description": "Audio in bay 1 and UI in bay 2. Height 000, SPI card and codec. Power and startup excluded.",
+    "file": "base.yaml"
+  },
+  {
+    "name": "Two-slot Base • Audio and UI",
+    "description": "Audio in bay 1 and UI in bay 2. Height 000, SPI card and codec. Power and startup excluded.",
+    "file": "baseTwo.yaml"
+  },
+  {
+    "name": "Compact Base • Audio and UI",
+    "description": "Top Audio and bottom UI. Height 000, SPI card and codec. Power and startup excluded.",
+    "file": "compact.yaml"
+  },
+  {
+    "name": "Four-slot Base • Discovery only",
+    "description": "Processing, LED, Wireless Processing and TRS MIDI descriptors. No payload, power or stack fit checks.",
+    "file": "discovery.yaml"
+  }
+]

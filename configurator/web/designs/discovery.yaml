@@ -1,0 +1,98 @@
+kind: hardware-design
+version: 1
+name: Four-slot Base • Discovery only
+primary: main
+components:
+- {id: main, profile: base, revision: 1}
+- {id: bays, profile: rootMux, revision: 1}
+- {id: processing, profile: processing, revision: 1}
+- {id: led, profile: led, revision: 1}
+- {id: wireless, profile: wireless, revision: 1}
+- {id: trs, profile: trs, revision: 1}
+buses:
+- {id: root, type: i2c, controller: main}
+- id: bay1
+  type: i2c
+  controller: main
+  via: {connection: baySelect, channel: 0}
+- id: processingLocal
+  type: i2c
+  controller: main
+  via: {connection: processingSwitch, channel: 0}
+- id: bay2
+  type: i2c
+  controller: main
+  via: {connection: baySelect, channel: 1}
+- id: ledLocal
+  type: i2c
+  controller: main
+  via: {connection: ledSwitch, channel: 0}
+- id: bay3
+  type: i2c
+  controller: main
+  via: {connection: baySelect, channel: 2}
+- id: wirelessLocal
+  type: i2c
+  controller: main
+  via: {connection: wirelessSwitch, channel: 0}
+- id: bay4
+  type: i2c
+  controller: main
+  via: {connection: baySelect, channel: 3}
+- id: trsLocal
+  type: i2c
+  controller: main
+  via: {connection: trsSwitch, channel: 0}
+connections:
+- id: baySelect
+  bus: root
+  component: bays
+  port: switch
+  pins: {sda: GP28, scl: GP29}
+- id: processingSwitch
+  bus: bay1
+  component: processing
+  port: switch
+  pins: {sda: GP28, scl: GP29}
+  address: 112
+- id: processingID
+  bus: processingLocal
+  component: processing
+  port: descriptor
+  pins: {sda: GP28, scl: GP29}
+- id: ledSwitch
+  bus: bay2
+  component: led
+  port: switch
+  pins: {sda: GP28, scl: GP29}
+  address: 112
+- id: ledID
+  bus: ledLocal
+  component: led
+  port: descriptor
+  pins: {sda: GP28, scl: GP29}
+- id: wirelessSwitch
+  bus: bay3
+  component: wireless
+  port: switch
+  pins: {sda: GP28, scl: GP29}
+  address: 112
+- id: wirelessID
+  bus: wirelessLocal
+  component: wireless
+  port: descriptor
+  pins: {sda: GP28, scl: GP29}
+- id: trsSwitch
+  bus: bay4
+  component: trs
+  port: switch
+  pins: {sda: GP28, scl: GP29}
+  address: 112
+- id: trsID
+  bus: trsLocal
+  component: trs
+  port: descriptor
+  pins: {sda: GP28, scl: GP29}
+groups: []
+assembly: []
+locks: []

@@ -1,0 +1,13 @@
+kind: hardware-profile
+version: 1
+id: rootMux
+revision: 1
+name: Base bay switch
+type: peripheral
+source: docs/product-guide/miniMIDI-v2.md#L121-L153
+ports:
+- id: switch
+  bus: i2c
+  role: device
+  address: {fixed: 114}
+  channels: 4

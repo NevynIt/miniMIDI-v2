@@ -1,0 +1,18 @@
+kind: hardware-design
+version: 1
+name: Pico 2 • Four-bit microSD
+primary: main
+components:
+- {id: main, profile: pico2, revision: 2}
+- {id: storage, profile: sdio, revision: 1}
+buses:
+- {id: wide, type: sdio, controller: main}
+connections:
+- id: reader
+  bus: wide
+  component: storage
+  port: card
+  pins: {clk: GP16, cmd: GP17, d0: GP18, d1: GP19, d2: GP20, d3: GP21}
+groups: []
+assembly: []
+locks: []

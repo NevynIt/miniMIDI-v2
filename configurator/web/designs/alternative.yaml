@@ -1,0 +1,18 @@
+kind: hardware-design
+version: 1
+name: Pico • Alternate I²C
+primary: main
+components:
+- {id: main, profile: pico, revision: 2}
+- {id: screen, profile: oled, revision: 1}
+buses:
+- {id: displayBus, type: i2c, controller: main}
+connections:
+- id: screenLink
+  bus: displayBus
+  component: screen
+  port: display
+  pins: {sda: GP8, scl: GP9}
+groups: []
+assembly: []
+locks: []

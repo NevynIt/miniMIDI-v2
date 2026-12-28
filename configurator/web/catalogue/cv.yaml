@@ -1,0 +1,19 @@
+kind: hardware-profile
+version: 1
+id: cv
+revision: 1
+name: miniMIDI Eurorack CV (discovery only)
+type: peripheral
+source: hardware/eurorack-cv/03_Stack_and_TDM.kicad_sch • docs/product-guide/miniMIDI-v2.md#L121-L153
+ports:
+- id: switch
+  bus: i2c
+  role: device
+  address:
+    choices: [112, 113, 115, 119]
+    method: Stack height straps (000, 001, 011, 111)
+  channels: 4
+- id: descriptor
+  bus: i2c
+  role: device
+  address: {fixed: 80}

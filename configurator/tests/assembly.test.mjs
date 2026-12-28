@@ -79,7 +79,6 @@ test('move and remove clear evidence while locks remain independent', () => {
 
 test('prefer untouched wires while retaining unlocked connected alternatives', () => {
   const lib = structuredClone(profiles)
-  lib.find(p=>p.id==='pico').ports[0].native.sda.push('GP10')
   const d = edit(conflict,{type:'progress',...pin,value:{connected:true}})
   const free = edit(d,{type:'lock',connection:'reader',signal:'cs',value:false})
   const offers = proposals(free,lib)
