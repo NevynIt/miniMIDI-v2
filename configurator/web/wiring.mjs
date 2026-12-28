@@ -122,11 +122,9 @@ export function wiring(
     root.append(tag('p', 'Choose a board to start planning buses and pins.'))
     return
   }
-  const heading = tag('h2', 'Buses & pins')
   const panel = tag('fieldset')
   panel.disabled = invalid
   root.append(
-    heading,
     tag(
       'p',
       invalid

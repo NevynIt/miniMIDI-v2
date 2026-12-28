@@ -142,7 +142,6 @@ function groups(ctx) {
   const panel = el('fieldset')
   panel.disabled = disabled
   root.replaceChildren(
-    el('h2', 'Reusable groups'),
     el(
       'p',
       'Bundle parts and wiring into one block. Choose which buses other parts can reach.',
@@ -426,7 +425,6 @@ function checklist(ctx, all) {
   const root = $('checklist')
   const complete = all.filter((w) => w.connected).length
   root.replaceChildren(
-    el('h2', 'Wiring checklist'),
     el(
       'p',
       complete +
@@ -554,7 +552,6 @@ function checklist(ctx, all) {
 function handoff({ d, check }, all) {
   const root = $('handoff')
   root.replaceChildren(
-    el('h2', 'Firmware handoff'),
     el(
       'p',
       d.name +

@@ -115,6 +115,7 @@ function show(key, destination = 'caption') {
   active = key
   render()
   if (destination === 'caption') return jumpEditor()
+  openPanel($(destination))
   $(destination).scrollIntoView({ block: 'nearest' })
 }
 
@@ -467,11 +468,13 @@ $('restore').onclick = () => {
   })
 }
 function jumpEditor() {
+  openPanel($('source'))
   $('source').focus({ preventScroll: true })
   document.querySelector('label[for=instance]').scrollIntoView({ block: 'start' })
 }
 $('to-editor').onclick = jumpEditor
 $('to-block').onclick = () => {
+  openPanel($('blocks'))
   const block = $('blocks').querySelector('[aria-pressed=true]')
   block?.focus({ preventScroll: true })
   block?.scrollIntoView({ block: 'center' })
@@ -553,6 +556,7 @@ $('load-reference').onclick = () =>
     const response = await referenceAsset(file)
     if (file !== $('reference').value) return
     if (replaceDesign(await files.readDesign(await response.blob()))) {
+      openPanel($('blocks'))
       $('diagram').scrollIntoView()
     }
   })
@@ -623,9 +627,32 @@ $('load').onclick = () =>
     )
   })
 
-$('start-link').onclick = () => {
-  $('guide').open = true
+function openPanel(target) {
+  const panel = target.closest('.panel') || target.querySelector('.panel')
+  if (panel) panel.open = true
+  return panel
 }
+
+function visitSection(hash) {
+  const target = $(hash.slice(1))
+  if (!target) return
+  const panel = openPanel(target)
+  if (target === $('guide')) target.open = true
+  if (!panel) return
+  const destination = target === $('guide') ? target : panel
+  destination.scrollIntoView()
+  destination.querySelector('summary').focus({ preventScroll: true })
+}
+
+for (const link of document.querySelectorAll('.sections a')) {
+  link.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash)
+    visitSection(link.hash)
+  })
+}
+window.addEventListener('hashchange', () => visitSection(location.hash))
 render()
 const controls = ['open', 'save', 'load', 'export']
 controls.forEach((id) => ($(id).disabled = true))

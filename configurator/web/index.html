@@ -40,82 +40,100 @@
   </div>
   <main>
     <aside id="library">
-      <details id="references">
-        <summary>Reference designs</summary>
-        <label for="reference">Choose a starting design</label>
-        <select id="reference" disabled></select>
-        <p id="description" role="status"></p>
-        <button id="load-reference" disabled>Open reference</button>
+      <details class="panel" open>
+        <summary><h2>Component library</h2></summary>
+        <details id="references">
+          <summary>Reference designs</summary>
+          <label for="reference">Choose a starting design</label>
+          <select id="reference" disabled></select>
+          <p id="description" role="status"></p>
+          <button id="load-reference" disabled>Open reference</button>
+        </details>
+        <p id="step"></p>
+        <div id="parts"></div>
+        <div class="tools">
+          <button id="load">Import YAML or ZIP</button
+          ><button id="export">Save library ZIP</button>
+        </div>
+        <a href="./standard.zip" download>Download original standard ZIP ↓</a>
+        <p>
+          Keep your edited library with your design. Changes stay in this tab
+          until you download them.
+        </p>
       </details>
-      <h2>Component library</h2>
-      <p id="step"></p>
-      <div id="parts"></div>
-      <div class="tools">
-        <button id="load">Import YAML or ZIP</button
-        ><button id="export">Save library ZIP</button>
-      </div>
-      <a href="./standard.zip" download>Download original standard ZIP ↓</a>
-      <p>
-        Keep your edited library with your design. Changes stay in this tab
-        until you download them.
-      </p>
     </aside>
     <section id="diagram">
-      <label for="name">Design name</label>
-      <input id="name" value="Untitled design" />
-      <div class="line">
-        <h2>Port diagram</h2>
-        <span id="status"></span>
-      </div>
-      <details id="guide">
-        <summary>Try wiring a Pico and display</summary>
-        <ol>
-          <li>In Library choose Raspberry Pi Pico, then add an OLED.</li>
-          <li>
-            Under Wiring choose I²C, add a bus and connect the display port.
-          </li>
-          <li>
-            Choose GP6 for SDA and GP7 for SCL, or use Find suggestions and
-            review the proposed pins.
-          </li>
-          <li>
-            Follow each wire in Checklist. Mark it connected only after fitting
-            it. Save design to keep your progress.
-          </li>
-        </ol>
+      <details class="panel" open>
+        <summary><h2>Port diagram</h2></summary>
+        <label for="name">Design name</label>
+        <input id="name" value="Untitled design" />
+        <div class="line">
+          <span id="status"></span>
+        </div>
+        <details id="guide">
+          <summary>Try wiring a Pico and display</summary>
+          <ol>
+            <li>In Library choose Raspberry Pi Pico, then add an OLED.</li>
+            <li>
+              Under Wiring choose I²C, add a bus and connect the display port.
+            </li>
+            <li>
+              Choose GP6 for SDA and GP7 for SCL, or use Find suggestions and
+              review the proposed pins.
+            </li>
+            <li>
+              Follow each wire in Checklist. Mark it connected only after fitting
+              it. Save design to keep your progress.
+            </li>
+          </ol>
+        </details>
+        <div id="blocks"></div>
+        <div id="checks" aria-live="polite"></div>
+        <div id="selection"></div>
       </details>
-      <div id="blocks"></div>
-      <div id="checks" aria-live="polite"></div>
-      <div id="selection"></div>
-      <div id="wiring"></div>
-      <div class="assembly" id="groups"></div>
-      <div class="assembly" id="checklist"></div>
-      <div class="assembly" id="handoff"></div>
+      <details class="panel" open>
+        <summary><h2>Wiring · Buses &amp; pins</h2></summary>
+        <div id="wiring"></div>
+      </details>
+      <details class="panel" open>
+        <summary><h2>Reusable groups</h2></summary>
+        <div class="assembly" id="groups"></div>
+      </details>
+      <details class="panel" open>
+        <summary><h2>Wiring checklist</h2></summary>
+        <div class="assembly" id="checklist"></div>
+      </details>
+      <details class="panel" open>
+        <summary><h2>Firmware handoff</h2></summary>
+        <div class="assembly" id="handoff"></div>
+      </details>
     </section>
     <article>
-      <h2>YAML editor</h2>
-      <nav aria-label="YAML source">
-        <button id="project">Design</button
-        ><button id="profile">Profile</button>
-      </nav>
-      <label for="instance">Selected instance</label>
-      <select id="instance"></select>
-      <label for="source" id="caption"></label>
-      <p id="help"></p>
-      <div id="preview" aria-live="polite"></div>
-      <div id="error" role="alert"></div>
-      <textarea
-        id="source"
-        spellcheck="false"
-        autocapitalize="off"
-        autocomplete="off"
-      ></textarea>
-      <div class="tools">
-        <button id="raw">Save raw YAML</button
-        ><button id="restore">Open raw YAML</button
-        ><button id="reset">Revert invalid text</button>
-      </div>
-      <div id="pending"></div>
+      <details class="panel" open>
+        <summary><h2>YAML editor</h2></summary>
+        <nav aria-label="YAML source">
+          <button id="project">Design</button
+          ><button id="profile">Profile</button>
+        </nav>
+        <label for="instance">Selected instance</label>
+        <select id="instance"></select>
+        <label for="source" id="caption"></label>
+        <p id="help"></p>
+        <div id="preview" aria-live="polite"></div>
+        <div id="error" role="alert"></div>
+        <textarea
+          id="source"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+        ></textarea>
+        <div class="tools">
+          <button id="raw">Save raw YAML</button
+          ><button id="restore">Open raw YAML</button
+          ><button id="reset">Revert invalid text</button>
+        </div>
+        <div id="pending"></div>
+      </details>
     </article>
   </main>
   <script type="module" src="./app.mjs"></script>

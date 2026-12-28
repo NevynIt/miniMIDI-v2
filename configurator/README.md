@@ -21,6 +21,8 @@ The [YAML reference](web/model/README.md) describes the files. The [standard lib
 
 ## Explore the wiring on a phone
 
+Tap any section heading to fold or reopen it. The top links reopen their destination. You can hide Wiring while editing a profile and return to the same expanded buses.
+
 Expand **Reference designs**, choose a project and tap **Open reference**. Save any work you want to keep first. The library includes 20 profiles and seven editable projects.
 
 - **Pico • Alternate I²C** starts on GP8 and GP9. In Wiring, choose an SDA and SCL pair and press **Apply pair**. Pico and Pico 2 each offer 42 native pairs per controller. Check the wiring for conflicts with the other components.

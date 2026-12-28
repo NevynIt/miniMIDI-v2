@@ -232,3 +232,41 @@ html {
   overflow-y: auto;
   padding: 4px;
 }
+.panel {
+  min-width: 0;
+}
+.panel + .panel {
+  margin-top: 12px;
+}
+.panel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 12px;
+  background: #e4f3ef;
+  color: #075d54;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.panel > summary::-webkit-details-marker {
+  display: none;
+}
+.panel > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.panel[open] > summary {
+  margin-bottom: 12px;
+}
+.panel[open] > summary::after {
+  transform: rotate(45deg);
+}
+.panel > summary:hover {
+  background: #cfeae4;
+}

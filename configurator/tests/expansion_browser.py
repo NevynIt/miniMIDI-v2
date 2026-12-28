@@ -18,6 +18,28 @@ def reference(r, file):
     r.check()
 
 
+def panels(r):
+    reference(r, 'isolated.yaml')
+    r.hit('#bus-root > summary')
+    original = r.loc('#source').input_value()
+    for key in ('library', 'diagram', 'wiring', 'groups', 'checklist', 'handoff', 'project'):
+        panel = r.loc('.panel').filter(has=r.loc('#' + key)) if key not in ('diagram', 'library') else r.loc('#' + key + ' > .panel').first
+        r.hit(panel.locator(':scope > summary'))
+        expect(panel).not_to_have_attribute('open', '')
+        r.hit('.sections a[href="#' + key + '"]')
+        expect(panel).to_have_attribute('open', '')
+    r.hit('#diagram > .panel:first-child > summary')
+    r.hit('#to-block')
+    expect(r.loc('#blocks')).to_be_visible()
+    r.hit('article > .panel > summary')
+    r.hit('#to-editor')
+    expect(r.loc('#source')).to_have_value(original)
+    expect(r.loc('#source')).to_be_focused()
+    expect(r.loc('#bus-root')).to_have_attribute('open', '')
+    assert r.p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    r.check()
+
+
 def context(r):
     reference(r, 'isolated.yaml')
     r.hit('[data-instance="left"]')
@@ -146,7 +168,7 @@ class DeclineRig(Rig):
 with sync_playwright() as pw, TemporaryDirectory() as tmp:
     browser=pw.chromium.launch()
     for touch in (False,True):
-        for case in (context,pickers,routing,build,progress,reuse):
+        for case in (panels,context,pickers,routing,build,progress,reuse):
             r=(DeclineRig if case is context else Rig)(browser,os.environ['CONFIGURATOR_URL'],touch,Path(tmp))
             case(r)
             r.p.close()
