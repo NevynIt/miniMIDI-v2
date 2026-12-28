@@ -110,6 +110,16 @@ back at +2. The boxes show time relative to now. The table above keeps each stor
 <p>{header(HEADER)} → <code>cstdint</code>, <code>cstddef</code>, <code>type_traits</code></p>"""
 
 
+# Clang gives each constant its own identity but overlapping source ranges.
+TRACK_CONSTANTS = {
+    'minimidi::Track::slots': ('total capacity', 'One declaration defines two constants. '
+                              'This entry covers slots, the first name before the comma.'),
+    'minimidi::Track::future': ('blocks reserved ahead', 'This entry covers future, the name after the comma. '
+                               'The signature starts with slots because both constants share one declaration. '
+                               'The track defines slots only once.'),
+}
+
+
 def classes(page, rows, link, guide, fields):
     lookup = {r['qualified']: k for k,r in rows.items() if r['kind'] in ('CLASS_TEMPLATE','STRUCT_DECL')}
     for name in CLASSES:
@@ -141,7 +151,12 @@ def classes(page, rows, link, guide, fields):
             if members:
                 body += '<h2>'+('Private implementation' if private else 'Public interface')+'</h2>'
             for m in members:
-                body += '<div class="member"><h3>'+link(m['id'],m['signature'])+'</h3>'+fields(m)+'</div>'
+                constant = TRACK_CONSTANTS.get(m['qualified'])
+                heading = m['name']+' · '+constant[0] if constant else m['signature']
+                body += '<div class="member"><h3>'+link(m['id'],heading)+'</h3>'
+                if constant:
+                    body += '<pre>'+escape(m['signature'])+'</pre>'
+                body += fields(m)+'</div>'
         body += '<h2>Continue exploring</h2><p>'+ ' · '.join(link('class-'+n,n) for n in CLASSES if n!=name)+'</p>'
         body += '<p>'+link('architecture','Dependencies and transfer planning')+' · '+link('ref-D01-decisions','Original design decisions')+'</p>'
         page('class-'+name,row['qualified'],body)

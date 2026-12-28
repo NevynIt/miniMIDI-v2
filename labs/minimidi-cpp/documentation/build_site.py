@@ -58,6 +58,8 @@ names = Counter(r['qualified'] for r in rows.values())
 
 def label_for(row):
     name = row['qualified']
+    if name in windows.TRACK_CONSTANTS:
+        return name+' · '+windows.TRACK_CONSTANTS[name][0]
     return name if names[name] == 1 else name+' · '+row['signature']
 
 
@@ -96,7 +98,8 @@ def kind_label(kind):
 
 
 def fields(row):
-    body = ''
+    constant = windows.TRACK_CONSTANTS.get(row['qualified'])
+    body = '<p>'+esc(constant[1])+'</p>' if constant else ''
     for doc in row['documentation']:
         prose = ' '.join([doc['brief'],doc['detail']]).strip()
         if prose:
