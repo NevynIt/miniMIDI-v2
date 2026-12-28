@@ -8,4 +8,4 @@ References include [Microsoft USB IDs](https://learn.microsoft.com/en-us/windows
 
 ## Interaction during normal operation
 
-The USB serial connection is a general interface for the computer or browser. In addition to commissioning, it supports live interaction with the running instrument. A user should be able to script complex controls dynamically. Lua is a candidate. Where scripts run and what the minimal firmware must provide remain open.
+The USB serial connection is a general interface for the computer or browser. In addition to commissioning, it supports live interaction with the running instrument. A user should be able to script complex controls dynamically. A small resident serial interface can invoke the [shared dynamic loader](0011-shared-module-loader.md) to load Lua on the device when requested. Basic serial commands work without Lua. The interpreter need not occupy RAM when unused. The lifetime of an interactive session remains open.
