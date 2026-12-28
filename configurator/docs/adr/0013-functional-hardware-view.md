@@ -16,4 +16,10 @@ Use the [Probe Hub R9 wiring explorer](../../../labs/probe-hub/wiring/README.md)
 
 Among feasible suggestions, prefer those that move fewer wires already marked as connected. Keep alternatives available when they respect explicit locks.
 
-Users can create their own component profiles in the configurator alongside predefined catalogue entries. The choice of authoring interface and file syntax remains open.
+Users can create their own component profiles in the configurator alongside predefined catalogue entries. Start with a simple YAML editor for component profiles, with templates, validation and a graphical preview.
+
+## Compatibility belongs to the format
+
+Both component profiles and hardware designs use documented YAML. The block diagram and the text editor read and update the same hardware design. A user or another tool can interpret and edit the file without the graphical editor. No essential configuration may live only in editor state.
+
+Verify both directions. Edit an existing connection in YAML, reopen the diagram and check its endpoints. Change the connection graphically, save and read the YAML independently. Unrelated settings, wiring locks and assembly progress must survive.
