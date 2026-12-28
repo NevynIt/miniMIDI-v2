@@ -66,7 +66,16 @@ export function detach(d, id, notice) {
   return without(d, buses, links)
 }
 
-export function wiring(root, d, profiles, check, invalid, commit, notice) {
+export function wiring(
+  root,
+  d,
+  profiles,
+  check,
+  invalid,
+  commit,
+  notice,
+  view,
+) {
   const expanded = new Set(
     [...root.querySelectorAll('details[open]')].map((e) => e.id),
   )
@@ -124,7 +133,7 @@ export function wiring(root, d, profiles, check, invalid, commit, notice) {
       commit(make())
     } catch (error) {
       notice(error.message)
-      wiring(root, d, profiles, check, invalid, commit, notice)
+      wiring(root, d, profiles, check, invalid, commit, notice, view)
     }
     const el = document.getElementById(focus)
     if (!el) return
@@ -134,8 +143,12 @@ export function wiring(root, d, profiles, check, invalid, commit, notice) {
     target.focus({ preventScroll: true })
     target.scrollIntoView({ block: 'nearest' })
   }
+  const hidden = view.hidden
+  const exposed = (b) =>
+    hidden.get(b.controller)?.ports.find((p) => p.bus === b.id)
+  const visible = (b) => !hidden.has(b.controller) || exposed(b)
   const boards = d.components.filter(
-    (c) => check.resolved.get(c.id)?.type === 'board',
+    (c) => !hidden.has(c.id) && check.resolved.get(c.id)?.type === 'board',
   )
   if (boards.length) {
     const tools = tag('div', '', 'wire-tools')
@@ -166,7 +179,9 @@ export function wiring(root, d, profiles, check, invalid, commit, notice) {
     panel.append(
       tag(
         'p',
-        'No physical board selected. Logical targets need no GPIO assignments.',
+        hidden.size
+          ? 'Expand a group in Diagram to edit internal buses.'
+          : 'No physical board selected. Logical targets need no GPIO assignments.',
       ),
     )
 
@@ -200,7 +215,7 @@ export function wiring(root, d, profiles, check, invalid, commit, notice) {
       tag('small', c.id + ' · Pin group: ' + (route?.mode || 'pending')),
     )
     const compatible = d.buses.filter(
-      (b) => b.type === bus.type && b.controller !== c.component,
+      (b) => visible(b) && b.type === bus.type && b.controller !== c.component,
     )
     if (compatible.length > 1) {
       const move = field(
@@ -401,18 +416,26 @@ export function wiring(root, d, profiles, check, invalid, commit, notice) {
     )
   }
   for (const bus of d.buses) {
-    const links = d.connections.filter((c) => c.bus === bus.id)
+    if (!visible(bus)) continue
+    const alias = exposed(bus)
+    const all = d.connections.filter((c) => c.bus === bus.id)
+    const links = all.filter((c) => !hidden.has(c.component))
     const box = details(
       panel,
       'bus-' + bus.id,
-      names[bus.type] + ' · ' + bus.id,
+      names[bus.type] +
+        ' · ' +
+        (alias
+          ? hidden.get(bus.controller).name + ' / ' + alias.id + ' · '
+          : '') +
+        bus.id,
     )
     box.className = 'bus ' + bus.type
     const map = tag('span', '', 'network')
     map.append(
       tag(
         'span',
-        bus.controller +
+        (hidden.get(bus.controller)?.id || bus.controller) +
           ' · ' +
           (bus.type === 'tdm' ? 'clock driver' : 'controller'),
         'origin',
@@ -449,14 +472,21 @@ export function wiring(root, d, profiles, check, invalid, commit, notice) {
       )
       branches.append(branch)
     }
-    if (!links.length)
-      branches.append(tag('span', 'Add a participant', 'branch'))
+    if (all.length > links.length)
+      branches.append(
+        tag(
+          'span',
+          all.length - links.length + ' internal participants',
+          'branch',
+        ),
+      )
+    if (!all.length) branches.append(tag('span', 'Add a participant', 'branch'))
     map.append(branches)
     box.firstChild.append(map)
     for (const c of links) participant(box, bus, c)
     const endpoints = []
     for (const c of d.components) {
-      if (c.id === bus.controller) continue
+      if (hidden.has(c.id) || c.id === bus.controller) continue
       for (const port of check.resolved.get(c.id)?.ports || []) {
         if (
           port.bus !== bus.type ||
@@ -511,6 +541,12 @@ export function wiring(root, d, profiles, check, invalid, commit, notice) {
       action(
         'Remove bus',
         () => {
+          if (d.groups.some((g) => g.ports.some((p) => p.bus === bus.id)))
+            return notice('Remove this external port under Groups first.')
+          if (all.length !== links.length)
+            return notice(
+              'Expand the group to review its internal connections first.',
+            )
           if (removable(d, links, notice))
             apply(() => without(d, [bus], links), 'add-bus')
         },
@@ -545,7 +581,7 @@ export function wiring(root, d, profiles, check, invalid, commit, notice) {
         row.append(
           action('Edit ' + c.id, () => {
             const el = document.getElementById('link-' + c.id)
-            if (!el) return
+            if (!el) return view.trace(c)
             el.parentElement.open = el.open = true
             el.firstChild.focus()
           }),

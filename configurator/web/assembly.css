@@ -1,0 +1,210 @@
+:root {
+  --bar: 46px;
+}
+html {
+  scroll-padding-top: calc(var(--bar) + 10px);
+}
+.sections {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #fff;
+  box-shadow: 0 2px 6px #16324c15;
+  display: flex;
+  justify-content: center;
+  gap: 0;
+}
+.sections a {
+  padding: 0 14px;
+  line-height: 46px;
+  text-decoration: none;
+  text-align: center;
+}
+.sections a:hover,
+.sections a:focus-visible {
+  background: #dff7ef;
+}
+#notice:not(:empty) {
+  top: var(--bar);
+  z-index: 5;
+}
+@media (min-width: 981px) {
+  article {
+    top: var(--bar);
+    max-height: calc(100vh - var(--bar));
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --bar: 88px;
+  }
+  .sections {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .sections a {
+    padding: 0 2px;
+    font-size: 13px;
+    line-height: 44px;
+  }
+}
+.assembly:not(:empty),
+#guide {
+  background: white;
+  border: 1px solid #c8d6dd;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 15px 0;
+}
+#guide {
+  padding: 0;
+}
+#guide summary,
+.assembly summary {
+  cursor: pointer;
+  color: #08665d;
+  font-weight: 650;
+  min-height: 44px;
+  padding: 12px 0;
+}
+#guide summary {
+  padding-inline: 13px;
+}
+#guide ol {
+  margin: 0 15px 12px 0;
+}
+#guide li {
+  padding-bottom: 7px;
+}
+.assembly fieldset {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.assembly label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 0;
+}
+.assembly input[type='checkbox'] {
+  min-height: 20px;
+  min-width: 20px;
+  margin: 0;
+  accent-color: #08665d;
+}
+.assembly select,
+.assembly input[type='text'] {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #b5c6cf;
+  border-radius: 8px;
+  min-height: 44px;
+  font: 16px system-ui;
+  color: #162d43;
+  padding: 6px;
+  background: white;
+}
+.assembly .controls {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.controls label {
+  display: block;
+  flex: 1 1 115px;
+}
+.controls select,
+.controls input {
+  margin-top: 4px;
+}
+.assembly .primary {
+  background: #08685e;
+  color: white;
+}
+.assembly .primary:hover {
+  background: #044b43;
+}
+.assembly h3 {
+  font-size: 15px;
+  margin: 16px 0 7px;
+}
+.assembly ul {
+  padding-left: 20px;
+  margin: 6px 0;
+}
+.assembly li {
+  margin-bottom: 6px;
+}
+.group-entry,
+.wire-card {
+  border-top: 1px solid #dae4ed;
+  margin-top: 12px;
+  padding-top: 13px;
+}
+.trace {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 4px;
+  margin: 9px 0;
+  font-size: 14px;
+}
+.trace span {
+  background: #e5f4f1;
+  color: #15483f;
+  border-radius: 6px;
+  padding: 8px;
+  font-weight: 600;
+  min-width: 0;
+}
+.trace b {
+  font: 600 13px monospace;
+  text-align: center;
+  min-width: 53px;
+}
+.trace b:after {
+  content: '';
+  display: block;
+  margin: 4px 0;
+  height: 5px;
+  border: 1px solid #65798b;
+  background: var(--wire, #abc2d7);
+  border-radius: 8px;
+}
+.wire-card .controls {
+  align-items: center;
+}
+.wire-card .controls label:has(input) {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.assembly .controls input[type='checkbox'] {
+  margin: 0;
+}
+.group strong {
+  background: #4b477d;
+}
+#handoff h3 {
+  color: #08665d;
+}
+#handoff li {
+  font-size: 14px;
+}
+#groups .controls label:has(input[type='checkbox']) {
+  display: flex;
+}
+#checklist .controls select {
+  display: block;
+}
+.group-warning {
+  display: block;
+  color: #833810;
+  background: #fff0d9;
+  padding: 9px;
+}
