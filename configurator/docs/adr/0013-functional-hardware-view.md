@@ -23,3 +23,7 @@ Users can create their own component profiles in the configurator alongside pred
 Both component profiles and hardware designs use documented YAML. The block diagram and the text editor read and update the same hardware design. A user or another tool can interpret and edit the file without the graphical editor. No essential configuration may live only in editor state.
 
 Verify both directions. Edit an existing connection in YAML, reopen the diagram and check its endpoints. Change the connection graphically, save and read the YAML independently. Unrelated settings, wiring locks and assembly progress must survive.
+
+## Composite components
+
+The author chooses which ports to expose. The normal design view hides internal parts and wiring. Validation traverses every nested component and checks internal and external connections together. For example, an OLED hidden inside a component still occupies its address on an exposed I²C bus. A conflicting external device must be reported even when the component is collapsed.
