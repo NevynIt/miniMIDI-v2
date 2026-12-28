@@ -23,7 +23,21 @@ for revision, pin in pins.items():
         expected = expected.replace(
             f'#include "../../{dep}/final/contract.hpp"'.encode(),
             f'#include <minimidi/{entry["header"]}>'.encode())
-    if expected != (headers / pin["header"]).read_bytes():
+    actual = (headers / pin["header"]).read_bytes()
+    if revision == "D01":
+        # Undo only standalone documentation lines and the three expanded
+        # multi-declarations. Reject continuations before stripping comments.
+        if b"\\\n" in actual or b"\r" in actual:
+            raise SystemExit("Unexpected line splice in D01")
+        actual = b"".join(line for line in actual.splitlines(True)
+                          if not line.lstrip(b" ").startswith(b"///"))
+        actual = actual.replace(b"Slots,\n        future", b"Slots, future")
+        for first in (b"struct Ticket {", b"struct Transfer {"):
+            start = actual.index(first)
+            end = actual.index(b"};", start)
+            actual = actual[:start] + b" ".join(
+                line.strip() for line in actual[start:end].splitlines()) + actual[end:]
+    if expected != actual:
         raise SystemExit(f"{revision} differs beyond include rewrites")
     includes.append(f'#include <minimidi/{pin["header"]}>\n')
 

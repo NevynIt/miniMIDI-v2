@@ -77,6 +77,7 @@ function navigate() {
   try { target = get(decodeURIComponent(location.hash.slice(1))) } catch {}
   if (!target?.closest('section')) target = get('start')
   const page = target.closest('section')
+  if (target.matches("details")) target.open = true
   sections.forEach(s => s.hidden = s !== page)
   const current = page.id.endsWith('.hpp') ? 'headers' : page.id
   for (const a of document.querySelectorAll('nav a')) {

@@ -9,6 +9,7 @@ import tarfile
 from urllib.parse import quote
 
 import api
+import windows
 
 os.chdir(api.ROOT)
 if os.getenv('LIBCLANG_FILE'):
@@ -16,6 +17,7 @@ if os.getenv('LIBCLANG_FILE'):
 for check in (['tests/glossary.py'], ['references.py', '--check']):
     subprocess.run([sys.executable, *check], check=True)
 model = api.assemble()
+windows.check(model)
 rows = model['declarations']
 headers = model['headers']
 terms = {t['id']: t for t in json.loads(Path('documentation/glossary/entries.json').read_text())}
@@ -77,7 +79,7 @@ cmake --build first
 ./first/first_block</pre>
 <p>Expect <code>Previous block, first sample = 32767</code>. The sum of 24,000 and 12,000 exceeds the signed 16-bit range, so the mixer applies {term('audio-saturation')}.</p>
 <details><summary>Starter source</summary><pre>{esc(Path('starter/main.cpp').read_text())}</pre></details>
-<p>Documentation pilot · API explanations and interactive lessons are in progress.</p>""")
+<p>{link("tutorials","Walk through the Windows tutorial")} · {windows.DEMO}</p>""")
 page('concepts', 'Concepts', '<p>Choose a term to explore its meaning in context.</p>' +
      ''.join(f'<h2>{esc(c.title())}</h2><div class="grid">' +
              ''.join(f'<div>{term(k)}</div>' for k,t in terms.items() if t['context']==c) + '</div>'
@@ -86,15 +88,15 @@ page('headers', 'Library headers', '<div class="grid">' + ''.join(
     f'<div>{header(h)}<br>{len(set(v["declarations"]))} declarations</div>' for h,v in headers.items()) + '</div>')
 coverage = model['coverage']
 page('api', 'API reference', f"""<p>{len(rows)} Clang records including private members.
-{coverage['missing'].get('xml',0)} lack XML matches. {len(coverage['unmatchedXml'])} XML records have no Clang match.
-Coverage is provisional until the Windows review.</p>""" +
+{len(coverage['clangOnly'])} lack XML matches. {len(coverage['unmatchedXml'])} XML records have no Clang match.
+Windows includes source explanations for four Clang-only assertions. Other headers remain inventories.</p>""" +
      listing(declaration(k) for k in sorted(rows)))
-page('architecture', 'Architecture', '<p>Direct includes detected by Clang. Execution diagrams are pending.</p>' +
+page('architecture', 'Architecture', windows.diagrams(headers,header)+'<h2>All local includes</h2>' +
      listing(header(h)+' → '+(', '.join(map(header,v['includes'])) or 'No local includes') for h,v in headers.items()))
-for key, title in [('tutorials','Tutorials'), ('cookbook','Cookbook')]:
-    page(key, title, '<p>This section is in development. '+link('start','Run the starter')+'.</p>')
-page('playground','Playground', '<a href="./demo/">Open the Windows demo</a>' if (web/'demo/index.html').is_file()
-     else '<p>The Windows demo is in development.</p>')
+page('tutorials','Tutorials',windows.tutorial(term))
+page('cookbook','Cookbook',listing(link('step-'+title,text) for title,text in
+     [('Mix','Clip a sum safely'),('Borrow','Protect a delayed read'),('Replace','Recover from a failed replacement')]))
+page('playground','Playground',windows.DEMO)
 glossary = ''
 for key,t in sorted(terms.items(), key=lambda pair: pair[1]['name'].casefold()):
     matches = []
@@ -124,11 +126,16 @@ page('research','Research',research)
 page('downloads','Downloads',downloads+'<p>Keep the headers together in <code>include/minimidi/</code>.</p>'+
      listing(f'<a href="./include/{h}" download>{h}</a>' for h in headers)+
      '<a href="../contracts/">Original contracts and playable examples</a>')
-page('credits','Credits',listing(esc(k+' · '+v) for k,v in registry['licenses'].items())+
+page('credits','Credits','<p>Shape an echo uses a generated Emscripten 3.1.64 loader and embedded WebAssembly. <a href="./emscripten-license.txt">Emscripten authors and license notices</a> · '+link('ref-plan-19','Toolchain reference')+'</p>'+listing(esc(k+' · '+v) for k,v in registry['licenses'].items())+
      '<pre>'+esc(Path('LICENSE').read_text())+'</pre><ul>'+credits+'</ul>')
 nav = ''.join(link(k,v[0]) for k,v in pages.items())
+windows.classes(page,rows,link,declaration,term)
 for h,v in headers.items():
     body = f'<a href="./include/{h}" download>Download source ↓</a>'
+    if h == windows.HEADER:
+        body += '<p>'+windows.DEMO+' · '+link('tutorials','Windows tutorial')+'</p>'
+        body += '<div class="grid">'+''.join('<div>'+link('class-'+n,n)+'</div>' for n in windows.CLASSES)+'</div>'
+        body += '<details id="annotated"><summary>Annotated source</summary><pre>'+esc(Path('include',h).read_text())+'</pre></details>'
     if v['origin']:
         body += '<p>'+credit(v['origin'])+'</p>'
     body += '<p>Includes · '+(', '.join(map(header,v['includes'])) or 'No local headers')+'</p>'
@@ -153,6 +160,14 @@ for h,v in headers.items():
                     body += f'<p>{esc(param)} — {esc(text)}</p>'
             if doc['returns']:
                 body += '<p>Returns '+esc(doc['returns'])+'</p>'
+        if h == windows.HEADER:
+            body += '<p>'+link('step-'+windows.lesson(r),'Checked example')
+            for n in windows.CLASSES:
+                if r['qualified'] == 'minimidi::'+n or r['qualified'].startswith('minimidi::'+n+'::'):
+                    body += ' · '+link('class-'+n,n+' reference')
+            body += '</p>'
+            if key in coverage['clangOnly']:
+                body += '<small>Clang assertion · source explanation</small>'
         if r['missing']:
             body += '<p>Pending · '+esc(', '.join(r['missing']))+'</p>'
         for label,items in [('Parent',[r['parent']] if r['parent'] else []),('Members',r['members']),('Dependencies',r['dependencies'])]:
