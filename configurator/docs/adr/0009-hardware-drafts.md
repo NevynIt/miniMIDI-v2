@@ -13,3 +13,5 @@ Users can save a group of connected components for reuse in other designs. Prese
 For a custom design, the user identifies the board, connected components and actual pin assignments. The configurator checks that description for conflicts before testing the declared connections. Connecting a board does not authorize exploratory signals on unknown pins. A proposed connection alone is not evidence that the user wired it. If a test lacks the required wiring information, ask for it or leave that connection unverified. Keep automatic discovery on the original Base within its defined discovery interfaces.
 
 Show each connection as planned, physically connected, verified or verification failed. Users can assemble and verify one component at a time. Marking a wire as connected records the user’s declaration, independently of any test result.
+
+Before the final firmware has been defined, the configurator can prepare small diagnostic programs for supported boards and run them temporarily in RAM without writing flash. Each diagnostic follows the same declared-wiring restrictions.
