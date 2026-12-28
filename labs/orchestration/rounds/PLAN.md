@@ -5680,6 +5680,40 @@ Resources offline
 
 Verify the preparation and pause for Jill. Discuss responsibilities and numeric policy first, then dependent movement, storage and migration decisions. Record confirmed terms and decisions as they settle. No API or publication changes during preparation.
 
+## R542 | cfg-designer | L | CFG-C01 — Hardware Designer and user journey
+
+Resources offline
+
+Read [Configurator](../../../configurator/README.md). Own the future Hardware Designer. Prepare a concise musician-first journey and first usable milestone in evidence/C01.md. Include entry and skip paths, saved profiles, changing setups from SD without a browser, locking existing wiring and reconnecting. Identify the minimum questions before implementation. No UI or schema yet.
+
+## R543 | cfg-platform | L | CFG-C02 — Hardware feasibility and independent checks
+
+Resources offline
+
+Read [Configurator](../../../configurator/README.md). In evidence/C02.md trace real profile sources and existing tests for Pico, RP2350, multi-processor TDM and a virtual target. Challenge proposed hardware and firmware boundaries, including SD bootstrap pins, clocks and deferred PIO/DMA choices. Supply checkable conflict, save/reload and virtual cases with citations.
+
+## R544 | cfg-storage | L | CFG-C03 — SD setup library and recovery
+
+Resources offline
+
+Read [Configurator](../../../configurator/README.md). In evidence/C03.md trace existing storage, bootstrap and linking evidence. Compare flash-only, hundreds of SD setups, self-contained versus referenced combinations, RAM load, restart, optional flash replacement across processors. Include compatibility, verification, missing media, loss of power, recovery and preserving songs. Explain what is demonstrated vs proposed. No hardware or writing images.
+
+## R545 | cfg-review | L | CFG-C04 — Independent workflow review
+
+Requires R542 R543 R544
+
+Resources offline
+
+Read [Configurator](../../../configurator/README.md). In evidence/C04.md independently challenge C01–03 against sources and walk through a device changing roles from SD and back. Check the first milestone, failure cases and unresolved assumptions. Give a short staged voice agenda, starting with one user decision. No policy decisions for Jill.
+
+## R546 | coordinator | L | CFG-C05 — Voice discussion checkpoint
+
+Requires R545
+
+Resources offline
+
+Read [Configurator](../../../configurator/README.md). Verify the preparation and stop the watcher. Grill with Docs, one spoken question at a time. Stop for Jill before any implementation.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185

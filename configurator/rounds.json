@@ -1,0 +1,43 @@
+{
+  "R542": {
+    "id": "C01",
+    "owner": "cfg-designer",
+    "needs": [],
+    "title": "Hardware Designer and user journey",
+    "brief": "Own the future Hardware Designer. Prepare a concise musician-first journey and first usable milestone in evidence/C01.md. Include entry and skip paths, saved profiles, changing setups from SD without a browser, locking existing wiring and reconnecting. Identify the minimum questions before implementation. No UI or schema yet."
+  },
+  "R543": {
+    "id": "C02",
+    "owner": "cfg-platform",
+    "needs": [],
+    "title": "Hardware feasibility and independent checks",
+    "brief": "In evidence/C02.md trace real profile sources and existing tests for Pico, RP2350, multi-processor TDM and a virtual target. Challenge proposed hardware and firmware boundaries, including SD bootstrap pins, clocks and deferred PIO/DMA choices. Supply checkable conflict, save/reload and virtual cases with citations."
+  },
+  "R544": {
+    "id": "C03",
+    "owner": "cfg-storage",
+    "needs": [],
+    "title": "SD setup library and recovery",
+    "brief": "In evidence/C03.md trace existing storage, bootstrap and linking evidence. Compare flash-only, hundreds of SD setups, self-contained versus referenced combinations, RAM load, restart, optional flash replacement across processors. Include compatibility, verification, missing media, loss of power, recovery and preserving songs. Explain what is demonstrated vs proposed. No hardware or writing images."
+  },
+  "R545": {
+    "id": "C04",
+    "owner": "cfg-review",
+    "needs": [
+      "R542",
+      "R543",
+      "R544"
+    ],
+    "title": "Independent workflow review",
+    "brief": "In evidence/C04.md independently challenge C01–03 against sources and walk through a device changing roles from SD and back. Check the first milestone, failure cases and unresolved assumptions. Give a short staged voice agenda, starting with one user decision. No policy decisions for Jill."
+  },
+  "R546": {
+    "id": "C05",
+    "owner": "coordinator",
+    "needs": [
+      "R545"
+    ],
+    "title": "Voice discussion checkpoint",
+    "brief": "Verify the preparation and stop the watcher. Grill with Docs, one spoken question at a time. Stop for Jill before any implementation."
+  }
+}
