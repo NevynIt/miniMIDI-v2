@@ -10,4 +10,4 @@ The configurator verifies that the complete startup selection fits the target re
 
 The selected slot may fall silent during replacement while the rest of the instrument keeps running. Players normally make changes while paused. A seamless transition is not required.
 
-After replacing modules, the player can save the complete modified performance as a new entry on SD directly from the device, without the configurator. Saving a performance does not change the configured startup choice.
+After replacing modules, the player can save the complete modified rack as a new entry on SD directly from the device, without the configurator. Saving a rack does not change the configured startup choice.

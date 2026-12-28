@@ -6,13 +6,13 @@ The configurator helps a musician turn available hardware into a device they can
 
 1. Describe the boards, devices and connections, including fixed wiring. Ask for suggestions where the wiring is open. Save a reusable hardware profile even without the device.
 2. Choose a firmware profile for that hardware. Decide how processors, shared buffers, arithmetic, clocks and communication links will work. The engine advances time for the tracks together. Musical position is a separate concern.
-3. Choose the installed module catalogue. Installing a module makes it available. A performance determines which instances run.
+3. Choose the installed module catalogue. Installing a module makes it available. A rack determines which instances run.
 4. Compare the design with the connected device. Explain what was detected, tested or left for the user to confirm. Prepare compatible packages and install what is needed.
-5. Select a performance or another saved setup. Preserve the user's designs and musical data when changing setups.
+5. Select a rack or another saved setup. Preserve the user's designs and musical data when changing setups.
 
 ## Design question for the first conversation
 
-Can the same device become a different instrument by choosing an entry from an SD card? Jill wants hundreds of entries and the freedom to combine a firmware configuration, modules, performances and assets. A selection might reuse the installed system, load code into RAM, restart, or require replacing application flash. Do not equate selecting an entry with permission to erase flash.
+Can the same device become a different instrument by choosing an entry from an SD card? Jill wants hundreds of entries and the freedom to combine a firmware configuration, modules, racks and assets. A selection might reuse the installed system, load code into RAM, restart, or require replacing application flash. Do not equate selecting an entry with permission to erase flash.
 
 Consider a device that has only flash, one with an optional SD card and one that needs a card to run a particular setup. Identify how the device reaches the card before it loads a new setup and how the user returns to a working configuration after a missing card, incompatible package or interrupted installation. Separate user data from replaceable software. The exact policies are open.
 
