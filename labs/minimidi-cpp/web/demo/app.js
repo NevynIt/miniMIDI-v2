@@ -143,7 +143,7 @@ function start(m) {
     inspect(m._restart() && m._stamp(2,12000) ? 'The click starts at +2 with a sample of 12000.' : 'The click is missing. Press Restart track to set it up again.');
   }
   el('clear').onclick = restart;
-  el('advance').onclick = () => inspect(m._step() ? 'Now moved forward one block.' : 'The track could not move. Press Restart track to begin again.');
+  el('advance').onclick = () => inspect(m._step() ? 'The current block number increased by one.' : 'The track could not move. Press Restart track to begin again.');
   for (const id of ['read','write']) {
     el(id).onclick = () => {
       const n = el('offset').valueAsNumber;
@@ -152,7 +152,7 @@ function start(m) {
       const value = write ? m._stamp(n,-6000) : m._sample(n);
       const rejected = write ? !value : value === 65536;
       inspect('Offset ' + n + ' · ' +
-        (rejected ? 'Outside this track. Nothing changed. Choose −5 through +2.' :
+        (rejected ? 'Outside this track. No sample changed. Choose −5 through +2.' :
           write ? 'The first sample is now −6000.' : 'The first sample is ' + value + '.'));
     };
   }

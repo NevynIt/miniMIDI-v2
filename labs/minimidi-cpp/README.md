@@ -26,6 +26,13 @@ the prefix below.
 
 ## Run the installed starter
 
+In a POSIX shell run `ls` to check that you see the extracted miniMIDI
+directory or your installed prefix. If CMake cannot locate the package,
+check for lib/cmake/miniMIDI/miniMIDIConfig.cmake under that prefix and
+repeat configuration with the corrected path. If your build tool puts
+first_block in a configuration folder, run it from there. Keep edits
+outside the extraction directory before unpacking another copy.
+
 ```sh
 prefix="$PWD/miniMIDI"  # Use "$PWD/prefix" for the source install above.
 cmake -S "$prefix/share/miniMIDI/starter" -B first -DCMAKE_PREFIX_PATH="$prefix"

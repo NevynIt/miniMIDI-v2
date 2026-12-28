@@ -50,3 +50,11 @@ Pick one audible or visible change. Write down who initiates it, what remains al
 “Retry whenever complete returns false” could loop forever on an old ticket. Keep the second take active while delivering the first report twice. Check that the new slot stays protected. This is the Ticket program in play.md.
 
 For the next header, pair a normal action with one changed input and a safe failure. Compile the exact displayed text against the distributed headers. Extend check.py with the new program and expected result, including a check that distinguishes two plausible readings. Reopen the output at phone width, follow links from the middle of the lesson and record ambiguities for the editor. Leave independent assessment material out of publication.
+
+## Audit a landing point before handing it on
+
+Open the permanent link with previews off. Hide the paragraphs above the target. Find the first action someone can copy and run. If it depends on an earlier step, put the prerequisite on that path too. For a program, take the warning along in a source comment. Compare the first screen with the copied file. tests/site.cjs checks the lesson and its excerpts separately.
+
+For example, “Check it before writing” leaves two plausible interpretations. A pointer can be absent, or it can point to samples whose values are zero. Name the operation, show what the failed check prevents and give the caller a choice that the lesson cannot make for them. The lesson stops at assert(block). A mixer can skip that write and obtain a fresh pointer later. Never demonstrate the danger by executing a lesson whose setup was compiled out.
+
+For a control, deliberately start one step late. At block 4 the same −1 read gives zero. Explain how to return to a known state, then test the sequence again. For a rejected edit, distinguish the unchanged samples from the new log entry. See examples/windows-demo/verify.py. Use a fixed-address table for reuse because a moving time display hides the storage identity. Keep both paths usable independently. Record what you kept and why as well as what changed.

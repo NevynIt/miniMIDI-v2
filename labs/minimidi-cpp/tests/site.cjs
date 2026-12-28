@@ -31,6 +31,16 @@ async function test(browser, mobile) {
   }
   const lesson = read('documentation/windows.cpp')
   assert.equal(await page.locator('#lesson').textContent(),lesson)
+  // Deep links bypass the introduction. Keep safety advice with the copied program.
+  assert.match(lesson.split('#include')[0], /-DNDEBUG[\s\S]*null pointer/)
+  for (const id of ['lesson','step-Setup','step-Mix','step-Borrow','step-Replace']) {
+    await page.goto(base+'#'+id)
+    const target = page.locator('#'+id)
+    await target.waitFor({state:'visible'})
+    assert.match(await target.innerText(), /-DNDEBUG/)
+    if (id === 'step-Mix') assert.match(await target.innerText(), /null pointer[\s\S]*assert\(block\)/)
+  }
+  await page.goto(base+'#start')
   const parts = lesson.split(/^    \/\/ (\w+)\n/m)
   for (let i=1;i<parts.length;i+=2) {
     assert.equal(await page.locator('#step-'+parts[i]+' .excerpt').textContent(),

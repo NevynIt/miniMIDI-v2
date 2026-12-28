@@ -10,6 +10,7 @@
 <p>Press Play and listen for a softer repeat after each pluck. Select Raise echo one octave. The melody stays at its original pitch while the repeat jumps higher.</p>
 <noscript>Turn on JavaScript and reload to play the melody or move through the blocks.</noscript>
 <p id="status" role="status">Preparing the melody and the silent inspector…</p>
+<p>If preparation never finishes in a local copy, check that windows.js is beside index.html and reload. Build the source ZIP first if you only have the source files.</p>
 <fieldset disabled id="controls" aria-label="Melody and block inspector">
 <section id="delay" aria-label="Play the melody">
 <small>01 / Melody · 16 steps</small>
@@ -27,7 +28,7 @@
 <p role="alert" id="error"></p>
 <p id="route"></p>
 <p>Select Echo only to hear the repeat by itself. Clear Echo only to bring back the original. Change Delay from 360 to 120 milliseconds (ms) and listen for the shorter gap.</p>
-<p>The outline follows playback. Taller bars mean a stronger signal before the two sounds mix. Mute silences both while the loop keeps moving. Stop returns to the start. Reset all also restores the controls and the silent inspector below.</p>
+<p>Read the step counter and the delay in milliseconds to follow the loop without sound or tracking the outline. Taller bars mean a stronger signal before the two sounds mix. Echo only and Mute leave those signals intact. Mute silences both while the loop keeps moving. Stop returns to the start. Reset all also restores the controls and the silent inspector below.</p>
 <details><summary>Where does the echo come from?</summary>
 <p>A sample is one measurement of a sound. The melody has one channel, so each instant, called a frame, holds one sample. The synthesizer works in blocks of 32 frames. At 48,000 frames per second, 180 blocks make one musical step of 120 ms.</p>
 <p>A track keeps blocks within reach of the current block. The synthesizer writes two blocks ahead. The first reader copies the current sound. One block later, if you selected Raise echo one octave, the synthesizer rewrites the earlier block at twice the frequency. The first copy stays unchanged. The echo reader picks up the new version.</p>
@@ -42,12 +43,12 @@
 <small>02 / Silent inspector</small>
 <h2>Follow one click through time</h2>
 <p>The inspector has its own track. It moves only when you advance it. Each box shows the first sample of one block of 32 samples. Editing the click here leaves the melody alone.</p>
-<p>Find 12000 under +2. This click starts two blocks ahead of Now. Press Advance one block twice. The click reaches Now. Press once more and look one block back, at −1.</p>
+<p>Press Restart track. At block 0, find 12000 under +2. This click starts two blocks ahead of Now. Press Advance one block twice. The click reaches Now. Press once more and look one block back, at −1.</p>
 <div id="cells"></div>
 <p id="now"></p>
 <div class="row"><button class="primary" id="advance">Advance one block</button><button id="clear">Restart track</button></div>
-<p>The offset counts blocks from Now. Leave Offset at −1. Press Read sample to see 12000. Press Write −6000, then read again. You changed the stored click. Anything already copied keeps its original value.</p>
-<p>Use 0 for Now. You can read or write from −5 through +2. Set Offset to +3 and press Write −6000. The write fails because the track holds only two blocks ahead. Return to −1 and press Read sample to check the click. Restart track restores just this inspector.</p>
+<p>The offset counts blocks from Now. At block 3, set Offset to −1. Press Read sample to see 12000. Press Write −6000, then read again. You changed the stored click. Anything already copied keeps its original value.</p>
+<p>Use 0 for Now. You can read or write from −5 through +2. Set Offset to +3 and press Write −6000. The write fails because the track holds only two blocks ahead. Return to −1 and press Read sample to check the click. If you advanced too far or already changed the click, press Restart track and repeat the three advances. Restart restores the click at +2, returns to block 0, sets Offset to −1 and starts a fresh action log. The melody keeps its settings.</p>
 <div class="row"><label>Offset <input type="number" id="offset" value="-1" min="-6" max="3"></label>
 <button id="write">Write −6000</button><button id="read">Read sample</button></div>
 <p id="result" role="status"></p>
@@ -57,8 +58,9 @@
 </fieldset>
 <section id="source"><h2>Try the C++ on your computer</h2>
 <p>The browser runs C++ compiled to WebAssembly. It prepares a repeating bar of music before you hear it. The moving outline follows the browser audio clock. It cannot tell you how fast a physical device would process a block.</p>
-<p>Extract the ZIP and open examples/windows-demo/README.md for build instructions.</p>
-<a href="windows-demo.zip" download>Download the player and both examples (.zip)</a>
+<p>For immediate playback use Play above. To rebuild with Emscripten 3.1.64, extract the source ZIP and open examples/windows-demo/README.md for build instructions.</p>
+<a href="windows-demo.zip" download>Download player and example source (.zip)</a>
+<p>In listen.cpp, render places the original samples and the echo samples next to each other in memory. Copy both arrays before another render replaces them. In lab.cpp the inspector shows sample 0. The independent click test in examples/D01/examples.cpp uses index 11. Its last chance to read a click comes just before the track reuses that slot.</p>
 <details><summary>Read the code that makes the echo</summary><pre tabindex="0">#include &lt;minimidi/windows.hpp&gt;
 #include &lt;cmath&gt;
 

@@ -6,7 +6,7 @@ track has moved past it.
 
 ## Open the player
 
-Extract the complete player ZIP. Start in the folder containing LICENSE
+The ZIP contains buildable source. Extract it in a fresh directory. Start in the folder containing LICENSE
 and include/. On Linux, activate Emscripten 3.1.64 and use Bash and Python 3.
 
 ```sh
@@ -37,12 +37,12 @@ Mute keeps time running silently. Stop rewinds the loop.
 ## Move through the silent track
 
 The inspector lets you move one block of 32 audio frames at a time.
-It starts with 12000 in the first sample of a block two places ahead.
+Press Restart track. At block 0 look for 12000 in the first sample of a block two places ahead.
 Advance three times. The same block now sits one place behind you.
-At offset −1, write −6000 and read the first sample again.
+At block 3, read 12000 at offset −1, then write −6000 and read the first sample again.
 
 The melody keeps playing because the inspector has its own storage.
-Restart track resets only those eight blocks and the inspector controls.
+Restart track resets only those eight blocks and the inspector controls, position and log. Repeat from Restart track after an extra advance or edit.
 Reset all stops the melody and restores both examples.
 
 ## Follow the code

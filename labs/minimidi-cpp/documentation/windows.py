@@ -76,10 +76,13 @@ def tutorial(guide, link):
     for title,part in zip(chunks[1::2],chunks[2::2]):
         key = 'step-'+title
         body += f'<article id="{key}" data-title="{title}"><small>{title}</small>'+guide(key)
+        body += '<p>Excerpt only. '+link('tutorials','Build the complete program')+' without <code>-DNDEBUG</code> so the setup calls inside assertions run.</p>'
         body += '<pre class="excerpt">'+escape(part.removesuffix('}\n').rstrip())+'</pre>'
         if title == 'Borrow':
             body += '<p>'+link('history','See why block 8 needs slot 0')+'. The diagram isolates the last step, from block 5 to 6. The program tries the whole jump from block 1.</p>'
         body += link('lesson','Back to the complete program')
+        if title == 'Mix':
+            body += ' · '+link('class-Track','See how to branch on a null pointer')
         if title in PAIRS:
             body += ' · '+link('class-'+PAIRS[title], PAIRS[title]+' guide')
         body += '</article>'
@@ -98,10 +101,10 @@ and after moving forward from block 5 to block 6.</p>
 last read, the recorder sends the original ticket back. Synchronize both
 handoffs. Only the owner calls <code>complete</code>.</p>
 <p>If the recorder is late, skip work that would conflict with it. Wait until
-the recorder has stopped using the slot, complete the transfer and check
+the recorder confirms it has finished using the slot. Check that the owner’s call to complete succeeds, then check
 the clock again before retrying. <a href="#step-Borrow">Follow the recorder example</a>.</p>
 <p><a href="./demo/#history">Try the silent inspector</a> to follow one click
-from +2 to now. Press Advance one block twice. Restart track puts the click
+from +2 to now. Press Restart track first. Press Advance one block twice. Restart track puts the click
 back at +2. The inspector shows time order and runs without a recorder.</p>
 <h2>Which headers to include</h2>
 <p>To use the audio types, include <code>&lt;minimidi/windows.hpp&gt;</code>. Each arrow points from a file to the headers it includes.</p>
@@ -115,11 +118,19 @@ def classes(page, rows, link, guide, fields):
         key = lookup['minimidi::'+name]
         row = rows[key]
         step = next((s for s,n in PAIRS.items() if n==name), lesson(row))
-        instructions = ('<p>Download and extract the library from '
-                        +link('downloads','Downloads')+'. Save this program as <code>hit.cpp</code> beside the extracted <code>miniMIDI</code> directory. Open a POSIX shell there and run</p>'
-                        '<pre>c++ -std=c++17 -IminiMIDI/include hit.cpp -o hit &amp;&amp; ./hit</pre>')
-        if name != 'Track':
-            instructions += '<p>Keep assertions enabled. Success returns you to the shell without printing anything. An assertion failure stops the program at the failed check.</p>'
+        checks = '' if name == 'Track' else (
+            ' Omit <code>-DNDEBUG</code> so assertions run. A failed assertion stops at the reported check.')
+        result = ('Expect 8000.' if name == 'Track' else 'A successful run prints nothing.')
+        if name != 'Pcm':
+            result += ' A silent exit with status 1 means an error branch stopped the program.'
+        instructions = ('<p>Get miniMIDI.tar.gz from '+link('downloads','Downloads')+
+                        '. In an empty folder run <code>tar xzf miniMIDI.tar.gz</code> to create the miniMIDI directory. '
+                        'Or reuse an existing extraction. Rename any earlier hit.cpp before saving this program as '
+                        '<code>hit.cpp</code> beside the miniMIDI directory.</p>'
+                        '<p>In that folder use a POSIX shell and a C++17 compiler.'+checks+'</p>'
+                        '<pre>c++ -std=c++17 -IminiMIDI/include hit.cpp -o hit &amp;&amp; ./hit</pre>'
+                        '<p>Immediately run <code>echo $?</code> to check the exit status. Zero means success. '
+                        'If compilation failed, fix the first diagnostic and retry. '+result+'</p>')
         body = guide('class-'+name).replace('</pre>', '</pre>'+instructions, 1)
         if name == 'Track':
             body += '<p>'+link('history','Compare all eight slots before and after one advance')+'</p>'
