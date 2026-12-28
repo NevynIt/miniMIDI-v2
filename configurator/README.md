@@ -4,7 +4,7 @@ The configurator helps a musician turn available hardware into a device they can
 
 ## From parts to music
 
-1. Describe the boards, devices and connections, including fixed wiring. Ask for suggestions where the wiring is open. Save a reusable hardware profile even without the device.
+1. Describe the boards, devices and connections, including fixed wiring. Ask for suggestions where the wiring is open. Save a reusable hardware design even without the device.
 2. Choose a firmware profile for that hardware. Decide how processors, shared buffers, arithmetic, clocks and communication links will work. The engine advances time for the tracks together. Musical position is a separate concern.
 3. Choose the installed module catalogue. Installing a module makes it available. A rack determines which instances run.
 4. Compare the design with the connected device. Explain what was detected, tested or left for the user to confirm. Prepare compatible packages and install what is needed.

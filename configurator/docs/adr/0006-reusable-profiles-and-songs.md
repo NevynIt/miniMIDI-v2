@@ -1,6 +1,8 @@
-# Four reusable file types
+# Five file types for the catalogue and device configurations
 
-The hardware profile describes the physical device and connections. The configurator maintains it as a reusable reference. Multiple firmware profiles can target the same hardware.
+A hardware profile describes a board or target type, such as a Pico, including capabilities, constraints and meaningful choices. The configurator uses these reusable catalogue entries to build hardware designs.
+
+A hardware design describes one device, including which boards were selected, their peripherals and actual or planned connections. Multiple firmware profiles can target that design.
 
 A firmware profile describes the memory layout, available modules and operating configuration. Multiple racks can use one firmware profile.
 
@@ -12,4 +14,4 @@ A rack slot in storage is distinct from a module slot within a rack. Loading a s
 
 These are distinct purposes. Each rack still uses the [same format when exported](0005-performance-export.md).
 
-Loading a rack never switches or installs firmware automatically. Compatibility is checked against the active firmware. The four names are Hardware, Firmware, Rack and Song (Canzone in Italian). Rack replaces the earlier term “performance” to distinguish the instrument configuration from playing music.
+Loading a rack never switches or installs firmware automatically. Compatibility is checked against the active firmware. The four device configuration levels are Hardware, Firmware, Rack and Song (Canzone in Italian). Rack replaces the earlier term “performance” to distinguish the instrument configuration from playing music.
