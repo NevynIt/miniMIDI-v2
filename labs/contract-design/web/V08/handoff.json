@@ -1,0 +1,21 @@
+{
+  "stage": "V08",
+  "inputs": {
+    "D12-final": "432bf4afa75a3716f0289ee4262e57f021e44139",
+    "D01-final": "1849d20afadfa6b5a44754b4488567036c44d024",
+    "D02-final": "29dfd601b3bfb0fe36403539b1da50f6165921b1",
+    "D03R-final": "cdcf44caa919773c02e4480f445d1b9b5e8014ed",
+    "D04R-final": "921ae0ce9ee519f2e130042d43241aa90c8d2fc8",
+    "D05-final": "1bc8258189cd4e65068630f8813f5276ddeab685",
+    "D06-final": "bdf2f69e0ccdee28ad1c06a2ad148d107bcb95e0",
+    "D07-final": "e24f4cba9bb49f2fe8a32910b4ad818aa23fd4bd",
+    "D08-final": "a951ba5977f2c82794195c4a0312a0996f6f3ad8",
+    "D10-final": "9f8c4f2eeaf93f0e761728ff3ca1c42e88dbed42",
+    "D11-final": "4bfcdd93af7b1fd54e2abd72d567dd70dad80649",
+    "V01": "dbc008d517f3a6ca67900d1df772456626fe5aa3",
+    "V02": "dad0ca1c02fd42c6576477d1c62e8965f7e66e1c",
+    "V03": "f623ec28e91e5dd79d2433a79bee69a87cf87fe5",
+    "V04": "70d54f8ac2810ac195559797c3418a24332fb800"
+  },
+  "outcome": "pass"
+}

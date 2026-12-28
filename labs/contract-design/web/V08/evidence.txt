@@ -1,0 +1,14 @@
+Tracks flip 5 cuts, 24000 exact frames incl. independent sustain
+Tracks missing flip 4 cuts, 24000 exact frames incl. independent sustain
+Tracks chord preserved throughout 24000 mixed frames
+Rhythm flip 5 cuts, 24000 exact frames incl. independent sustain
+Rhythm missing flip 4 cuts, 24000 exact frames incl. independent sustain
+Tracks reader round trip exact, only BPM byte 52 changed, cancelled two-lane projection
+Rhythm reader round trip exact, only BPM byte 52 changed, cancelled two-lane projection
+0 PC = WASM = lead 2, cuts 3000,7000,12000,15000,19000 PB 1500 RR 750
+1 PC = WASM = lead 2, cuts 3000,7000,15000,19000 PB 1500 RR 750
+2 PC = WASM = lead 2, cuts 3000,7000,12000,15000,19000 PB 1500 RR 750
+3 PC = WASM = lead 2, cuts 3000,7000,15000,19000 PB 1500 RR 750
+4 PC = WASM = lead 2, cuts 3000,7000,12000,15000,19000 PB 3750 RR 750
+5 PC = WASM = lead 2, cuts 32 PB 8 RR 4
+8073fbb2b7f3ea8e0e0b64a145073f61a88365f2988c57b75cce34d5f4d19d2d  build/native
