@@ -5,3 +5,7 @@ A minimal resident firmware exposes at least serial communication over USB. Norm
 Keep the assigned vendor ID and board serial stable. The configurator assigns the product ID deterministically from the host-visible USB profile within the allocated PID range. The same profile gets the same PID across builds. Distinguish incompatible profiles and detect collisions rather than silently reusing an ID. Which changes require distinct PIDs remains to be tested. Test Windows with A → B → A on the same board, changing MIDI cable counts and audio channels separately, then composite interface layout. Check actual ports, audio formats, serial reconnection and stale entries. The [USB lab](../../labs/usb-descriptors/README.md) reports Linux evidence only for this question.
 
 References include [Microsoft USB IDs](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/standard-usb-identifiers), [USB serial numbers](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-faq--introductory-level) and [TinyUSB interface guidance](https://github.com/hathach/tinyusb/discussions/1708).
+
+## Interaction during normal operation
+
+The USB serial connection is a general interface for the computer or browser. In addition to commissioning, it supports live interaction with the running instrument. A user should be able to script complex controls dynamically. Lua is a candidate. Where scripts run and what the minimal firmware must provide remain open.
