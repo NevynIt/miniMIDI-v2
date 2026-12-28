@@ -39,5 +39,117 @@
     ],
     "title": "Voice discussion checkpoint",
     "brief": "Verify the preparation and stop the watcher. Grill with Docs, one spoken question at a time. Stop for Jill before any implementation."
+  },
+  "R547": {
+    "id": "H01",
+    "owner": "cfg-platform",
+    "needs": [
+      "R546"
+    ],
+    "title": "Profile and design examples",
+    "brief": "Define versioned YAML profiles and design with a minimal Pico and OLED pair, constraints, validation and shared reader. Keep incomplete drafts distinct from malformed input."
+  },
+  "R548": {
+    "id": "H02",
+    "owner": "cfg-designer",
+    "needs": [
+      "R547"
+    ],
+    "title": "First usable editor",
+    "brief": "Build the mobile and desktop application. Select target, add OLED, edit YAML with preview, edit blocks and preserve invalid drafts. Own the application shell."
+  },
+  "R549": {
+    "id": "H03",
+    "owner": "cfg-storage",
+    "needs": [
+      "R547"
+    ],
+    "title": "Catalogue and portable files",
+    "brief": "Build the standard ZIP and import/export adapter. Cover Pico, Pico 2, OLED, SD and DAC with sources. Preserve edits and report profile version changes."
+  },
+  "R550": {
+    "id": "H04",
+    "owner": "cfg-review",
+    "needs": [
+      "R547"
+    ],
+    "title": "Independent fixtures",
+    "brief": "Prepare independent external YAML, malformed, missing profile, older revision and fresh session cases. Keep expected outcomes independent of the UI."
+  },
+  "R551": {
+    "id": "H05",
+    "owner": "coordinator",
+    "needs": [
+      "R548",
+      "R549",
+      "R550"
+    ],
+    "title": "Catalogue demo checkpoint",
+    "brief": "Integrate and replay both directions in the local Labs mount, including independent fixtures, links, downloads and mobile reopening. Record gaps before connections."
+  },
+  "R552": {
+    "id": "H06",
+    "owner": "cfg-platform",
+    "needs": [
+      "R551"
+    ],
+    "title": "Connection feasibility",
+    "brief": "Validate grouped signals, visible I²C addresses, shared buses, native and supported PIO alternatives and TDM clock ownership. Separate fixed and deferred costs."
+  },
+  "R553": {
+    "id": "H07",
+    "owner": "cfg-designer",
+    "needs": [
+      "R551"
+    ],
+    "title": "Bus and wiring editor",
+    "brief": "Build expandable buses, endpoint roles, manual wiring, locks and suggestions that need acceptance. Use agreed fixtures until the checker is integrated."
+  },
+  "R554": {
+    "id": "H08",
+    "owner": "cfg-review",
+    "needs": [
+      "R552",
+      "R553"
+    ],
+    "title": "Independent wiring replay",
+    "brief": "Exercise the integrated second demo on desktop and phone. Check GP6 conflict, rejection and acceptance, saved drafts, a virtual target and two-board TDM."
+  },
+  "R555": {
+    "id": "H09",
+    "owner": "cfg-storage",
+    "needs": [
+      "R554"
+    ],
+    "title": "Reusable assemblies",
+    "brief": "Persist nested groups, exposed ports, internal wiring, locks and progress. Validate hidden conflicts with the shared checker and detect cycles."
+  },
+  "R556": {
+    "id": "H10",
+    "owner": "cfg-designer",
+    "needs": [
+      "R554"
+    ],
+    "title": "Assembly checklist",
+    "brief": "Build group and port controls, trace and filter wires, track progress independently of locks and show pending firmware decisions."
+  },
+  "R557": {
+    "id": "H11",
+    "owner": "cfg-review",
+    "needs": [
+      "R555",
+      "R556"
+    ],
+    "title": "Independent end-to-end replay",
+    "brief": "Run the third demo from a clean session using files produced outside the UI. Verify hidden conflicts, saved progress, handoff and earlier demos. Report remaining risks."
+  },
+  "R558": {
+    "id": "H12",
+    "owner": "coordinator",
+    "needs": [
+      "R557"
+    ],
+    "title": "Offline milestone review",
+    "brief": "Verify the integrated local Labs result and reproducible evidence, report limitations and pause for Jill. No physical deployment."
   }
 }

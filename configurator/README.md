@@ -1,5 +1,7 @@
 # miniMIDI Configurator
 
+[Hardware Designer implementation plan](PLAN.md) · [Decisions](docs/adr/)
+
 The configurator helps a musician turn available hardware into a device they can play without a computer. Start with a blank design, a standard target or a saved profile. The first implementation milestone is the Hardware Designer. These preparation notes record proposals for discussion. They do not change the running system.
 
 ## From parts to music

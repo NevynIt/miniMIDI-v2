@@ -5714,6 +5714,102 @@ Resources offline
 
 Read [Configurator](../../../configurator/README.md). Verify the preparation and stop the watcher. Grill with Docs, one spoken question at a time. Stop for Jill before any implementation.
 
+## R547 | cfg-platform | L | CFG-H01 — Profile and design examples
+
+Requires R546
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Define versioned YAML profiles and design with a minimal Pico and OLED pair, constraints, validation and shared reader. Keep incomplete drafts distinct from malformed input.
+
+## R548 | cfg-designer | L | CFG-H02 — First usable editor
+
+Requires R547
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Build the mobile and desktop application. Select target, add OLED, edit YAML with preview, edit blocks and preserve invalid drafts. Own the application shell.
+
+## R549 | cfg-storage | L | CFG-H03 — Catalogue and portable files
+
+Requires R547
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Build the standard ZIP and import/export adapter. Cover Pico, Pico 2, OLED, SD and DAC with sources. Preserve edits and report profile version changes.
+
+## R550 | cfg-review | L | CFG-H04 — Independent fixtures
+
+Requires R547
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Prepare independent external YAML, malformed, missing profile, older revision and fresh session cases. Keep expected outcomes independent of the UI.
+
+## R551 | coordinator | L | CFG-H05 — Catalogue demo checkpoint
+
+Requires R548 R549 R550
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Integrate and replay both directions in the local Labs mount, including independent fixtures, links, downloads and mobile reopening. Record gaps before connections.
+
+## R552 | cfg-platform | L | CFG-H06 — Connection feasibility
+
+Requires R551
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Validate grouped signals, visible I²C addresses, shared buses, native and supported PIO alternatives and TDM clock ownership. Separate fixed and deferred costs.
+
+## R553 | cfg-designer | L | CFG-H07 — Bus and wiring editor
+
+Requires R551
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Build expandable buses, endpoint roles, manual wiring, locks and suggestions that need acceptance. Use agreed fixtures until the checker is integrated.
+
+## R554 | cfg-review | L | CFG-H08 — Independent wiring replay
+
+Requires R552 R553
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Exercise the integrated second demo on desktop and phone. Check GP6 conflict, rejection and acceptance, saved drafts, a virtual target and two-board TDM.
+
+## R555 | cfg-storage | L | CFG-H09 — Reusable assemblies
+
+Requires R554
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Persist nested groups, exposed ports, internal wiring, locks and progress. Validate hidden conflicts with the shared checker and detect cycles.
+
+## R556 | cfg-designer | L | CFG-H10 — Assembly checklist
+
+Requires R554
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Build group and port controls, trace and filter wires, track progress independently of locks and show pending firmware decisions.
+
+## R557 | cfg-review | L | CFG-H11 — Independent end-to-end replay
+
+Requires R555 R556
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Run the third demo from a clean session using files produced outside the UI. Verify hidden conflicts, saved progress, handoff and earlier demos. Report remaining risks.
+
+## R558 | coordinator | L | CFG-H12 — Offline milestone review
+
+Requires R557
+
+Resources offline
+
+Read [Hardware Designer plan](../../../configurator/PLAN.md). Verify the integrated local Labs result and reproducible evidence, report limitations and pause for Jill. No physical deployment.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185
