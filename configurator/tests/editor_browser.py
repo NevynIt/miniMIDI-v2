@@ -95,11 +95,12 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     load(p,'#open',fixtures/'malformed.yaml')
     p.locator('#notice').get_by_text(re.compile('Check the file')).wait_for()
     assert p.locator('#blocks').inner_text()==before
-    assert p.locator("a[download]").get_attribute("href")=="./standard.zip"
+    catalogue = '#library a[download]'
+    assert p.locator(catalogue).get_attribute("href")=="./standard.zip"
     # Chromium downloads bypass request interception. Exercise the real asset server.
     p.unroute("**/*")
     p.goto(BASE+"/")
-    assert save(p,'a[download]',folder).read_bytes()==Path('web/standard.zip').read_bytes()
+    assert save(p,catalogue,folder).read_bytes()==Path('web/standard.zip').read_bytes()
     p.close()
     assert not errors, errors
     b.close()
