@@ -8,7 +8,13 @@ Each stage depends on approved, integrated inputs. Coordinator checks the change
 
 ## Instruction and visual review for every guide
 
-Jill reopened the Windows pilot for R526–R533 only. The earlier L13 remains a historical checkpoint. After this review pause for Jill again. Use the same evidence convention with A01–A08. Keep the executable library, historical snapshots and other header scope unchanged.
+The Windows pilot includes R526–R533 and correction rounds R534–R535. L13 remains a historical checkpoint. Keep the executable library, historical snapshots and other headers unchanged. Pause for Jill after R533 before expanding the pilot.
+
+### Rework within an approved documentation round
+
+When a review finds a defect, the coordinator can schedule another correction cycle without asking Jill. Record the finding and its consequence in the ledger, assign the fix to the responsible author and keep the affected approval on hold. Have an independent editor check changed prose. For comprehension issues, give fresh readers the corrected pages without revealing the earlier finding. The auditor verifies the fix against the rendered page and reruns the affected checks before clearing the hold. Repeat as needed.
+
+Carry each recurring lesson into the shared guide, generator or tests where it will prevent the same mistake. For example, when two states produce the same return value, check that someone opening the method directly can choose the right next action in both states.
 
 Read each instruction in its paragraph and through a direct link. For every caution, identify who acts, what to do, when, why, how to tell whether it worked and what to do on failure. Mark it keep, explain, move or remove. Do not recite the entire checklist in every sentence. Keep concrete, useful short instructions. Connect causes to consequences. Give rare limits a home in the reference. Never hide an essential warning behind a tooltip. Show the difference between an assertion in a lesson and an actual error path.
 
