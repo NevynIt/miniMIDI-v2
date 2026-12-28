@@ -1,0 +1,240 @@
+"""Generate the offline reference index from the maintained C++17 headers."""
+import argparse
+from collections import Counter, defaultdict
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+
+from clang import cindex
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = """
+INPUT = include/minimidi
+RECURSIVE = YES
+FILE_PATTERNS = *.hpp
+INCLUDE_PATH = include
+STRIP_FROM_PATH = include/
+EXTRACT_ALL = YES
+EXTRACT_PRIVATE = YES
+EXTRACT_STATIC = YES
+EXTRACT_PRIV_VIRTUAL = YES
+GENERATE_XML = YES
+XML_PROGRAMLISTING = NO
+GENERATE_HTML = NO
+GENERATE_LATEX = NO
+QUIET = YES
+HAVE_DOT = NO
+"""
+
+
+def prose(node, path):
+    return ' '.join(' '.join(x.itertext()).strip() for x in node.findall(path)).strip()
+
+
+def explanation(node):
+    result = dict(ref=node.get('id'), brief=prose(node, 'briefdescription'),
+                  parameters={}, templates={}, returns=prose(node, ".//simplesect[@kind='return']"))
+    for tag in ('briefdescription', 'detaileddescription'):
+        for group in node.findall(f'{tag}//parameterlist'):
+            key = {'param': 'parameters', 'templateparam': 'templates'}.get(group.get('kind'))
+            if key:
+                for item in group.findall('parameteritem'):
+                    for name in item.findall('.//parametername'):
+                        result[key][prose(name, '.').rstrip('.')] = prose(item, 'parameterdescription')
+        for parent in node.findall(f'{tag}//para'):
+            for child in list(parent):
+                if child.tag in ('parameterlist', 'simplesect'):
+                    parent.remove(child)
+    result.update(detail=prose(node, 'detaileddescription'))
+    return result
+
+
+def xml_index(directory):
+    subprocess.run(['doxygen', '-'], cwd=ROOT, check=True, text=True,
+                   input=CONFIG + f'OUTPUT_DIRECTORY = "{directory}"\n')
+    index = defaultdict(dict)
+    for path in sorted((directory / 'xml').glob('*.xml')):
+        compound = ET.parse(path).find('compounddef')
+        if compound is None:
+            continue
+        for node in [compound, *compound.findall('.//memberdef')]:
+            loc = node.find('location')
+            if loc is None or node.get('kind') in ('file', 'dir'):
+                continue
+            name = node.findtext('name') or node.findtext('compoundname')
+            name = re.sub('<.*', '', name).split('::')[-1] if not name.startswith('operator') else name
+            key = (loc.get('file'), int(loc.get('line')), name)
+            index[key][node.get('id')] = explanation(node)
+            for value in node.findall('enumvalue'):
+                index[key + (value.findtext('name'),)][value.get('id')] = explanation(value)
+    if not index:
+        raise ValueError('Empty Doxygen inventory')
+    return index
+
+
+def digest(value):
+    return sha256(value.encode()).hexdigest()[:20]
+
+
+def inventory(files):
+    unit = cindex.Index.create().parse('all.cpp', args=['-std=c++17', '-Iinclude'],
+        options=cindex.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD,
+        unsaved_files=[('all.cpp', ''.join(f'#include <{h}>\n' for h in files))])
+    for diagnostic in unit.diagnostics:
+        if diagnostic.severity >= cindex.Diagnostic.Error:
+            raise ValueError(str(diagnostic))
+    edges = defaultdict(list)
+    rows = {}
+    references = defaultdict(set)
+    ids = {}
+
+    def visit(cursor, parent=None):
+        kind = cursor.kind.name
+        header = cursor.location.file.name.removeprefix('include/')
+        children = list(cursor.get_children())
+        if kind == 'UNEXPOSED_DECL' and not cursor.spelling:
+            for child in children:
+                visit(child, parent)
+            return
+        start, end = cursor.extent.start.offset, cursor.extent.end.offset
+        params, templates = [], []
+        for child in children:
+            tag = child.kind.name
+            if tag == 'COMPOUND_STMT':
+                end = child.extent.start.offset
+            elif tag == 'PARM_DECL' or tag.startswith('TEMPLATE_') and tag.endswith('_PARAMETER'):
+                items = params if tag == 'PARM_DECL' else templates
+                items.append(dict(name=child.spelling, signature=files[header][
+                    child.extent.start.offset:child.extent.end.offset].decode()))
+        signature = files[header][start:end].decode().strip()
+        if kind == 'UNEXPOSED_DECL' and signature.startswith('template'):
+            for part in signature.split('<', 1)[1].split('>', 1)[0].split(','):
+                templates.append(dict(name=part.split()[-1], signature=part.strip()))
+        if kind in ('STRUCT_DECL', 'CLASS_DECL', 'CLASS_TEMPLATE', 'ENUM_DECL',
+                    'CLASS_TEMPLATE_PARTIAL_SPECIALIZATION', 'UNION_DECL', 'NAMESPACE'):
+            signature = signature.partition('{')[0].strip()
+        name = cursor.spelling.split('<')[0] if kind in ('CONSTRUCTOR', 'DESTRUCTOR') or (kind == 'FUNCTION_TEMPLATE' and '<' in cursor.spelling and not cursor.spelling.startswith('operator')) else cursor.spelling
+        if kind == 'CLASS_TEMPLATE_PARTIAL_SPECIALIZATION':
+            name = cursor.displayname
+        name = name or kind.lower()
+        scope = parent
+        if scope and scope['kind'] == 'FRIEND_DECL':
+            while scope and scope['kind'] != 'NAMESPACE':
+                scope = rows.get(scope['parent'])
+        qualified = (scope['qualified'] + '::' if scope else '') + name
+        if kind == 'NAMESPACE':
+            signature = 'namespace ' + qualified
+        usr = cursor.get_usr()
+        identity = usr if usr and usr != 'c:' else qualified + signature
+        key = qualified + '#' + digest(identity)
+        if usr and usr != 'c:':
+            ids[usr] = key
+        location = dict(header=header, line=cursor.location.line, column=cursor.location.column)
+        previous = rows.get(key)
+        if previous and (kind == 'NAMESPACE' or not cursor.is_definition()):
+            row = previous
+            row['locations'].append(location)
+        else:
+            if previous and previous['parent']:
+                rows[previous['parent']]['members'].remove(key)
+            row = rows[key] = dict(id=key, qualified=qualified, name=name, kind=kind,
+                parent=scope['id'] if scope else None, members=[],
+                locations=[location] + (previous['locations'] if previous else []),
+                access=cursor.access_specifier.name, signature=signature, type=cursor.type.spelling,
+                returns=cursor.result_type.spelling, parameters=params, templates=templates)
+            if scope:
+                scope['members'].append(key)
+        if parent and parent is not scope:
+            references[parent['id']].add(usr)
+        for child in children:
+            if child.kind.name == 'CXX_ACCESS_SPEC_DECL':
+                continue
+            if child.kind.is_declaration() and child.kind.name != 'PARM_DECL' and not child.kind.name.startswith('TEMPLATE_'):
+                visit(child, row)
+            else:
+                for sub in child.walk_preorder():
+                    if sub.kind.name == 'STATIC_ASSERT':
+                        visit(sub, row)
+                    if sub.kind.is_reference() and sub.referenced:
+                        references[key].add(sub.referenced.get_usr())
+
+    for cursor in unit.cursor.get_children():
+        if cursor.location.file and cursor.location.file.name.removeprefix('include/') in files:
+            if cursor.kind.name == 'INCLUSION_DIRECTIVE':
+                target = cursor.get_included_file().name.removeprefix('include/')
+                if target in files:
+                    edges[cursor.location.file.name[8:]].append(target)
+            elif cursor.kind.is_declaration():
+                visit(cursor)
+    for key, row in rows.items():
+        row['dependencies'] = sorted({ids[u] for u in references[key] if u in ids} - {key})
+    return rows, edges
+
+
+def assemble():
+    files = {str(p.relative_to('include')): p.read_bytes()
+             for p in sorted(Path('include/minimidi').rglob('*.hpp'))}
+    rows, edges = inventory(files)
+    pins = json.loads(Path('provenance.json').read_text())
+    headers = {h: dict(includes=sorted(set(edges[h])), declarations=[],
+                       sha256=sha256(data).hexdigest(),
+                       origin=next((k for k,v in pins.items() if v['header']==Path(h).name), None))
+               for h,data in files.items()}
+    with tempfile.TemporaryDirectory() as tmp:
+        xml = xml_index(Path(tmp))
+    used = set()
+    counts = Counter()
+    for row in rows.values():
+        docs = {}
+        enum = row['kind'] == 'ENUM_CONSTANT_DECL'
+        owner = rows[row['parent']] if enum else row
+        for loc in row['locations']:
+            headers[loc['header']]['declarations'].append(row['id'])
+        for loc in owner['locations']:
+            key = (loc['header'], loc['line'], owner['name'] if owner['name'].startswith('operator') else owner['name'].split('<')[0])
+            if enum:
+                key += (row['name'],)
+            docs.update(xml.get(key, {}))
+        row['documentation'] = list(docs.values())
+        used.update(docs)
+        missing = []
+        if not docs:
+            missing.append('xml')
+        if not any(d['brief'] or d['detail'] for d in docs.values()):
+            missing.append('prose')
+        for field in ('templates','parameters'):
+            for i, item in enumerate(row[field]):
+                if not any(d[field].get(item['name']) for d in docs.values()):
+                    missing.append(f"{field}/{i}")
+        if row['returns'] and row['returns'] != 'void' and not any(d['returns'] for d in docs.values()):
+            missing.append('returns')
+        row['missing'] = missing
+        counts.update(x.split('/')[0] for x in missing)
+    unmatched = sorted({ref for group in xml.values() for ref in group} - used)
+    revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+    return dict(schema=1, revision=revision, headers=headers, declarations=rows, provenance=pins,
+                coverage=dict(missing=counts, unmatchedXml=unmatched, total=len(rows)))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--enforce', action='append', default=[], metavar='HEADER')
+    args = parser.parse_args()
+    output = args.output.resolve()
+    os.chdir(ROOT)
+    if os.getenv('LIBCLANG_FILE'):
+        cindex.Config.set_library_file(os.environ['LIBCLANG_FILE'])
+    model = assemble()
+    output.write_text(json.dumps(model, indent=2, ensure_ascii=False) + '\n')
+    report = model['coverage']
+    print(report['total'], dict(report['missing']), len(report['unmatchedXml']), 'unmatched XML')
+    for header in args.enforce:
+        keys = model['headers'][header]['declarations']
+        if not keys or any(model['declarations'][k]['missing'] for k in keys):
+            raise SystemExit(f'Incomplete coverage in {header}')
