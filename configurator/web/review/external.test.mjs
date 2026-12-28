@@ -21,13 +21,19 @@ const expected = {
   ],
   locks: [], assembly: [], connections: [], groups: [], buses: []
 }
+const picoChange = {component: 'host', profile: 'pico', saved: 1, current: 2}
 const missing = {code: 'missing-profile', component: 'spare', profile: 'custom_sd'}
 const choices = {choices: [60, 61], method: 'Solder bridge'}
 
 test('external edit replaces the fixed constraint without assigning an address', () => {
   const initial = inspect(design, profiles)
   assert.deepEqual(initial.resolved.get('screen').ports[0].address, {fixed: 60})
-  assert.deepEqual(initial.resolved.get('main').ports[0].native, {sda: ['GP6'], scl: ['GP7']})
+  const pico = initial.resolved.get('main')
+  assert.equal(pico.revision, 2)
+  assert.deepEqual(pico.ports.find(p => p.id === 'i2c1').native, {
+    sda: ['GP6','GP2','GP10','GP14','GP18','GP22','GP26'],
+    scl: ['GP7','GP3','GP11','GP15','GP19','GP27']
+  })
   const edited = inspect(design, [...profiles, panel])
   assert.deepEqual(edited.resolved.get('screen').ports[0].address, choices)
   assert.deepEqual(edited.issues.map(i => i.code).sort(), ['choose-address', 'unconnected'])
@@ -43,7 +49,7 @@ test('highest numeric revision in either order, unresolved reference preserved',
     assert.equal(result.incomplete, true)
     assert.equal(result.resolved.has('spare'), false)
     assert.deepEqual(result.resolved.get('front'), panel)
-    assert.deepEqual(result.warnings, [{component: 'front', profile: 'oled', saved: 1, current: 10}])
+    assert.deepEqual(result.warnings, [{component: 'front', profile: 'oled', saved: 1, current: 10}, picoChange])
     assert.deepEqual(result.issues.filter(i => i.code === 'missing-profile'), [missing])
     assert.deepEqual(desk, expected)
     assert.deepEqual(library, before)
@@ -54,7 +60,7 @@ test('highest numeric revision in either order, unresolved reference preserved',
 test('older local library wins over the saved revision without rewriting it', () => {
   const newer = read(deskText.replace('revision: 1', 'revision: 10'))
   const result = inspect(newer, profiles)
-  assert.deepEqual(result.warnings, [{component: 'front', profile: 'oled', saved: 10, current: 1}])
+  assert.deepEqual(result.warnings, [{component: 'front', profile: 'oled', saved: 10, current: 1}, picoChange])
   assert.deepEqual(result.resolved.get('front').ports[0].address, {fixed: 60})
   assert.equal(newer.components[0].revision, 10)
 })
@@ -62,9 +68,11 @@ test('older local library wins over the saved revision without rewriting it', ()
 test('deliberate save and two fresh processes using only the supplied YAML', async () => {
   // Caller records the resolved revision on a copy per the v1 model contract.
   const saved = structuredClone(desk)
-  saved.components[0].revision = 10
+  const {resolved} = inspect(desk, [...profiles, panel])
+  for (const c of saved.components) c.revision = resolved.get(c.id)?.revision ?? c.revision
   const wanted = structuredClone(expected)
   wanted.components[0].revision = 10
+  wanted.components[1].revision = 2
   const api = new URL('../model/index.mjs', import.meta.url)
   const child = `
     import {read, write, inspect} from '${api}'

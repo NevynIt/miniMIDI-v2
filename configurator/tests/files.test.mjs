@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
+import {readFile, readdir} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import {inspect} from '../web/model/index.mjs'
 import {readLibrary, writeLibrary, standardLibrary, readDesign, writeDesign} from '../web/files.mjs'
@@ -16,7 +16,8 @@ sys.stdout.buffer.write(b.getvalue())`, name], {input: body ?? ''})], 'personal.
 
 test('standard matches all sources and H01 roles', async () => {
   const profiles = await standardLibrary()
-  assert.deepEqual(profiles.map(p => p.id), ['pico','pico2','oled','sd','dac'])
+  const sources = (await readdir('web/catalogue')).filter(f=>f.endsWith('.yaml')).map(f=>f.slice(0,-5))
+  assert.deepEqual(profiles.map(p => p.id).sort(), ['pico','oled',...sources].sort())
   for (const p of profiles) {
     const dir = ['pico','oled'].includes(p.id) ? 'examples' : 'catalogue'
     assert.deepEqual(await readLibrary(await file(dir + '/' + p.id + '.yaml')), [p])
@@ -33,7 +34,7 @@ test('personal edits survive export, latest active revision warns without mutati
   edited.ports[0].address.fixed = 61
   profiles.push(edited)
   const archive = await writeLibrary(profiles)
-  execFileSync('python3', ['-c', 'import zipfile,io,sys; z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())); assert len(z.namelist())==6 and z.testzip() is None'],
+  execFileSync('python3', ['-c', 'import zipfile,io,sys; z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())); assert len(z.namelist())==int(sys.argv[1]) and z.testzip() is None', String(profiles.length)],
     {input: Buffer.from(await archive.arrayBuffer())})
   const active = await readLibrary(archive)
   assert.deepEqual(active, profiles)

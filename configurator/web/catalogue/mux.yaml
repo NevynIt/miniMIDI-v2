@@ -1,0 +1,15 @@
+kind: hardware-profile
+version: 1
+id: mux
+revision: 1
+name: TCA9546A height switch
+type: peripheral
+source: docs/product-guide/miniMIDI-v2.md#L121-L153 • hardware/audio/bom.csv
+ports:
+- id: switch
+  bus: i2c
+  role: device
+  address:
+    choices: [112, 113, 115, 119]
+    method: Stack height straps (000, 001, 011, 111)
+  channels: 4

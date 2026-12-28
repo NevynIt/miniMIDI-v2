@@ -3,7 +3,7 @@ version: 1
 name: Pico display
 primary: main
 components:
-  - {id: main, profile: pico, revision: 1}
+  - {id: main, profile: pico, revision: 2}
   - {id: screen, profile: oled, revision: 1}
 buses: []
 connections: []

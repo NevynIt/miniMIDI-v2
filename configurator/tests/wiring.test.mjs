@@ -15,8 +15,9 @@ test('GP6 conflict remains until accepted, lock survives round trip', () => {
   const d = read(write(conflict))
   assert.deepEqual(options(d,profiles,'reader').locked,['cs'])
   assert.match(describe(inspect(d,profiles).issues[0]),/GP6.*screen.display.SDA.*storage.card.CS/)
-  assert.deepEqual(proposals(d,profiles),[])
-  const plan = proposals(unlocked,profiles)[0]
+  assert.ok(proposals(d,profiles).every(p=>p.action.connection==='screenLink'))
+  assert.deepEqual(proposals(edit(d,{type:'lock',connection:'screenLink',signal:'sda',value:true}),profiles),[])
+  const plan = proposals(unlocked,profiles).find(p=>p.action.value==='GP5')
   assert.equal(plan.action.value,'GP5')
   assert.throws(() => edit(d,plan.action),/unlocked/)
   assert.deepEqual(edit(unlocked,plan.action),repaired)
@@ -53,9 +54,10 @@ test('shared bus checks actual pins, visible addresses and method', () => {
 test('whole group needs one controller or explicit PIO tuple', () => {
   const d = edit(repaired,{type:'pin',connection:'screenLink',signal:'sda',value:'GP10'})
   const lib = structuredClone(profiles)
-  lib[0].ports.push({id:'other',bus:'i2c',role:'controller',native:{sda:['GP10'],scl:['GP11']}})
+  assert.equal(inspect(d,lib).routes[0].mode,'native')
+  d.connections[0].pins.sda = 'GP8'
   assert.equal(inspect(d,lib).routes[0].mode,'unsupported')
-  lib[0].wiring.routes.push({id:'custom',bus:'i2c',mode:'pio',resource:'soft',pins:{sda:'GP10',scl:'GP7'}})
+  lib[0].wiring.routes.push({id:'custom',bus:'i2c',mode:'pio',resource:'soft',pins:{sda:'GP8',scl:'GP7'}})
   const report = inspect(d,lib)
   assert.equal(report.routes[0].mode,'pio')
   assert.ok(report.deferred.some(s => s.includes('PIO')))

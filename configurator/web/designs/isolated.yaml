@@ -1,0 +1,39 @@
+kind: hardware-design
+version: 1
+name: Pico • Twin displays
+primary: main
+components:
+- {id: main, profile: pico, revision: 2}
+- {id: selector, profile: mux, revision: 1}
+- {id: left, profile: oled, revision: 1}
+- {id: right, profile: oled, revision: 1}
+buses:
+- {id: root, type: i2c, controller: main}
+- id: leftBus
+  type: i2c
+  controller: main
+  via: {connection: select, channel: 0}
+- id: rightBus
+  type: i2c
+  controller: main
+  via: {connection: select, channel: 1}
+connections:
+- id: select
+  bus: root
+  component: selector
+  port: switch
+  pins: {sda: GP6, scl: GP7}
+  address: 112
+- id: leftLink
+  bus: leftBus
+  component: left
+  port: display
+  pins: {sda: GP6, scl: GP7}
+- id: rightLink
+  bus: rightBus
+  component: right
+  port: display
+  pins: {sda: GP6, scl: GP7}
+groups: []
+assembly: []
+locks: []
