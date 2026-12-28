@@ -5606,9 +5606,25 @@ Resources offline
 
 Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Use new independent sessions for unassisted tasks and for critique of instructions. No answers or earlier context.
 
-## R532 | cpp-auditor | L | CPP-A07 — Independent review of clarity and behavior
+## R534 | cpp-author | L | CPP-A09 — Correct Ticket and Track guidance
 
 Requires R531
+
+Resources offline
+
+Resolve both blockers in evidence/A07.md. Explain idle, pending and accepted failure at the direct Ticket link. Clarify shared slots and future declarations on the class page and search links. Preserve signatures and behavior. Regenerate and replay including tests/a07.py. Document diagnostic reasoning for future authors.
+
+## R535 | cpp-reader | L | CPP-A10 — Read corrected pages independently
+
+Requires R534
+
+Resources offline
+
+Two new unassisted readings of the corrected rendered text, including the direct Ticket passage and class headings.
+
+## R532 | cpp-auditor | L | CPP-A07 — Independent review of clarity and behavior
+
+Requires R535
 
 Resources offline
 

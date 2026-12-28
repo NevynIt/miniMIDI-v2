@@ -238,10 +238,10 @@
     "id": "A07",
     "owner": "cpp-auditor",
     "needs": [
-      "R531"
+      "R535"
     ],
     "title": "Independent review of clarity and behavior",
-    "brief": "Compare both reader reports against actual rendered pages and the source. Compile reader examples, check direct-link warnings, visual accuracy and usefulness, accessible controls, phone layout, executable and download parity and regression suites. Hold on any material defect. Record reusable review advice."
+    "brief": "Compare both reader reports against actual rendered pages and the source. Compile reader examples, check direct-link warnings, visual accuracy and usefulness, accessible controls, phone layout, executable and download parity and regression suites. Hold on any material defect. Record reusable review advice. Resume after Jill-approved corrections. Preserve the initial hold findings. Append the new verdict to A07.md and grade evidence/A10.md against the updated pages."
   },
   "R533": {
     "id": "A08",
@@ -251,5 +251,23 @@
     ],
     "title": "Local review checkpoint",
     "brief": "Verify local site, record open issues, stop watcher and pause for Jill."
+  },
+  "R534": {
+    "id": "A09",
+    "owner": "cpp-author",
+    "needs": [
+      "R531"
+    ],
+    "title": "Correct Ticket and Track guidance",
+    "brief": "Resolve both blockers in evidence/A07.md. Explain idle, pending and accepted failure at the direct Ticket link. Clarify shared slots and future declarations on the class page and search links. Preserve signatures and behavior. Regenerate and replay including tests/a07.py. Document diagnostic reasoning for future authors."
+  },
+  "R535": {
+    "id": "A10",
+    "owner": "cpp-reader",
+    "needs": [
+      "R534"
+    ],
+    "title": "Read corrected pages independently",
+    "brief": "Two new unassisted readings of the corrected rendered text, including the direct Ticket passage and class headings."
   }
 }
