@@ -6,7 +6,7 @@
 
 Start with the board you have and describe the parts you want to connect. The designer lets you save unfinished work and check it before you assemble anything. All edits happen in your browser. The editor has no access to the board.
 
-The Labs route is `/minimidi/configurator/`. For a local copy run this command from the repository root and open [the editor](http://127.0.0.1:8115/).
+The [Labs route](https://ai.dweomyr.it/minimidi/configurator/) requires [host setup](HOST.md). For a local copy run this command from the repository root and open [the editor](http://127.0.0.1:8115/).
 
 ```sh
 python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
@@ -19,7 +19,19 @@ python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
 
 The [YAML reference](web/model/README.md) describes the files. The [standard library](web/standard.zip) is an editable starting point. See [file limits and archive support](evidence/H03.md).
 
+## Try a wiring conflict
+
+Download the [display and card design](web/examples/conflict.yaml) and choose **Open design**. The display and card reader both use GP6. Under **Wiring**, open the cards bus and the reader. Unlock CS, the signal that selects the card, and choose **Find suggestions**. Decline the move to GP5 and check that GP6 remains assigned. Accept the move to see the corrected wiring and YAML. You can save either version.
+
+## Reuse a wired group
+
+Open the [nested panel design](web/model/panel.yaml). Expand the Panel block to see its parts. In **Groups**, export the Panel and import it into another project. Only the exposed bus is available outside the collapsed group. A second display at the same address still conflicts with the hidden display.
+
+Open **Checklist** to filter wires by component, signal or colour. A checkmark records a wire you fitted. A lock keeps suggestions from moving it. The original project remembers both. A new copy retains the colours and locks and starts with its wires pending. The **Handoff** view lists the wiring, reservations and choices left for firmware design. Physical verification requires a separate test.
+
 ## From parts to music
+
+This milestone covers the first step of the planned workflow.
 
 1. Describe the boards, devices and connections, including fixed wiring. Ask for suggestions where the wiring is open. Save a reusable hardware design even without the device.
 2. Choose a firmware profile for that hardware. Decide how processors, shared buffers, arithmetic, clocks and communication links will work. The engine advances time for the tracks together. Musical position is a separate concern.
@@ -29,7 +41,7 @@ The [YAML reference](web/model/README.md) describes the files. The [standard lib
 
 ## Scope and verification
 
-The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). Use the [first integrated replay](evidence/H05.md) to check a local build.
+The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). See the [final offline checks](evidence/H12.md) for reproduction steps and limits.
 
 ## Starting evidence
 
