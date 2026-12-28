@@ -5,3 +5,5 @@ The first Hardware Designer view represents components as functional blocks with
 Show a shared bus as a first-class element of the design. Connect each participant to that bus in its own role. Group the signals of each connection and let the user expand it to inspect individual signals and pin assignments.
 
 For I²C, the processor acts as controller and the OLED as an addressed device. Other devices can join the same bus. Flag conflicting addresses among devices visible at the same time. Account for [isolated branches on the Base](../../../docs/product-guide/miniMIDI-v2.md#follow-the-i²c-tree) where addresses can repeat. For TDM, distinguish the clock source from followers and identify who transmits and receives on each data lane. Keep unresolved firmware slot assignments visible.
+
+Each I²C component profile declares a fixed address or the addresses the component supports and how to select them. The designer checks the chosen address against other visible participants and suggests feasible alternatives. A fixed address cannot be reassigned in software.
