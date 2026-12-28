@@ -5,6 +5,7 @@
   <title>Hardware Designer · miniMIDI</title>
   <link rel="stylesheet" href="./app.css" />
   <link rel="stylesheet" href="./wiring.css" />
+  <link rel="stylesheet" href="./assembly.css" />
   <header>
     <a href="/minimidi" aria-label="miniMIDI Labs" class="brand"
       ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
@@ -21,8 +22,18 @@
     <button id="open">Open design</button><button id="save">Save design</button>
   </header>
   <div id="notice" role="alert"></div>
+  <nav class="sections" aria-label="Design sections">
+    <a href="#library">Library</a>
+    <a href="#diagram">Diagram</a>
+    <a href="#wiring">Wiring</a>
+    <a href="#project">YAML</a>
+    <a href="#groups">Groups</a>
+    <a href="#checklist">Checklist</a>
+    <a href="#handoff">Handoff</a>
+    <a href="#guide" id="start-link">Quick start</a>
+  </nav>
   <main>
-    <aside>
+    <aside id="library">
       <h2>Component library</h2>
       <p id="step"></p>
       <div id="parts"></div>
@@ -36,21 +47,37 @@
         until you download them.
       </p>
     </aside>
-    <section>
+    <section id="diagram">
       <label for="name">Design name</label>
       <input id="name" value="Untitled design" />
       <div class="line">
         <h2>Port diagram</h2>
         <span id="status"></span>
       </div>
-      <nav class="jump" aria-label="Design sections">
-        <a href="#blocks">Components</a><a href="#wiring">Buses &amp; pins</a
-        ><a href="#project">YAML</a>
-      </nav>
+      <details id="guide">
+        <summary>Try wiring a Pico and display</summary>
+        <ol>
+          <li>In Library choose Raspberry Pi Pico, then add an OLED.</li>
+          <li>
+            Under Wiring choose I²C, add a bus and connect the display port.
+          </li>
+          <li>
+            Choose GP6 for SDA and GP7 for SCL, or use Find suggestions and
+            review the proposed pins.
+          </li>
+          <li>
+            Follow each wire in Checklist. Mark it connected only after fitting
+            it. Save design to keep your progress.
+          </li>
+        </ol>
+      </details>
       <div id="blocks"></div>
       <div id="checks" aria-live="polite"></div>
       <div id="selection"></div>
       <div id="wiring"></div>
+      <div class="assembly" id="groups"></div>
+      <div class="assembly" id="checklist"></div>
+      <div class="assembly" id="handoff"></div>
     </section>
     <article>
       <h2>YAML editor</h2>

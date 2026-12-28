@@ -1,5 +1,12 @@
+import {
+  assembly,
+  assemblyView,
+  groupBlocks,
+  resetAssembly,
+} from './assembly.mjs'
+import * as model from './model/index.mjs'
 import { wiring, detach } from './wiring.mjs'
-import { read, write, inspect } from './model/index.mjs'
+const { read, write, inspect } = model
 
 const $ = (id) => document.getElementById(id)
 const node = (tag, text, cls = '') => {
@@ -67,9 +74,10 @@ function portView(port) {
   return row
 }
 
-function changeDesign(next, selection) {
+function changeDesign(next, selection, replacing = false) {
   if (broken(PROJECT))
     return notice('Repair or revert Design YAML before changing blocks.')
+  if (!replacing && model.reconcile) next = model.reconcile(design, next)
   inspect(next, profiles)
   design = next
   selected = selection
@@ -81,7 +89,8 @@ function changeDesign(next, selection) {
 function add(p, target) {
   let id = p.id,
     n = 2
-  while (design.components.some((c) => c.id === id)) id = p.id + '-' + n++
+  while ([...design.components, ...design.groups].some((c) => c.id === id))
+    id = p.id + '-' + n++
   const part = { id, profile: p.id, revision: p.revision }
   changeDesign(
     {
@@ -111,6 +120,7 @@ function selectedProfileMissing() {
 
 function render(editing = false) {
   const check = inspect(design, profiles)
+  const view = assemblyView(design, () => render())
   const target =
     selectedProfileMissing() ||
     check.issues.some((i) =>
@@ -143,8 +153,11 @@ function render(editing = false) {
     )
     $('blocks').append(empty)
   }
-  if (!component()) selected = design.components[0]?.id
+  groupBlocks(view, check)
+  if (!component() || view.hidden.has(selected))
+    selected = design.components.find((c) => !view.hidden.has(c.id))?.id
   for (const c of design.components) {
+    if (view.hidden.has(c.id)) continue
     const p = check.resolved.get(c.id)
     const block = button(
       '',
@@ -231,6 +244,8 @@ function render(editing = false) {
       )
     }
     const remove = button('Remove component', () => {
+      if (view.members.has(c.id))
+        return notice('Ungroup this component before removing it.')
       const next = detach(design, c.id, notice)
       if (!next) return
       changeDesign(
@@ -258,7 +273,19 @@ function render(editing = false) {
     !!broken(PROJECT),
     (next) => changeDesign(next, selected),
     notice,
+    view,
   )
+  assembly({
+    d: design,
+    check,
+    view,
+    files,
+    pick,
+    download,
+    notice,
+    disabled: !!broken(PROJECT),
+    commit: (next) => changeDesign(next, selected),
+  })
   const project = active === PROJECT
   $('project').setAttribute('aria-pressed', String(project))
   $('profile').disabled = !p
@@ -314,7 +341,8 @@ function edit(text) {
     const next = profiles.slice()
     if (!project) next[active] = value
     inspect(project ? value : design, next)
-    if (project) design = value
+    if (project)
+      design = model.reconcile ? model.reconcile(design, value) : value
     else profiles = next
     notice('')
   } catch (e) {
@@ -399,7 +427,8 @@ $('open').onclick = () =>
       return
     drafts.delete(PROJECT)
     active = PROJECT
-    changeDesign(next, next.primary)
+    resetAssembly()
+    changeDesign(next, next.primary, true)
   })
 $('save').onclick = () =>
   attempt(async () => {
@@ -468,6 +497,9 @@ $('load').onclick = () =>
     )
   })
 
+$('start-link').onclick = () => {
+  $('guide').open = true
+}
 render()
 const controls = ['open', 'save', 'load', 'export']
 controls.forEach((id) => ($(id).disabled = true))
