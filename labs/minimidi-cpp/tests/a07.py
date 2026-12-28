@@ -34,4 +34,16 @@ with tempfile.TemporaryDirectory(dir='.') as tmp:
     if (!second.data || track.complete(first.ticket, true) || track.read(1)) return 6;
     if (!track.complete(second.ticket, false) || track.read(1)->sample[0]) return 7;
     }''') == ''
-print('A06 reader, idle and active duplicate, and ZIP parity passed')
+
+    program, add = re.findall(r'^```cpp\n(.*?)^```', Path('evidence/A10.md').read_text(), re.M | re.S)
+    assert replay(program) == '9000\n'
+    assert replay('''#include <minimidi/windows.hpp>
+    int main() {
+        minimidi::Pcm storage[8]{};
+        minimidi::Track<minimidi::Pcm, 8, 2> track;
+        if (!track.prepare(storage)) return 1;
+    ''' + add + '''
+        if (!track.read() || track.read()->sample[0] != 12000) return 2;
+        if (!track.read(-5) || !track.read(2) || track.read(-6) || track.read(3)) return 3;
+    }''') == ''
+print('A06 and A10 readers, idle and active duplicate, and ZIP parity passed')
