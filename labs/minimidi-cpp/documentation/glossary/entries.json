@@ -8,10 +8,10 @@
       "time slot",
       "slot"
     ],
-    "preview": "A block groups 32 consecutive audio frames in miniMIDI.",
-    "explanation": "All channels cover the same interval. Divide 32 by the sample rate in frames per second to find the block duration in seconds.",
+    "preview": "A miniMIDI audio block groups 32 consecutive moments of sound across all channels.",
+    "explanation": "At each moment, called a frame, you have one sample for each channel. Divide 32 by the number of frames per second to find how long a block lasts.",
     "examples": [
-      "At 48,000 frames per second, one block lasts about 0.67 milliseconds."
+      "At 48,000 frames per second, one block lasts about 0.67 milliseconds. Three blocks span 2 milliseconds."
     ],
     "related": [
       "audio-sample-rate",
@@ -43,10 +43,10 @@
     "aliases": [
       "block index"
     ],
-    "preview": "The C++ type Block stores the unsigned index of a 32-frame interval in a performance.",
-    "explanation": "Divide the absolute frame number by 32 and discard the remainder. The largest valid index is last_block.",
+    "preview": "The C++ type Block stores the number of a 32-frame interval, counting from zero at the start of a performance.",
+    "explanation": "Count frames from zero. Divide the frame number by 32 and drop the remainder to get the block number. Block holds an unsigned integer. The largest valid index is last_block.",
     "examples": [
-      "Frames 32 through 63 belong to block 1."
+      "Frame 31 ends block 0. Frames 32 through 63 make up block 1."
     ],
     "related": [
       "audio-block",
@@ -78,10 +78,10 @@
     "aliases": [
       "audio frame"
     ],
-    "preview": "A frame collects the samples for one instant across all channels.",
-    "explanation": "Frame numbers keep increasing even as the track reuses storage.",
+    "preview": "A frame brings together the values of all audio channels at one instant.",
+    "explanation": "Each channel contributes one number, called a sample. Adding a channel gives you more samples at the same instant. Frame numbers keep increasing as the track reuses memory.",
     "examples": [
-      "A stereo frame contains one left sample and one right sample."
+      "For stereo sound, pair the left and right samples taken at the same instant. Together they form one frame."
     ],
     "related": [
       "audio-sample",
@@ -111,10 +111,10 @@
     "aliases": [
       "audio sample"
     ],
-    "preview": "A sample is one channel’s signal value at one instant.",
-    "explanation": "A miniMIDI pulse-code modulation (PCM) window stores signed 16-bit samples.",
+    "preview": "A sample is a single number that represents the signal on one audio channel at one instant.",
+    "explanation": "In miniMIDI, a Pcm object stores 32 of these numbers in time order. Each uses 16 bits and can be positive, negative or zero.",
     "examples": [
-      "In a silent window all 32 values are zero."
+      "To put a click at the start of a silent block, change its first sample from zero to 12000 and leave the other 31 at zero."
     ],
     "related": [
       "audio-frame",
@@ -142,10 +142,10 @@
     "name": "sample rate",
     "context": "audio",
     "aliases": [],
-    "preview": "The sample rate counts audio frames per second.",
-    "explanation": "A sample rate of one kilohertz means 1,000 frames per second.",
+    "preview": "The sample rate tells you how many times per second each audio channel gets a new sample.",
+    "explanation": "One set of samples taken together forms a frame. A rate of one kilohertz (kHz) means 1,000 frames per second, regardless of how many channels you use.",
     "examples": [
-      "At 48 kilohertz, 48 frames span one millisecond."
+      "At 48 kHz, count 48 frames for one millisecond of sound, whether you play in mono or stereo."
     ],
     "related": [
       "audio-frame",
@@ -168,10 +168,10 @@
     "aliases": [
       "PCM"
     ],
-    "preview": "Pulse-code modulation represents a signal as a sequence of numbers sampled at regular intervals.",
-    "explanation": "A Pcm window holds 32 signed 16-bit values for one channel and occupies 64 bytes.",
+    "preview": "Pulse-code modulation (PCM) represents sound as numbers that give the signal level at regular intervals.",
+    "explanation": "The C++ type Pcm holds 32 signed 16-bit samples for one channel. Each sample takes two bytes, so each Pcm takes 64 bytes.",
     "examples": [
-      "Eight windows require 512 bytes before counting the track object."
+      "Reserve eight Pcm objects for a delay and the audio alone takes 512 bytes. Allow additional space for the track that manages them."
     ],
     "related": [
       "audio-sample",
@@ -197,10 +197,10 @@
     "aliases": [
       "saturating mix"
     ],
-    "preview": "Saturation limits a sum to the nearest value the sample can hold.",
-    "explanation": "Pcm::add limits the result to −32768 through 32767. Supply a frame index from 0 through 31.",
+    "preview": "When a mix goes beyond the range a sample can hold, saturation keeps it at the nearest limit.",
+    "explanation": "Use Pcm::add to mix a signal into one sample. Choose a frame from 0 through 31 first. The result stays between −32768 and 32767.",
     "examples": [
-      "Adding 1000 to 32000 stores 32767."
+      "Start with 24000 and add 12000. The sum is 36000, so the mixer stores 32767. The peak is clipped."
     ],
     "related": [
       "audio-pcm",
@@ -225,10 +225,10 @@
     "aliases": [
       "performance track"
     ],
-    "preview": "A track is a part of a performance you can control independently.",
-    "explanation": "Each part can have at most one active pattern at a time.",
+    "preview": "A musical track is a part of a performance, such as the bass line, that you can control separately.",
+    "explanation": "Each track can play at most one pattern at a time. In C++ you may also see Track, a type that manages data in memory.",
     "examples": [
-      "Give bass and drums separate tracks to change the bass pattern independently."
+      "Put drums and bass on separate tracks. Switch the bass pattern and the drummer can keep playing the same beat."
     ],
     "related": [
       "cpp-track",
@@ -249,10 +249,10 @@
     "name": "voice",
     "context": "music",
     "aliases": [],
-    "preview": "A voice plays one sounding part of an instrument, including its release tail.",
-    "explanation": "A note can still occupy a voice after you release the key.",
+    "preview": "A voice plays one sounding part of an instrument, including the sound that fades after you release a key.",
+    "explanation": "An instrument can use several voices at once. A key can be up while its voice is still sounding.",
     "examples": [
-      "Hold a three-note chord on an instrument that assigns one voice per note and three voices sound together."
+      "Play three notes together on an instrument that uses one voice per note. Release one key. With a long release, you can hear that note fade alongside the two held notes."
     ],
     "related": [
       "music-track"
@@ -277,10 +277,10 @@
     "name": "port",
     "context": "architecture",
     "aliases": [],
-    "preview": "A port is a named input or output for a signal.",
-    "explanation": "One audio port carries one channel.",
+    "preview": "A port is a named place where a signal enters or leaves part of your setup.",
+    "explanation": "Choose an output to send a signal and an input to accept it. Each audio port carries one channel.",
     "examples": [
-      "Use two audio ports for the left and right sides of a stereo output."
+      "To send stereo audio, use one output port for the left channel and another for the right."
     ],
     "related": [
       "architecture-route",
@@ -301,10 +301,10 @@
     "name": "route",
     "context": "architecture",
     "aliases": [],
-    "preview": "A route connects an output to a compatible input.",
-    "explanation": "An audio connection carries a single channel.",
+    "preview": "A route sends a signal from an output to an input that accepts that kind of signal.",
+    "explanation": "For audio, each connection carries one channel. Choose the source of the sound first, then its destination.",
     "examples": [
-      "Route a mono instrument output to a mixer input to feed that channel to the mixer."
+      "Connect a mono instrument output to a mixer input. The instrument now feeds that mixer channel."
     ],
     "related": [
       "architecture-port"
@@ -324,10 +324,10 @@
     "name": "Track",
     "context": "cpp",
     "aliases": [],
-    "preview": "A Track lets you work with past, current and future blocks in an array you provide.",
-    "explanation": "One owner calls its methods. The track reuses slots as time advances and cannot be copied.",
+    "preview": "A C++ Track keeps recent data within reach while you prepare what comes next.",
+    "explanation": "You supply the array that holds the data. One owner calls the methods. As time passes, the track reuses array positions. You cannot copy the track. In a performance, the word track can also mean a musical part such as a bass line.",
     "examples": [
-      "Prepare eight slots with two reserved ahead and you have room for five past blocks."
+      "Give a track eight storage positions and reserve two for future audio. The current block takes one, leaving five for earlier audio."
     ],
     "related": [
       "music-track",
@@ -359,10 +359,10 @@
       "storage slot",
       "Slots"
     ],
-    "preview": "A slot holds one window in reusable storage.",
-    "explanation": "Slots must be a nonzero power of two no greater than INT32_MAX. The track wraps positions with a bit mask.",
+    "preview": "A slot is a place in memory that holds one block at a time and can later hold a different block.",
+    "explanation": "The block number tells you when the sound belongs. The slot tells you where the data sits. Choose a positive power of two for Slots, up to INT32_MAX. This lets the track use the low bits of the block number to select a position.",
     "examples": [
-      "With eight slots, blocks 100 and 108 use the same position at different times."
+      "With eight slots, blocks 0 and 8 take turns using slot 0. Once the track reuses that slot, its old audio is gone."
     ],
     "related": [
       "audio-block",
@@ -391,10 +391,10 @@
     "name": "window",
     "context": "memory",
     "aliases": [],
-    "preview": "A window holds the data for one block.",
-    "explanation": "The Window type must be trivial and copy-assignable. Its size must be a multiple of 64 bytes and value initialization must produce silence or an empty interval.",
+    "preview": "A window holds the data for one block, such as 32 samples of one audio channel.",
+    "explanation": "The C++ parameter Window specifies what each block holds. The track clears old data by assigning a fresh value. C++ must classify the type as trivial and copy-assignable. Its size must be a multiple of 64 bytes. Creating a value with Window{} must give silence or an empty interval.",
     "examples": [
-      "A Pcm window fills one 64-byte slot."
+      "Choose Pcm for audio. Each window then occupies 64 bytes and Pcm{} gives you 32 zeros."
     ],
     "related": [
       "architecture-window",
@@ -425,10 +425,10 @@
     "aliases": [
       "window"
     ],
-    "preview": "The track window spans all the blocks currently within reach.",
-    "explanation": "It covers retained history, the current block and space for future blocks. A transfer can temporarily restrict access.",
+    "preview": "The track window is the whole span of time a track keeps available around the present.",
+    "explanation": "Count the past blocks, the current block and the blocks reserved ahead. Each block has its own data window. A transfer can temporarily prevent access to one of them.",
     "examples": [
-      "With five past blocks and two ahead, offsets run from −5 through +2."
+      "With five blocks behind and two ahead, a track at block 5 covers blocks 0 through 7. Advance once and the span becomes 1 through 8."
     ],
     "related": [
       "memory-window",
@@ -459,10 +459,10 @@
     "aliases": [
       "track history"
     ],
-    "preview": "History is the space a track reserves for blocks before the current one.",
-    "explanation": "To find the history capacity in blocks, subtract Future and one current block from Slots. At startup, past positions can hold silent padding.",
+    "preview": "History is the space a track keeps for earlier blocks so you can read them again, for instance to make an echo.",
+    "explanation": "Start with the total number of storage positions (Slots). Reserve one for now, then subtract the number reserved ahead (Future). The rest hold history. Before playback starts, those positions can contain silence.",
     "examples": [
-      "With eight slots and two ahead, read five blocks back for a delay of 160 frames."
+      "With eight positions and two ahead, five remain for history. Reading five blocks back delays the sound by 160 frames."
     ],
     "related": [
       "scheduling-lookahead",
@@ -493,10 +493,10 @@
       "Future",
       "future blocks"
     ],
-    "preview": "Lookahead gives you space to prepare blocks before they become current.",
-    "explanation": "Future must be smaller than Slots. Leave enough block numbers after the starting position for this reservation.",
+    "preview": "Lookahead lets you write audio before the track reaches the time when it will play.",
+    "explanation": "Set Future to the number of blocks you want to prepare ahead. It must be smaller than the total number of slots. Choose a starting block no greater than last_block minus Future so the reserved blocks fit.",
     "examples": [
-      "With Future set to two, you can prepare offsets +1 and +2."
+      "Reserve two blocks ahead. Write a click at offset +2 and advance twice by one block. The click is now in the current block."
     ],
     "related": [
       "memory-history",
@@ -532,10 +532,10 @@
       "delta",
       "offset"
     ],
-    "preview": "A block offset counts intervals relative to the current block.",
-    "explanation": "Zero selects the current block. Negative values reach back and positive values reach ahead.",
+    "preview": "A block offset tells you how many blocks to step back or look ahead from now.",
+    "explanation": "Use zero for the current block, a negative number for the past and a positive number for the future. Stay within the space reserved on each side.",
     "examples": [
-      "At block 12, offset −1 selects block 11 if history allows it."
+      "At block 5, read(-1) asks for block 4. After advancing to block 6, the same offset asks for block 5."
     ],
     "related": [
       "cpp-block-index",
@@ -565,10 +565,10 @@
     "name": "advance",
     "context": "scheduling",
     "aliases": [],
-    "preview": "An advance moves the track to a requested block or confirms its current position.",
-    "explanation": "The track clears newly exposed slots. The call fails before preparation, when moving backward or when the target exceeds last_block minus Future. It also fails if a transfer holds a slot needed for reuse. Failure preserves all slots.",
+    "preview": "Advancing a track makes the requested block current and clears any storage needed for newly available blocks.",
+    "explanation": "Prepare the track first. You can stay at the current block or move forward as far as last_block minus Future. If a transfer still uses a slot you need to reuse, the move fails. A failed advance leaves all slots intact.",
     "examples": [
-      "If a transfer prevents reuse, skip affected work and catch up after retirement."
+      "At block 5 with five blocks of history, moving to 6 releases block 0. If a reader still has it on loan, skip the affected work. After the reader stops and you complete the transfer, catch up to the clock."
     ],
     "related": [
       "memory-slot",
@@ -593,10 +593,10 @@
     "aliases": [
       "owner"
     ],
-    "preview": "Ownership identifies who controls access to a resource.",
-    "explanation": "One owner calls track methods. Keep the caller’s array alive and exclusively reserved for the track.",
+    "preview": "Ownership tells you who can control a resource and who must keep it available.",
+    "explanation": "One owner calls all the methods on a track. The caller supplies the array and must keep it alive and reserved for that track while the track or its transfers still use it.",
     "examples": [
-      "A successful prepare clears the array. Calling prepare again returns false."
+      "Call prepare with a fresh track and a valid starting block. The track clears the array. Call prepare again and it returns false, leaving your data alone."
     ],
     "related": [
       "memory-view",
@@ -626,10 +626,10 @@
     "aliases": [
       "view"
     ],
-    "preview": "A local view gives temporary access to a window through a pointer.",
-    "explanation": "A null pointer means the window is unavailable. While an external writer replaces a window, you cannot read or edit it. A borrow still permits reading.",
+    "preview": "A local view lets your code read or change one block in place for a limited time.",
+    "explanation": "Call read to inspect a block or edit to change it. The result is a pointer to the data. If it is null, skip that access. A writer replacing the block prevents both calls. A reader borrowing it still allows reads.",
     "examples": [
-      "Check the pointer before reading and finish using it before advancing or submitting a transfer."
+      "Call read(0) and check the pointer. If available, copy the first sample. Finish using the pointer before you advance or submit a transfer. You can keep the copied number."
     ],
     "related": [
       "memory-lifetime",
@@ -664,10 +664,10 @@
     "name": "lifetime",
     "context": "memory",
     "aliases": [],
-    "preview": "Lifetime is the period during which an object exists.",
-    "explanation": "A view can expire while the underlying array is still alive.",
+    "preview": "An object’s lifetime runs from the moment it comes into existence until it is destroyed.",
+    "explanation": "You can lose permission to use a pointer even while the array it points into still exists. A track can reuse the same storage for a later block.",
     "examples": [
-      "After advancing, ask for a fresh view even if the array address stayed the same."
+      "Finish reading before you advance the track. Then call read again and check the new pointer, even if the array has stayed in place."
     ],
     "related": [
       "memory-ownership",
@@ -695,10 +695,10 @@
     "name": "transfer",
     "context": "memory",
     "aliases": [],
-    "preview": "A transfer lets an external agent access one window under the track owner’s control.",
-    "explanation": "Each track allows one active transfer. Synchronize both the handoff and the return. If the data pointer is null, do not submit any work.",
+    "preview": "A transfer gives another reader or writer temporary access to one block of a track.",
+    "explanation": "Use borrow for reading or receive for replacement. Check the returned data pointer. If it is null, send no work. Synchronize both sides so the other party sees the request and you know when access has ended. Return the original ticket to complete the transfer.",
     "examples": [
-      "While a borrow is active, a second request returns null data even for a different slot."
+      "Lend block 5 to a reader. A second request for block 6 gets a null data pointer because the track allows only one active transfer at a time."
     ],
     "related": [
       "memory-borrow",
@@ -727,10 +727,10 @@
     "name": "borrow",
     "context": "memory",
     "aliases": [],
-    "preview": "A borrow lends a window for reading.",
-    "explanation": "Other readers can use the same window. Complete the transfer before conflicting access, another submission or reuse of the slot.",
+    "preview": "A borrow lets someone else read a block while you keep reading it too.",
+    "explanation": "The block cannot be changed during the loan. After the reader stops, complete the transfer before submitting another request, changing the block or letting the track reuse its storage.",
     "examples": [
-      "With five history slots, retire a borrow of block 10 before advancing to 16."
+      "Lend block 10 on a track with five blocks of history. At block 15 the track still keeps block 10. Complete the loan before advancing to 16."
     ],
     "related": [
       "memory-transfer",
@@ -753,10 +753,10 @@
     "name": "receive",
     "context": "memory",
     "aliases": [],
-    "preview": "A receive gives an external writer exclusive access to replace a window.",
-    "explanation": "The track leaves the old contents in place. Fill every logical field before reporting success. Complete the transfer before reading. Use edit to mix with existing audio.",
+    "preview": "A receive gives one writer exclusive access to replace a whole block.",
+    "explanation": "The track leaves the old contents in place. The writer must fill every logical field or report failure. Wait for the writer to stop and complete the transfer before reading. To mix with existing audio instead, use edit.",
     "examples": [
-      "If only 20 samples arrive, fill the remaining 12 with silence before reporting a successful PCM receive."
+      "If 20 samples arrive for a 32-sample audio block, fill the remaining 12 with silence before reporting success. Otherwise old sound could remain."
     ],
     "related": [
       "memory-transfer",
@@ -779,10 +779,10 @@
     "name": "ticket",
     "context": "memory",
     "aliases": [],
-    "preview": "A ticket identifies one transfer on its owning track.",
-    "explanation": "Return it unchanged after the agent has stopped accessing the data, even on cancellation. Drain duplicate callbacks before reusing the track address.",
+    "preview": "A ticket lets a track recognize which transfer has finished.",
+    "explanation": "The ticket identifies the track and the request. Return it unchanged after confirming the reader or writer has stopped, even if you cancelled the work. Wait for every callback, including duplicates, before reusing the track address.",
     "examples": [
-      "If a writer fails, wait for it to stop and call complete with its active ticket and false. The call returns true because the ticket matches. The window becomes empty."
+      "If a writer fails, call complete with the matching active ticket and false once the writer has stopped. A true return means the track accepted the ticket. The failed write leaves the block empty."
     ],
     "related": [
       "memory-transfer",
@@ -813,10 +813,10 @@
     "aliases": [
       "class template"
     ],
-    "preview": "A class template describes a family of types using parameters.",
-    "explanation": "Track takes a window type, a slot count and a lookahead count. The compiler checks the template restrictions when it instantiates the class.",
+    "preview": "A class template lets you describe a family of C++ types and choose the details when you use it.",
+    "explanation": "Track takes three choices in order. Supply the type of data for one block, the number of storage positions and the number reserved ahead. The compiler checks the restrictions when it builds the class.",
     "examples": [
-      "Choosing six slots fails the power-of-two check."
+      "Define a Track<Pcm, 8, 2> object for eight positions with two ahead. Change eight to six and compilation fails because the count must be a power of two."
     ],
     "related": [
       "cpp-specialization",
@@ -839,10 +839,10 @@
     "name": "specialization",
     "context": "cpp",
     "aliases": [],
-    "preview": "A specialization is a particular form of a template for a set of arguments.",
-    "explanation": "Changing the slot count changes the track type.",
+    "preview": "A specialization is the particular C++ type you get when you fill in the choices for a class template.",
+    "explanation": "For Track you choose the data type, the total number of slots and the number of blocks ahead. Changing even one choice gives you a different type.",
     "examples": [
-      "Track<Pcm, 8, 2> and Track<Pcm, 16, 2> are distinct types."
+      "Track<Pcm, 8, 2> manages eight positions. Choose Track<Pcm, 16, 2> for sixteen. Both reserve two ahead, but a function expecting a reference to the first type cannot use the second in its place."
     ],
     "related": [
       "cpp-template",
@@ -870,10 +870,10 @@
     "name": "constexpr",
     "context": "cpp",
     "aliases": [],
-    "preview": "A constexpr variable has a value available at compile time.",
-    "explanation": "Track exposes its history capacity as a constant for each specialization.",
+    "preview": "A constexpr variable gives you a constant value the compiler can use before the program runs.",
+    "explanation": "A track’s capacity for past blocks depends only on the chosen slot count and how many blocks you reserve ahead. The compiler can check that capacity without playing a sound.",
     "examples": [
-      "For Track<Pcm, 8, 2>, a compile-time check can confirm that history equals five."
+      "For Track<Pcm, 8, 2>, subtract two future blocks and one current block from eight. You can check that history equals five at compile time."
     ],
     "related": [
       "cpp-template",
@@ -896,10 +896,10 @@
     "name": "noexcept",
     "context": "cpp",
     "aliases": [],
-    "preview": "A function declared noexcept promises that no exception will escape it.",
-    "explanation": "A call can still fail. Check the return value described for that function.",
+    "preview": "A C++ function marked noexcept cannot pass an error back to you by throwing an exception.",
+    "explanation": "An exception is one way C++ reports a problem. A function can also tell you about failure through its return value. Check that value before relying on the result.",
     "examples": [
-      "An already prepared track reports false from prepare even though the function is noexcept."
+      "After prepare succeeds, call it again on the same track. It returns false even though prepare is marked noexcept."
     ],
     "related": [
       "cpp-track",
