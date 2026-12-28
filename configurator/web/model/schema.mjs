@@ -57,7 +57,6 @@ export const profileV1 = record({
       resource: id, peerPins: optional(signals)}))
   }))
 })
-const reserved = check(v => Array.isArray(v) && !v.length, 'empty list in this release')
 export const designV1 = record({
   kind: one('hardware-design'), version: one(1), name: text,
   primary: (v, path) => { if (v !== null) id(v, path) },
@@ -65,5 +64,7 @@ export const designV1 = record({
   buses: list(record({id, type: protocol, controller: id})),
   connections: list(record({id, bus: id, component: id, port: id, pins: signals,
     address: optional(address), peerPins: optional(signals), clock: optional(one('driver', 'follower'))})),
-  groups: reserved, assembly: reserved, locks: list(record({connection: id, signal: id}))
+  groups: list(record({id, name:text, components:list(id), groups:list(id), ports:list(record({id,bus:id}))})),
+  assembly: list(record({connection:id, signal:id, endpoint:text, colour:check(v => typeof v === "string","colour string"),
+    connected:one(true,false), verification:one("unverified","verified","failed")})), locks: list(record({connection: id, signal: id}))
 })
