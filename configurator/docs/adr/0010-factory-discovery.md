@@ -2,7 +2,7 @@
 
 Ship the original Base with a standard firmware configuration that discovers supported expansion boards and exposes their functions without requiring the configurator. Use the same configuration model for optional additions and optimized replacements.
 
-A firmware profile can provide for optional boards up to a declared capacity. Assign their logical audio channels deterministically. When a codec is absent its channels remain unavailable and other channels keep their identities. The assignment key is open.
+A firmware profile can provide for optional boards up to a declared capacity. Assign their logical audio channels deterministically. Order detected DAC boards by a deterministic traversal of physical slot and stack height, using the [Base position signals](../../../docs/product-guide/miniMIDI-v2.md#height-becomes-an-address). The first DAC in that order provides the first logical output, the second provides the second, and so on. Swapping two equivalent DACs between occupied positions 1A and 1B leaves the output assignments at those positions unchanged. Board identity and response speed do not determine the order. Confirm the missing-first-DAC case before assuming that surviving outputs retain their numbers.
 
 Three or four codecs illustrate the desired flexibility. They are not verified simultaneous capacities. Validate [shared codec framing and output enables](../../../docs/firmware-research/08-tdm-peer-transport.md) separately from discovery.
 
