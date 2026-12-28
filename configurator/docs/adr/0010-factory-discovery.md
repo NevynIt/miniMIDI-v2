@@ -9,3 +9,7 @@ Three or four codecs illustrate the desired flexibility. They are not verified s
 For the original Base, the configurator defines the supported expansion options independently of which boards are fitted at a given startup. This lets one installed configuration serve several physical arrangements. Other targets need not implement this discovery model.
 
 The module EEPROM describes the board type. There is no per-board serial number for discovery. The Base distinguishes boards of the same type by their physical positions in the current assembly.
+
+At startup, inventory the available external audio and MIDI connections, including local boards, the USB device connection to a computer and peripherals attached to the USB host. Assign compact logical numbers in an order the user can predict from the connected system, independent of discovery timing. The mapping can change when the connected hardware changes.
+
+Illustrative audio output map only: local DAC outputs 0–3, computer outputs 4–5 and USB audio interface outputs 6–7. This does not fix category priority, codec capacity or channel counts. Handling devices that appear after startup remains open.
