@@ -151,5 +151,52 @@
     ],
     "title": "Offline milestone review",
     "brief": "Verify the integrated local Labs result and reproducible evidence, report limitations and pause for Jill. No physical deployment."
+  },
+  "R559": {
+    "id": "H13",
+    "owner": "cfg-platform",
+    "needs": [
+      "R558"
+    ],
+    "title": "Bus validation and routing",
+    "brief": "Own web/model/ and new model tests. Implement model contract, native Pico I2C alternatives including grouped proposals on both controllers, SDIO, two-port codec, mux path validation including cycles, ancestor address conflicts, isolated siblings and physical pin/resource sharing. Document API early. Preserve existing editable YAML."
+  },
+  "R560": {
+    "id": "H14",
+    "owner": "cfg-storage",
+    "needs": [
+      "R558"
+    ],
+    "title": "Board catalogue and example designs",
+    "brief": "Own profiles, example YAML, catalogue, ZIP, designs, sources and catalogue tests. Deliver a rich standard library including complete exposed Pico/Pico2 I2C pin options (source official pinouts), PIO SDIO route(s) with sources, TLV codec, I2C switch and EEPROM, miniMIDI Base variants and as many documented modules as feasible. Cite hardware evidence, avoid invented pins. Provide runnable conflict-free design files for alternative I2C, SDIO, isolated duplicate addresses and miniMIDI Base with Audio codec, and others if feasible. Include a coverage table and limits. Use real model from cfg-platform in temporary overlay for tests. Own updates to old hardcoded profile assertions in Node tests."
+  },
+  "R561": {
+    "id": "H15",
+    "owner": "cfg-designer",
+    "needs": [
+      "R558"
+    ],
+    "title": "Mobile selection and bus workflow",
+    "brief": "Own UI JS/CSS/HTML only, plus new browser tests. Make active YAML context obvious both ways particularly mobile. Show selected instance and shared profile name, highlighted block, jump to editor and back, sticky context on small screens. Add easy reference design picker loading manifest and safe replace. Support user-selected I2C alternatives, mux branches, SDIO, multiport codec in wiring, trace and handoff. Preserve earlier tests, no silent changes. Test in temporary combined overlay from cfg-platform and cfg-storage."
+  },
+  "R562": {
+    "id": "H16",
+    "owner": "cfg-review",
+    "needs": [
+      "R559",
+      "R560",
+      "R561"
+    ],
+    "title": "Independent expanded hardware replay",
+    "brief": "Independent tests only. Use actual UI on mobile and desktop, verify selection and editing, multiple I2C options, SDIO, mux isolation vs conflicts and codec both ports, reference reload and prior demos. Report product defects."
+  },
+  "R563": {
+    "id": "H17",
+    "owner": "coordinator",
+    "needs": [
+      "R562"
+    ],
+    "title": "Catalogue integration and release",
+    "brief": "Verify integrated evidence, fix regressions, replay local Labs route and hand off to Jill."
   }
 }

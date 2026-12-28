@@ -5810,6 +5810,46 @@ Resources offline
 
 Read [Hardware Designer plan](../../../configurator/PLAN.md). Verify the integrated local Labs result and reproducible evidence, report limitations and pause for Jill. No physical deployment.
 
+## R559 | cfg-platform | L | CFG-H13 — Bus validation and routing
+
+Requires R558
+
+Resources offline
+
+Own web/model/ and new model tests. Implement model contract, native Pico I2C alternatives including grouped proposals on both controllers, SDIO, two-port codec, mux path validation including cycles, ancestor address conflicts, isolated siblings and physical pin/resource sharing. Document API early. Preserve existing editable YAML.
+
+## R560 | cfg-storage | L | CFG-H14 — Board catalogue and example designs
+
+Requires R558
+
+Resources offline
+
+Own profiles, example YAML, catalogue, ZIP, designs, sources and catalogue tests. Deliver a rich standard library including complete exposed Pico/Pico2 I2C pin options (source official pinouts), PIO SDIO route(s) with sources, TLV codec, I2C switch and EEPROM, miniMIDI Base variants and as many documented modules as feasible. Cite hardware evidence, avoid invented pins. Provide runnable conflict-free design files for alternative I2C, SDIO, isolated duplicate addresses and miniMIDI Base with Audio codec, and others if feasible. Include a coverage table and limits. Use real model from cfg-platform in temporary overlay for tests. Own updates to old hardcoded profile assertions in Node tests.
+
+## R561 | cfg-designer | L | CFG-H15 — Mobile selection and bus workflow
+
+Requires R558
+
+Resources offline
+
+Own UI JS/CSS/HTML only, plus new browser tests. Make active YAML context obvious both ways particularly mobile. Show selected instance and shared profile name, highlighted block, jump to editor and back, sticky context on small screens. Add easy reference design picker loading manifest and safe replace. Support user-selected I2C alternatives, mux branches, SDIO, multiport codec in wiring, trace and handoff. Preserve earlier tests, no silent changes. Test in temporary combined overlay from cfg-platform and cfg-storage.
+
+## R562 | cfg-review | L | CFG-H16 — Independent expanded hardware replay
+
+Requires R559 R560 R561
+
+Resources offline
+
+Independent tests only. Use actual UI on mobile and desktop, verify selection and editing, multiple I2C options, SDIO, mux isolation vs conflicts and codec both ports, reference reload and prior demos. Report product defects.
+
+## R563 | coordinator | L | CFG-H17 — Catalogue integration and release
+
+Requires R562
+
+Resources offline
+
+Verify integrated evidence, fix regressions, replay local Labs route and hand off to Jill.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185
