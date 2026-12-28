@@ -3,3 +3,5 @@
 The configurator specifies what starts at boot as part of the firmware configuration installed in flash. Every restart returns to that choice. Switching setups or editing a performance during a session does not implicitly change the startup configuration.
 
 If the configured startup requires a missing card, follow the [card-independent recovery decision](0002-card-independent-recovery.md).
+
+The configurator prepares complete configurations for both delivery paths. It can install one directly over serial or export it as a file for later installation from storage such as an SD card. Exporting or copying the file does not change startup. Once a complete configuration replaces the application in flash, its startup choice takes effect on subsequent boots, just as with serial installation. The [separate confirmation](0001-setup-selection.md) applies before rewriting flash from SD.
