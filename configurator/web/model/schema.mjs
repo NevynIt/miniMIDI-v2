@@ -82,9 +82,42 @@ function port(v, path) {
     record({...fields, role: one(v?.bus === 'spi' ? 'device' : v?.bus === 'tdm' ? 'peer' : 'sink'), signals: pins})(v, path)
   }
 }
+// A switch position selects a complete set of simultaneous USB paths.
+const usbRole = one('device', 'host')
+const usbPort = {role:usbRole, connector:text, vbus:one('input','output'), power:text, sense:optional(id)}
+const usbPins = record({dp:id, dm:id})
+const usbPath = record({
+  id, controller:one('native','pio','disconnected'), pins:optional(usbPins), via:optional(pins)
+})
+function usbBoard(v, path) {
+  record({
+    add: optional(record({native:optional(list(usbRole,1)), socket:optional(text), pio:optional(list(usbRole,1))})),
+    ports:optional(list(record({id,...usbPort}),1)),
+    selector:optional(record({id, pin:id, net:id, default:one('low','high'), switches:pins})),
+    modes:optional(list(record({id:one('fixed','low','high'),paths:list(usbPath,1)}),1))
+  })(v,path)
+  if (!v.ports) {
+    requireThat(v.add && !v.modes && !v.selector,path,'additional capabilities or a complete onboard circuit')
+    return
+  }
+  const levels = v.selector ? ['low','high'] : ['fixed']
+  requireThat(v.modes?.length === levels.length && v.modes.every(m => levels.includes(m.id)),
+    path+'.modes',levels.join(' and ')+' mode(s)')
+  for (const mode of v.modes) {
+    const at = path+'.modes.'+mode.id
+    requireThat(mode.paths.length === v.ports.length && v.ports.every(p => mode.paths.some(r => r.id === p.id)),
+      at,'one path per connector, including disconnected ports')
+    for (const r of mode.paths) {
+      requireThat(r.controller !== 'disconnected' || (!r.pins && !r.via),at,'no data path for a disconnected port')
+      requireThat(r.controller !== 'pio' || r.pins,at,'a D+ / D− pair for PIO')
+      requireThat(!r.via || r.via.every(s => v.selector?.switches.includes(s)),at,'declared switches')
+    }
+  }
+}
 export const profileV1 = record({
   kind: one('hardware-profile'), version: one(1), id, revision, name: text,
   type: one('board', 'peripheral', 'platform'), source: text, ports: list(port), extensions,
+  usb:optional(usbBoard), usbPort:optional(record(usbPort)),
   wiring: optional(record({
     pins, reserved: list(id),
     pio: optional(list(one('i2c','spi','sdio','i2s','tdm'))),
@@ -97,7 +130,11 @@ export const profileV1 = record({
 export const designV1 = record({
   kind: one('hardware-design'), version: one(1), name: text, stack:optional(stack), extensions,
   primary: (v, path) => { if (v !== null) id(v, path) },
-  components: list(record({id, profile: id, revision})),
+  components: list(record({id, profile: id, revision,
+    usbMode:optional(one('detect','low','high')),
+    usb:optional(record({processor:id, controller:one('native','pio'), pins:optional(usbPins),
+      connector:optional(text), power:optional(text)}))
+  })),
   buses: list(record({id, type: protocol, controller: id,
     via: optional(record({connection:id, channel:check(n => Number.isSafeInteger(n) && n >= 0,'nonnegative channel')}))})),
   connections: list(record({id, bus: id, component: id, port: id, pins: signals,

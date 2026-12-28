@@ -3,12 +3,12 @@ version: 1
 name: Four-slot Base • Discovery and MCU lanes
 primary: main
 components:
-- {id: main, profile: base, revision: 1}
+- {id: main, profile: base, revision: 2}
 - {id: bays, profile: rootMux, revision: 1}
-- {id: processing, profile: processing, revision: 2}
+- {id: processing, profile: processing, revision: 3, usbMode: detect}
 - {id: led, profile: led, revision: 1}
-- {id: wireless, profile: wireless, revision: 2}
-- {id: trs, profile: trs, revision: 2}
+- {id: wireless, profile: wireless, revision: 3}
+- {id: trs, profile: trs, revision: 3}
 buses:
 - {id: root, type: i2c, controller: main}
 - id: bay1

@@ -109,6 +109,7 @@ function add(p, target) {
   while ([...design.components, ...design.groups].some((c) => c.id === id))
     id = p.id + '-' + n++
   const part = { id, profile: p.id, revision: p.revision }
+  if (p.usb?.selector) part.usbMode = 'detect'
   changeDesign(
     {
       ...design,
@@ -118,6 +119,13 @@ function add(p, target) {
     id,
   )
   if (component()?.id === id) {
+    if (p.usbPort) {
+      active = PROJECT
+      render()
+      explorer.usb()
+      $('usb-route-' + id)?.focus()
+      return
+    }
     show(profiles.indexOf(p), 'blocks')
     $('blocks').querySelector('[aria-pressed=true]')?.focus()
   }
@@ -215,10 +223,28 @@ function render(editing = false) {
       ),
     )
     block.append(head)
-    if (p?.ports.length) block.append(...p.ports.map(portView))
+    if (p?.usbPort)
+      block.append(
+        node(
+          'span',
+          c.usb
+            ? c.usb.processor + ' · ' + c.usb.controller + ' USB'
+            : 'Choose a controller in USB ports',
+          'port',
+        ),
+      )
+    else if (p?.ports.length) block.append(...p.ports.map(portView))
     else
       block.append(
         node('span', p ? 'No ports declared' : 'Profile unavailable', 'port'),
+      )
+    for (const port of p?.usb?.ports ?? [])
+      block.append(
+        node(
+          'span',
+          port.id + ' · USB ' + port.role + ' · ' + port.connector,
+          'port',
+        ),
       )
     $('blocks').append(block)
   }
@@ -275,6 +301,10 @@ function render(editing = false) {
             'An I²C address tells the board which device should respond. Editing a fixed address describes different hardware. It cannot change the fitted display.',
           ),
         )
+      if (p.usb || p.usbPort)
+        details.append(
+          button('USB ports', () => explorer.usb(c.usb?.processor ?? c.id)),
+        )
       details.append(
         button('Edit profile YAML', () => show(profiles.indexOf(p))),
       )
@@ -288,7 +318,11 @@ function render(editing = false) {
         {
           ...next,
           primary: design.primary === c.id ? null : design.primary,
-          components: design.components.filter((x) => x !== c),
+          components: design.components
+            .filter((x) => x !== c)
+            .map((x) =>
+              x.usb?.processor === c.id ? { ...x, usb: undefined } : x,
+            ),
         },
         null,
       )
@@ -333,6 +367,7 @@ function render(editing = false) {
     view,
     h,
     disabled: !!broken(PROJECT),
+    commit: (next) => changeDesign(next, selected),
     select(id) {
       if (view.hidden.has(id)) view.expand(true, view.hidden.get(id).id)
       const block = [...$('blocks').querySelectorAll('[data-instance]')].find(
@@ -647,8 +682,11 @@ $('load-reference').onclick = () =>
     const response = await referenceAsset(file)
     if (file !== $('reference').value) return
     if (replaceDesign(await files.readDesign(await response.blob()))) {
-      openPanel($('blocks'))
-      $('diagram').scrollIntoView()
+      if (file === 'usb.yaml') explorer.usb()
+      else {
+        openPanel($('blocks'))
+        $('diagram').scrollIntoView()
+      }
     }
   })
 $('save').onclick = () =>
@@ -810,4 +848,15 @@ function openTwin() {
 }
 $('open-twin').onclick = openTwin
 $('open-twin').disabled = !profiles.some((p) => p.id === 'baseTwo')
-if (new URLSearchParams(location.search).get('example') === 'stack') openTwin()
+const params = new URLSearchParams(location.search)
+if (params.get('example') === 'stack') {
+  openTwin()
+  if (design.stack && params.get('view') === 'usb') explorer.usb()
+}
+
+if (params.get('example') === 'usb')
+  await attempt(async () => {
+    const input = await referenceAsset('usb.yaml')
+    if (replaceDesign(await files.readDesign(await input.blob())))
+      explorer.usb()
+  })

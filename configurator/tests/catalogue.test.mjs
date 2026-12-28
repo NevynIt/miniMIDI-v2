@@ -27,7 +27,7 @@ test('every listed reference survives file round trip without issues or revision
 test('Pico header exposes exactly GP0–22 and GP26–28 with matching I²C functions', async () => {
   for (const id of ['pico','pico2']) {
     const p = profile(id)
-    assert.equal(p.revision,2)
+    assert.equal(p.revision,3)
     const header = [...Array(23).keys(),26,27,28]
     const gp = n => 'GP'+n
     assert.deepEqual([...p.wiring.pins].sort(),header.map(gp).sort())
@@ -43,7 +43,7 @@ test('Pico header exposes exactly GP0–22 and GP26–28 with matching I²C func
       }
     }
     d.components[0].revision = 1
-    assert.deepEqual(inspect(d,library).warnings,[{component:'main',profile:id,saved:1,current:2}])
+    assert.deepEqual(inspect(d,library).warnings,[{component:'main',profile:id,saved:1,current:3}])
     const wide = await load('sdio.yaml')
     wide.components[0].profile = id
     assert.equal(inspect(wide,library).routes[0].mode,'pio')

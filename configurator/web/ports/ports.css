@@ -464,3 +464,150 @@
     flex-wrap: nowrap;
   }
 }
+
+/* USB is a view of the same board. Saved choices and the dry run stay distinct. */
+#usb-controls {
+  background: #edf5f8;
+  border: 1px solid #d5e5ee;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 10px;
+}
+#usb-controls small,
+#usb-panel small {
+  display: block;
+  color: #40596b;
+  margin-top: 4px;
+}
+.usb-toolbar,
+.usb-toggle,
+.usb-row,
+.usb-assignment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.usb-toggle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #40596b;
+}
+.usb-toolbar,
+.usb-row {
+  justify-content: space-between;
+}
+.usb-toolbar label,
+.usb-assignment label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+#usb-routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
+  gap: 10px;
+}
+.usb-card,
+.usb-assignment {
+  border: 1px solid #cddce5;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 9px;
+}
+.usb-card {
+  border-left: 4px solid #315c99;
+}
+.usb-card.inactive {
+  background: #f4f6f7;
+  border-left-color: #878f99;
+}
+.usb-chip {
+  color: #18554c;
+  background: #e2f5ee;
+  font-weight: 650;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.inactive .usb-chip {
+  color: #61491e;
+  background: #fff0d6;
+}
+#usb-editor:not(:empty) {
+  margin-top: 14px;
+}
+#usb-controls .usb-alert {
+  background: #fff0d6;
+  color: #654217;
+  border-radius: 6px;
+  margin-top: 8px;
+  padding: 8px;
+  font-size: 14px;
+}
+@media (max-width: 680px) {
+  #usb-controls {
+    padding: 8px;
+  }
+  .usb-toolbar label,
+  .usb-toggle,
+  .usb-assignment label {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .usb-toggle button {
+    flex: 1;
+  }
+  #usb-controls select,
+  #usb-editor select {
+    flex: 1;
+  }
+  #usb-routes {
+    gap: 0;
+  }
+  .usb-card,
+  .usb-assignment {
+    padding: 9px;
+  }
+}
+#port-workbench button[aria-pressed='true']:hover:enabled {
+  color: white;
+  background: #075849;
+}
+#ports.usb-portrait #pd-map {
+  height: clamp(390px, 56dvh, 590px);
+}
+.usb-summary {
+  font-size: 14px;
+  color: #214863;
+  white-space: pre-wrap;
+}
+#usb-editor input {
+  min-width: 0;
+  flex: 1;
+}
+#usb-editor label:has(input) {
+  flex: 1 1 270px;
+}
+@media (max-width: 680px) {
+  .usb-summary {
+    order: 1;
+    font-size: 13px;
+  }
+  #usb-controls small {
+    line-height: 1.28;
+  }
+  #usb-editor label:has(select[id^='usb-route-']) select {
+    flex-basis: 100%;
+  }
+  #usb-editor label:has(input) {
+    flex-basis: 100%;
+  }
+  #ports.usb-portrait #pd-map {
+    height: clamp(370px, 46dvh, 475px);
+  }
+}

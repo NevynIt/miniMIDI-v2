@@ -33,5 +33,10 @@
     "name": "Four-slot Base • Discovery and MCU lanes",
     "description": "Processing, LED, Wireless Processing and TRS MIDI descriptors with shared TDM receiver pins. No payload, power or stack fit checks.",
     "file": "discovery.yaml"
+  },
+  {
+    "name": "Pico 2 • USB Device and Host",
+    "description": "Use the onboard port for the computer and a PIO pair on GP4 and GP5 for an external Host connector. Host power and driver support need separate checks.",
+    "file": "usb.yaml"
   }
 ]

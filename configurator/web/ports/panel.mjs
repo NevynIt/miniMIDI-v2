@@ -1,3 +1,5 @@
+import { shownMode } from '../model/usb.mjs'
+import { usbControls } from './usb-panel.mjs'
 import { makeGraph, labels, palette } from './graph.mjs'
 import { draw } from './drawing.mjs'
 import { netIndex } from '../model/hardware.mjs'
@@ -234,6 +236,7 @@ export function portExplorer() {
     query = ''
   const panel = $('ports')
   const history = new Map()
+  const preview = new Map()
   function wide(on) {
     panel.classList.toggle('pd-wide', on)
     document.body.classList.toggle('pd-open', on)
@@ -284,7 +287,12 @@ export function portExplorer() {
     if (panel.open && !panel.hidden) drawing?.read()
   })
   resize.observe($('pd-map'))
-  function update({ d, check, view, h, select, layout, disabled }) {
+  const phone = matchMedia('(max-width: 700px)')
+  phone.onchange = () => {
+    if (layer === 'usb' && !panel.hidden) refresh()
+  }
+  function update(state) {
+    const { d, check, view, h, select, layout, disabled } = state
     panel.hidden = !d.components.length
     $('port-intro').hidden = !panel.hidden
     audit(h, switchTo)
@@ -324,32 +332,85 @@ export function portExplorer() {
       ['audio', 'Audio & TDM'],
       ['storage', 'Storage'],
     ]
+    const usbTargets = [...check.usb.values()].sort(
+      (a, b) => Number(!!b.selector) - Number(!!a.selector),
+    )
+    const haveUSB =
+      usbTargets.length > 0 ||
+      [...check.resolved.values()].some((p) => p.usbPort)
+    if (haveUSB) types.push(['usb', 'USB routes'])
+    $('pd-usb').onclick = () =>
+      switchTo('usb', check.usb.has(target) ? target : '')
     if (h.processors.length)
       types.push(['services', 'Local I/O'], ['local', 'GPIO traces'])
     if (h.headers.length) types.push(['headers', 'Stack headers'])
     refresh = () => {
       layer = menu('pd-layer', types, layer)
-      const local = ['local', 'services'].includes(layer),
+      const usb = layer === 'usb'
+      const local = ['local', 'services', 'usb'].includes(layer),
         headers = layer === 'headers'
-      const targets = local
-        ? h.processors.map((c) => [c.id, c.id + ' · ' + c.platform])
-        : headers
-          ? boardOptions(h).filter(([id]) => h.headers.some((h) => h.to === id))
-          : [
-              ['', 'All components'],
-              ...d.components.map((c) => [
-                c.id,
-                c.id + ' · ' + (check.resolved.get(c.id)?.name ?? c.profile),
-              ]),
+      const targets = usb
+        ? usbTargets.map((p) => {
+            const board = h.processors.find(
+              (cpu) => cpu.id === p.processor,
+            )?.board
+            const title = board?.startsWith('bay')
+              ? board.replace(
+                  /^bay(\d+)h(\d+)$/,
+                  (_, b, n) => b + String.fromCharCode(64 + Number(n)),
+                )
+              : p.processor
+            return [
+              p.processor,
+              title +
+                ' · ' +
+                check.resolved.get(p.processor).name.replace('miniMIDI ', ''),
             ]
+          })
+        : local
+          ? h.processors.map((c) => [c.id, c.id + ' · ' + c.platform])
+          : headers
+            ? boardOptions(h).filter(([id]) =>
+                h.headers.some((h) => h.to === id),
+              )
+            : [
+                ['', 'All components'],
+                ...d.components.map((c) => [
+                  c.id,
+                  c.id + ' · ' + (check.resolved.get(c.id)?.name ?? c.profile),
+                ]),
+              ]
       target = menu('pd-target', targets, target)
+      $('pd-target').hidden = !targets.length
+      $('pd-usb').hidden = usb || !haveUSB
+      $('usb-panel').hidden = $('usb-controls').hidden = !usb
+      if (usb)
+        usbControls(
+          {
+            ...state,
+            select: (id) => {
+              wide(false)
+              select(id)
+            },
+          },
+          target,
+          preview,
+          refresh,
+          (id) => {
+            target = id
+          },
+        )
       for (const m of ['overview', 'wires'])
         $('pd-' + m).setAttribute('aria-pressed', mode === m)
+      const portrait = usb && phone.matches
+      panel.classList.toggle('usb-portrait', portrait)
       const opts = {
+        portrait,
         mode,
         layer,
         target,
         focus: local || headers ? '' : target,
+        preview,
       }
       for (const id of ['pd-fold', 'pd-expand'])
         $(id).hidden = local || headers || !view.roots.length
@@ -358,6 +419,12 @@ export function portExplorer() {
         mode,
         layer,
         target,
+        ...(usb && check.usb.has(target)
+          ? [
+              shownMode(check.usb.get(target), preview).id,
+              portrait ? 'portrait' : 'wide',
+            ]
+          : []),
         ...new Set([...view.hidden.values()].map((g) => g.id)),
       ].join(':')
       if (key !== lastKey) {
@@ -385,6 +452,7 @@ export function portExplorer() {
         layout(key, positions)
         $('pd-reset').disabled = !Object.keys(positions).length
       }
+      $('pd-board').hidden = usb && !graph.blocks.length
       $('pd-nothing').hidden = !!graph.blocks.length
       $('pd-legend').replaceChildren()
       for (const type of new Set(graph.links.map((e) => e.kind))) {
@@ -404,17 +472,19 @@ export function portExplorer() {
           ? [...new Set(siblings.map((s) => s.desc))].join('  /  ')
           : disabled
             ? 'Repair the design draft to keep layout changes.'
-            : layer === 'services'
-              ? 'These paths show local memory, USB, control and storage. Choose GPIO traces for every processor pad.'
-              : local
-                ? 'Each row follows one processor pad to the contacts on its PCB. Dashed lines have no recorded destination.'
-                : headers
-                  ? 'Both rows of the stacking connector pair by pin number. NC marks an unused pad. Check physical orientation before assembly.'
-                  : layer === 'signals' && d.stack
-                    ? 'Open I²C paths for every switch and device on the control network.'
-                    : layer === 'all' && d.stack
-                      ? 'Select a pin to trace its path through the switches. Drag a heading to move a block. Choose Stack headers for all physical contacts.'
-                      : 'Select a line or pin to follow it. Drag a heading to move a block, or the background to pan. Save design keeps the layout.'
+            : usb
+              ? 'Select a line to follow the data path. Driver and power checks still apply.'
+              : layer === 'services'
+                ? 'These paths show local memory, USB, control and storage. Choose GPIO traces for every processor pad.'
+                : local
+                  ? 'Each row follows one processor pad to the contacts on its PCB. Dashed lines have no recorded destination.'
+                  : headers
+                    ? 'Both rows of the stacking connector pair by pin number. NC marks an unused pad. Check physical orientation before assembly.'
+                    : layer === 'signals' && d.stack
+                      ? 'Open I²C paths for every switch and device on the control network.'
+                      : layer === 'all' && d.stack
+                        ? 'Select a pin to trace its path through the switches. Drag a heading to move a block. Choose Stack headers for all physical contacts.'
+                        : 'Select a line or pin to follow it. Drag a heading to move a block, or the background to pan. Save design keeps the layout.'
         $('pd-frame').hidden = $('pd-clear').hidden = !e
         const ids = [
           ...new Set([...(e?.refs ?? []), ...siblings.flatMap((l) => l.refs)]),
@@ -422,8 +492,10 @@ export function portExplorer() {
         const choices = ids.map((id) => [id, id])
         menu('pd-path', choices, ids[0])
         $('pd-path').hidden = ids.length <= 1
-        $('pd-go').hidden = !ids.length
+        $('pd-go').textContent = e?.usb ? 'Show USB ports' : 'Show in Wiring'
+        $('pd-go').hidden = !ids.length && !e?.usb
         $('pd-go').onclick = () => {
+          if (e?.usb) return switchTo('usb', e.usb)
           const c = d.connections.find((c) => c.id === $('pd-path').value)
           if (c) {
             wide(false)
@@ -442,7 +514,8 @@ export function portExplorer() {
           commit()
         },
         select(n) {
-          if (n.group) view.expand(true, n.group)
+          if (n.usb) switchTo('usb', n.usb)
+          else if (n.group) view.expand(true, n.group)
           else if (n.members?.length) {
             wide(false)
             select(n.members[0])
@@ -487,12 +560,16 @@ export function portExplorer() {
   }
   return {
     update,
+    usb(id = '') {
+      switchTo('usb', id)
+    },
     reset() {
       mode = 'wires'
       layer = ''
       target = query = ''
       lastKey = null
       history.clear()
+      preview.clear()
       $('pin-find').value = ''
       $('pin-state').value = ''
       wide(false)

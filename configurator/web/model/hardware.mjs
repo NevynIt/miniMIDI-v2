@@ -1,4 +1,5 @@
 // Physical evidence, indexed separately from editable routing. No allocation happens here.
+import { usbPCB } from './usb-pcb.mjs'
 import { pads } from '../inventory/pads.mjs'
 import { boards } from '../inventory/boards.mjs'
 import { buildStack } from '../stack.mjs'
@@ -242,6 +243,9 @@ export function hardware(d, check, inventories) {
       route: routeByLink.get(c.id) ?? null,
     }
   })
+  for (const [host, usb] of check.usb)
+    for (const signal of usb.signals)
+      claim(host, signal.pin, { id: signal.connection }, signal.signal)
   function addCPU(id, host, platform, position, ref) {
     const type = position?.type
     const board = boardsUsed[type],
@@ -322,14 +326,9 @@ export function hardware(d, check, inventories) {
           nominalBytes: bytes,
         })
     }
-    const usb =
-      type === 'processing' || type === 'base' || type === 'baseTwo'
-        ? ['J1', 'J2']
-        : ['compact', 'wireless'].includes(type)
-          ? ['J1']
-          : ['cv', 'trs'].includes(type)
-            ? ['J7']
-            : []
+    const usb = check.usb.get(id) ?? null
+    for (const problem of usbPCB(type, parts, gpio, usb))
+      differences.push(id + ' USB · ' + problem)
     processors.push({
       id,
       host,
@@ -489,7 +488,7 @@ export function hardware(d, check, inventories) {
     }
   }
   return {
-    version: 2,
+    version: 3,
     profiles,
     positions,
     bindings,
@@ -533,7 +532,7 @@ export function portableDesign(design, profiles, inventory) {
 export function unpackDesign(design) {
   const data = design.extensions?.portable
   if (!data) return { design, profiles: [], boards: {} }
-  if (![1, 2].includes(data.version) || !Array.isArray(data.profiles))
+  if (![1, 2, 3].includes(data.version) || !Array.isArray(data.profiles))
     throw Error('Unsupported portable hardware data.')
   const profiles = data.profiles.map((p) => validate(p, 'hardware-profile'))
   inspect(design, profiles)
@@ -541,7 +540,7 @@ export function unpackDesign(design) {
   delete copy.extensions.portable
   if (!Object.keys(copy.extensions).length) delete copy.extensions
   const saved = {}
-  if (data.version === 2) {
+  if (data.version >= 2) {
     for (const { type } of placements(copy)) {
       const board = data.boards?.[type]
       if (
@@ -578,7 +577,10 @@ export function unpackDesign(design) {
 export function firmwareInput(design) {
   const { design: d, profiles, boards } = unpackDesign(design)
   const data = design.extensions?.portable
-  if (data?.version !== 2) throw Error('Save a portable v2 project first.')
+  if (data?.version !== 3)
+    throw Error(
+      'Reopen and save a portable v3 project in Hardware Designer first.',
+    )
   const report = inspect(d, profiles)
   if (
     report.warnings.length ||

@@ -64,6 +64,7 @@ export function extractGroup(design,id) {
   d.name = groups.get(id).name
   d.groups = d.groups.filter(g => included.has(g.id))
   d.components = d.components.filter(c => members.has(c.id))
+  for (const c of d.components) if (c.usb && !members.has(c.usb.processor)) delete c.usb
   if (!members.has(d.primary)) d.primary = null
   d.buses = d.buses.filter(b => members.has(b.controller))
   const buses = byId(d.buses)
@@ -103,6 +104,7 @@ export function instantiate(target,source,id,root) {
     g.groups = g.groups.map(key => groups.get(key))
     for (const p of g.ports) p.bus = buses.get(p.bus)
   }
+  for (const c of part.components) if (c.usb) c.usb.processor = components.get(c.usb.processor)
   for (const b of part.buses) {
     b.controller = components.get(b.controller)
     if (b.via) {

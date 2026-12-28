@@ -1,7 +1,7 @@
 kind: hardware-profile
 version: 1
 id: pico
-revision: 2
+revision: 3
 name: Raspberry Pi Pico
 type: board
 source: https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf • firmware/breadboard-builds.md#L42-L48 • https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico
@@ -44,3 +44,8 @@ wiring:
     mode: pio
     resource: sdioPIO
     pins: {clk: GP16, cmd: GP17, d0: GP18, d1: GP19, d2: GP20, d3: GP21}
+usb:
+  add:
+    native: [device, host]
+    socket: Onboard Micro-USB
+    pio: [device, host]

@@ -1,3 +1,4 @@
+import {planUSB} from './usb.mjs'
 import {programmable, physicalRoutes} from './pio.mjs'
 import {busPaths, visible} from './paths.mjs'
 const unique = items => [...new Set(items)]
@@ -184,5 +185,6 @@ export function checkWiring(d, resolved) {
     } else deferred.push(root + ' requires PIO for ' + best.resource + ' (state machines and instruction space)')
     deferred.push(root + ' DMA and IRQ allocation')
   }
-  return {wiringIssues,routes,fixed:unique(fixed),deferred:unique(deferred)}
+  const usb = planUSB(d,resolved,claim,issue,fixed,deferred)
+  return {wiringIssues,routes,usb,fixed:unique(fixed),deferred:unique(deferred)}
 }

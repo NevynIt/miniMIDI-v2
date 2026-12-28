@@ -3,7 +3,7 @@ version: 1
 name: Two boards
 primary: main
 components:
-  - {id: main, profile: pico, revision: 2}
+  - {id: main, profile: pico, revision: 3}
   - {id: worker, profile: peer, revision: 1}
 buses: [{id: audio, type: tdm, controller: main}]
 connections:

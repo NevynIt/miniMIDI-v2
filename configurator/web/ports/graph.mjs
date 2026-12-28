@@ -1,4 +1,5 @@
 // The same editable endpoints feed both projections. Fold *after* following switch paths.
+import { usbCircuit, usbTerminals } from './usb-graph.mjs'
 import { netIndex } from '../model/hardware.mjs'
 import { busPath } from '../bus-view.mjs'
 
@@ -16,6 +17,8 @@ export const palette = {
   unknown: '#7a5967',
   memory: '#674895',
   usb: '#315c99',
+  switch: '#906123',
+  inactive: '#6e7885',
 }
 export const labels = {
   spi: 'SPI',
@@ -30,7 +33,9 @@ export const labels = {
   power: 'Supply',
   unknown: 'Unresolved',
   memory: 'QSPI',
-  usb: 'USB',
+  usb: 'USB data',
+  switch: 'Selector',
+  inactive: 'Disconnected',
 }
 const short = {
   codec: 'Audio codec',
@@ -84,19 +89,23 @@ const address = (v) => (v == null ? '' : '0x' + v.toString(16).toUpperCase())
 const titleCase = (s) =>
   s.replace(/miniMIDI /g, '').replace(/ \(discovery only\)/, '')
 const networkTag = (net) =>
-  /^(GND|AGND|[+])/.test(net)
-    ? 'power'
-    : /SDA|SCL/.test(net)
-      ? 'i2c'
-      : /BCLK|(_|^)FS($|_)/.test(net)
-        ? 'clock'
-        : /TDM|MCU_D/.test(net)
-          ? 'tdm'
-          : /CODEC/.test(net)
-            ? 'codec'
-            : /^SD_/.test(net)
-              ? 'spi'
-              : 'pcb'
+  net === 'USB_MODE'
+    ? 'switch'
+    : /USB/.test(net)
+      ? 'usb'
+      : /^(GND|AGND|[+])/.test(net)
+        ? 'power'
+        : /SDA|SCL/.test(net)
+          ? 'i2c'
+          : /BCLK|(_|^)FS($|_)/.test(net)
+            ? 'clock'
+            : /TDM|MCU_D/.test(net)
+              ? 'tdm'
+              : /CODEC/.test(net)
+                ? 'codec'
+                : /^SD_/.test(net)
+                  ? 'spi'
+                  : 'pcb'
 const sortSignal = (s) =>
   [
     'data',
@@ -116,7 +125,7 @@ export function makeGraph(
   check,
   view,
   h,
-  { mode = 'wires', layer = 'all', target = '', focus = '' } = {},
+  { mode = 'wires', layer = 'all', target = '', focus = '', preview } = {},
 ) {
   const blocks = new Map(),
     links = []
@@ -193,7 +202,13 @@ export function makeGraph(
   }
   const headerView = layer === 'headers',
     pinView = layer === 'local'
-  if (layer === 'services') {
+  if (layer === 'usb') {
+    const cpu =
+      h.processors.find((p) => p.id === target) ??
+      h.processors.find((p) => p.usb?.ports.length)
+    if (cpu?.usb?.ports.length)
+      usbCircuit(cpu, preview, mode, compact(cpu.id), add, link)
+  } else if (layer === 'services') {
     const cpu = h.processors.find((p) => p.id === target) ?? h.processors[0]
     if (cpu) {
       const site = h.positions.find((p) => p.id === cpu.board),
@@ -229,26 +244,7 @@ export function makeGraph(
           m.device + ' ' + m.kind + ' ' + m.nominalBytes / 1048576 + ' MiB',
           'The chips share QSPI data. Confirm fitted capacity and timing before allocating buffers.',
         )
-      for (const [i, usb] of cpu.usb.entries()) {
-        const switched = site?.type === 'processing'
-        const source = switched
-          ? 'Switch ' + (i + 1)
-          : i
-            ? 'GP4 / GP5'
-            : site?.type === 'wireless'
-              ? 'GP19 / GP20'
-              : 'Native PHY'
-        local(
-          'USB',
-          switched ? 'Check JP2 and GP22' : 'Physical connectors',
-          'usb',
-          source,
-          usb + ' ' + (i ? 'host' : 'device'),
-          switched
-            ? 'Check the PHY routing through U7 and U10 before choosing USB roles.'
-            : 'Check driver availability and bus power.',
-        )
-      }
+      if (cpu.usb) usbTerminals(cpu.usb, preview, mode, a, 1, name, add, link)
       const groups = new Map([
         [
           'Control',
@@ -656,6 +652,32 @@ export function makeGraph(
         }
     }
     for (const c of d.connections) endpoint(c)
+    const routed = new Set()
+    if (baseLayer)
+      for (const cpu of h.processors) {
+        const plan = cpu.usb
+        if (
+          !plan?.ports.length ||
+          (focus &&
+            focus !== cpu.id &&
+            !plan.ports.some((p) => p.component === focus))
+        )
+          continue
+        const a = block(cpu.host, cpu.host === d.primary ? 1 : 2, 'usb')
+        const rank = blocks.get(a).rank
+        usbTerminals(
+          plan,
+          preview,
+          mode,
+          a,
+          cpu.host === d.primary ? rank - 1 : rank + 1,
+          compact(cpu.board ?? cpu.host),
+          add,
+          link,
+          focus,
+        )
+        for (const p of plan.ports) if (p.component) routed.add(p.component)
+      }
     if (baseLayer || layer === 'audio') {
       // Physical support circuits come from the selected board. Keep them separate from user wiring.
       for (const placement of h.positions) {
@@ -740,6 +762,7 @@ export function makeGraph(
       }
     if (layer === 'all' && !focus)
       for (const c of d.components) {
+        if (routed.has(c.id)) continue
         const key = block(c.id, c.id === d.primary ? 1 : 2, 'pcb')
         for (const port of check.resolved.get(c.id)?.ports ?? [])
           if (

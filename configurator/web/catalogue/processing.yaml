@@ -1,7 +1,7 @@
 kind: hardware-profile
 version: 1
 id: processing
-revision: 2
+revision: 3
 name: miniMIDI Processing
 type: board
 source: hardware/processing/assembly/JLCPCB-top-BOM.csv • docs/product-guide/miniMIDI-v2.md#L121-L153
@@ -46,3 +46,31 @@ extensions:
   backplane:
     clock: [GP12, GP13]
     receive: [GP8, GP9, GP10, GP11]
+usb:
+  ports:
+  - id: J1
+    role: device
+    connector: USB-C
+    vbus: input
+    sense: GP25
+    power: Check JP1 for the 5 V source.
+  - id: J2
+    role: host
+    connector: USB-C
+    vbus: output
+    power: U6 controls HOST_VBUS. Check the source budget.
+  selector:
+    id: JP2
+    pin: GP22
+    net: USB_MODE
+    default: low
+    switches: [U7, U10]
+  modes:
+  - id: low
+    paths:
+    - {id: J1, controller: native, via: [U7]}
+    - {id: J2, controller: pio, pins: {dp: GP4, dm: GP5}, via: [U10]}
+  - id: high
+    paths:
+    - {id: J1, controller: disconnected}
+    - {id: J2, controller: native, via: [U7, U10]}

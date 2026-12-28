@@ -3,7 +3,7 @@ version: 1
 name: Pico • Twin displays
 primary: main
 components:
-- {id: main, profile: pico, revision: 2}
+- {id: main, profile: pico, revision: 3}
 - {id: selector, profile: mux, revision: 1}
 - {id: left, profile: oled, revision: 1}
 - {id: right, profile: oled, revision: 1}

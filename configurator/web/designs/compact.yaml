@@ -3,7 +3,7 @@ version: 1
 name: Compact Base • Audio and UI
 primary: main
 components:
-- {id: main, profile: compact, revision: 1}
+- {id: main, profile: compact, revision: 2}
 - {id: audioMux, profile: mux, revision: 1}
 - {id: audioID, profile: eeprom, revision: 1}
 - {id: sound, profile: codec, revision: 1}

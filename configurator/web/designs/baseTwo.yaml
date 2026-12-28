@@ -3,7 +3,7 @@ version: 1
 name: Two-slot Base • Audio and UI
 primary: main
 components:
-- {id: main, profile: baseTwo, revision: 1}
+- {id: main, profile: baseTwo, revision: 2}
 - {id: bays, profile: rootMux, revision: 1}
 - {id: audioMux, profile: mux, revision: 1}
 - {id: audioID, profile: eeprom, revision: 1}

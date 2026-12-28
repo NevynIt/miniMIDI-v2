@@ -3,7 +3,7 @@ version: 1
 name: Four-slot Base • Audio and UI
 primary: main
 components:
-- {id: main, profile: base, revision: 1}
+- {id: main, profile: base, revision: 2}
 - {id: bays, profile: rootMux, revision: 1}
 - {id: audioMux, profile: mux, revision: 1}
 - {id: audioID, profile: eeprom, revision: 1}

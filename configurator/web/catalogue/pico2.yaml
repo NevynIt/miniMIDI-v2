@@ -1,7 +1,7 @@
 kind: hardware-profile
 version: 1
 id: pico2
-revision: 2
+revision: 3
 name: Raspberry Pi Pico 2
 type: board
 source: https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008301-DS-1-Pico-2-Pinout.pdf • firmware/breadboard-builds.md#L42-L48
@@ -45,3 +45,8 @@ wiring:
     mode: pio
     resource: sdioPIO
     pins: {clk: GP16, cmd: GP17, d0: GP18, d1: GP19, d2: GP20, d3: GP21}
+usb:
+  add:
+    native: [device, host]
+    socket: Onboard Micro-USB
+    pio: [device, host]

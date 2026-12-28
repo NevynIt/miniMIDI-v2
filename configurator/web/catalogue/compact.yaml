@@ -1,7 +1,7 @@
 kind: hardware-profile
 version: 1
 id: compact
-revision: 1
+revision: 2
 name: miniMIDI Compact Base
 type: board
 source: hardware/base-dual-face/interface/gpio_map.csv
@@ -36,3 +36,15 @@ wiring:
     mode: pio
     resource: codecIO
     pins: {bclk: GP20, fs: GP21, din: GP22, dout: GP23}
+usb:
+  ports:
+  - id: J1
+    role: device
+    connector: USB-C
+    vbus: input
+    sense: GP13
+    power: Check CC1 and CC2 before enabling stack power.
+  modes:
+  - id: fixed
+    paths:
+    - {id: J1, controller: native}

@@ -1,7 +1,7 @@
 kind: hardware-profile
 version: 1
 id: trs
-revision: 2
+revision: 3
 name: miniMIDI TRS MIDI
 type: board
 source: hardware/trs-midi/README.md • docs/product-guide/miniMIDI-v2.md#L121-L153
@@ -41,3 +41,15 @@ extensions:
   backplane:
     clock: [GP12, GP13]
     receive: [GP8, GP9, GP10, GP11]
+usb:
+  ports:
+  - id: J7
+    role: device
+    connector: 2 mm service header
+    vbus: input
+    sense: GP25
+    power: Check the external breakout and USB supply.
+  modes:
+  - id: fixed
+    paths:
+    - {id: J7, controller: native}

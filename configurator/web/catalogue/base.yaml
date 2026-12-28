@@ -1,7 +1,7 @@
 kind: hardware-profile
 version: 1
 id: base
-revision: 1
+revision: 2
 name: miniMIDI Four-slot Base
 type: board
 source: hardware/base/interface/base_gpio_map.csv
@@ -30,3 +30,21 @@ wiring:
     mode: pio
     resource: codecIO
     pins: {bclk: GP20, fs: GP21, din: GP22, dout: GP23}
+usb:
+  ports:
+  - id: J1
+    role: device
+    connector: USB-C
+    vbus: input
+    sense: GP13
+    power: J10 supplies the stack. J1 senses computer VBUS.
+  - id: J2
+    role: host
+    connector: USB-C
+    vbus: output
+    power: U6 controls HOST_VBUS. Check the source budget.
+  modes:
+  - id: fixed
+    paths:
+    - {id: J1, controller: native}
+    - {id: J2, controller: pio, pins: {dp: GP4, dm: GP5}}

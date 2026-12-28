@@ -46,7 +46,8 @@ export function buildStack({base, bays, sd = true}, profiles) {
   function part(id, profile) {
     const p = latest.get(profile)
     if (!p) throw Error('Restore the ' + profile + ' profile to build this stack.')
-    design.components.push({id, profile, revision: p.revision})
+    design.components.push({id, profile, revision: p.revision,
+      ...(p.usb?.selector && {usbMode: 'detect'})})
     return id
   }
   function bus(id, type, via, controller = 'main') {

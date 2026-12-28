@@ -57,8 +57,10 @@
         <select id="pd-target" aria-label="Focus on"></select>
         <button id="pd-expand">Expand all</button>
         <button id="pd-fold">Group all</button>
+        <button id="pd-usb" hidden>USB ports</button>
         <button id="pd-wide">Full screen</button>
       </div>
+      <div id="usb-controls" hidden></div>
       <div id="pd-board">
         <svg id="pd-map" role="group" aria-label="Interactive hardware connections" xmlns="http://www.w3.org/2000/svg"></svg>
         <div id="pd-nothing" hidden>No connections in this view. Try All connections or add a participant in Wiring.</div>
@@ -77,6 +79,21 @@
         <select id="pd-path" aria-label="Trace participant" hidden></select>
         <button id="pd-go" hidden>Show in Wiring</button>
         <button id="pd-frame" hidden>Frame</button><button id="pd-clear" hidden>Clear</button>
+      </div>
+      <div id="usb-panel" hidden>
+        <div id="usb-routes"></div>
+        <div id="usb-editor"></div>
+        <details class="pd-index" id="usb-guide">
+          <summary>What the Firmware Designer needs</summary>
+          <p>Save the design to pass the connectors, power paths, pins and switch positions to the firmware planner. A preview never changes the saved setting.</p>
+          <ul>
+            <li><b>Device</b> — Choose what the computer sees. Plan serial control, MIDI ports in each direction, audio streams and channels, and optional access to storage.</li>
+            <li><b>Host</b> — Choose the drivers to include for audio, MIDI, keyboards, mice, touchpads, storage and hubs.</li>
+            <li><b>Detect at boot</b> — Check each permitted jumper position separately. A service that needs a disconnected port cannot be required in that position.</li>
+          </ul>
+          <p>Hardware Designer checks wiring. Driver support, bus power, bandwidth and processor budgets still need verification.</p>
+          <a href="./model/usb.md" download>Download the USB file guide and firmware requirements</a>
+        </details>
       </div>
       <details class="pd-index" id="pd-index">
         <summary id="pd-index-title">Find a connection</summary>

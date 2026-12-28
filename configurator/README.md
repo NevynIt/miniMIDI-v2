@@ -19,6 +19,12 @@ python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
 
 The [YAML reference](web/model/README.md) describes the files. The [standard library](web/standard.zip) is an editable starting point. Portable designs can use up to 8 MiB. The [profile and ZIP limits](evidence/H03.md) still apply to library files.
 
+## Plan USB ports
+
+[Try the Processing selector](https://ai.dweomyr.it/minimidi/configurator/?example=stack&view=usb). Choose **High** under **Preview JP2**. The Host socket now reaches the native controller through both switches. J1 stays visible with its data path disconnected. Choose **Low** to restore both paths. **Saved setting** is the separate choice that the firmware planner receives. Use **USB ports** in the port diagram to open this view in any supported project.
+
+[Try a Pico 2 with two USB ports](https://ai.dweomyr.it/minimidi/configurator/?example=usb). Under **Added USB ports**, change the Host pair or its connector. Assign both roles to the native controller to see why the design needs another path. The [USB guide](web/model/usb.md) explains the hardware model and the [Firmware Designer requirements](web/model/usb.md#requirements-for-firmware-designer).
+
 ## Follow a signal
 
 [Open the two-stack example](https://ai.dweomyr.it/minimidi/configurator/?example=stack). The Base has a local microSD reader. Processing adds a second reader on another processor. Although both chips use GP16 through GP19, they can talk to their own cards independently.
@@ -51,7 +57,7 @@ The miniMIDI Base provides the common TDM clock pair. In **Handoff**, compare th
 
 Tap any section heading to fold or reopen it. The top links reopen their destination. You can hide Wiring while editing a profile and return to the same expanded buses.
 
-Expand **Reference designs**, choose a project and tap **Open reference**. Save any work you want to keep first. The library includes 22 profiles and seven editable projects.
+Expand **Reference designs**, choose a project and tap **Open reference**. Save any work you want to keep first. The library includes 24 profiles and eight editable projects.
 
 - **Pico • Alternate I²C** starts on GP8 and GP9. In Wiring, choose an SDA and SCL pair and press **Apply pair**. Pico and Pico 2 each offer 42 native pairs per controller. Check the wiring for conflicts with the other components.
 - **Pico • Twin displays** uses two displays with address 0x3C. Each has its own switch branch. Move them onto the same branch to see the address conflict. The design assumes only one branch is active at a time.

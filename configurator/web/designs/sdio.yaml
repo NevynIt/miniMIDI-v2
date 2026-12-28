@@ -3,7 +3,7 @@ version: 1
 name: Pico 2 • Four-bit microSD
 primary: main
 components:
-- {id: main, profile: pico2, revision: 2}
+- {id: main, profile: pico2, revision: 3}
 - {id: storage, profile: sdio, revision: 1}
 buses:
 - {id: wide, type: sdio, controller: main}

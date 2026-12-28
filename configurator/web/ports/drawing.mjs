@@ -92,7 +92,9 @@ function arrange(graph, options, positions) {
           const source = i ? e.forward : !e.forward
           const text = (source ? e.left : e.right) || '—'
           const id =
-            (source && (!overview || e.kind === 'clock') && !e.missing
+            (source &&
+            (!overview || e.kind === 'clock' || e.kind === 'switch') &&
+            !e.missing
               ? e.net
               : e.i) +
             ' ' +
@@ -169,7 +171,79 @@ function arrange(graph, options, positions) {
       n.h = Math.max(n.h, previous + 19)
     }
   }
+  if (options.portrait) stackRows(nodes, cols, positions)
   return { nodes, links }
+}
+// On a phone the processor sits above the switches. Reuse the same graph,
+// hit targets, traces and drag logic, with one row per circuit stage.
+function stackRows(nodes, cols, positions) {
+  let y = 20
+  for (const rank of cols) {
+    const row = [...nodes.values()].filter((n) => n.rank === rank)
+    let x = 20
+    for (const n of row) {
+      n.w = row.length === 1 ? 358 : 170
+      n.h = 60 + n.notes.length * 18 + (n.right.length ? 25 : 0)
+      n.x = x
+      n.y = y
+      const saved = positions[n.id]
+      if (Array.isArray(saved) && saved.length === 2 && saved.every(finite))
+        [n.x, n.y] = saved
+      x += n.w + 18
+      for (const [side, pins] of n.slots.entries()) {
+        if (!side && n !== row[0] && pins.at(-1)?.edges[0].kind === 'switch')
+          pins.unshift(pins.pop())
+        pins.forEach((pin, i) => {
+          pin.x = ((i + 0.5) * n.w) / pins.length
+          pin.y = side ? n.h : 0
+          pin.caption = pin.text
+            .replace(/^(U\d+|J\d+|PHY) /, '')
+            .replace(/ · JP\d+$/, '')
+            .replace(/S · .*/, 'S')
+        })
+      }
+    }
+    y += Math.max(...row.map((n) => n.h)) + 48
+  }
+}
+function verticalWire(e, overview) {
+  const x = e.l.x + e.lp.x,
+    y = e.l.y + e.lp.y,
+    u = e.r.x + e.rp.x,
+    v = e.r.y + e.rp.y
+  const slot = e.r.slots[0].indexOf(e.rp)
+  const fraction = (1 + slot) / (e.r.slots[0].length + 1)
+  const t = y + (v - y) * (u < x ? fraction : 1 - fraction)
+  const d = overview
+    ? 'M' +
+      x +
+      ' ' +
+      y +
+      ' C' +
+      x +
+      ' ' +
+      t +
+      ' ' +
+      u +
+      ' ' +
+      t +
+      ' ' +
+      u +
+      ' ' +
+      v
+    : 'M' + x + ' ' + y + ' V' + t + ' H' + u + ' V' + v
+  for (const p of e.strokes) p.setAttribute('d', d)
+  for (const { arrow, onRight } of e.arrows)
+    arrow.setAttribute(
+      'transform',
+      'translate(' +
+        (onRight ? u : x) +
+        ' ' +
+        (onRight ? v - 6 : y + 6) +
+        ') rotate(' +
+        (onRight ? 90 : -90) +
+        ')',
+    )
 }
 const bounds = (nodes) => {
   const all = [...nodes]
@@ -234,7 +308,9 @@ export function draw(canvas, graph, opts, positions, actions) {
     for (const n of nodes.values())
       n.el.classList.toggle('pd-dim', !!e && !participants.has(n.id))
     actions.trace(e, siblings)
-    if (focus && e) {
+    if (focus && e && opts.portrait)
+      frame([...nodes.values()].filter((n) => participants.has(n.id)))
+    else if (focus && e) {
       frame(
         siblings.flatMap((wire) => [
           {
@@ -266,6 +342,10 @@ export function draw(canvas, graph, opts, positions, actions) {
     const tracks = new Map(),
       forks = new Map()
     for (const e of links) {
+      if (opts.portrait) {
+        verticalWire(e, overview)
+        continue
+      }
       const id = e.l.id + '-' + e.lp.y
       if (!tracks.has(id)) tracks.set(id, tracks.size)
       const x = e.l.x + e.l.w,
@@ -392,6 +472,10 @@ export function draw(canvas, graph, opts, positions, actions) {
         e.arrows.push({ arrow, onRight })
         group.append(arrow)
       }
+    wires.append(group)
+    e.el = group
+    bindTrace(group, e)
+    if (opts.portrait) continue
     if (overview || local) {
       const width = Math.min(185, Math.max(46, e.label.length * 7.7 + 16))
       const tag = (e.tag = svg('g'))
@@ -417,9 +501,6 @@ export function draw(canvas, graph, opts, positions, actions) {
       })
       junctions.append(e.dot)
     }
-    wires.append(group)
-    e.el = group
-    bindTrace(group, e)
   }
   for (const n of nodes.values()) {
     const color = n.primary ? '#0c5853' : (palette[n.kind] ?? '#294962')
@@ -485,15 +566,16 @@ export function draw(canvas, graph, opts, positions, actions) {
         overview ? color : '#e4f2fa',
       ),
     )
-    for (let i = 0; i < 6; i++)
-      handle.append(
-        svg('circle', {
-          cx: n.w - 18 + (i % 2) * 5,
-          cy: 18 + Math.floor(i / 2) * 6,
-          r: 1.35,
-          fill: overview ? color : '#c6deea',
-        }),
-      )
+    if (!opts.portrait)
+      for (let i = 0; i < 6; i++)
+        handle.append(
+          svg('circle', {
+            cx: n.w - 18 + (i % 2) * 5,
+            cy: 18 + Math.floor(i / 2) * 6,
+            r: 1.35,
+            fill: overview ? color : '#c6deea',
+          }),
+        )
     g.append(handle)
     n.notes.forEach((s, i) =>
       g.append(
@@ -512,6 +594,34 @@ export function draw(canvas, graph, opts, positions, actions) {
           x = side ? n.w : 0,
           color = palette[e.kind] ?? palette.unknown
         const l = svg('g', { class: 'pd-pin', 'data-signal': e.s ?? '' })
+        if (opts.portrait) {
+          l.append(
+            svg('title', {}, pin.edges.map((e) => e.desc).join(' · ')),
+            svg('circle', {
+              cx: pin.x,
+              cy: pin.y,
+              r: 5,
+              stroke: color,
+              fill: 'white',
+              'stroke-width': 2.5,
+            }),
+          )
+          if (side)
+            l.append(
+              caption(
+                cut(pin.caption, Math.floor(n.w / list.length / 7.1)),
+                pin.x,
+                n.h - 12,
+                13,
+                color,
+                'middle',
+                650,
+              ),
+            )
+          bindTrace(l, e)
+          g.append(l)
+          continue
+        }
         const max = Math.floor(
           (n.w / (n.left.length && n.right.length ? 2 : 1) - 17) / 7.9,
         )
@@ -648,8 +758,9 @@ export function draw(canvas, graph, opts, positions, actions) {
   route()
   frame(
     nodes.values(),
-    canvas.clientWidth > 760 &&
-      Math.max(...[...nodes.values()].map((n) => n.y + n.h), 0) < 1010,
+    opts.layer === 'usb' ||
+      (canvas.clientWidth > 760 &&
+        Math.max(...[...nodes.values()].map((n) => n.y + n.h), 0) < 1010),
   )
   return {
     zoom,
@@ -657,8 +768,9 @@ export function draw(canvas, graph, opts, positions, actions) {
     read: () =>
       frame(
         nodes.values(),
-        canvas.clientWidth > 760 &&
-          Math.max(...[...nodes.values()].map((n) => n.y + n.h), 0) < 1010,
+        opts.layer === 'usb' ||
+          (canvas.clientWidth > 760 &&
+            Math.max(...[...nodes.values()].map((n) => n.y + n.h), 0) < 1010),
       ),
     trace: (i, focus) => highlight(links[i], focus),
     selection: () => highlight(selected, true),

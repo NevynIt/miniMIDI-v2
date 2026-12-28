@@ -1,7 +1,7 @@
 kind: hardware-profile
 version: 1
 id: wireless
-revision: 2
+revision: 3
 name: miniMIDI Wireless Processing
 type: board
 source: hardware/processing-esp32/assembly/BOM.csv • docs/product-guide/miniMIDI-v2.md#L121-L153
@@ -46,3 +46,14 @@ extensions:
   backplane:
     clock: [GP4, GP5]
     receive: [GP16, GP6, GP7, GP15]
+usb:
+  ports:
+  - id: J1
+    role: device
+    connector: USB-C
+    vbus: input
+    power: Check JP1 and the VBUS_VALID net.
+  modes:
+  - id: fixed
+    paths:
+    - {id: J1, controller: native, pins: {dp: GP20, dm: GP19}}

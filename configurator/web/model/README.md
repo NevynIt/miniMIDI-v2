@@ -31,6 +31,8 @@ See [expanded routing](expansion.md) for native pairs, SDIO, codecs and I²C bra
 
 See [programmable routes and shared TDM](pio.md) for capability rules, Base reservations and stack metadata.
 
+See [USB ports and firmware planning](usb.md) for controller choices, joint switch positions, the difference between previews and saved settings, and the data the firmware planner receives.
+
 ## Portable hardware designs
 
 **Save design** writes a hardware-design v1 document. Its top-level components, connections, buses, locks, assembly evidence and groups carry the editable project. The optional stack recipe records how a project began. Rebuilding it would lose later edits. **Save raw YAML** preserves only the current editor text, including an incomplete draft.
@@ -40,8 +42,9 @@ Two extension fields travel with the project. Each has its own version.
 | Field | What the next tool can use |
 | --- | --- |
 | `extensions.portable.profiles` | Each resolved profile and revision once. Missing profiles remain visible in the review list. |
-| `positions`, `bindings`, `boards` inside portable v2 | Each board placement, its component references, source paths, tables and a single parts list for each PCB type. Combine placement and reference to distinguish two copies of U1. |
+| `positions`, `bindings`, `boards` inside portable v3 | Each board placement, its component references, source paths, tables and a single parts list for each PCB type. Combine placement and reference to distinguish two copies of U1. |
 | `processors` | Per-processor pins, package pads, PCB nets, ownership, users, memory devices, USB connectors and nominal resources. The PCB tables record candidate and optional parts too. |
+| `processors[].usb` | Resolved physical ports, selector, simultaneous routes, required operating modes and GPIO reservations. |
 | `headers` | Each pair of mating connectors and the two local net names at every numbered contact. The two sides can have different names. |
 | `paths`, `clocks`, `services` | Resolved bus owner, address, switch chain, possible route, shared clocks, card sockets, gates and other fixed services. Follow the design's bus and connection IDs to recover each switch selection programmatically. |
 | `reservations`, `review`, `deferred`, `evidence` | Fixed uses, differences from the stack recipe, incomplete choices and questions for the firmware designer. |
@@ -59,6 +62,6 @@ From the configurator directory run the following command with Node.
 node firmware-input.mjs design.yaml > hardware.json
 ```
 
-The reader loads the embedded profiles and PCB data without fetching a catalogue. It validates the graph and compares the derived snapshot with the editable wiring. It drops the drawing positions from the output. Exit code 0 means the model reported no outstanding differences. Code 2 returns usable JSON with issues to review. Code 1 reports malformed, unsupported or stale input. Reopen an edited project in Hardware Designer and use **Save design** to refresh the snapshot.
+The reader accepts portable v3. Open an earlier download in Hardware Designer and save it again to include USB routing. The reader loads the embedded profiles and PCB data without fetching a catalogue. It validates the graph and compares the derived snapshot with the editable wiring. It drops the drawing positions from the output. Exit code 0 means the model reported no outstanding differences. Code 2 returns usable JSON with issues to review. Code 1 reports malformed, unsupported or stale input. Reopen an edited project in Hardware Designer and use **Save design** to refresh the snapshot.
 
 The check establishes internal consistency. Confirm fitted components, power and usable memory on the device before relying on them. The firmware designer must still choose task placement, drivers, memory budgets, PIO resources, DMA and TDM transmit schedules.

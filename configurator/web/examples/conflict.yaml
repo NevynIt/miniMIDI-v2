@@ -3,7 +3,7 @@ version: 1
 name: Display and card
 primary: main
 components:
-  - {id: main, profile: pico, revision: 2}
+  - {id: main, profile: pico, revision: 3}
   - {id: screen, profile: oled, revision: 1}
   - {id: storage, profile: sd, revision: 1}
 buses:
