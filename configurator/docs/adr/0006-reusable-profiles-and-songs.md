@@ -11,3 +11,5 @@ A song records musical work created with a performance. Multiple songs can use t
 A performance slot in storage is distinct from a module slot within a performance. Loading a song always leaves the active performance in place. If performance 28 is active and the song references slot 25, opening the song keeps 28 active. The reference is informational and never triggers automatic recall.
 
 These are distinct purposes. Each performance still uses the [same format when exported](0005-performance-export.md).
+
+Loading a performance never switches or installs firmware automatically. Compatibility is checked against the active firmware. The term “performance” is provisional pending a clearer user-facing name.
