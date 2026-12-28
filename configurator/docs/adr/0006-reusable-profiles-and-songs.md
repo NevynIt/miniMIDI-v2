@@ -6,6 +6,8 @@ A firmware profile describes the memory layout, available modules and operating 
 
 A performance records the modules selected for the slots and their settings. The device can edit, save and recall it. Check its requirements against the target firmware so a different compatible firmware can run it. An exact firmware identity match alone should not be required.
 
-A song records musical work created with a performance. Multiple songs can use the same performance. Whether a song follows later edits to that performance is open.
+A song records musical work created with a performance. Multiple songs can use the same performance. A song remembers the performance slot it was prepared for, such as slot 25. Replacing the performance stored in slot 25 changes what that reference resolves to. The song does not automatically copy or pin a revision. Keeping the library simple takes priority over reproducing every previous sound exactly.
+
+A performance slot in storage is distinct from a module slot within a performance. A song can play with the currently active performance. How the player chooses between that and recalling the referenced slot remains open.
 
 These are distinct purposes. Each performance still uses the [same format when exported](0005-performance-export.md).
