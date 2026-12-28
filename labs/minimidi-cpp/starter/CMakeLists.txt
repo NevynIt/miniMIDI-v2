@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(first_block LANGUAGES CXX)
+find_package(miniMIDI CONFIG REQUIRED)
+add_executable(first_block main.cpp)
+target_link_libraries(first_block PRIVATE miniMIDI::miniMIDI)

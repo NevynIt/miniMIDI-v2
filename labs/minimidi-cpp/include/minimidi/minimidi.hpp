@@ -1,0 +1,13 @@
+#pragma once
+#include <minimidi/windows.hpp>
+#include <minimidi/midi.hpp>
+#include <minimidi/processing.hpp>
+#include <minimidi/calls.hpp>
+#include <minimidi/hal.hpp>
+#include <minimidi/scheduling.hpp>
+#include <minimidi/storage.hpp>
+#include <minimidi/interaction.hpp>
+#include <minimidi/scripting.hpp>
+#include <minimidi/native.hpp>
+#include <minimidi/planning.hpp>
+#include <minimidi/distributed.hpp>
