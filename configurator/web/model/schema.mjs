@@ -34,7 +34,7 @@ const signals = (v, path) => {
     id(pin, path + '.' + key)
   }
 }
-const protocol = one('i2c', 'spi', 'i2s', 'tdm')
+const protocol = one('i2c', 'sdio', 'spi', 'i2s', 'tdm')
 const pins = list(id, 1)
 const address = check(v => Number.isInteger(v) && v >= 8 && v <= 119, 'I²C address 8..119')
 function port(v, path) {
@@ -43,7 +43,13 @@ function port(v, path) {
     record({...fields, role: one('controller'), native: record({sda: pins, scl: pins})})(v, path)
   } else if (v?.bus === 'i2c') {
     const rule = v.address?.choices ? {choices: list(address, 2), method: text} : {fixed: address}
-    record({...fields, role: one('device'), address: record(rule)})(v, path)
+    record({...fields, role: one('device'), address: record(rule), channels: optional(revision)})(v, path)
+  } else if (v?.bus === 'sdio' || (v?.bus === 'tdm' && v.role === 'codec')) {
+    const card = v.bus === 'sdio'
+    record({...fields, role: one(card ? 'device' : 'codec'), signals: pins})(v,path)
+    const required = card ? ['clk','cmd','d0','d1','d2','d3'] : ['bclk','fs','din','dout']
+    requireThat(v.signals.length === required.length && required.every(k => v.signals.includes(k)),
+      path + '.signals', required.join(', '))
   } else {
     record({...fields, role: one(v?.bus === 'spi' ? 'device' : v?.bus === 'tdm' ? 'peer' : 'sink'), signals: pins})(v, path)
   }
@@ -61,7 +67,8 @@ export const designV1 = record({
   kind: one('hardware-design'), version: one(1), name: text,
   primary: (v, path) => { if (v !== null) id(v, path) },
   components: list(record({id, profile: id, revision})),
-  buses: list(record({id, type: protocol, controller: id})),
+  buses: list(record({id, type: protocol, controller: id,
+    via: optional(record({connection:id, channel:check(n => Number.isSafeInteger(n) && n >= 0,'nonnegative channel')}))})),
   connections: list(record({id, bus: id, component: id, port: id, pins: signals,
     address: optional(address), peerPins: optional(signals), clock: optional(one('driver', 'follower'))})),
   groups: list(record({id, name:text, components:list(id), groups:list(id), ports:list(record({id,bus:id}))})),

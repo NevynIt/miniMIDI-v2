@@ -109,13 +109,22 @@ export function proposals(d,profiles) {
   const existing = new Set(issues.map(describe))
   const result = []
   function offer(action,message) {
-    const next = inspect(edit(d,action),profiles).issues
+    let candidate
+    try {
+      candidate = edit(d,action)
+    } catch (error) {
+      // A locked downstream wire can also constrain the upstream mux.
+      if (error instanceof TypeError && error.message.endsWith('unlock before rewiring')) return
+      throw error
+    }
+    const {issues:next,routes} = inspect(candidate,profiles)
+    const resource = routes.find(r => r.connection === action.connection)?.resource
     if (next.length < issues.length && next.every(i => existing.has(describe(i))))
-      result.push({action,message})
+      result.push({action,message,resource})
   }
   for (const c of d.connections) {
     const {signals,pins,addresses,method,locked} = choices(d,resolved,c)
-    if (!Object.keys(c.pins).length && signals.length > 1 && !locked.length) {
+    if (signals.filter(k => !Object.hasOwn(c.pins,k)).length > 1) {
       const bus = d.buses.find(b => b.id === c.bus)
       const board = resolved.get(bus?.controller)
       const tuples = (board?.wiring?.routes ?? []).filter(r => r.bus === bus?.type).map(r => r.pins)
@@ -131,6 +140,9 @@ export function proposals(d,profiles) {
         for (const cs of freeCS ? pins : [null]) {
           const value = Object.fromEntries(signals.map(k => [k,tuple[k.toLowerCase()] ?? (k.toLowerCase() === 'cs' ? cs : null)]))
           if (!Object.values(value).every(Boolean)) continue
+          if (Object.entries(c.pins).some(([k,pin]) => value[k] !== pin)) continue
+          for (const key of Object.keys(c.pins)) delete value[key]
+          if (locked.some(key => Object.hasOwn(value,key))) continue
           offer({type:'group',connection:c.id,value}, c.component + ' → ' + Object.values(value).join(', '))
         }
       }

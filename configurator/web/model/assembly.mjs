@@ -103,7 +103,13 @@ export function instantiate(target,source,id,root) {
     g.groups = g.groups.map(key => groups.get(key))
     for (const p of g.ports) p.bus = buses.get(p.bus)
   }
-  for (const b of part.buses) b.controller = components.get(b.controller)
+  for (const b of part.buses) {
+    b.controller = components.get(b.controller)
+    if (b.via) {
+      requireThat(links.has(b.via.connection),b.id,'mux inside reusable group')
+      b.via.connection = links.get(b.via.connection)
+    }
+  }
   for (const c of part.connections) {
     c.component = components.get(c.component)
     c.bus = buses.get(c.bus)
@@ -122,8 +128,18 @@ function endpoint(d,id,signal) {
   if (!c || !Object.hasOwn(c.pins,signal)) return null
   const b = d.buses.find(b => b.id === c.bus)
   const profile = key => d.components.find(item => item.id === key)?.profile
+  // Preserve old evidence keys on unbranched buses.
+  const path = []
+  const seen = new Set()
+  let bus = b
+  while (bus?.via && !seen.has(bus.id)) {
+    seen.add(bus.id)
+    const mux = d.connections.find(link => link.id === bus.via.connection)
+    path.push([bus.via.connection,bus.via.channel,mux?.component,mux?.port,mux?.pins[signal]])
+    bus = d.buses.find(item => item.id === mux?.bus)
+  }
   return JSON.stringify([c.bus,b?.controller,profile(b?.controller),c.pins[signal],
-    c.component,profile(c.component),c.port,c.peerPins?.[signal],signal])
+    c.component,profile(c.component),c.port,c.peerPins?.[signal],signal,...path])
 }
 
 export function wireState(d,id,signal) {

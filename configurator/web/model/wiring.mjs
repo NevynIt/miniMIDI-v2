@@ -1,3 +1,4 @@
+import {busPaths, visible} from './paths.mjs'
 const unique = items => [...new Set(items)]
 const nativePorts = p => p?.ports.filter(port => port.native) ?? []
 const available = p => p?.wiring?.pins ?? unique(nativePorts(p).flatMap(port => Object.values(port.native).flat()))
@@ -15,7 +16,7 @@ export function choices(d, resolved, c) {
   }
 }
 
-function implementations(p, type, pins, peer) {
+function implementations(p, type, pins, peer, codec) {
   const result = []
   if (type === 'i2c') {
     for (const port of nativePorts(p))
@@ -28,7 +29,8 @@ function implementations(p, type, pins, peer) {
     // GPIO chip select can vary independently of the SPI controller.
     if (!Object.keys(pins).every(k => (type === 'spi' && k === 'cs' && !expected.cs) || expected[k] === pins[k])) continue
     if (!Object.keys(expected).every(k => pins[k] === expected[k])) continue
-    if (type === 'tdm' && !Object.keys(pins).every(k => peer[k] === route.peerPins?.[k])) continue
+    if (codec && route.peerPins) continue
+    if (type === 'tdm' && !codec && !Object.keys(pins).every(k => peer[k] === route.peerPins?.[k])) continue
     result.push(route)
   }
   return result.sort((a,b) => Number(a.mode === 'pio') - Number(b.mode === 'pio'))
@@ -37,6 +39,7 @@ function implementations(p, type, pins, peer) {
 export function checkWiring(d, resolved) {
   const wiringIssues = [], routes = [], fixed = [], deferred = []
   const issue = (code,message) => wiringIssues.push({code,message})
+  const paths = busPaths(d,resolved,issue)
   const claims = new Map(), endpoints = new Set(), addresses = new Map()
   const shared = new Map(), resources = new Map()
   for (const [component,p] of resolved)
@@ -82,12 +85,15 @@ export function checkWiring(d, resolved) {
     const p = resolved.get(b.controller)
     const pins = normalize(c.pins), peer = normalize(c.peerPins ?? {})
     const signals = signalsFor(port).map(s => s.toLowerCase())
-    const tdm = b.type === 'tdm'
+    const path = paths.get(b.id)
+    const root = path.root
+    const codec = port.role === 'codec'
+    const tdm = b.type === 'tdm' && !codec
+    if (b.type === 'tdm') deferred.push(root + ' slot allocation and clock timing')
     if (tdm) {
       if (!['bclk','fs','data'].every(k => signals.includes(k)) || resolved.get(c.component).type !== 'board')
         issue('tdm-peer', name + ' needs a peer board with BCLK, FS and data')
       if (c.clock !== 'follower') issue('clock', name + ' must follow BCLK and FS from ' + b.controller)
-      deferred.push(b.id + ' slot allocation and clock timing')
     } else if (c.clock || c.peerPins) issue('unexpected', name + ' has TDM fields on ' + b.type)
     if (port.address) {
       const rule = port.address
@@ -95,15 +101,20 @@ export function checkWiring(d, resolved) {
         issue('address', name + ' cannot select address ' + c.address)
       const address = rule.fixed ?? c.address
       if (address !== undefined) {
-        const key = b.id + ' address 0x' + address.toString(16)
-        if (addresses.has(key)) issue('address-conflict', key + ' is shared by ' + addresses.get(key) + ' and ' + name)
-        addresses.set(key,name)
+        const entries = addresses.get(address) ?? []
+        for (const other of entries) {
+          if (visible(path,other.path))
+            issue('address-conflict', b.id + ' address 0x' + address.toString(16) +
+              ' is shared by ' + other.name + ' and ' + name)
+        }
+        entries.push({name,path})
+        addresses.set(address,entries)
       }
     } else if (c.address !== undefined) issue('address', name + ' has no I²C address')
     let valid = true
     for (const [signal,pin] of Object.entries(pins)) {
       const label = name + '.' + signal.toUpperCase()
-      const net = b.type === 'spi' && signal === 'cs' ? c.id + ':cs' : b.id + '.' + signal
+      const net = b.type === 'spi' && signal === 'cs' ? c.id + ':cs' : root + '.' + signal
       if (shared.has(net) && shared.get(net) !== pin)
         issue('split-bus', net + ' must use one pin across participants')
       shared.set(net,pin)
@@ -118,24 +129,25 @@ export function checkWiring(d, resolved) {
     const exact = map => Object.keys(map).length === signals.length &&
       Object.keys(map).every(k => signals.includes(k.toLowerCase()))
     const matches = valid && exact(c.pins) && (!tdm || exact(c.peerPins))
-      ? implementations(p,b.type,pins,peer) : []
+      ? implementations(p,b.type,pins,peer,codec) : []
     const best = matches.find(candidate => {
       const owner = resources.get(b.controller + '.' + candidate.resource)
-      return candidate.mode === 'pio' || !owner || owner === b.id
+      return candidate.mode === 'pio' || !owner || owner === root
     }) ?? matches[0]
     route.mode = best?.mode ?? 'unsupported'
     if (!best) {
       issue('unsupported', name + ' has no declared implementation for this signal group')
       continue
     }
+    route.resource = best.resource
     if (best.mode === 'native') {
       const key = b.controller + '.' + best.resource
-      if (resources.has(key) && resources.get(key) !== b.id)
+      if (resources.has(key) && resources.get(key) !== root)
         issue('resource', key + ' cannot serve separate buses')
-      resources.set(key,b.id)
-      fixed.push(b.id + ' uses ' + key)
-    } else deferred.push(b.id + ' requires PIO for ' + best.resource + ' (state machines and instruction space)')
-    deferred.push(b.id + ' DMA and IRQ allocation')
+      resources.set(key,root)
+      fixed.push(root + ' uses ' + key)
+    } else deferred.push(root + ' requires PIO for ' + best.resource + ' (state machines and instruction space)')
+    deferred.push(root + ' DMA and IRQ allocation')
   }
   return {wiringIssues,routes,fixed:unique(fixed),deferred:unique(deferred)}
 }
