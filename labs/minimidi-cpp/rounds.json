@@ -1,0 +1,119 @@
+{
+  "R505": {
+    "id": "L01",
+    "owner": "cpp-architect",
+    "title": "Integrated named headers, provenance and CMake package",
+    "needs": [],
+    "brief": "Import twelve approved headers from primary accepted final pins. Record exact provenance. Named includes, umbrella, CMake install/export and archive, runnable starter. Test isolation and no semantic drift. Own library, tests, CMake and README."
+  },
+  "R506": {
+    "id": "L02",
+    "owner": "cpp-editor",
+    "title": "Editorial style guide, terminology policy and review checklist",
+    "needs": [],
+    "brief": "Create STYLE.md, editorial checklist and terminology rules per plan with attributed sources and worked technical edits. Define shared glossary schema in documentation/glossary/README.md including context, aliases, preview, references, related APIs and examples."
+  },
+  "R507": {
+    "id": "L03",
+    "owner": "cpp-docs",
+    "title": "API extraction, documentation model and coverage tooling",
+    "needs": [
+      "R505"
+    ],
+    "brief": "Build reusable API extraction and coverage tooling for all headers with Doxygen XML and independent Clang AST inventory. Expose a common machine-readable model for L07, qualified stable IDs, dependencies, template and member coverage. Document missing prose as inventory until pilot enforcement."
+  },
+  "R508": {
+    "id": "L04",
+    "owner": "cpp-consumer",
+    "title": "Independent migration of existing compiled examples",
+    "needs": [
+      "R505"
+    ],
+    "brief": "Migrate approved consumer examples to named includes, preserve attribution and test native and WASM. Provide reusable build harness and downloadable source inputs for the pilot. Keep application support separate."
+  },
+  "R509": {
+    "id": "L05",
+    "owner": "cpp-reviewer",
+    "title": "Initial bibliography, credits registry and license inventory",
+    "needs": [],
+    "brief": "Create REFERENCES.md, CREDITS.md and structured registry covering plan bibliography, prior work, internal and external references, URLs, reuse, dates and licensing. Provide generator and checks for site reuse."
+  },
+  "R510": {
+    "id": "L06",
+    "owner": "cpp-editor",
+    "title": "Shared glossary, context resolution and preview data",
+    "needs": [
+      "R505",
+      "R506"
+    ],
+    "brief": "Populate the glossary per L02 from existing glossaries and library. Cover pilot terms, ambiguous contexts, simple definitions and cross-links. Test glossary integrity."
+  },
+  "R511": {
+    "id": "L07",
+    "owner": "cpp-docs",
+    "title": "Documentation website, navigation, search and interactive previews",
+    "needs": [
+      "R507",
+      "R510",
+      "R509"
+    ],
+    "brief": "Build reusable responsive static site generator with search, accessible glossary previews, credit registry, navigation, stable links and source downloads. Use /minimidi/cpp/ with relative assets. Mark incomplete sections honestly. Reserve windows demo at ./demo/ and document integration path."
+  },
+  "R512": {
+    "id": "L08",
+    "owner": "cpp-reviewer",
+    "title": "Integrated library regression checks against approved evidence",
+    "needs": [
+      "R505",
+      "R508"
+    ],
+    "brief": "Reproduce V01–04 and V08 against integrated headers in scratch using accepted sources and names. Report exact parity, limitations and commands. No hardware."
+  },
+  "R513": {
+    "id": "L09",
+    "owner": "cpp-docs",
+    "title": "Complete Windows API documentation and class pages",
+    "needs": [
+      "R511"
+    ],
+    "brief": "Complete windows.hpp API documentation, rich comments, class pages, small checked snippets, tutorial, dependency diagrams, constraints and examples. Enforce complete pilot coverage. Link L10 demo at ./demo/."
+  },
+  "R514": {
+    "id": "L10",
+    "owner": "cpp-consumer",
+    "title": "Interactive history, lookahead and delay examples",
+    "needs": [
+      "R508"
+    ],
+    "brief": "Create a standalone polished interactive Windows pilot in examples/windows-demo with build script taking output directory for static demo/. Actual compiled C++ WASM history, lookahead and audible delay, live controls, reset, invalid configurations, memory, downloads, mobile, mute, keyboard and Labs return."
+  },
+  "R515": {
+    "id": "L11",
+    "owner": "cpp-editor",
+    "title": "Mandatory editorial pass over the complete pilot",
+    "needs": [
+      "R513",
+      "R514",
+      "R512"
+    ],
+    "brief": "Edit every pilot text including public comments, demos, credits and glossary per STYLE. Preserve semantics and executable tokens. Record exact changes, questions and technical verification checklist. Rebuild generated documentation from edited sources."
+  },
+  "R516": {
+    "id": "L12",
+    "owner": "cpp-reviewer",
+    "title": "Technical validation, accessibility and independent usability review",
+    "needs": [
+      "R515"
+    ],
+    "brief": "Independently verify semantic fidelity, five tests, coverage, source and credits, downloadable starter, responsive accessibility, glossary previews and audible browser behavior against exact edited inputs. Record blockers."
+  },
+  "R517": {
+    "id": "L13",
+    "owner": "coordinator",
+    "title": "Local pilot publication and acceptance checkpoint",
+    "needs": [
+      "R516"
+    ],
+    "brief": "Verify owner signoff, publish accepted pilot locally and link from Labs. Record results and stop for Jill."
+  }
+}

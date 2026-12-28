@@ -5410,6 +5410,104 @@ Independently exercise the pinned public interface per USABILITY. Own separate l
 
 Deliver under labs/contract-design/contracts/D12/consumers/2: review.md, examples.cpp, support.hpp, CHECKS.md and handoff.json. Follow evidence gates. Separate authorization required for hardware.
 
+## R505 | cpp-architect | L | CPP-L01 — Integrated named headers, provenance and CMake package
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Import twelve approved headers from primary accepted final pins. Record exact provenance. Named includes, umbrella, CMake install/export and archive, runnable starter. Test isolation and no semantic drift. Own library, tests, CMake and README.
+
+## R506 | cpp-editor | L | CPP-L02 — Editorial style guide, terminology policy and review checklist
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Create STYLE.md, editorial checklist and terminology rules per plan with attributed sources and worked technical edits. Define shared glossary schema in documentation/glossary/README.md including context, aliases, preview, references, related APIs and examples.
+
+## R507 | cpp-docs | L | CPP-L03 — API extraction, documentation model and coverage tooling
+
+Requires R505
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Build reusable API extraction and coverage tooling for all headers with Doxygen XML and independent Clang AST inventory. Expose a common machine-readable model for L07, qualified stable IDs, dependencies, template and member coverage. Document missing prose as inventory until pilot enforcement.
+
+## R508 | cpp-consumer | L | CPP-L04 — Independent migration of existing compiled examples
+
+Requires R505
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Migrate approved consumer examples to named includes, preserve attribution and test native and WASM. Provide reusable build harness and downloadable source inputs for the pilot. Keep application support separate.
+
+## R509 | cpp-reviewer | L | CPP-L05 — Initial bibliography, credits registry and license inventory
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Create REFERENCES.md, CREDITS.md and structured registry covering plan bibliography, prior work, internal and external references, URLs, reuse, dates and licensing. Provide generator and checks for site reuse.
+
+## R510 | cpp-editor | L | CPP-L06 — Shared glossary, context resolution and preview data
+
+Requires R505 R506
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Populate the glossary per L02 from existing glossaries and library. Cover pilot terms, ambiguous contexts, simple definitions and cross-links. Test glossary integrity.
+
+## R511 | cpp-docs | L | CPP-L07 — Documentation website, navigation, search and interactive previews
+
+Requires R507 R510 R509
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Build reusable responsive static site generator with search, accessible glossary previews, credit registry, navigation, stable links and source downloads. Use /minimidi/cpp/ with relative assets. Mark incomplete sections honestly. Reserve windows demo at ./demo/ and document integration path.
+
+## R512 | cpp-reviewer | L | CPP-L08 — Integrated library regression checks against approved evidence
+
+Requires R505 R508
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Reproduce V01–04 and V08 against integrated headers in scratch using accepted sources and names. Report exact parity, limitations and commands. No hardware.
+
+## R513 | cpp-docs | L | CPP-L09 — Complete Windows API documentation and class pages
+
+Requires R511
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Complete windows.hpp API documentation, rich comments, class pages, small checked snippets, tutorial, dependency diagrams, constraints and examples. Enforce complete pilot coverage. Link L10 demo at ./demo/.
+
+## R514 | cpp-consumer | L | CPP-L10 — Interactive history, lookahead and delay examples
+
+Requires R508
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Create a standalone polished interactive Windows pilot in examples/windows-demo with build script taking output directory for static demo/. Actual compiled C++ WASM history, lookahead and audible delay, live controls, reset, invalid configurations, memory, downloads, mobile, mute, keyboard and Labs return.
+
+## R515 | cpp-editor | L | CPP-L11 — Mandatory editorial pass over the complete pilot
+
+Requires R513 R514 R512
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Edit every pilot text including public comments, demos, credits and glossary per STYLE. Preserve semantics and executable tokens. Record exact changes, questions and technical verification checklist. Rebuild generated documentation from edited sources.
+
+## R516 | cpp-reviewer | L | CPP-L12 — Technical validation, accessibility and independent usability review
+
+Requires R515
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Independently verify semantic fidelity, five tests, coverage, source and credits, downloadable starter, responsive accessibility, glossary previews and audible browser behavior against exact edited inputs. Record blockers.
+
+## R517 | coordinator | L | CPP-L13 — Local pilot publication and acceptance checkpoint
+
+Requires R516
+
+Resources offline
+
+Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Verify owner signoff, publish accepted pilot locally and link from Labs. Record results and stop for Jill.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185
