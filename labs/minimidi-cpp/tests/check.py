@@ -29,6 +29,9 @@ for revision, pin in pins.items():
         # multi-declarations. Reject continuations before stripping comments.
         if b"\\\n" in actual or b"\r" in actual:
             raise SystemExit("Unexpected line splice in D01")
+        # D01's standalone notes are now incorporated into the API comments.
+        expected = b"".join(line for line in expected.splitlines(True)
+                            if not line.lstrip(b" ").startswith(b"// "))
         actual = b"".join(line for line in actual.splitlines(True)
                           if not line.lstrip(b" ").startswith(b"///"))
         actual = actual.replace(b"Slots,\n        future", b"Slots, future")

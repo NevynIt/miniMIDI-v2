@@ -3,13 +3,12 @@
 #include <cstddef>
 #include <type_traits>
 
-/// This namespace groups the miniMIDI library interfaces, including audio windows.
+/// Use the minimidi namespace for the audio blocks, track and other library types.
 namespace minimidi {
 /// Store 32 frames of pulse-code modulation (PCM) audio for one channel. Each sample is a signed 16-bit value. Value initialization produces silence. Reserve one Pcm per slot and keep the array alive while the track uses it.
 struct Pcm {
     /// The array holds samples in playback order. Use indices 0 through 31.
     std::int16_t sample[32];
-    // Explicit saturating mix. As for indexing, frame must be below 32.
     /// Add a signal to one writable sample. The mixer limits the sum to the range −32768 through 32767. You must check the frame index first. This operation neither checks bounds nor allocates memory.
     /// @param frame Zero-based frame from 0 through 31.
     /// @param signal Signed amplitude to add to the existing sample.
@@ -26,11 +25,8 @@ using Block = std::uint64_t; // absolute frame / 32 within one performance
 /// This is the largest block index a 64-bit frame clock can reach. The current block must leave room for Future blocks up to and including this limit.
 constexpr Block last_block = UINT64_MAX >> 5;
 
-// One owner calls all methods. External agents receive only data and
-// echo a ticket. Local views expire before advance or transfer submission.
-// Window{} must represent a silent/empty interval.
-/// Keep recent blocks available while you prepare future blocks in the same array. The caller owns the array. One owner must call all methods. Prepare the track once. Obtain each local view once per job per port and finish using it before advancing or submitting a transfer. Synchronize both handoff and completion outside the track. Wait for every callback, including duplicates, before reusing the track address.
-/// @tparam Window The type stores one interval. It must be trivial and copy-assignable, and its size must be a multiple of 64 bytes. Value initialization must produce an empty or silent interval.
+/// Keep a previous hit available for a delay while you write the next hit into the same array. The caller owns the array. One owner must call all methods. Prepare the track once. For each processing job, get one pointer per input or output. Stop using those pointers before moving the track or sharing a block. Synchronize both handoff and completion outside the track. Wait for every callback, including duplicates, before reusing the track address.
+/// @tparam Window Choose the data for one block, such as Pcm for one channel of audio. It must be trivial and copy-assignable, and its size must be a multiple of 64 bytes. Value initialization must produce an empty or silent interval.
 /// @tparam Slots Supply this many live windows. The count must be a power of two from 1 through INT32_MAX.
 /// @tparam Future Reserve this many blocks ahead of the current block. Choose zero through Slots minus one.
 template<class Window, std::size_t Slots, std::size_t Future>
@@ -45,7 +41,7 @@ class Track {
     Block now = 0;
     /// Last issued transfer number. Never wrap or reuse a ticket within this track.
     Block serial = 0;
-    /// This pointer stays null until preparation, then points to the first element of the caller’s array.
+    /// Before prepare this pointer is null. After prepare it points to the first window in the caller’s array.
     Window* base = nullptr;
     /// Slot held by the outstanding transfer, or null while idle.
     Window* busy = nullptr;
@@ -72,17 +68,14 @@ public:
     static constexpr std::int64_t history = Slots-1-Future;
     /// Create an idle track with no array attached. Call prepare before accessing any slot.
     Track() = default;
-    /// Copy construction is deleted. A second owner cannot share the same transfer identity.
+    /// You cannot copy a track. A ticket identifies the particular track that issued it.
     /// The unnamed parameter would be the source track.
     Track(const Track&) = delete;
-    /// Assignment is deleted to protect outstanding tickets and storage bindings.
+    /// You cannot assign another track over this one. Doing so could invalidate its storage and outstanding tickets.
     /// The unnamed parameter would be the source track.
-    /// @return No result is available because this operation is deleted.
     Track& operator=(const Track&) = delete;
 
-    // Setup once with exclusively reserved live storage. Before epoch,
-    // negative history is silent padding, also available for pre-roll.
-    /// Attach the array once and clear every slot. The owner may then fill the history before the first block to provide audio for pre-roll. Keep the array alive and reserved exclusively for this track until the track and all transfers have finished.
+    /// Call prepare once to attach the array and fill every slot with silence or empty data. To play a lead-in, write it into the earlier slots after preparation. Keep the array alive and reserved exclusively for this track until the track and all transfers have finished.
     /// @param storage Live array of Slots windows, never freed by the track.
     /// @param start Initial absolute block through last_block minus Future.
     /// @return True on success. If the track is already prepared or start exceeds the limit, the call returns false and leaves the array unchanged.
@@ -96,23 +89,21 @@ public:
     /// Read the current block number without advancing. A result of zero can also mean that the track has yet to be prepared.
     /// @return Absolute block, initially zero.
     Block current() const noexcept { return now; }
-    // Resolve once per job per port. Null means unavailable.
-    /// Read one window. You can still read a window while an external reader borrows it. Finish using the view before advancing or submitting a transfer.
+    /// Ask for one block, for example read(-1) for the previous block when history allows it. You can still read a window while an external reader borrows it. Finish using the view before advancing or submitting a transfer.
     /// @param delta Offset in blocks from −history through +future, default zero.
-    /// @return Non-owning read view or null before setup, outside the range or during replacement of this slot.
+    /// @return A pointer to the block for reading. A null pointer means the track is unprepared, the offset is out of range or a writer is replacing this block.
     const Window* read(std::int64_t delta = 0) const noexcept {
         auto p = locate(delta);
         return receiving && p == busy ? nullptr : p;
     }
     /// Mix an echo or otherwise change a window in place. Finish using the view before advancing or submitting a transfer.
     /// @param delta Offset in blocks from −history through +future, default zero.
-    /// @return Writable view or null before setup, outside the range or while a reader or writer holds this slot through a transfer.
+    /// @return A pointer to the block for writing. You get null before setup, outside the range or while a transfer holds that slot.
     Window* edit(std::int64_t delta = 0) noexcept {
         auto p = locate(delta);
         return p == busy ? nullptr : p;
     }
-    // Reconcile to a clock snapshot. Failure leaves all slots intact.
-    /// Bring the track up to the requested block. Finish using local views first. The track clears each newly exposed slot once, up to Slots clears. If a transfer prevents reuse, skip the affected work. Once the agent stops, complete the transfer and retry with an updated clock reading.
+    /// Move to an absolute block number. Finish using local pointers first. The track clears each newly exposed slot once, up to Slots clears. If a transfer prevents reuse, skip the affected work. After the reader or writer stops, complete the transfer and retry with an updated clock reading.
     /// @param target Absolute block from current through last_block minus Future. An unchanged target clears nothing.
     /// @return False if the track is unprepared, the target is out of range or a transfer holds a slot needed for reuse. Failure leaves the track unchanged. Otherwise the call returns true.
     [[nodiscard]] bool advance(Block target) noexcept {
@@ -129,49 +120,37 @@ public:
         return true;
     }
 
-    /// This ticket identifies one transfer. Return it unchanged after the external agent stops accessing the slot. Never invent a ticket to signal completion.
+    /// This ticket identifies one transfer. Return it unchanged after the reader or writer stops using the slot. Never invent a ticket to signal completion.
     struct Ticket {
         /// Track address used to reject foreign tickets.
         const Track* owner;
         /// Nonzero sequence number for a successful reservation. Zero marks failure.
         Block id;
     };
-    /// A transfer pairs a temporary pointer with a ticket. Check data before sending work to an external agent. Return the ticket unchanged.
+    /// A transfer pairs a temporary pointer with a ticket. If data is null, send nothing. Return the ticket unchanged.
     /// @tparam T Qualified window type, const for a reader and mutable for a writer.
     template<class T> struct Transfer {
         /// Temporary pointer, null when no transfer started.
         T* data;
-        /// Identity to echo after all access ends.
+        /// Send this ticket back unchanged after the last read or write.
         Ticket ticket;
     };
-    // At most one transfer per track, even for disjoint slots. Null data
-    // means no submission. Borrow permits concurrent reads only.
-    // Plan retirement (including service and return publication) before
-    // the next submission, conflicting access or advance to borrowed
-    // block + history + 1. On a miss skip affected work and catch up later.
-    // Synchronize publication in both directions. Echo tickets unchanged.
-    // Drain every callback including duplicates before track address reuse.
-    /// Lend one block to an external reader. Local reads may continue. Send the data pointer and ticket together. Allow time for the reader to finish and return the ticket. Complete the transfer before another submission, conflicting access or an advance to the borrowed block plus history plus one.
+    /// Lend one block to an external reader. Local reads may continue. Send the data pointer and ticket together. Allow time for the reader to finish and return the ticket. Synchronize both handoffs outside the track. Complete the transfer before another submission, conflicting access or an advance to the borrowed block plus history plus one.
     /// @param delta Offset in blocks from −history through +future.
     /// @return Read-only transfer valid until the reader stops. Null data means unavailable, busy or out of ticket numbers. Submit nothing in that case.
     Transfer<const Window> borrow(std::int64_t delta) noexcept {
         auto p = begin(delta,false);
         return {p,{this,p ? serial : 0}};
     }
-    // Exclusive replacement. Retire before first read. Success requires
-    // every logical field valid (pad short PCM with silence, set event
-    // counts) or report failure. No initial clear. Use edit for overlays.
-    /// Give one writer exclusive access to replace a window. The track leaves the previous contents in place. The writer must fill every logical field, padding short audio with silence, or report failure. To mix with existing audio, use edit. Synchronize and complete the transfer before reading the replacement.
+    /// Give one writer exclusive access to replace a window. The track leaves the previous contents in place. The writer must fill every logical field or report failure. Pad short audio with silence and set event counts when the window holds events. To mix with existing audio, use edit. Synchronize and complete the transfer before reading the replacement.
     /// @param delta Offset in blocks from −history through +future.
     /// @return Writable transfer until the writer stops. Null data means unavailable, busy or out of ticket numbers. Submit nothing in that case.
     Transfer<Window> receive(std::int64_t delta) noexcept {
         auto p = begin(delta,true);
         return {p,{this,p ? serial : 0}};
     }
-    // Only after confirmed quiescence, even on cancellation. Returns
-    // ticket acceptance regardless of success. Failed input becomes empty.
-    /// Complete a matching transfer only after synchronization confirms that the agent has stopped accessing the slot, even if you cancelled the operation. A failed receive clears the slot. A failed borrow preserves it.
-    /// @param t Unmodified ticket echoed to the owner.
+    /// Only the owner calls complete. Even after cancellation, synchronize with the reader or writer and confirm it has stopped using the slot first. A failed receive clears the slot. A failed borrow preserves it.
+    /// @param t The original ticket returned to the owner.
     /// @param success True only when the external operation succeeded.
     /// @return True when the track accepts the ticket, even if the operation failed. If the track is idle or the ticket belongs to another track or an earlier transfer, the call returns false without changing anything.
     [[nodiscard]] bool complete(Ticket t, bool success) noexcept {

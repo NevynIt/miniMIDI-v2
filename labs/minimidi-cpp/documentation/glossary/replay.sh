@@ -54,14 +54,15 @@ async function check(browser, width) {
   })
   await page.goto(base+'#concepts')
   for (const e of entries) {
-    const anchor = page.locator('#concepts a[href="#'+e.id+'"]')
+    const anchor = page.locator('#concepts .grid a[href="#'+e.id+'"]')
     await anchor.scrollIntoViewIfNeeded()
     if (width < 600) await anchor.tap()
     else await anchor.focus()
     const popup = page.locator('#popup')
     await popup.waitFor()
     assert.equal(await popup.locator(':scope > p').innerText(),e.preview)
-    assert.equal(await popup.locator('strong').innerText(),e.name+' · '+e.context)
+    const labels = {cpp:'C++',music:'Music',architecture:'System design',memory:'Storage and access',audio:'Audio',scheduling:'Timing'}
+    assert.equal(await popup.locator('strong').innerText(),e.name+' · '+labels[e.context])
     assert.equal(await popup.locator(':scope > a').getAttribute('href'),'#'+e.id)
     assert(await popup.evaluate(p=>p.scrollWidth<=p.clientWidth),e.id)
     await page.keyboard.press('Escape')
@@ -72,6 +73,7 @@ async function check(browser, width) {
   for (const e of entries) {
     const article = page.locator('#'+e.id)
     const text = await article.innerText()
+    if (e.aliases.length) assert(text.includes('Also called · '+e.aliases.join(' · ')))
     for (const part of [e.preview,e.explanation,...e.examples]) assert(text.includes(part),e.id)
     if (process.env.READ_ENTRIES && width===1200) console.log(text)
   }

@@ -2,54 +2,64 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shape an echo · Windows · miniMIDI</title>
+<title>Raise the echo · Windows · miniMIDI</title>
 <link rel="stylesheet" href="style.css">
 <header><a href="/minimidi" aria-label="miniMIDI Labs"><svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><span>C++ / Windows</span></header>
 <main>
-<h1>Shape an echo</h1>
-<p>Press Play, then select Raise echo one octave. Listen for the higher notes following the original notes. Select Echo only to hear the delay on its own. Reset all stops playback and restores both experiments.</p>
-<noscript>Enable JavaScript to run the compiled examples.</noscript>
-<p id="status" role="status">Loading WebAssembly…</p>
-<fieldset disabled id="controls" aria-label="Windows experiments">
-<section id="delay" aria-label="Audible delay">
-<small>01 / Loop · 48 kHz</small>
+<h1>Raise the echo</h1>
+<p>Press Play. Listen for a softer repeat after each pluck. Select Raise echo one octave. Only the repeat jumps higher.</p>
+<noscript>Turn on JavaScript and reload to play the melody or move through the blocks.</noscript>
+<p id="status" role="status">Preparing the melody and the silent inspector…</p>
+<fieldset disabled id="controls" aria-label="Melody and block inspector">
+<section id="delay" aria-label="Play the melody">
+<small>01 / Melody · 16 steps</small>
 <div class="row"><button id="play" class="primary">▶ Play</button><button id="stop">Stop</button><button id="mute" aria-pressed="false">Mute</button>
 <label>Volume <input id="volume" type="range" min="0" max="100" value="35"></label>
 <button id="reset">Reset all</button></div>
 <div class="scope">
-<div>Direct <span id="beat"></span></div><div class="bars" id="dry"></div>
+<div>Original <span id="beat"></span></div><div class="bars" id="dry"></div>
 <div>Echo <span id="lag"></span></div><div class="bars" id="wet"></div>
 </div>
 <div class="row">
-<label>Delay <select id="time"><option value="1">120 ms</option><option value="2">240 ms</option><option value="3" selected>360 ms</option><option value="4">480 ms</option><option value="5">600 ms · invalid</option></select></label>
+<label>Delay <select id="time"><option value="1">120 ms</option><option value="2">240 ms</option><option value="3" selected>360 ms</option><option value="4">480 ms</option><option value="5">600 ms · test the limit</option></select></label>
 <label><input type="checkbox" id="edit"> Raise echo one octave</label>
 <label><input type="checkbox" id="solo"> Echo only</label></div>
 <p role="alert" id="error"></p>
 <p id="route"></p>
-<details><summary>How much memory does the loop use?</summary>
-<p>At 48,000 frames per second, each block holds 32 samples for one channel. The synthesizer writes two blocks ahead. The track keeps 1,021 past blocks and one current block. Each delay step spans 180 blocks (120 ms). The melody accepts one to four steps. The 600 ms option tests what happens when you ask for five.</p>
-<p>1,024 slots × 64 bytes = 65,536 bytes of pulse-code modulation (PCM) data. The Track object adds <span id="musicSize"></span> bytes in WebAssembly. The direct and delayed signals occupy another 737,280 bytes as floating-point samples. The browser also uses its own audio buffers.</p>
+<p>Choose Echo only to isolate the repeat. Clear it and switch from 360 to 120 milliseconds (ms). Hear how the two plucks move closer together.</p>
+<p>The outline follows playback. Taller bars mean a stronger signal before the two sounds mix. Mute silences both while the loop keeps moving. Stop returns to the start. Reset all also restores the controls and the silent inspector below.</p>
+<details><summary>Where does the echo come from?</summary>
+<p>A sample is one measurement of a sound. The melody has one channel, so each instant, called a frame, holds one sample. The synthesizer works in blocks of 32 frames. At 48,000 frames per second, 180 blocks make one musical step of 120 ms.</p>
+<p>A track keeps blocks within reach of the current block. The synthesizer writes two blocks ahead. The first reader copies the current sound. With the octave switch on, the synthesizer replaces that sound one block later. Only the echo reader comes back for the new version.</p>
+<p>The melody offers delays of one to four steps. Choosing 600 ms requests five steps and stops playback. The melody sets this limit even though the track holds enough past sound.</p>
+</details>
+<details><summary>How much sound can the track hold?</summary>
+<p>Each reusable storage space, or slot, holds one block. The melody uses 1,024 slots for 1,021 past blocks, the current block and two future blocks. The past blocks form its history. The two future blocks give it room to write ahead, called lookahead.</p>
+<p>Each sample uses two bytes. The blocks take 1,024 × 32 × 2 = 65,536 bytes. The WebAssembly Track object adds <span id="musicSize"></span> bytes. The original and echo each use 92,160 four-byte samples for playback, or 737,280 bytes together. The browser also keeps its own copies.</p>
 </details>
 </section>
 <section id="history">
-<small>02 / Block inspector</small>
-<h2>Write ahead, then read back</h2>
-<p>This silent track runs separately from the melody. Find 12000 at offset +2. Advance twice to bring the click to Now. Advance once more to move it to −1.</p>
+<small>02 / Silent inspector</small>
+<h2>Follow one click through time</h2>
+<p>This track is a separate store of sound. It moves only when you advance it. Its eight boxes show the first sample in each block. Changing these numbers leaves the melody alone.</p>
+<p>Find 12000 under +2. This click starts two blocks ahead of Now. Press Advance one block twice. The click reaches Now. Press once more and look one block back, at −1.</p>
 <div id="cells"></div>
 <p id="now"></p>
 <div class="row"><button class="primary" id="advance">Advance one block</button><button id="clear">Restart track</button></div>
-<p>At −1, choose Write −6000 and then Read sample. Try writing at +3. The track rejects the write because it only reserves two blocks ahead. Choose −5 through +2 to try again.</p>
+<p>The offset counts blocks from Now. Leave Offset at −1. Press Read sample to see 12000. Press Write −6000, then read again. You changed the stored click. Anything already copied keeps its original value.</p>
+<p>Use 0 for Now. You can read or write from −5 through +2. Try +3 to see a refused write. Return to −1 to check the click. Restart track restores just this inspector.</p>
 <div class="row"><label>Offset <input type="number" id="offset" value="-1" min="-6" max="3"></label>
 <button id="write">Write −6000</button><button id="read">Read sample</button></div>
 <p id="result" role="status"></p>
-<details open><summary>Recent calls</summary><ol id="trace"></ol></details>
-<p>Each cell shows the first sample in a block. Eight slots use 512 bytes of PCM plus <span id="smallSize"></span> bytes for the WebAssembly Track object.</p>
+<details open><summary>Last five actions, newest first</summary><ol id="trace"></ol></details>
+<p>Eight blocks of 32 two-byte samples take 512 bytes. Add <span id="smallSize"></span> bytes for the WebAssembly Track object.</p>
 </section>
 </fieldset>
-<section id="source"><h2>Run the same C++</h2>
-<p>The compiled C++ prepares one bar of music before playback. For each block, the direct reader takes the original samples. The octave option rewrites that block one block later, before the echo reader reaches it. The bars show each signal level before mixing. The cursor follows the browser audio clock. This simulation provides no hardware timing measurements.</p>
-<a href="windows-demo.zip" download>Download the complete example (.zip)</a>
-<details><summary>Inspect the melody and delay</summary><pre tabindex="0">#include &lt;minimidi/windows.hpp&gt;
+<section id="source"><h2>Try the C++ on your computer</h2>
+<p>The browser runs C++ compiled to WebAssembly. It prepares a repeating bar of music before you hear it. The moving outline follows the browser audio clock. It cannot tell you how fast a physical device would process a block.</p>
+<p>Extract the ZIP and open examples/windows-demo/README.md for build instructions.</p>
+<a href="windows-demo.zip" download>Download the player and both examples (.zip)</a>
+<details><summary>Read the code that makes the echo</summary><pre tabindex="0">#include &lt;minimidi/windows.hpp&gt;
 #include &lt;cmath&gt;
 
 namespace {
@@ -105,7 +115,7 @@ extern &quot;C&quot; float* render(int delaySteps, int edited) {
     return taps[0];
 }
 </pre></details>
-<details><summary>See how the track advances</summary><pre tabindex="0">#include &lt;minimidi/windows.hpp&gt;
+<details><summary>Read the code that moves the click</summary><pre tabindex="0">#include &lt;minimidi/windows.hpp&gt;
 #include &lt;new&gt;
 
 using namespace minimidi;
@@ -142,9 +152,9 @@ int small_bytes() { return sizeof(Small); }
 int music_bytes() { return sizeof(Music); }
 }
 </pre></details>
-<p>Individual source files</p>
+<p>Open a single file</p>
 <nav><a href="listen.cpp">Melody and delay</a> · <a href="lab.cpp">Block inspector</a> · <a href="windows.hpp">Windows header</a></nav>
-<p>The miniMIDI Contract Design Consumer Engineers created the original melody and two-reader example. This player compiles their C++ with minimidi/windows.hpp. © 2026 NevynIt · MIT</p>
+<p>The melody and its two readers come from the miniMIDI Contract Design Consumer Engineers. This build uses their C++ with the named header minimidi/windows.hpp. © 2026 NevynIt · MIT</p>
 </section></main>
 <script src="windows.js"></script><script src="app.js"></script>
 </html>

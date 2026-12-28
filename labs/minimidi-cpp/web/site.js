@@ -5,6 +5,10 @@ const sections = [...document.querySelectorAll('main section')]
 const results = get('results')
 const popup = get('popup')
 const automatic = get('auto')
+const browse = get('browse')
+browse.onclick = () => {
+  browse.setAttribute('aria-expanded', String(browse.getAttribute('aria-expanded') !== 'true'))
+}
 let trigger
 let restoring = false
 function closePreview(restore = false) {
@@ -76,6 +80,7 @@ function navigate() {
   let target
   try { target = get(decodeURIComponent(location.hash.slice(1))) } catch {}
   if (!target?.closest('section')) target = get('start')
+  browse.setAttribute('aria-expanded','false')
   const page = target.closest('section')
   if (target.matches("details")) target.open = true
   sections.forEach(s => s.hidden = s !== page)
@@ -85,8 +90,10 @@ function navigate() {
     else a.removeAttribute('aria-current')
   }
   document.title = (target.dataset.title || page.firstElementChild.textContent)+' · miniMIDI'
-  target.tabIndex = -1
-  target.focus({preventScroll:true})
+  if (location.hash) {
+    target.tabIndex = -1
+    target.focus({preventScroll:true})
+  }
   if (target === page && (innerWidth > 820 || !location.hash)) scrollTo(0,0)
   else target.scrollIntoView()
 }
@@ -94,8 +101,10 @@ function normalize(text) {
   return text.normalize('NFC').toLowerCase().trim().replace(/\s+/g,' ')
 }
 const index = [...sections,...document.querySelectorAll('article')].map(node => {
-  const title = node.dataset.title || node.firstElementChild.textContent
-  const text = node.matches('article') ? node.textContent : title
+  const guide = node.id.startsWith('class-')
+  const title = (node.dataset.title || node.firstElementChild.textContent) +
+    (guide ? ' · Guide' : node.dataset.qualified ? ' · Reference' : '')
+  const text = node.matches('article') || guide ? node.textContent : [...node.querySelectorAll(':scope > p,:scope > h2')].map(e=>e.textContent).join(' ')
   return {node,title,text:normalize(title+' '+text)}
 })
 search.oninput = () => {
@@ -105,11 +114,13 @@ search.oninput = () => {
     search.focus()
     return
   }
+  browse.setAttribute('aria-expanded','false')
   sections.forEach(s => s.hidden = true)
   results.hidden = false
   const hits = index.filter(x => x.text.includes(query))
   hits.sort((a,b) => Number(normalize(b.title).includes(query))-Number(normalize(a.title).includes(query)))
-  results.firstElementChild.textContent = hits.length+' results'
+  results.firstElementChild.textContent = hits.length ? hits.length+(hits.length===1?' result':' results') :
+    'No matches. Try a class name or a shorter phrase.'
   results.lastElementChild.replaceChildren(...hits.map(({node,title}) => {
     const li = document.createElement('li')
     const a = document.createElement('a')
