@@ -111,7 +111,11 @@ def inventory(files):
                 items = params if tag == 'PARM_DECL' else templates
                 items.append(dict(name=child.spelling, signature=files[header][
                     child.extent.start.offset:child.extent.end.offset].decode()))
+        prefix = files[header][:start].rsplit(b'\n', 1)[-1]
+        if prefix.strip() == b'[[nodiscard]]':
+            start -= len(prefix.lstrip())
         signature = files[header][start:end].decode().strip()
+        signature = re.sub(r'(?m)^ *///.*\n', '', signature)
         if kind == 'UNEXPOSED_DECL' and signature.startswith('template'):
             for part in signature.split('<', 1)[1].split('>', 1)[0].split(','):
                 templates.append(dict(name=part.split()[-1], signature=part.strip()))
@@ -205,10 +209,25 @@ def assemble():
         missing = []
         if not docs:
             missing.append('xml')
+        # Doxygen omits static assertions. Preserve the XML discrepancy
+        # independently while requiring adjacent source prose for coverage.
+        if not docs and row['kind'] == 'STATIC_ASSERT':
+            loc = row['locations'][0]
+            lines = files[loc['header']].decode().splitlines()
+            before = lines[loc['line']-2].strip() if loc['line'] > 1 else ''
+            if before.startswith('///') and before[3:].strip():
+                docs['source'] = dict(ref=None, brief=before[3:].strip(), detail='',
+                                      parameters={}, templates={}, returns='')
+                row['documentation'] = list(docs.values())
+                missing.remove('xml')
         if not any(d['brief'] or d['detail'] for d in docs.values()):
             missing.append('prose')
         for field in ('templates','parameters'):
             for i, item in enumerate(row[field]):
+                if (field == 'parameters' and not item['name'] and len(row[field]) == 1
+                        and '= delete' in row['signature'] and any(
+                            'unnamed parameter' in (d['brief'] + d['detail']) for d in docs.values())):
+                    continue
                 if not any(d[field].get(item['name']) for d in docs.values()):
                     missing.append(f"{field}/{i}")
         if row['returns'] and row['returns'] != 'void' and not any(d['returns'] for d in docs.values()):
@@ -217,8 +236,9 @@ def assemble():
         counts.update(x.split('/')[0] for x in missing)
     unmatched = sorted({ref for group in xml.values() for ref in group} - used)
     revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+    clang_only = [k for k,r in rows.items() if not any(d['ref'] for d in r['documentation'])]
     return dict(schema=1, revision=revision, headers=headers, declarations=rows, provenance=pins,
-                coverage=dict(missing=counts, unmatchedXml=unmatched, total=len(rows)))
+                coverage=dict(clangOnly=clang_only, missing=counts, unmatchedXml=unmatched, total=len(rows)))
 
 
 if __name__ == '__main__':

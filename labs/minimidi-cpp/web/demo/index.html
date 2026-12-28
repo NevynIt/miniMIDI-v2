@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shape an echo · Windows · miniMIDI</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="/minimidi" aria-label="miniMIDI Labs"><svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><span>C++ / Windows</span></header>
+<main>
+<h1>Shape an echo</h1>
+<p>Press Play, then raise the echo by an octave. The original melody stays in place because the edit happens after the first reader hears each block.</p>
+<noscript>Enable JavaScript to run the compiled examples.</noscript>
+<p id="status" role="status">Loading WebAssembly…</p>
+<fieldset disabled id="controls" aria-label="Windows experiments">
+<section id="delay" aria-label="Audible delay">
+<small>01 / Loop · 48 kHz</small>
+<div class="row"><button id="play" class="primary">▶ Play</button><button id="stop">Stop</button><button id="mute" aria-pressed="false">Mute</button>
+<label>Volume <input id="volume" type="range" min="0" max="100" value="35"></label>
+<button id="reset">Reset all</button></div>
+<div class="scope">
+<div>Direct <span id="beat"></span></div><div class="bars" id="dry"></div>
+<div>Echo <span id="lag"></span></div><div class="bars" id="wet"></div>
+</div>
+<div class="row">
+<label>Delay <select id="time"><option value="1">120 ms</option><option value="2">240 ms</option><option value="3" selected>360 ms</option><option value="4">480 ms</option><option value="5">600 ms · invalid</option></select></label>
+<label><input type="checkbox" id="edit"> Raise echo one octave</label>
+<label><input type="checkbox" id="solo"> Echo only</label></div>
+<p role="alert" id="error"></p>
+<p id="route"></p>
+<details><summary>How much memory does the loop use?</summary>
+<p>At 48 kHz, each block holds 32 mono samples. The synth writes two blocks ahead. The track keeps 1,021 past blocks and one current block. This player offers four delay settings.</p>
+<p>1,024 slots × 64 bytes = 65,536 bytes of pulse-code modulation (PCM) data. The Track object adds <span id="musicSize"></span> bytes in WebAssembly. Two float outputs add 737,280 bytes before browser audio buffers.</p>
+</details>
+</section>
+<section id="history">
+<small>02 / Block inspector</small>
+<h2>Write ahead, then read back</h2>
+<p>This separate, silent track starts with a click two blocks ahead. Advance twice to bring it to the present. Advance once more to find it in history.</p>
+<div id="cells"></div>
+<p id="now"></p>
+<div class="row"><button class="primary" id="advance">Advance one block</button><button id="clear">Restart track</button></div>
+<p>Choose an offset from −5 to +2 relative to now. Try +3 to see the track reject a write beyond its lookahead.</p>
+<div class="row"><label>Offset <input type="number" id="offset" value="-1" min="-6" max="3"></label>
+<button id="write">Write −6000</button><button id="read">Read sample</button></div>
+<p id="result" role="status"></p>
+<details open><summary>Recent calls</summary><ol id="trace"></ol></details>
+<p>Each cell shows the first sample in a block. Eight slots use 512 bytes of PCM plus <span id="smallSize"></span> bytes for the WebAssembly Track object.</p>
+</section>
+</fieldset>
+<section id="source"><h2>Run the same C++</h2>
+<p>WebAssembly renders a looping bar in advance. The bars show the signal level before mixing. The cursor follows the browser audio clock. This offline model simulates playback without measuring hardware timing.</p>
+<a href="windows-demo.zip" download>Download the complete example (.zip)</a>
+<details><summary>Inspect the melody and delay</summary><pre tabindex="0">#include &lt;minimidi/windows.hpp&gt;
+#include &lt;cmath&gt;
+
+namespace {
+using namespace minimidi;
+constexpr int steps = 16, blocks = 180, frames = blocks * 32;
+constexpr int length = steps * frames;
+constexpr int melody[steps] = {220,0,330,0,440,0,0,392,294,0,330,0,196,0,247,0};
+float taps[2][length];
+
+// A short plucked tone with a soft attack and a silent end to each step.
+void pluck(Pcm&amp; out, int step, int offset, int octave) {
+    const int hz = melody[step % steps] * octave;
+    for (int i = 0; i &lt; 32; ++i) {
+        const int n = offset * 32 + i;
+        const double phase = n * hz * (6.283185307179586 / 48000);
+        const double tail = 1.0 - double(n) / frames;
+        const double env = (n &lt; 144 ? n / 144.0 : 1.0) * tail * tail;
+        out.sample[i] = std::int16_t(7800 * env *
+            (std::sin(phase) + 0.3 * std::sin(2 * phase)));
+    }
+}
+}
+
+// Return adjacent dry and delayed PCM planes. Rebuild only on control changes.
+extern &quot;C&quot; float* render(int delaySteps, int edited) {
+    if (delaySteps &lt; 1 || delaySteps &gt; 4) return nullptr;
+    alignas(64) static Pcm storage[1024];
+    Track&lt;Pcm,1024,2&gt; track;
+    if (!track.prepare(storage)) return nullptr;
+    const auto&amp; direct = track;
+    const auto&amp; echo = track;
+    // Prime the previous bar so the first echo already crosses the loop seam.
+    for (int b = 0; b &lt; 2 * steps * blocks; ++b) {
+        if (!track.advance(b)) return nullptr;
+        auto future = track.edit(2);
+        if (!future) return nullptr;
+        pluck(*future, (b+2)/blocks, (b+2)%blocks, 1);
+        if (edited &amp;&amp; b &gt; 0) {
+            auto history = track.edit(-1);
+            if (!history) return nullptr;
+            pluck(*history, (b-1)/blocks, (b-1)%blocks, 2);
+        }
+        if (b &lt; steps * blocks) continue;
+        auto dry = direct.read();
+        auto wet = echo.read(-delaySteps * blocks);
+        if (!dry || !wet) return nullptr;
+        for (int i = 0; i &lt; 32; ++i) {
+            const int pos = b * 32 + i - length;
+            taps[0][pos] = dry-&gt;sample[i] / 32768.f;
+            taps[1][pos] = wet-&gt;sample[i] / 32768.f;
+        }
+    }
+    return taps[0];
+}
+</pre></details>
+<details><summary>See how the track advances</summary><pre tabindex="0">#include &lt;minimidi/windows.hpp&gt;
+#include &lt;new&gt;
+
+using namespace minimidi;
+using Small = Track&lt;Pcm, 8, 2&gt;;
+using Music = Track&lt;Pcm, 1024, 2&gt;;
+static Small track;
+alignas(64) static Pcm storage[Small::slots];
+
+extern &quot;C&quot; {
+bool restart() {
+    track.~Small();
+    new (&amp;track) Small{};
+    return track.prepare(storage);
+}
+
+bool step() {
+    return track.advance(track.current() + 1);
+}
+
+int stamp(int offset, int value) {
+    auto cell = track.edit(offset);
+    if (!cell) return 0;
+    cell-&gt;sample[0] = value;
+    return 1;
+}
+
+int sample(int offset) {
+    auto cell = track.read(offset);
+    return cell ? cell-&gt;sample[0] : 65536;
+}
+
+double position() { return track.current(); }
+int small_bytes() { return sizeof(Small); }
+int music_bytes() { return sizeof(Music); }
+}
+</pre></details>
+<p>Individual source files</p>
+<nav><a href="listen.cpp">Melody and delay</a> · <a href="lab.cpp">Block inspector</a> · <a href="windows.hpp">Windows header</a></nav>
+<p>The miniMIDI Contract Design Consumer Engineers created the original melody and two-reader example. This player uses their C++ with the named Windows header. © 2026 NevynIt · MIT</p>
+</section></main>
+<script src="windows.js"></script><script src="app.js"></script>
+</html>

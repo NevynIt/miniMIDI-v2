@@ -21,7 +21,18 @@ with tempfile.TemporaryDirectory(dir=root) as tmp:
         assert proc.returncode == expected
         return json.loads(output.read_text())
 
-    original = extract()
+    pilot = 'minimidi/windows.hpp'
+    original = extract('--enforce', pilot)
+    header = work / 'include' / pilot
+    source = header.read_text()
+    header.write_text('\n'.join(line for line in source.split('\n')
+                                if '/// @param frame ' not in line
+                                and '/// A PCM block occupies' not in line))
+    broken = extract('--enforce', pilot, expected=1)
+    gaps = [broken['declarations'][key]['missing']
+            for key in broken['headers'][pilot]['declarations']]
+    assert ['parameters/0'] in gaps and ['xml', 'prose'] in gaps
+    header.write_text(source)
     assert original == extract()
     headers = original['headers']
     umbrella = 'minimidi/minimidi.hpp'

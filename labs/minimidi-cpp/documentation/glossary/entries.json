@@ -30,7 +30,7 @@
         "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 17-18",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -60,12 +60,12 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 17-18",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 48-55",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -98,7 +98,7 @@
         "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 7-14",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -131,7 +131,7 @@
         "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 7-14",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -184,7 +184,7 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 7-15",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -212,7 +212,7 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 7-14",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -340,12 +340,12 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-41",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 46-55",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -375,7 +375,7 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 23-41",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
@@ -407,12 +407,12 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-27",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 48-53",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -446,7 +446,7 @@
         "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-41",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -479,7 +479,7 @@
         "credit": "miniMIDI Audio Buffers, paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-50",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -508,17 +508,17 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 23-26",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-41",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 48-50",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -549,12 +549,12 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 35-38",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 55-64",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -580,7 +580,7 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 65-78",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -608,12 +608,12 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-22",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 46-54",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -643,17 +643,17 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-22",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 35-38",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 56-64",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -679,12 +679,12 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 20-22",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 46-53",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -711,12 +711,12 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 80-88",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 110-118",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -742,7 +742,7 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 81-92",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -768,7 +768,7 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 93-108",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -795,12 +795,12 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 80-88",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 100-108",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -828,7 +828,7 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 23-27",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -854,12 +854,12 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 23-27",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       },
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-41",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -885,7 +885,7 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 40-41",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }
@@ -911,7 +911,7 @@
     "demos": [],
     "references": [
       {
-        "source": "labs/minimidi-cpp/include/minimidi/windows.hpp",
+        "source": "labs/contract-design/web/D01/contract.hpp",
         "locator": "Git blob 332f4132941b172078ff69cf3c13d1bfad3b19d7, lines 48-54",
         "credit": "miniMIDI C++ library (Contract Design D01), paraphrased for the pilot"
       }

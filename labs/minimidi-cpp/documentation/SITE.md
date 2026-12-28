@@ -6,7 +6,7 @@ From labs/minimidi-cpp run
 source /tmp/minimidi-cpp/env
 python3 documentation/build_site.py
 node tests/site.cjs
-git diff --check
+git diff --check -- . ':!web/demo/windows.js' ':!web/emscripten-license.txt'
 ```
 
 Use the [API dependencies](API.md), C++17 compiler and Node Playwright
@@ -31,17 +31,33 @@ for the first relevant prose mention in a section. Choose an explicit glossary
 ID for each sense. Leave code and existing links alone. Search includes aliases
 and all senses. With previews off, links go directly to the full entry.
 
-L09 owns Windows coverage enforcement. Keep Clang records even when XML
-is absent. Review missing fields and the unmatched XML count before enabling
-the header gate described in API.md. L07 leaves the gate off.
+The generator requires complete Windows documentation and compiles and
+runs documentation/windows.cpp with assertions enabled. Keep its five
+step markers synchronized with documentation/windows.py. The four class
+pages use the same comments as the header inventory. Run tests/check.py
+to compare the maintained code with the pinned imports. Windows glossary
+locators point to the unchanged D01 snapshot so documentation edits cannot
+invalidate the original line numbers.
 
-## Integrating the Windows demo
+## Refreshing downloads and the Windows demo
 
-Place the compiled entry at web/demo/index.html with its scripts, WASM and
-other assets under web/demo/. Resolve those assets relative to the demo.
-Include the keyboard-accessible miniMIDI brand link to /minimidi and a
-return to ../#playground. Regenerate the site to replace the pending notice
-with ./demo/. Register demo IDs and validate the catalog in tests/glossary.py
-before populating glossary demos. Add runtime credits and notices before
-redistributing dependencies. Replay the browser checks and verify WASM
-loading through the host mount after integration.
+From the library root with Emscripten 3.1.64 available, run
+
+```sh
+source /opt/emsdk/emsdk_env.sh
+cmake -S . -B .work/pkg
+cmake --build .work/pkg --target package
+cp .work/pkg/miniMIDI.tar.gz web/
+cp include/minimidi/windows.hpp web/include/minimidi/
+bash examples/windows-demo/build.sh web/demo
+cp /opt/emsdk/upstream/emscripten/LICENSE web/emscripten-license.txt
+python3 documentation/build_site.py
+node tests/site.cjs
+/opt/browser-venv/bin/python examples/windows-demo/verify.py web/demo
+```
+
+The ./demo/ entry uses a single-file loader with embedded WASM.
+Keep its assets relative and retain the Labs link. The browser test checks
+the simulated mount and enables a shared local file origin for download
+checks in an isolated Chromium process. The generated loader and upstream
+license retain their original whitespace.

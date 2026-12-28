@@ -11,7 +11,7 @@ async function test(browser, mobile) {
   await page.route('**/*', route => {
     const url = route.request().url()
     if (!url.startsWith(base)) return route.abort()
-    return route.fulfill({path:path.resolve('web',url.slice(base.length) || 'index.html')})
+    return route.fulfill({path:path.resolve('web',url.slice(base.length)+(url.endsWith('/')?'index.html':''))})
   })
   await page.goto(base)
   assert.equal(await page.locator('header a').first().getAttribute('href'),'/minimidi')
@@ -61,14 +61,42 @@ async function test(browser, mobile) {
     }
     return wide
   }),[])
+  await page.goto(base+'#class-Track')
+  await page.locator('[id="class-Track"] a[href="#annotated"]').click()
+  assert(await page.locator('#annotated pre').isVisible())
+  await page.goto(base+'#downloads')
+  for (const file of ['include/minimidi/windows.hpp','miniMIDI.tar.gz']) {
+    const bytes = await page.locator('#downloads a[href="./'+file+'"][download]').evaluate(async a => {
+      const response = await fetch(a.href)
+      return Array.from(new Uint8Array(await response.arrayBuffer()))
+    })
+    assert.deepEqual(Buffer.from(bytes),require('node:fs').readFileSync('web/'+file))
+  }
+  await page.goto(base+'#tutorials')
+  await page.locator('#tutorials a[href="./demo/"]').click()
+  await page.waitForSelector('#play:enabled')
   assert.deepEqual(errors,[])
   await page.close()
 }
 ;(async()=>{
-  const browser = await chromium.launch({args:['--no-sandbox']})
+  const browser = await chromium.launch({args:['--no-sandbox','--allow-file-access-from-files']})
   try {
     await test(browser,false)
     await test(browser,true)
+    // Give local assets a shared file origin for HTML download behavior.
+    const fs = require('node:fs')
+    const page = await browser.newPage()
+    await page.goto(require('node:url').pathToFileURL(path.resolve('web/index.html')).href+'#downloads')
+    for (const a of await page.locator('#downloads a[download]').all()) {
+      const file = await a.getAttribute('href')
+      console.log(file)
+      await page.reload()
+      const pending = page.waitForEvent('download',{timeout:5000})
+      await a.click()
+      const d = await pending
+      assert.deepEqual(fs.readFileSync(await d.path()),fs.readFileSync(path.resolve('web',file)))
+    }
+    await page.close()
     console.log('Desktop and touch checks passed')
   } finally { await browser.close() }
 })().catch(e=>{console.error(e);process.exitCode=1})

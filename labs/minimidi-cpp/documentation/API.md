@@ -12,11 +12,15 @@ python3 documentation/test_api.py
 Generate from a clean Git checkout for publication. The command replaces its
 output file. Keep the JSON in the build directory. Doxygen XML is temporary.
 The default run reports gaps and fails on parser errors. To require complete
-XML and prose coverage for selected headers, append one or more
+documentation coverage for selected headers, append one or more
 `--enforce minimidi/windows.hpp` options. This strict mode writes the inventory
 before failing. It includes private declarations and static assertions, so
 review parser gaps before enabling it. An empty header cannot pass it.
-The integration test intentionally prints one incomplete coverage diagnostic.
+The test intentionally rejects two incomplete fixtures. Static assertions
+omitted by Doxygen require a nonempty adjacent /// explanation. These
+source records have null ref and remain in coverage.clangOnly. For deleted
+operations with a single unnamed parameter, describe the unnamed parameter
+in prose. Windows enforcement checks this text without inventing a name.
 
 ## Schema 1 for L07
 
