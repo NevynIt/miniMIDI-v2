@@ -33,9 +33,12 @@ contracts_pid=$!
 # The C++ guide has a separate Labs route and publication tree.
 python3 -u -m http.server 8114 --bind 0.0.0.0 --directory labs/minimidi-cpp/web &
 cpp_pid=$!
+# Hardware Designer is maintained in the primary checkout.
+python3 -u -m http.server 8115 --bind 0.0.0.0 --directory configurator/web &
+configurator_pid=$!
 shutdown() {
     trap - TERM INT
-    kill "$cpp_pid" "$contracts_pid" 2>/dev/null || true
+    kill "$configurator_pid" "$cpp_pid" "$contracts_pid" 2>/dev/null || true
     codex remote-control stop || true
     pulseaudio --kill || true
     exit 0

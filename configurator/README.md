@@ -2,7 +2,22 @@
 
 [Hardware Designer implementation plan](PLAN.md) · [Decisions](docs/adr/)
 
-The configurator helps a musician turn available hardware into a device they can play without a computer. Start with a blank design, a standard target or a saved profile. The first implementation milestone is the Hardware Designer. These preparation notes record proposals for discussion. They do not change the running system.
+## Try the Hardware Designer
+
+Start with the board you have and describe the parts you want to connect. The designer lets you save unfinished work and check it before you assemble anything. All edits happen in your browser. The editor has no access to the board.
+
+The Labs route is `/minimidi/configurator/`. For a local copy run this command from the repository root and open [the editor](http://127.0.0.1:8115/).
+
+```sh
+python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
+```
+
+1. Choose **Raspberry Pi Pico**, then **I²C OLED**. The display block shows the address it expects. The board and the display each have a profile in your library.
+2. Select the display and open **Profile**. Change `fixed: 60` to `fixed: 61` to describe a different display. The diagram now shows 0x3d. This edits the shared profile for every instance of that display. It cannot change a physical address.
+3. Switch to **Design** to see which parts this project uses. You can edit the same design in YAML or on the diagram. A syntax error leaves the last valid diagram visible. Use **Save raw YAML** to keep an unfinished text edit.
+4. Choose **Save design** for the project and **Save library ZIP** for your profiles. Keep both files together. In a fresh tab, import the ZIP and open the design. If a local profile revision has changed, review the warning before saving again.
+
+The [YAML reference](web/model/README.md) describes the files. The [standard library](web/standard.zip) is an editable starting point. See [file limits and archive support](evidence/H03.md).
 
 ## From parts to music
 
@@ -12,21 +27,9 @@ The configurator helps a musician turn available hardware into a device they can
 4. Compare the design with the connected device. Explain what was detected, tested or left for the user to confirm. Prepare compatible packages and install what is needed.
 5. Select a rack or another saved setup. Preserve the user's designs and musical data when changing setups.
 
-## Design question for the first conversation
+## Scope and verification
 
-Can the same device become a different instrument by choosing an entry from an SD card? Jill wants hundreds of entries and the freedom to combine a firmware configuration, modules, racks and assets. A selection might reuse the installed system, load code into RAM, restart, or require replacing application flash. Do not equate selecting an entry with permission to erase flash.
-
-Consider a device that has only flash, one with an optional SD card and one that needs a card to run a particular setup. Identify how the device reaches the card before it loads a new setup and how the user returns to a working configuration after a missing card, incompatible package or interrupted installation. Separate user data from replaceable software. The exact policies are open.
-
-## First implementation milestone after discussion
-
-Design a Pico or RP2350 system with an OLED, SPI SD and audio DAC. Lock existing wiring, request assignments, understand a conflict and resolve it. Save and reopen the same design. Check a virtual target without GPIOs and a two-processor TDM design before fixing the model. Display unresolved resources honestly. Defer allocation choices that depend on the firmware. Provide an ordinary Labs entry when a working application exists.
-
-## How we work
-
-The primary [ledger](../labs/orchestration/rounds/PLAN.md) assigns the rounds in [rounds.json](rounds.json). The coordinator verifies evidence and integrates work. Preserve lessons in focused regression cases. Use separate review of assumptions before implementation and independent replay of saved designs and failure cases after implementation. Preparation is offline. No hardware, deployment, maintained API changes or publication during this stage.
-
-Use Grill with Docs by voice. Ask one short question, recommend an answer and wait. Begin with the user's workflow and the meaning of selecting a saved setup. Return to compatibility, recovery and hardware design in later conversations. Record only settled decisions and agreed terms. Keep proposals separate.
+The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). Use the [first integrated replay](evidence/H05.md) to check a local build.
 
 ## Starting evidence
 
