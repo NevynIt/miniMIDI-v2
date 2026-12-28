@@ -1,0 +1,12 @@
+kind: hardware-profile
+version: 1
+id: sd
+revision: 1
+name: SPI microSD
+type: peripheral
+source: firmware/breadboard-builds.md#L47
+ports:
+  - id: card
+    bus: spi
+    role: device
+    signals: [sck, mosi, miso, cs]

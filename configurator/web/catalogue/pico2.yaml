@@ -1,0 +1,12 @@
+kind: hardware-profile
+version: 1
+id: pico2
+revision: 1
+name: Raspberry Pi Pico 2
+type: board
+source: firmware/breadboard-builds.md#L30-L48
+ports:
+  - id: i2c1
+    bus: i2c
+    role: controller
+    native: {sda: [GP6], scl: [GP7]}
