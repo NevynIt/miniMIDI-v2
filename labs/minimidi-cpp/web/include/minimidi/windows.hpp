@@ -89,21 +89,21 @@ public:
     /// Read the current block number without advancing. Check the result of prepare to distinguish a track at block zero from one that has no storage yet.
     /// @return Absolute block, initially zero.
     Block current() const noexcept { return now; }
-    /// Use read() for the current block or read(-1) for the previous block if the track has history. You can still read a block while an external reader borrows it. Finish using the pointer before advancing or submitting a transfer. If it is null, skip access. The pointer alone cannot tell you why. Check the result of prepare, the offset and any transfer you started. Ask again once the block is available.
+    /// Use read() for the current block or read(-1) for the previous block if the track has history. You can still read a block while an external reader borrows it. Check the pointer before using it. If it is null, skip this access. Check whether prepare succeeded, whether the offset fits and whether a transfer holds the block. Request a fresh pointer when the block is available. Finish using any local pointer before advancing or submitting a transfer.
     /// @param delta Count blocks from the current position. Zero selects the current block by default. The range is −history through +future.
     /// @return A pointer to the block for reading. A null pointer means the track is unprepared, the offset is out of range or a writer is replacing this block.
     const Window* read(std::int64_t delta = 0) const noexcept {
         auto p = locate(delta);
         return receiving && p == busy ? nullptr : p;
     }
-    /// Change a block in place, for example to mix in an echo. Finish using the pointer before advancing or submitting a transfer. If it is null, skip access. The pointer alone cannot tell you why. Check the result of prepare, the offset and any transfer you started. Ask again once the block is available.
+    /// Change a block in place, for example to mix in an echo. Check the pointer before using it. If it is null, skip this access. Check whether prepare succeeded, whether the offset fits and whether a transfer holds the block. Request a fresh pointer when the block is available. Finish using any local pointer before advancing or submitting a transfer.
     /// @param delta Count blocks from the current position. Zero selects the current block by default. The range is −history through +future.
     /// @return A pointer to the block for writing. You get null before setup, outside the range or while a transfer holds that slot.
     Window* edit(std::int64_t delta = 0) noexcept {
         auto p = locate(delta);
         return p == busy ? nullptr : p;
     }
-    /// Move to an absolute block number. Check preparation and correct any target outside the permitted range before retrying. Finish using local pointers first. The track clears each slot that comes into range once, even if the jump spans the entire array. If a transfer prevents reuse, skip the affected work. After the reader or writer stops, have the owner confirm that complete accepted the ticket and retry with an updated clock reading.
+    /// Move to an absolute block number. Finish using local pointers before calling advance. If the move fails, check preparation and correct any target outside the permitted range before retrying. The track clears each slot that comes into range once, even if the jump spans the entire array. If a transfer prevents reuse, skip the affected work. After the reader or writer stops, have the owner confirm that complete accepted the ticket and retry with an updated clock reading.
     /// @param target Absolute block from current through last_block minus Future. An unchanged target clears nothing.
     /// @return False if the track is unprepared, the target is out of range or a transfer holds a slot needed for reuse. Failure leaves the track unchanged. Otherwise the call returns true.
     [[nodiscard]] bool advance(Block target) noexcept {
@@ -135,24 +135,24 @@ public:
         /// After the last read or write the worker sends the unchanged ticket and outcome to the owner.
         Ticket ticket;
     };
-    /// Lend one block to an external reader. Local reads may continue. Send the data pointer and ticket together. Allow time for the reader to finish and return the ticket. Synchronize both handoffs outside the track. Only the owner calls complete after the reader stops. Finish before another submission, conflicting access or advancing to or beyond the borrowed block plus history plus one. With five past blocks, a loan of block 0 must end before a move to 6 or later.
+    /// Lend one block to an external reader. Local reads may continue. Send the data pointer and ticket together. Allow time for the reader to finish and return the ticket. Synchronize both handoffs outside the track. After the last read, the reader returns the original ticket and outcome. Only the owner calls complete. Check that the track accepted the ticket before submitting another request, allowing conflicting access or advancing to or beyond the borrowed block plus history plus one. With five past blocks, a loan of block 0 must end before a move to 6 or later.
     /// @param delta Offset in blocks from −history through +future.
-    /// @return A read-only pointer and a ticket. Stop using the pointer when the reader finishes. If data is null, submit nothing. Check preparation, the offset, any active transfer and whether the track has exhausted its ticket numbers. Only one transfer can run per track. After UINT64_MAX reservations the counter never wraps. Before replacing the track, finish all transfers and wait for every callback, including duplicates.
+    /// @return A read-only pointer and a ticket. Stop using the pointer when the reader finishes. If data is null, submit nothing. Check preparation, the offset, any active transfer and whether the track has exhausted its ticket numbers. Only one transfer can run per track. After UINT64_MAX successful reservations the track refuses further requests because the ticket counter cannot wrap. Before replacing the track, finish all transfers and wait for every callback, including duplicates.
     Transfer<const Window> borrow(std::int64_t delta) noexcept {
         auto p = begin(delta,false);
         return {p,{this,p ? serial : 0}};
     }
-    /// Give one writer exclusive access to replace a window. The track leaves the previous contents in place. The writer must fill every logical field or report failure. Pad short audio with silence and set event counts when the window holds events. To mix with existing audio, use edit. Synchronize both handoffs outside the track. After the writer stops, it returns the original ticket and outcome. The owner must complete the transfer before reading the replacement or allowing reuse.
+    /// Give one writer exclusive access to replace a window. The track leaves the previous contents in place. The writer must fill every logical field or report failure. Pad short audio with silence and set event counts when the window holds events. To mix with existing audio, use edit. Synchronize both handoffs outside the track. After the writer stops, it returns the original ticket and outcome. The owner must confirm that complete accepted the ticket before reading the replacement or reusing the slot.
     /// @param delta Offset in blocks from −history through +future.
-    /// @return A writable pointer and a ticket. Stop using the pointer when the writer finishes. If data is null, submit nothing. Check preparation, the offset, any active transfer and whether the track has exhausted its ticket numbers. Only one transfer can run per track. After UINT64_MAX reservations the counter never wraps. Before replacing the track, finish all transfers and wait for every callback, including duplicates.
+    /// @return A writable pointer and a ticket. Stop using the pointer when the writer finishes. If data is null, submit nothing. Check preparation, the offset, any active transfer and whether the track has exhausted its ticket numbers. Only one transfer can run per track. After UINT64_MAX successful reservations the track refuses further requests because the ticket counter cannot wrap. Before replacing the track, finish all transfers and wait for every callback, including duplicates.
     Transfer<Window> receive(std::int64_t delta) noexcept {
         auto p = begin(delta,true);
         return {p,{this,p ? serial : 0}};
     }
-    /// Only the owner calls complete. Even after cancellation, synchronize with the reader or writer and confirm it has stopped using the slot first. Keep the slot reserved until the matching ticket is accepted. An accepted failed receive clears the slot. An accepted failed borrow preserves it.
+    /// Only the owner calls complete. Even after cancellation, synchronize with the reader or writer and confirm it has stopped using the slot first. Keep the slot reserved until the matching ticket is accepted. When the ticket matches and success is false, the track clears the slot for a failed receive and keeps its contents for a failed borrow.
     /// @param t The original ticket returned to the owner.
     /// @param success True only when the external operation succeeded.
-    /// @return True when the track accepts the ticket, even if the operation failed. If the track is idle or the track address or sequence number differs, the call returns false without changing anything. This does not confirm release. Check the active request and await its matching report.
+    /// @return True when the track accepts the ticket, even if the operation failed. If the track is idle or the track address or sequence number differs, the call returns false without changing anything. A false result does not release a slot. If a request is still active, wait for its matching report.
     [[nodiscard]] bool complete(Ticket t, bool success) noexcept {
         if (!busy || t.owner != this || t.id != serial) return false;
         if (receiving && !success) *busy = Window{};

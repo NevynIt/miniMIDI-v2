@@ -22,12 +22,11 @@ def comparison():
         rows.append(f'<tr><th scope="row">{slot}</th>{cell(before, 5)}{cell(after, 6)}</tr>')
     return f"""<figure>
 <table>
-<caption>Only slot 0 gets a new block</caption>
+<caption>Only slot 0 changes blocks on a successful move</caption>
 <thead><tr><th scope="col">Slot</th><th scope="col">At block 5</th><th scope="col">At block 6</th></tr></thead>
 <tbody>{''.join(rows)}</tbody>
 </table>
-<figcaption>Each row is one place in memory. The number in parentheses counts blocks
-from now. A minus sign means earlier and a plus sign means later.</figcaption>
+<figcaption>Each row is one place in memory. Read across to compare the same slot. The signs in parentheses show how many blocks earlier (−) or later (+) the sound is relative to now.</figcaption>
 </figure>
 <p>Follow slot 6 across the table. The sound you prepared one block ahead becomes
 current without moving. In slot 0, block 0 drops out of history. The track clears
