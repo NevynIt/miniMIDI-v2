@@ -19,6 +19,17 @@ python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
 
 The [YAML reference](web/model/README.md) describes the files. The [standard library](web/standard.zip) is an editable starting point. See [file limits and archive support](evidence/H03.md).
 
+## Explore the wiring on a phone
+
+Expand **Reference designs**, choose a project and tap **Open reference**. Save any work you want to keep first. The library includes 20 profiles and seven editable projects.
+
+- **Pico • Alternate I²C** starts on GP8 and GP9. In Wiring, choose an SDA and SCL pair and press **Apply pair**. Pico and Pico 2 each offer 42 native pairs per controller. Check the wiring for conflicts with the other components.
+- **Pico • Twin displays** uses two displays with address 0x3C. Each has its own switch branch. Move them onto the same branch to see the address conflict. The design assumes only one branch is active at a time.
+- **Pico 2 • Four-bit microSD** shows the six signals for a four-bit SD connection using PIO. Compare it with the SPI card in **Four-slot Base • Audio and UI**. Follow the codec’s I²C control and TDM audio connections separately.
+- Try the two-slot and Compact Base variants to compare connector positions. **Four-slot Base • Discovery only** shows how the Base identifies expansion boards. See [coverage and board sources](evidence/H14.md) for what each profile models.
+
+Tap a block to see its name and profile revision in the bar above the diagram. **Editor** takes you to the YAML and **Block** takes you back. Check the heading before editing. **Design YAML** changes this project. **Profile YAML** changes every instance that uses that profile, including both displays in the twin display example.
+
 ## Try a wiring conflict
 
 Download the [display and card design](web/examples/conflict.yaml) and choose **Open design**. The display and card reader both use GP6. Under **Wiring**, open the cards bus and the reader. Unlock CS, the signal that selects the card, and choose **Find suggestions**. Decline the move to GP5 and check that GP6 remains assigned. Accept the move to see the corrected wiring and YAML. You can save either version.

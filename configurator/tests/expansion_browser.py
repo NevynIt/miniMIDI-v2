@@ -26,6 +26,9 @@ def context(r):
     r.hit('#to-editor')
     expect(r.loc('#source')).to_be_focused()
     expect(r.loc('#context')).to_be_in_viewport()
+    bar = r.loc('#context').bounding_box()
+    label = r.loc('label[for=instance]').bounding_box()
+    assert label['y'] >= bar['y'] + bar['height'], 'Sticky header obscures the selected instance'
     r.loc('#instance').select_option('right')
     expect(r.loc('[data-instance="right"]')).to_have_attribute('aria-pressed','true')
     r.hit('#to-block')

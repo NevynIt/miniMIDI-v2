@@ -9,7 +9,7 @@ Redirect `/minimidi/configurator` to `/minimidi/configurator/` and strip the pre
 ## Check the result
 
 1. Open the authenticated URL in a fresh browser session. The page title is **Hardware Designer · miniMIDI**. Confirm that scripts load as JavaScript and the library offers Pico and Pico 2.
-2. Select Pico and an OLED. Confirm the display block shows the address and the YAML editor shows its profile. Download the original ZIP and check it contains five YAML files.
+2. Select Pico and an OLED. Confirm the display block shows the address and the YAML editor shows its profile. Download the original ZIP and check it contains 20 YAML files.
 3. Open the page directly and activate the top-left miniMIDI link with Enter. It should return to `/minimidi`.
 4. Confirm the normal Labs authentication policy still applies. Report the working URL or the specific failed check.
 

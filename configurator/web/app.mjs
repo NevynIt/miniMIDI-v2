@@ -468,7 +468,7 @@ $('restore').onclick = () => {
 }
 function jumpEditor() {
   $('source').focus({ preventScroll: true })
-  $('source').scrollIntoView({ block: 'center' })
+  document.querySelector('label[for=instance]').scrollIntoView({ block: 'start' })
 }
 $('to-editor').onclick = jumpEditor
 $('to-block').onclick = () => {

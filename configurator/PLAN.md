@@ -1,5 +1,7 @@
 # Hardware Designer implementation plan
 
+The [expanded catalogue and mobile replay](evidence/H17.md) follow the original milestones below.
+
 **First result.** Open the Configurator from Labs on a phone or desktop. Choose a Pico, add an OLED, inspect its I²C address, change the profile in YAML and see the block update. Save the unfinished design, reopen it in a fresh browser session and recover the same choices. No board, compiler or firmware installation is needed.
 
 **Destination.** Give someone else a hardware design they can assemble, check and pass to the Firmware Designer. They should know which wires to connect, which are already fitted, which constraints remain and how the configurator reached its conclusions. A valid plan is not evidence that the physical device works.
