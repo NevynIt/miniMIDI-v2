@@ -44,7 +44,7 @@ in prose. Windows enforcement checks this text without inventing a name.
   `documentation` holds matching XML records with plain-text brief, detail,
   returns and name-indexed templates and parameters. Join by source file,
   line and name, using the enclosing enum for enumerators. Same-line
-  overloads can be ambiguous. XML ref IDs are diagnostic only.
+  overloads require disambiguation as described below. XML ref IDs are diagnostic only.
 - `missing` lists xml, prose, returns and zero-based templates/i or
   parameters/i gaps. `coverage.missing` counts each category.
   `coverage.unmatchedXml` lists reverse gaps. Ordinary // comments remain
@@ -58,3 +58,58 @@ Clang 14 exposes the two variable templates as unexposed declarations.
 The fallback reads their simple comma-separated template lists and would
 need extension for nested defaults. Generated signatures and XML text are
 plain text and should be escaped in HTML.
+
+## Keep each explanation with its declaration
+
+A reader choosing the size of a track needs the meanings of Window, Slots
+and Future. To find out whether a read can fail, open Track::read. Its
+delta argument and null result belong there. A link from Track to read
+does not make the class itself return a pointer.
+
+The original extractor searched a compound with
+`.//simplesect[@kind='return']`. A Doxygen class element also contains
+member definitions. That query joined twelve descriptions into a single
+Track result, including one for an operation that cannot be called.
+Coverage stayed green because the check looked for missing text and
+never tested where extra text appeared.
+
+Start at the declaration's own briefdescription and detaileddescription.
+Extract structured fields there before flattening the remaining prose.
+Match parameter names separately against the declaration's Clang template
+and ordinary parameter lists. A nested type may introduce its own T.
+Do not collect the enclosing type's arguments or pool names across overloads.
+
+A file, line and name identify candidates. For collisions the join also
+checks qualified names and the spelled argument suffix without whitespace.
+In the test fixture, two play methods on one line both take key. One
+describes a pitch and the other a note. Giving both explanations to both
+methods would still satisfy a simple nonempty check. If spelling differences
+prevent a unique match, inspect unmatchedXml and the affected declaration.
+Separate ambiguous declarations onto different lines when authoring new
+headers. Never pick the first match or edit the generated page by hand.
+
+Use `hasResult` for both coverage and rendering. A callback typedef describes
+a type. A void function and a constructor produce no result to explain.
+A deleted overload may have a return type in its exact signature, but its
+`deleted` flag is true and the model clears its result and return prose.
+For example, only the callable Revision::publish overload needs a return
+description. Omit @return when documenting a deleted operation.
+
+### Replay after changing the generator
+
+Run these commands from the library directory with the site dependencies.
+
+```sh
+python3 documentation/test_api.py
+python3 documentation/api.py /tmp/api.json --enforce minimidi/windows.hpp
+python3 documentation/build_site.py
+python3 tests/ownership.py /tmp/api.json
+node tests/site.cjs
+```
+
+The ownership audit compares every generated article with adjacent
+single-line /// tags in the current headers independently of Doxygen.
+Extend that test reader when introducing multiline tags or a different
+comment style. Keep a negative test for a type without results and a
+positive one for its method. Open both destinations from the API index
+and check the signature before reading the parameter and result text.
