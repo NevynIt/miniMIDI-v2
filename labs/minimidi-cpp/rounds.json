@@ -183,5 +183,73 @@
     ],
     "title": "Independent release audit",
     "brief": "Fresh independent technical and comprehension audit. Grade unassisted reader answers against source and compile reader snippets. Require usable instructions with evidence for every essential task. Check page-by-page clarity, per-member returns, downloads, glossary, attribution, accessibility, prior regressions, semantic equivalence and exact revision. Record reusable reviewer training and tests. Report any material gap as a hold. No rewriting the candidate."
+  },
+  "R526": {
+    "id": "A01",
+    "owner": "cpp-reader",
+    "needs": [],
+    "title": "Cold reading baseline",
+    "brief": "Identify unsupported inferences in published instructions from rendered text only."
+  },
+  "R527": {
+    "id": "A02",
+    "owner": "cpp-editor",
+    "needs": [],
+    "title": "Instruction audit and reusable editorial training",
+    "brief": "Audit all authored pilot surfaces, code comments, UI messages, demo, glossary, captions, setup, downloads and reference including direct links. Own STYLE.md and evidence/A02.md only. Record representative quotes, locations, consequences, dispositions and page coverage. Teach this skill with worked counterexamples. Do not change site yet."
+  },
+  "R528": {
+    "id": "A03",
+    "owner": "cpp-docs",
+    "needs": [],
+    "title": "Visual judgment and teaching aids",
+    "brief": "Inspect current pilot at phone and desktop sizes. Choose where a diagram, small interactive example, existing demonstration or just words best resolve a specific confusion. Provide a visual decision log with rejected alternatives and reusable lessons. Implement justified improvements, integrating only via documentation/windows.py, documentation/visuals/ and web/site.css or web/site.js. No duplicate playground. If an interaction models the API, use actual C++ or verified traces. Test in private build. Leave generated index to A04."
+  },
+  "R529": {
+    "id": "A04",
+    "owner": "cpp-author",
+    "needs": [
+      "R526",
+      "R527",
+      "R528"
+    ],
+    "title": "Rewrite instructions and assemble",
+    "brief": "Apply cold-reader and editor findings across all pilot prose including reference, glossary, demos, help and downloads. Explain the null pointer and assertion in context, owner/worker, reuse, cancellation, and inspector state. Address every material issue with a source-backed disposition. Integrate visual work. Preserve API, regenerate assets, test the entire candidate."
+  },
+  "R530": {
+    "id": "A05",
+    "owner": "cpp-editor",
+    "needs": [
+      "R529"
+    ],
+    "title": "Read the assembled pages and edit",
+    "brief": "Perform the independent editorial pass. Read actual rendered pages at direct links and in context. Verify dispositions, visual relevance and behavior. Edit any remaining gaps, regenerate all affected assets and replay tests. Provide precise before/after evidence and hand off unchanged executable semantics."
+  },
+  "R531": {
+    "id": "A06",
+    "owner": "cpp-reader",
+    "needs": [
+      "R530"
+    ],
+    "title": "Fresh reader comparison",
+    "brief": "Use new independent sessions for unassisted tasks and for critique of instructions. No answers or earlier context."
+  },
+  "R532": {
+    "id": "A07",
+    "owner": "cpp-auditor",
+    "needs": [
+      "R531"
+    ],
+    "title": "Independent review of clarity and behavior",
+    "brief": "Compare both reader reports against actual rendered pages and the source. Compile reader examples, check direct-link warnings, visual accuracy and usefulness, accessible controls, phone layout, executable and download parity and regression suites. Hold on any material defect. Record reusable review advice."
+  },
+  "R533": {
+    "id": "A08",
+    "owner": "coordinator",
+    "needs": [
+      "R532"
+    ],
+    "title": "Local review checkpoint",
+    "brief": "Verify local site, record open issues, stop watcher and pause for Jill."
   }
 }

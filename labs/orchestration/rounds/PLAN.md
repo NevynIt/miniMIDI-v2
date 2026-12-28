@@ -5564,6 +5564,64 @@ Resources offline
 
 Read [plan](../../minimidi-cpp/PLAN.md) and [workflow](../../minimidi-cpp/WORKFLOW.md). Verify owner signoff, publish accepted pilot locally and link from Labs. Record results and stop for Jill.
 
+## R526 | cpp-reader | L | CPP-A01 — Cold reading baseline
+
+Resources offline
+
+Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Identify unsupported inferences in published instructions from rendered text only.
+
+## R527 | cpp-editor | L | CPP-A02 — Instruction audit and reusable editorial training
+
+Resources offline
+
+Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Audit all authored pilot surfaces, code comments, UI messages, demo, glossary, captions, setup, downloads and reference including direct links. Own STYLE.md and evidence/A02.md only. Record representative quotes, locations, consequences, dispositions and page coverage. Teach this skill with worked counterexamples. Do not change site yet.
+
+## R528 | cpp-docs | L | CPP-A03 — Visual judgment and teaching aids
+
+Resources offline
+
+Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Inspect current pilot at phone and desktop sizes. Choose where a diagram, small interactive example, existing demonstration or just words best resolve a specific confusion. Provide a visual decision log with rejected alternatives and reusable lessons. Implement justified improvements, integrating only via documentation/windows.py, documentation/visuals/ and web/site.css or web/site.js. No duplicate playground. If an interaction models the API, use actual C++ or verified traces. Test in private build. Leave generated index to A04.
+
+## R529 | cpp-author | L | CPP-A04 — Rewrite instructions and assemble
+
+Requires R526 R527 R528
+
+Resources offline
+
+Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Apply cold-reader and editor findings across all pilot prose including reference, glossary, demos, help and downloads. Explain the null pointer and assertion in context, owner/worker, reuse, cancellation, and inspector state. Address every material issue with a source-backed disposition. Integrate visual work. Preserve API, regenerate assets, test the entire candidate.
+
+## R530 | cpp-editor | L | CPP-A05 — Read the assembled pages and edit
+
+Requires R529
+
+Resources offline
+
+Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Perform the independent editorial pass. Read actual rendered pages at direct links and in context. Verify dispositions, visual relevance and behavior. Edit any remaining gaps, regenerate all affected assets and replay tests. Provide precise before/after evidence and hand off unchanged executable semantics.
+
+## R531 | cpp-reader | L | CPP-A06 — Fresh reader comparison
+
+Requires R530
+
+Resources offline
+
+Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Use new independent sessions for unassisted tasks and for critique of instructions. No answers or earlier context.
+
+## R532 | cpp-auditor | L | CPP-A07 — Independent review of clarity and behavior
+
+Requires R531
+
+Resources offline
+
+Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Compare both reader reports against actual rendered pages and the source. Compile reader examples, check direct-link warnings, visual accuracy and usefulness, accessible controls, phone layout, executable and download parity and regression suites. Hold on any material defect. Record reusable review advice.
+
+## R533 | coordinator | L | CPP-A08 — Local review checkpoint
+
+Requires R532
+
+Resources offline
+
+Read [instruction and visual review](../../minimidi-cpp/WORKFLOW.md). Verify local site, record open issues, stop watcher and pause for Jill.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185
