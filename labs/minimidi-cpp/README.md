@@ -1,10 +1,13 @@
 # miniMIDI for C++17
 
-The starter mixes two signals into the first sample of an audio block.
-It advances the track by one block and reads the first sample of the previous block from history.
-The sum of 24,000 and 12,000 exceeds the range of a signed 16-bit sample,
-so the mixer limits it to 32,767. The program prints the result without
-opening an audio device.
+Layer a kick and a clap at the same instant. The starter adds 24000 and
+12000 to one sample, advances by 32 frames and reads the peak back from
+the previous block. You should see 32767, the largest signed 16-bit value.
+The starter prints this measurement without playing sound.
+
+If you extracted miniMIDI.tar.gz, skip to **Run the installed starter**.
+Use the extracted miniMIDI directory as the prefix. Keep the headers and
+CMake configuration together.
 
 ## Build from source
 
@@ -24,13 +27,13 @@ the prefix below.
 ## Run the installed starter
 
 ```sh
-prefix="$PWD/prefix"
+prefix="$PWD/miniMIDI"  # Use "$PWD/prefix" for the source install above.
 cmake -S "$prefix/share/miniMIDI/starter" -B first -DCMAKE_PREFIX_PATH="$prefix"
 cmake --build first
 ./first/first_block
 ```
 
-Expect `Previous block, first sample = 32767`. Copy the starter directory
+Expect `Previous block, first sample = 32767`. Try changing 12000 to 6000 and the expected value in the final check to 30000. Rebuild and run again to see the unclipped sum. Copy the starter directory
 to begin your own project. For an existing CMake target named `instrument`,
 add these lines after creating the target.
 

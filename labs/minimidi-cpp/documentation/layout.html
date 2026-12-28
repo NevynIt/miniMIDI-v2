@@ -5,10 +5,11 @@
 <link rel="stylesheet" href="./site.css"><script defer src="./site.js"></script></head>
 <body>
 <header><a href="/minimidi" aria-label="miniMIDI Labs"><svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI</a> / <a href="#start">C++ Library</a>
-<input type="search" aria-label="Search API, glossary and sources" placeholder="Search API, glossary and sources"></header>
+<input type="search" aria-label="Search guides, API and glossary" placeholder="Search guides, API and glossary"></header>
 <div class="shell">
-<aside><nav aria-label="Library">@nav</nav>
-<label><input id="auto" type="checkbox" checked> Show glossary previews automatically</label></aside>
+<aside><button id="browse" aria-controls="sections" aria-expanded="false">Browse sections</button>
+<nav id="sections" aria-label="Library">@nav</nav>
+<label><input id="auto" type="checkbox" checked> Automatic glossary previews</label></aside>
 <main><div id="results" hidden><h1 aria-live="polite"></h1><ul></ul></div>
 @content
 </main></div><button class="top" onclick="document.querySelector('header a').focus();scrollTo(0,0)">↑ Back to top</button>

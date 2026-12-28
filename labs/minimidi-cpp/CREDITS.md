@@ -1,6 +1,6 @@
 # Credits
 
-See [References](REFERENCES.md) for revisions and dates. The original Lua player remains in the D09 research archive. The Shape an echo demo includes a generated loader and WebAssembly. See the [Emscripten notices](web/emscripten-license.txt) for contributor credits and terms.
+See [References](REFERENCES.md) for revisions and dates. The original Lua player remains in the D09 research archive. The Raise the echo demo includes a generated loader and WebAssembly. See the [Emscripten notices](web/emscripten-license.txt) for contributor credits and terms.
 
 ## License inventory
 

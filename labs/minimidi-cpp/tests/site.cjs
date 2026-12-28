@@ -21,8 +21,58 @@ async function test(browser, mobile) {
       ...[...document.links].filter(a=>a.origin===location.origin && a.hash && !document.getElementById(decodeURIComponent(a.hash.slice(1)))).map(a=>a.hash)]
   }),[])
   assert.equal(await page.locator('section[id$=".hpp"] article').count(),759)
+  // Preserve every published fence and the actual lesson text, including blank lines.
+  const read = file => require('node:fs').readFileSync(file,'utf8')
+  const md = read('documentation/guides/play.md')
+  for (const [,id,source] of md.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)) {
+    const key = page.locator('[id="'+id+'"]')
+    const fences = [...source.matchAll(/^```(?:cpp|sh)\n([\s\S]*?)^```/gm)].map(m=>m[1])
+    assert.deepEqual(await key.locator('pre.program').allTextContents(),fences,id)
+  }
+  const lesson = read('documentation/windows.cpp')
+  assert.equal(await page.locator('#lesson').textContent(),lesson)
+  const parts = lesson.split(/^    \/\/ (\w+)\n/m)
+  for (let i=1;i<parts.length;i+=2) {
+    assert.equal(await page.locator('#step-'+parts[i]+' .excerpt').textContent(),
+      parts[i+1].replace(/}\n$/,'').trimEnd())
+  }
+  if (mobile) {
+    await page.click('#browse')
+    await page.click('nav a[href="#class-Track"]')
+    await page.waitForSelector('#class-Track:visible')
+    assert(await page.locator('nav').isHidden())
+  }
+  for (const name of ['Track','Pcm','Track::Ticket','Track::Transfer']) {
+    await page.fill('input[type=search]','minimidi::'+name)
+    const result = page.locator('#results a').first()
+    assert.equal(decodeURIComponent(await result.getAttribute('href')),'#class-'+name)
+    await result.click()
+    const section = page.locator('[id="class-'+name+'"]')
+    await section.waitFor({state:'visible'})
+    const text = await section.innerText()
+    assert(text.indexOf('#include') < text.indexOf('Generated C++ reference'))
+    for (const member of await section.locator('.member').all()) {
+      const id = decodeURIComponent((await member.locator('h3 a').getAttribute('href')).slice(1))
+      const owner = page.locator('article[id="'+id+'"]')
+      assert.deepEqual(await member.locator('[data-api]').allTextContents(),
+        await owner.locator('[data-api]').allTextContents(),id)
+      for (const field of await member.locator('[data-api]').all()) assert(await field.isVisible())
+    }
+  }
+  for (const [step,type] of [['Borrow','Transfer'],['Replace','Ticket']]) {
+    const name = 'class-Track::'+type
+    await page.goto(base+'#step-'+step)
+    await page.locator('#step-'+step+' a[href="#'+encodeURIComponent(name)+'"]').first().click()
+    await page.locator('[id="'+name+'"] a[href="#step-'+step+'"]').first().click()
+    await page.waitForSelector('#step-'+step+':target')
+  }
+  await page.fill('input[type=search]','Revision::publish')
+  const labels = await page.locator('#results a').allTextContents()
+  const overloads = labels.filter(x => x.startsWith('minimidi::storage::Revision::publish'))
+  assert.equal(new Set(overloads).size,2)
+  assert.equal(overloads.filter(x=>x.includes('delete')).length,1)
   // Check visible articles by stable destination, including both publish overloads.
-  const article = name => page.locator('section[id$=".hpp"] article[data-title="'+name+'"]')
+  const article = name => page.locator('section[id$=".hpp"] article[data-qualified="'+name+'"]')
   const track = article('minimidi::Track')
   await page.goto(base+'#'+encodeURIComponent(await track.getAttribute('id')))
   await track.waitFor({state:'visible'})
@@ -41,7 +91,7 @@ async function test(browser, mobile) {
   }
   assert.doesNotMatch(await article('minimidi::processing::Prepare').textContent(),/\breturns\b/)
   await page.goto(base+'#start')
-  const term = page.locator('#start .term').nth(1)
+  const term = page.locator('#start a[href="#audio-block"]')
   const popup = page.locator('#popup')
   if (mobile) await term.tap()
   else {
@@ -105,18 +155,21 @@ async function test(browser, mobile) {
     await test(browser,true)
     // Give local assets a shared file origin for HTML download behavior.
     const fs = require('node:fs')
-    const page = await browser.newPage()
-    await page.goto(require('node:url').pathToFileURL(path.resolve('web/index.html')).href+'#downloads')
-    for (const a of await page.locator('#downloads a[download]').all()) {
-      const file = await a.getAttribute('href')
-      console.log(file)
-      await page.reload()
-      const pending = page.waitForEvent('download',{timeout:5000})
-      await a.click()
-      const d = await pending
+    const url = require('node:url').pathToFileURL(path.resolve('web/index.html')).href+'#downloads'
+    const files = ['./miniMIDI.tar.gz','./demo/windows-demo.zip',
+      ...fs.readdirSync('include/minimidi').filter(f=>f.endsWith('.hpp')).map(f=>'./include/minimidi/'+f)]
+    for (const file of files) {
+      // Isolate each gesture from Chromium's repeated-download throttling.
+      const page = await browser.newPage()
+      await page.goto(url)
+      const [d] = await Promise.all([
+        page.waitForEvent('download',{timeout:10000}),
+        page.locator('#downloads a[download][href="'+file+'"]').click({timeout:5000})
+      ])
+      assert.equal(d.suggestedFilename(),path.basename(file))
       assert.deepEqual(fs.readFileSync(await d.path()),fs.readFileSync(path.resolve('web',file)))
+      await page.close()
     }
-    await page.close()
     console.log('Desktop and touch checks passed')
   } finally { await browser.close() }
 })().catch(e=>{console.error(e);process.exitCode=1})
