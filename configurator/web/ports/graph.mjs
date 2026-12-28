@@ -1,7 +1,13 @@
 // The same editable endpoints feed both projections. Fold *after* following switch paths.
 import { usbCircuit, usbTerminals } from './usb-graph.mjs'
 import { netIndex } from '../model/hardware.mjs'
-import { busPath } from '../bus-view.mjs'
+import { computeBoards, addWorkers } from './compute.mjs'
+import {
+  busPath,
+  upstream,
+  position as compact,
+  hex as address,
+} from '../bus-view.mjs'
 
 export const palette = {
   spi: '#ab4d17',
@@ -78,14 +84,6 @@ const signalNames = {
   din: 'DIN',
   dout: 'DOUT',
 }
-const compact = (id) =>
-  id
-    .replace(
-      /^bay(\d)h(\d)-?/,
-      (_, b, h) => b + String.fromCharCode(64 + Number(h)) + ' ',
-    )
-    .trim()
-const address = (v) => (v == null ? '' : '0x' + v.toString(16).toUpperCase())
 const titleCase = (s) =>
   s.replace(/miniMIDI /g, '').replace(/ \(discovery only\)/, '')
 const networkTag = (net) =>
@@ -125,20 +123,36 @@ export function makeGraph(
   check,
   view,
   h,
-  { mode = 'wires', layer = 'all', target = '', focus = '', preview } = {},
+  {
+    mode = 'wires',
+    layer = 'all',
+    target = '',
+    focus = '',
+    preview,
+    chip = '',
+    endpoint: destination = '',
+  } = {},
 ) {
   const blocks = new Map(),
     links = []
   const components = new Map(d.components.map((c) => [c.id, c]))
   const buses = new Map(d.buses.map((b) => [b.id, b]))
   const paths = new Map(d.connections.map((c) => [c.id, c]))
-  const collapsed = (id) => view.hidden.get(id)
+  const collapsed = (id) => (layer === 'bus' ? undefined : view.hidden.get(id))
   const projected = (id) => (collapsed(id) ? 'group:' + collapsed(id).id : id)
   const pName = (id) =>
     check.resolved.get(id)?.name ?? components.get(id)?.profile ?? id
   const definition = (id) => components.get(id)?.profile
   const baseLayer = layer === 'all' || layer === 'signals'
-  const byId = new Map(h.processors.map((p) => [p.host, p]))
+  const byId = new Map(h.processors.map((p) => [p.id, p]))
+  const compute = computeBoards(d, h)
+  const laneOwner = new Map(
+    compute.flatMap((board) =>
+      [...board.lanes.keys()].map((id) => [id, board]),
+    ),
+  )
+  const showWorkers = baseLayer || layer === 'audio'
+  const tap = (board) => 'tdm:' + board.id
   function add(id, rank, title, sub, kind, extra = {}) {
     if (!blocks.has(id))
       blocks.set(id, { id, rank, title, sub, kind, lines: [], ...extra })
@@ -160,34 +174,74 @@ export function makeGraph(
       const ids = [...view.hidden]
         .filter(([, owner]) => owner === g)
         .map(([k]) => k)
-      const names = ids.map((c) => {
-        const title = Object.hasOwn(short, definition(c))
-          ? short[definition(c)]
-          : titleCase(pName(c))
-        const addresses =
-          check.resolved
-            .get(c)
-            ?.ports.map((p) =>
-              address(
-                p.address?.fixed ??
-                  d.connections.find(
-                    (x) => x.component === c && x.port === p.id,
-                  )?.address,
-              ),
-            )
-            .filter(Boolean) ?? []
-        return title + (addresses.length ? ' ' + addresses.join('/') : '')
-      })
+      const boards = compute.filter((b) => ids.includes(b.host))
+      const names = ids
+        .filter(
+          (id) => !laneOwner.has(id) || !boards.includes(laneOwner.get(id)),
+        )
+        .map((c) => {
+          const title = Object.hasOwn(short, definition(c))
+            ? short[definition(c)]
+            : titleCase(pName(c))
+          const addresses =
+            check.resolved
+              .get(c)
+              ?.ports.map((p) =>
+                address(
+                  p.address?.fixed ??
+                    d.connections.find(
+                      (x) => x.component === c && x.port === p.id,
+                    )?.address,
+                ),
+              )
+              .filter(Boolean) ?? []
+          return title + (addresses.length ? ' ' + addresses.join('/') : '')
+        })
+      for (const board of boards) {
+        names.push(board.cpus.length + ' × RP2350A · A0 draft')
+        names.push(board.cpus.map((c) => c.ref).join(' · '))
+      }
       return add(
         key,
         primary ? 1 : rank,
         compact(g.id) + ' · ' + g.name.split(' · ').at(-1),
         names.join(' / '),
         kind,
-        { group: g.id, members: ids, primary, entries: names },
+        {
+          group: g.id,
+          members: ids,
+          primary,
+          entries: names,
+          cpuIds: boards.flatMap((b) => b.cpus.map((cpu) => cpu.id)),
+        },
       )
     }
-    const sub = [compact(id), byId.get(id)?.platform, part?.parts?.[0]]
+    const lane = laneOwner.get(id)
+    if (lane && showWorkers)
+      return add(
+        tap(lane),
+        2,
+        lane.label + ' · Shared TDM',
+        'Compute A0 · candidate',
+        'tdm',
+        { members: [...lane.lanes.keys()], compute: lane.id },
+      )
+    const addr =
+      layer === 'bus'
+        ? check.resolved
+            .get(id)
+            ?.ports.map((p) =>
+              address(
+                p.address?.fixed ??
+                  d.connections.find(
+                    (c) => c.component === id && c.port === p.id,
+                  )?.address,
+              ),
+            )
+            .filter(Boolean)
+            .join('/')
+        : ''
+    const sub = [addr, compact(id), byId.get(id)?.platform, part?.parts?.[0]]
       .filter(Boolean)
       .join(' · ')
     return add(id, primary ? 1 : rank, tag + label, sub, kind, {
@@ -202,7 +256,20 @@ export function makeGraph(
   }
   const headerView = layer === 'headers',
     pinView = layer === 'local'
-  if (layer === 'usb') {
+  if (layer === 'compute') {
+    const board = compute.find((b) => b.id === target) ?? compute[0]
+    if (board) {
+      const input = add(
+        tap(board),
+        0,
+        board.label + ' · Compute A0',
+        board.lanes.size ? 'Base pins · shared TDM' : 'No TDM inputs assigned',
+        'tdm',
+        { primary: true },
+      )
+      addWorkers(board, input, mode, 1, add, link, chip)
+    }
+  } else if (layer === 'usb') {
     const cpu =
       h.processors.find((p) => p.id === target) ??
       h.processors.find((p) => p.usb?.ports.length)
@@ -387,16 +454,21 @@ export function makeGraph(
       }
     }
   } else {
-    // Trace an I²C path through the immediate switch. In the mixed view label each branch at the controller.
-    const allI2C = layer === 'i2c'
+    // Keep the immediate upstream switch in mixed views too.
+    const tracing = layer === 'bus'
+    const traced = tracing ? buses.get(target) : null
+    const chain = traced ? upstream(d, traced) : null
+    const focusedCompute = compute.find(
+      (b) => b.host === focus || b.lanes.has(focus),
+    )
     function depth(b, seen = new Set()) {
       if (!b?.via || seen.has(b.id)) return 0
       seen.add(b.id)
       return 1 + depth(buses.get(paths.get(b.via.connection)?.bus), seen)
     }
     const visiblePorts = new Set()
-    const upstreamLinks = new Set()
-    if (focus && allI2C)
+    const upstreamLinks = new Set(chain?.steps.map((s) => s.connection))
+    if (focus)
       for (const link of d.connections.filter((c) => c.component === focus)) {
         let bus = buses.get(link.bus)
         while (bus?.via && !upstreamLinks.has(bus.via.connection)) {
@@ -409,7 +481,17 @@ export function makeGraph(
         host = bus?.controller ?? 'missing:' + c.bus
       const via = bus?.via,
         upstream = paths.get(via?.connection)
-      const effective = allI2C && upstream ? upstream.component : host
+      const allI2C = bus?.type === 'i2c'
+      const effective =
+        allI2C && via
+          ? (upstream?.component ?? 'Missing switch ' + via.connection)
+          : host
+      if (
+        tracing &&
+        !upstreamLinks.has(c.id) &&
+        (c.bus !== target || (destination && c.id !== destination))
+      )
+        return
       const protocol = bus?.type ?? 'unknown',
         owner = definition(c.component)
       const port = check.resolved
@@ -418,6 +500,7 @@ export function makeGraph(
       const addr = address(port?.address?.fixed ?? c.address)
       if (
         !baseLayer &&
+        !tracing &&
         layer !== protocol &&
         !(layer === 'audio' && ['tdm', 'i2s'].includes(protocol)) &&
         !(layer === 'storage' && ['spi', 'sdio'].includes(protocol))
@@ -427,7 +510,8 @@ export function makeGraph(
       if (
         focus &&
         ![host, effective, c.component].includes(focus) &&
-        !upstreamLinks.has(c.id)
+        !upstreamLinks.has(c.id) &&
+        !focusedCompute?.lanes.has(c.component)
       )
         return
       const branch = via ? busPath(d, bus) : ''
@@ -441,14 +525,6 @@ export function makeGraph(
         bRank = aRank + 1
       }
       const kind = owner === 'codec' && protocol === 'tdm' ? 'codec' : protocol
-      if (
-        layer === 'all' &&
-        owner === 'mux' &&
-        h.positions.some(
-          (p) => p.type === 'ui' && p.id === collapsed(c.component)?.id,
-        )
-      )
-        bRank = 0
       const a = block(effective, aRank, kind)
       let b = block(c.component, bRank, kind)
       // When both endpoints are inside a folded board, keep the internal device visible as a terminal.
@@ -456,7 +532,12 @@ export function makeGraph(
         b = add(
           'inside:' + c.component,
           bRank,
-          owner === 'sd' ? 'microSD · J6' : compact(c.component),
+          owner === 'sd'
+            ? 'microSD · J6'
+            : c.port === 'descriptor'
+              ? compact(h.bindings[c.component]?.board ?? c.component) +
+                ' EEPROM'
+              : compact(c.component),
           compact(collapsed(c.component)?.id ?? c.component) +
             ' · ' +
             pName(c.component),
@@ -477,7 +558,7 @@ export function makeGraph(
       const context = [
         c.bus,
         branch,
-        host + ' → ' + c.component + '.' + c.port,
+        effective + ' → ' + c.component + '.' + c.port,
         addr,
         pName(c.component),
       ]
@@ -502,7 +583,8 @@ export function makeGraph(
             oled: 'OLED',
           }[owner] ?? compact(c.component)) + ' '
         : ''
-      const viaTitle = via ? 'ch' + via.channel + ' ' : ''
+      const lane = laneOwner.get(c.component)?.lanes.get(c.component)
+      const laneName = lane ? 'D' + lane.n : ''
       if (mode === 'overview' || !signals.length) {
         const title =
           protocol === 'tdm' && c.port.startsWith('lane')
@@ -512,17 +594,11 @@ export function makeGraph(
           .map(([, pin]) => pin.replace(/^GP/, ''))
           .join('/')
         const left =
-          via &&
-          !allI2C &&
-          protocol === 'i2c' &&
-          d.stack &&
-          /^bay\d$/.test(c.bus)
-            ? 'Bay ' + c.bus.slice(3) + ' SDA/SCL'
-            : allI2C && via
-              ? 'Channel ' + via.channel
-              : pins && connected.every(([, p]) => /^GP/.test(p))
-                ? 'GP' + pins
-                : pins || 'Pending'
+          allI2C && via
+            ? 'Channel ' + via.channel
+            : pins && connected.every(([, p]) => /^GP/.test(p))
+              ? 'GP' + pins
+              : pins || 'Pending'
         const right = prefix + (addr || c.port)
         const label =
           protocol === 'i2c' && via
@@ -554,10 +630,14 @@ export function makeGraph(
               a,
               b,
               pin,
-              to ?? s.toUpperCase(),
+              to ?? (laneName || s.toUpperCase()),
               s === 'din' ? 'Playback' : s === 'dout' ? 'Capture' : title,
               kind,
-              context + ' · ' + pin + ' ↔ ' + (to ?? s.toUpperCase()),
+              context +
+                ' · ' +
+                pin +
+                ' ↔ ' +
+                (to ?? (laneName || s.toUpperCase())),
               {
                 c,
                 host,
@@ -595,8 +675,8 @@ export function makeGraph(
       } else
         for (const [s, pin, peer] of connected) {
           const name =
-            s === 'data' && c.port.startsWith('lane')
-              ? 'D' + c.port.slice(4)
+            s === 'data' && (laneName || c.port.startsWith('lane'))
+              ? laneName || 'D' + c.port.slice(4)
               : (signalNames[s] ?? s.toUpperCase())
           const remote =
             owner === 'pixel'
@@ -612,21 +692,17 @@ export function makeGraph(
           const from =
             allI2C && via
               ? 'CH' + via.channel + ' ' + name
-              : via && protocol === 'i2c' && d.stack && /^bay\d$/.test(c.bus)
-                ? 'Bay ' + c.bus.slice(3) + ' ' + name
-                : pin +
-                  '  ' +
-                  (owner === 'codec' && s === 'din'
-                    ? 'OUT'
-                    : owner === 'codec' && s === 'dout'
-                      ? 'IN'
-                      : name)
+              : pin +
+                '  ' +
+                (owner === 'codec' && s === 'din'
+                  ? 'OUT'
+                  : owner === 'codec' && s === 'dout'
+                    ? 'IN'
+                    : name)
           const to = (
             (protocol === 'i2c' ? prefix + addr + '  ' : '') + remote
           ).trim()
-          const label =
-            (via && !allI2C ? viaTitle : '') +
-            (protocol === 'tdm' ? name : compact(c.bus))
+          const label = protocol === 'tdm' ? name : compact(c.bus)
           const desc =
             context +
             ' · ' +
@@ -652,6 +728,7 @@ export function makeGraph(
         }
     }
     for (const c of d.connections) endpoint(c)
+
     const routed = new Set()
     if (baseLayer)
       for (const cpu of h.processors) {
@@ -773,6 +850,17 @@ export function makeGraph(
               .get(key)
               .lines.push(compact(c.id) + '.' + port.id + ' · open')
       }
+    if (showWorkers)
+      for (const board of compute) {
+        const key = tap(board)
+        if (blocks.has(key)) addWorkers(board, key, mode, 3, add, link)
+        else if (!board.lanes.size && blocks.has(board.host)) {
+          blocks
+            .get(board.host)
+            .lines.push('4 × RP2350A · A0 draft', 'U1 · U2 · U3 · U4')
+          blocks.get(board.host).compute = board.id
+        }
+      }
   }
   // Multiple TDM lane records describe one pair of clock wires at each peer.
   // Keep the connection IDs and descriptions on the trace even when they share a stroke.
@@ -794,14 +882,20 @@ export function makeGraph(
     const key = throughSwitch
       ? [l.a, l.b, via.id, l.s].join('|')
       : l.c && l.kind === 'clock'
-        ? [l.a, l.b, l.net, l.c.component, l.right].join('|')
+        ? [
+            l.a,
+            l.b,
+            l.net,
+            laneOwner.get(l.c.component)?.id ?? l.c.component,
+            l.right,
+          ].join('|')
         : unique.size
     const prior = unique.get(key)
     if (prior) {
       prior.refs.push(l.c.id)
       prior.desc += ' · ' + l.desc
     } else {
-      l.refs = l.c ? [l.c.id] : []
+      l.refs ??= l.c ? [l.c.id] : []
       unique.set(key, l)
     }
   }

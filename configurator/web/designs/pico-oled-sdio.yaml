@@ -1,0 +1,43 @@
+kind: hardware-design
+version: 1
+name: Pico 2 · OLED and microSD · SDIO · I²C1
+primary: main
+components:
+  - id: main
+    profile: pico2
+    revision: 3
+  - id: screen
+    profile: oled
+    revision: 1
+  - id: storage
+    profile: sdio
+    revision: 1
+buses:
+  - id: displayBus
+    type: i2c
+    controller: main
+  - id: wide
+    type: sdio
+    controller: main
+connections:
+  - id: displayLink
+    bus: displayBus
+    component: screen
+    port: display
+    pins:
+      sda: GP6
+      scl: GP7
+  - id: reader
+    bus: wide
+    component: storage
+    port: card
+    pins:
+      clk: GP16
+      cmd: GP17
+      d0: GP18
+      d1: GP19
+      d2: GP20
+      d3: GP21
+groups: []
+assembly: []
+locks: []

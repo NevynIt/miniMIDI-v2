@@ -38,5 +38,15 @@
     "name": "Pico 2 • USB Device and Host",
     "description": "Use the onboard port for the computer and a PIO pair on GP4 and GP5 for an external Host connector. Host power and driver support need separate checks.",
     "file": "usb.yaml"
+  },
+  {
+    "file": "pico-oled-spi.yaml",
+    "name": "Pico 2 · OLED and microSD · SPI · I²C1",
+    "description": "Pico 2 with an OLED on GP6 and GP7. Use SPI0 on GP2–GP5 for the card reader."
+  },
+  {
+    "file": "pico-oled-sdio.yaml",
+    "name": "Pico 2 · OLED and microSD · SDIO · I²C1",
+    "description": "Pico 2 with an OLED on GP6 and GP7. Use a four-bit PIO candidate on GP16–GP21 for the card reader."
   }
 ]

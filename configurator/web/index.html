@@ -43,12 +43,25 @@
   </div>
   <div id="port-workbench">
     <div id="port-intro">
-      <div><strong>Explore a complete miniMIDI stack</strong>
-        <small>Follow a signal from the Base to Processing, Audio, UI and LED. Inspect both card readers.</small></div>
+      <div><strong>Start from a design</strong>
+        <small>Open a working draft and adjust the parts or connections. You can also start with a board from the library.</small></div>
+      <div class="starters">
+        <label for="start-card">Pico 2 · OLED + microSD</label>
+        <select id="start-card" aria-label="Card interface">
+          <option value="spi">SPI</option>
+          <option value="sdio">SDIO · 4-bit</option>
+        </select>
+        <button id="open-pico">Open Pico 2</button>
+      </div>
       <button id="open-twin" disabled>Open two-stack example</button>
+      <button id="open-compute" disabled>Explore Compute</button>
     </div>
     <details class="panel" id="ports" open hidden>
       <summary><h2>Port diagram</h2><span id="port-title"></span></summary>
+      <details id="pd-stack" hidden>
+        <summary>Choose a board</summary>
+        <div id="pd-bays"></div>
+      </details>
       <div class="pd-tools">
         <div class="pd-tabs" role="group" aria-label="Drawing style">
           <button id="pd-overview">Overview</button><button id="pd-wires">Wires &amp; pins</button>
@@ -57,9 +70,15 @@
         <select id="pd-target" aria-label="Focus on"></select>
         <button id="pd-expand">Expand all</button>
         <button id="pd-fold">Group all</button>
+        <button id="pd-compute" hidden>Compute</button>
         <button id="pd-usb" hidden>USB ports</button>
         <button id="pd-wide">Full screen</button>
       </div>
+      <div id="pd-workers" hidden>
+        <div class="pd-tools" id="worker-focus" aria-label="Choose processors to trace"></div>
+        <small>Compute A0 is a proposed layout. All four RP2350A chips share the clock and data lines. U1 also boots the other three. Select a chip heading to inspect its GPIOs.</small>
+      </div>
+      <div id="pd-bus-path" hidden></div>
       <div id="usb-controls" hidden></div>
       <div id="pd-board">
         <svg id="pd-map" role="group" aria-label="Interactive hardware connections" xmlns="http://www.w3.org/2000/svg"></svg>

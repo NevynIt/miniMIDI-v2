@@ -1,3 +1,6 @@
+import { expansionNames } from '../stack.mjs'
+import { computeBoards } from './compute.mjs'
+import { busTitle, partName, upstream, hex, position } from '../bus-view.mjs'
 import { shownMode } from '../model/usb.mjs'
 import { usbControls } from './usb-panel.mjs'
 import { makeGraph, labels, palette } from './graph.mjs'
@@ -226,9 +229,65 @@ function audit(h, show) {
   }
 }
 
+// Board positions are physical locations, independent of the current group folds.
+function navigatorForStack(d, h, show) {
+  const nav = $('pd-stack')
+  nav.hidden = !d.stack
+  const rows = $('pd-bays')
+  rows.replaceChildren()
+  if (nav.hidden) return
+  const boards = h.positions.filter((p) => p.bay)
+  const workers = boards.filter((b) => b.type === 'compute')
+  const count = h.processors.filter((cpu) =>
+    workers.some((p) => p.id === cpu.board),
+  ).length
+  nav.firstElementChild.textContent =
+    'Choose a board · ' +
+    boards.length +
+    ' positions' +
+    (workers.length ? ' · ' + count + ' processors on Compute' : '')
+  for (const [bay, components] of d.stack.bays.entries()) {
+    if (!components.length) continue
+    const row = text('div', '', 'pd-bay')
+    for (const [height, type] of components.entries()) {
+      const id = 'bay' + (bay + 1) + 'h' + (height + 1)
+      const n = h.processors.filter((cpu) => cpu.board === id).length
+      const title = position(id) + ' · ' + expansionNames[type]
+      const b = text('button', title)
+      b.dataset.board = id
+      b.append(
+        text(
+          'small',
+          n
+            ? n + ' × ' + h.processors.find((cpu) => cpu.board === id).platform
+            : type === 'audio'
+              ? 'Codec control'
+              : type === 'ui'
+                ? 'OLED & buttons'
+                : type === 'spacer'
+                  ? 'Headers'
+                  : 'Module ID',
+        ),
+      )
+      b.onclick = () => {
+        nav.open = false
+        if (type === 'compute') show('compute', id)
+        else if (n)
+          show('all', h.processors.find((cpu) => cpu.board === id).host)
+        else if (d.buses.some((bus) => bus.id === id + 'Local'))
+          show('bus', id + 'Local')
+        else show('headers', id)
+      }
+      row.append(b)
+    }
+    rows.append(row)
+  }
+}
 export function portExplorer() {
   let mode = 'wires',
     layer = 'all',
+    chip = '',
+    endpoint = '',
     target = '',
     drawing,
     refresh,
@@ -252,7 +311,9 @@ export function portExplorer() {
     if (e.key === 'Escape' && panel.classList.contains('pd-wide')) wide(false)
   })
   function switchTo(l, t = '', pin) {
+    chip = endpoint = ''
     layer = l
+    $('pd-stack').open = false
     target = t
     jump('ports')
     const g = refresh()
@@ -265,11 +326,13 @@ export function portExplorer() {
       )
   }
   $('pd-layer').onchange = (e) => {
+    chip = endpoint = ''
     layer = e.target.value
     target = ''
     refresh()
   }
   $('pd-target').onchange = (e) => {
+    chip = endpoint = ''
     target = e.target.value
     refresh()
   }
@@ -280,7 +343,12 @@ export function portExplorer() {
     }
   $('pd-more').onclick = () => drawing.zoom(0.76)
   $('pd-less').onclick = () => drawing.zoom(1 / 0.76)
-  $('pd-fit').onclick = () => drawing.frame()
+  $('pd-fit').onclick = () => {
+    drawing.frame()
+    // The pinned section bar can cover the first row after exiting full screen.
+    if (!panel.classList.contains('pd-wide'))
+      $('pd-board').scrollIntoView({ block: 'nearest' })
+  }
   $('pd-frame').onclick = () => drawing.selection()
   $('pd-clear').onclick = () => drawing.trace(-1)
   const resize = new ResizeObserver(() => {
@@ -289,7 +357,8 @@ export function portExplorer() {
   resize.observe($('pd-map'))
   const phone = matchMedia('(max-width: 700px)')
   phone.onchange = () => {
-    if (layer === 'usb' && !panel.hidden) refresh()
+    if (['usb', 'compute', 'bus', 'all'].includes(layer) && !panel.hidden)
+      refresh()
   }
   function update(state) {
     const { d, check, view, h, select, layout, disabled } = state
@@ -297,8 +366,22 @@ export function portExplorer() {
     $('port-intro').hidden = !panel.hidden
     audit(h, switchTo)
     if (panel.hidden) return
-    $('port-title').textContent =
-      d.name + ' · ' + count(d.components.length, 'component')
+    const compute = computeBoards(d, h)
+    navigatorForStack(d, h, switchTo)
+    $('port-title').textContent = [
+      d.name,
+      count(d.components.length, 'component'),
+      count(h.processors.length, 'processor'),
+    ].join(' · ')
+    $('pd-compute').textContent = 'Compute · ' + compute.length
+    $('pd-compute').onclick = () =>
+      switchTo(
+        'compute',
+        compute.find(
+          (b) => b.host === target || b.cpus.some((c) => c.id === target),
+        )?.id,
+      )
+
     $('pd-expand').onclick = () => view.expand(true)
     $('pd-fold').onclick = () => view.expand(false)
     $('pd-expand').disabled = !view.hidden.size
@@ -332,6 +415,8 @@ export function portExplorer() {
       ['audio', 'Audio & TDM'],
       ['storage', 'Storage'],
     ]
+    if (compute.length) types.push(['compute', 'Compute boards'])
+    if (d.buses.length) types.push(['bus', 'One bus'])
     const usbTargets = [...check.usb.values()].sort(
       (a, b) => Number(!!b.selector) - Number(!!a.selector),
     )
@@ -346,42 +431,148 @@ export function portExplorer() {
     if (h.headers.length) types.push(['headers', 'Stack headers'])
     refresh = () => {
       layer = menu('pd-layer', types, layer)
+      const boardView = layer === 'compute'
+      const busView = layer === 'bus'
       const usb = layer === 'usb'
       const local = ['local', 'services', 'usb'].includes(layer),
         headers = layer === 'headers'
-      const targets = usb
-        ? usbTargets.map((p) => {
-            const board = h.processors.find(
-              (cpu) => cpu.id === p.processor,
-            )?.board
-            const title = board?.startsWith('bay')
-              ? board.replace(
-                  /^bay(\d+)h(\d+)$/,
-                  (_, b, n) => b + String.fromCharCode(64 + Number(n)),
-                )
-              : p.processor
-            return [
-              p.processor,
-              title +
-                ' · ' +
-                check.resolved.get(p.processor).name.replace('miniMIDI ', ''),
-            ]
-          })
-        : local
-          ? h.processors.map((c) => [c.id, c.id + ' · ' + c.platform])
-          : headers
-            ? boardOptions(h).filter(([id]) =>
-                h.headers.some((h) => h.to === id),
-              )
-            : [
-                ['', 'All components'],
-                ...d.components.map((c) => [
-                  c.id,
-                  c.id + ' · ' + (check.resolved.get(c.id)?.name ?? c.profile),
-                ]),
-              ]
+      const targets = boardView
+        ? compute.map((b) => [b.id, b.label + ' · Compute'])
+        : busView
+          ? d.buses.map((b) => [
+              b.id,
+              busTitle(d, b) + ' · ' + b.type.toUpperCase(),
+            ])
+          : usb
+            ? usbTargets.map((p) => {
+                const board = h.processors.find(
+                  (cpu) => cpu.id === p.processor,
+                )?.board
+                const title = board?.startsWith('bay')
+                  ? board.replace(
+                      /^bay(\d+)h(\d+)$/,
+                      (_, b, n) => b + String.fromCharCode(64 + Number(n)),
+                    )
+                  : p.processor
+                return [
+                  p.processor,
+                  title +
+                    ' · ' +
+                    check.resolved
+                      .get(p.processor)
+                      .name.replace('miniMIDI ', ''),
+                ]
+              })
+            : local
+              ? h.processors.map((c) => [c.id, c.id + ' · ' + c.platform])
+              : headers
+                ? boardOptions(h).filter(([id]) =>
+                    h.headers.some((h) => h.to === id),
+                  )
+                : [
+                    ['', 'All components'],
+                    ...d.components.map((c) => [
+                      c.id,
+                      c.id +
+                        ' · ' +
+                        (check.resolved.get(c.id)?.name ?? c.profile),
+                    ]),
+                  ]
       target = menu('pd-target', targets, target)
       $('pd-target').hidden = !targets.length
+      $('pd-compute').hidden = boardView || !compute.length
+      $('pd-workers').hidden = !boardView
+      $('pd-bus-path').hidden = !busView
+      if (boardView) {
+        const board = compute.find((b) => b.id === target)
+        if (!board.cpus.some((c) => c.id === chip)) chip = ''
+        const choices = [
+          ['', 'All four'],
+          ...board.cpus.map((c) => [c.id, c.ref]),
+        ]
+        const buttons = choices.map(([id, label]) => {
+          const b = text('button', label)
+          b.setAttribute('aria-pressed', chip === id)
+          b.onclick = () => {
+            chip = id
+            refresh()
+            $('worker-focus').children[
+              choices.findIndex((v) => v[0] === id)
+            ].focus({ preventScroll: true })
+          }
+          return b
+        })
+        $('worker-focus').replaceChildren(...buttons)
+      }
+      const bus = d.buses.find((b) => b.id === target)
+      const terminals = busView
+        ? d.connections.filter((c) => c.bus === target)
+        : []
+      if (!terminals.some((c) => c.id === endpoint)) endpoint = ''
+      if (busView) {
+        const { steps, root, fault } = upstream(d, bus)
+        const route = [fault ?? partName(check, root.controller, d)]
+        for (const step of steps) {
+          const c = step.link
+          const a =
+            c &&
+            (check.resolved.get(c.component)?.ports.find((p) => p.id === c.port)
+              ?.address?.fixed ??
+              c.address)
+          route.push(
+            (c ? partName(check, c.component, d) : step.connection) +
+              ' ' +
+              hex(a) +
+              ' · channel ' +
+              step.channel,
+          )
+        }
+        route.push(busTitle(d, bus))
+        const back = text('button', 'Back to Wiring')
+        back.onclick = () => {
+          wide(false)
+          const item = $('bus-' + bus.id)
+          if (!item) return
+          const search = $('wiring').querySelector('.bus-finder input')
+          if (search && item.hidden) {
+            search.value = ''
+            search.oninput()
+          }
+          item.closest('.panel').open = true
+          item.open = true
+          item.firstChild.scrollIntoView({ block: 'center' })
+          item.firstChild.focus({ preventScroll: true })
+        }
+        back.hidden = !$('bus-' + bus.id)
+        const box = $('pd-bus-path')
+        box.replaceChildren(text('strong', route.join(' → ')))
+        if (terminals.length > 1) {
+          const choose = text('select', '')
+          choose.setAttribute('aria-label', 'Trace one participant')
+          choose.add(new Option('All participants', ''))
+          for (const c of terminals) {
+            const addr =
+              check.resolved
+                .get(c.component)
+                ?.ports.find((p) => p.id === c.port)?.address?.fixed ??
+              c.address
+            choose.add(
+              new Option(
+                partName(check, c.component, d) + ' · ' + (hex(addr) || c.port),
+                c.id,
+              ),
+            )
+          }
+          choose.value = endpoint
+          choose.onchange = () => {
+            endpoint = choose.value
+            refresh()
+            box.querySelector('select')?.focus({ preventScroll: true })
+          }
+          box.append(choose)
+        }
+        box.append(back)
+      }
       $('pd-usb').hidden = usb || !haveUSB
       $('usb-panel').hidden = $('usb-controls').hidden = !usb
       if (usb)
@@ -402,27 +593,69 @@ export function portExplorer() {
         )
       for (const m of ['overview', 'wires'])
         $('pd-' + m).setAttribute('aria-pressed', mode === m)
-      const portrait = usb && phone.matches
-      panel.classList.toggle('usb-portrait', portrait)
+      const portrait =
+        phone.matches &&
+        (usb ||
+          (boardView && !!chip) ||
+          (busView &&
+            bus.type === 'i2c' &&
+            (!!endpoint || terminals.length <= 2)))
+      panel.classList.toggle('pd-computing', boardView)
+      panel.classList.toggle(
+        'pd-worker-list',
+        boardView && !chip && mode === 'wires',
+      )
       const opts = {
         portrait,
+        compact: boardView && phone.matches && !chip,
         mode,
         layer,
         target,
-        focus: local || headers ? '' : target,
+        chip: boardView ? chip : '',
+        endpoint,
+        focus: local || headers || boardView || busView ? '' : target,
         preview,
       }
       for (const id of ['pd-fold', 'pd-expand'])
-        $(id).hidden = local || headers || !view.roots.length
+        $(id).hidden =
+          local || headers || boardView || busView || !view.roots.length
       const graph = makeGraph(d, check, view, h, opts)
+      // A controller between two peripherals fits a phone in one vertical column.
+      const ranks = new Map(graph.blocks.map((n) => [n.id, n.rank]))
+      const simple =
+        phone.matches &&
+        layer === 'all' &&
+        !d.stack &&
+        graph.blocks.length >= 2 &&
+        graph.blocks.length <= 3 &&
+        graph.links.length &&
+        new Set(ranks.values()).size === ranks.size &&
+        graph.blocks.every(
+          (n) =>
+            !n.group && graph.links.some((e) => e.a === n.id || e.b === n.id),
+        ) &&
+        graph.links.every(
+          (e) =>
+            ['i2c', 'spi', 'sdio'].includes(e.kind) &&
+            Math.abs(ranks.get(e.a) - ranks.get(e.b)) === 1,
+        )
+      if (simple) opts.simple = opts.portrait = true
+      panel.classList.toggle('usb-portrait', opts.portrait)
       const key = [
         mode,
         layer,
         target,
+        ...(simple ? ['portrait'] : []),
         ...(usb && check.usb.has(target)
           ? [
               shownMode(check.usb.get(target), preview).id,
               portrait ? 'portrait' : 'wide',
+            ]
+          : []),
+        ...(boardView || busView
+          ? [
+              chip || endpoint,
+              portrait ? 'portrait' : opts.compact ? 'compact' : 'wide',
             ]
           : []),
         ...new Set([...view.hidden.values()].map((g) => g.id)),
@@ -474,17 +707,21 @@ export function portExplorer() {
             ? 'Repair the design draft to keep layout changes.'
             : usb
               ? 'Select a line to follow the data path. Driver and power checks still apply.'
-              : layer === 'services'
-                ? 'These paths show local memory, USB, control and storage. Choose GPIO traces for every processor pad.'
-                : local
-                  ? 'Each row follows one processor pad to the contacts on its PCB. Dashed lines have no recorded destination.'
-                  : headers
-                    ? 'Both rows of the stacking connector pair by pin number. NC marks an unused pad. Check physical orientation before assembly.'
-                    : layer === 'signals' && d.stack
-                      ? 'Open I²C paths for every switch and device on the control network.'
-                      : layer === 'all' && d.stack
-                        ? 'Select a pin to trace its path through the switches. Drag a heading to move a block. Choose Stack headers for all physical contacts.'
-                        : 'Select a line or pin to follow it. Drag a heading to move a block, or the background to pan. Save design keeps the layout.'
+              : boardView
+                ? 'Select a clock or data line to see which chips share it. The firmware assigns time slots.'
+                : busView
+                  ? 'Select a connection to see both endpoints. Open Wiring to change the design.'
+                  : layer === 'services'
+                    ? 'These paths show local memory, USB, control and storage. Choose GPIO traces for every processor pad.'
+                    : local
+                      ? 'Each row follows one processor pad to the contacts on its PCB. Dashed lines have no recorded destination.'
+                      : headers
+                        ? 'Both rows of the stacking connector pair by pin number. NC marks an unused pad. Check physical orientation before assembly.'
+                        : layer === 'signals' && d.stack
+                          ? 'Open I²C paths for every switch and device on the control network.'
+                          : layer === 'all' && d.stack
+                            ? 'Select a pin to trace its path through the switches. Drag a heading to move a block. Choose Stack headers for all physical contacts.'
+                            : 'Select a line or pin to follow it. Drag a heading to move a block, or the background to pan. Save design keeps the layout.'
         $('pd-frame').hidden = $('pd-clear').hidden = !e
         const ids = [
           ...new Set([...(e?.refs ?? []), ...siblings.flatMap((l) => l.refs)]),
@@ -514,7 +751,12 @@ export function portExplorer() {
           commit()
         },
         select(n) {
-          if (n.usb) switchTo('usb', n.usb)
+          if (n.cpu) {
+            $('pin-cpu').value = n.cpu
+            $('pin-cpu').onchange()
+            switchTo('local', n.cpu)
+          } else if (n.compute) switchTo('compute', n.compute)
+          else if (n.usb) switchTo('usb', n.usb)
           else if (n.group) view.expand(true, n.group)
           else if (n.members?.length) {
             wide(false)
@@ -560,13 +802,21 @@ export function portExplorer() {
   }
   return {
     update,
+    bus(id) {
+      switchTo('bus', id)
+    },
+    compute(id = '') {
+      mode = 'overview'
+      switchTo('compute', id)
+    },
     usb(id = '') {
       switchTo('usb', id)
     },
     reset() {
+      $('pd-stack').open = false
       mode = 'wires'
       layer = ''
-      target = query = ''
+      chip = endpoint = target = query = ''
       lastKey = null
       history.clear()
       preview.clear()

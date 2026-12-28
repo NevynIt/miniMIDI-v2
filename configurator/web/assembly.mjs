@@ -106,7 +106,7 @@ export function assemblyView(d, refresh) {
   return { roots, hidden, members, trace, refresh, expand }
 }
 
-export function groupBlocks(view, check, design) {
+export function groupBlocks(view, check, design, h) {
   for (const g of view.roots) {
     const open = expanded.has(g.id)
     const b = button(
@@ -137,6 +137,10 @@ export function groupBlocks(view, check, design) {
             id + ' · ' + (check.resolved.get(id)?.name ?? 'Missing profile'),
           ),
         )
+      for (const cpu of h.processors.filter(
+        (cpu) => internal.includes(cpu.host) && cpu.host !== cpu.id,
+      ))
+        b.append(el('small', cpu.ref + ' · ' + cpu.platform + ' · A0 draft'))
       for (const c of design.connections) {
         const bus = design.buses.find((b) => b.id === c.bus)
         if (
@@ -150,6 +154,7 @@ export function groupBlocks(view, check, design) {
             bus.id +
               ' · ' +
               bus.controller +
+              (bus.via ? ' → ' + busPath(design, bus) : '') +
               ' ↔ ' +
               c.component +
               '.' +

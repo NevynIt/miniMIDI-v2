@@ -254,5 +254,14 @@
     ],
     "title": "USB ports and conditional hardware routing",
     "brief": "Add USB Device and Host components, fixed and jumper-dependent paths, both diagrams and portable YAML. Document Firmware Designer requirements. Replay the Processing A3 and Base cases on desktop and phone and publish on the existing Labs route. Offline only. See [shared behaviour](../../../docs/one-minimidi.md)."
+  },
+  "R570": {
+    "id": "H24",
+    "owner": "coordinator",
+    "needs": [
+      "R569"
+    ],
+    "title": "Trace mux branches and show Compute processors",
+    "brief": "Show the actual I²C chain in Wiring and the four processors per Compute board in both port views. Simplify the starting choices with editable examples and keep technical details available. Verify the large design in private, desktop and touch, then update the existing Labs site. No inference service, hardware or push."
   }
 }

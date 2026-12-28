@@ -194,7 +194,8 @@ function render(editing = false) {
     )
     $('blocks').append(empty)
   }
-  groupBlocks(view, check, design)
+  const h = hardware(design, check, { ...pcbs, ...savedBoards })
+  groupBlocks(view, check, design, h)
   if (!component() || view.hidden.has(selected))
     selected = design.components.find((c) => !view.hidden.has(c.id))?.id
   for (const c of design.components) {
@@ -223,6 +224,10 @@ function render(editing = false) {
       ),
     )
     block.append(head)
+    for (const cpu of h.processors.filter(
+      (cpu) => cpu.host === c.id && cpu.host !== cpu.id,
+    ))
+      head.append(node('small', cpu.ref + ' · ' + cpu.platform + ' · A0 draft'))
     if (p?.usbPort)
       block.append(
         node(
@@ -344,6 +349,7 @@ function render(editing = false) {
     (next) => changeDesign(next, selected),
     notice,
     view,
+    (id) => explorer.bus(id),
   )
   assembly({
     d: design,
@@ -356,7 +362,6 @@ function render(editing = false) {
     disabled: !!broken(PROJECT),
     commit: (next) => changeDesign(next, selected),
   })
-  const h = hardware(design, check, { ...pcbs, ...savedBoards })
   if (h.review.length && !check.incomplete) {
     $('status').textContent = 'Review board differences · hardware untested'
     for (const s of h.review) $('checks').append(node('div', s, 'warn'))
@@ -624,6 +629,12 @@ function replaceDesign(input) {
   active = PROJECT
   resetAssembly()
   explorer.reset()
+  if (next.buses.length > 12) {
+    $('pd-stack').open = !!next.stack
+    for (const id of ['blocks', 'groups', 'checklist', 'handoff', 'source'])
+      $(id).closest('.panel').open = false
+    $('wiring').closest('.panel').open = true
+  }
   changeDesign(next, next.primary, true)
   $('ports').open = true
   if (restored.length)
@@ -631,7 +642,9 @@ function replaceDesign(input) {
   return true
 }
 $('open').onclick = () =>
-  pick(async (file) => replaceDesign(await files.readDesign(file)))
+  pick(async (file) => {
+    if (replaceDesign(await files.readDesign(file))) $('ports').scrollIntoView()
+  })
 
 async function referenceAsset(file) {
   const res = await fetch(new URL('./designs/' + file, import.meta.url))
@@ -829,6 +842,29 @@ syncStack = mountStack(
 )
 syncStack(design)
 
+function openPico(kind) {
+  return attempt(async () => {
+    const input = await referenceAsset(
+      'pico-oled-' + (kind === 'sdio' ? 'sdio' : 'spi') + '.yaml',
+    )
+    if (replaceDesign(await files.readDesign(await input.blob())))
+      $('ports').scrollIntoView()
+  })
+}
+$('open-pico').onclick = () => openPico($('start-card').value)
+$('open-pico').disabled = !files || !profiles.some((p) => p.id === 'pico2')
+function openCompute() {
+  attempt(() => {
+    const { design: sample } = buildStack(
+      { base: 'baseTwo', sd: true, bays: [['compute', 'ui'], ['audio']] },
+      profiles,
+    )
+    sample.name = 'Compute A0 · Four RP2350A processors, UI and Audio'
+    if (replaceDesign(sample)) explorer.compute()
+  })
+}
+$('open-compute').onclick = openCompute
+$('open-compute').disabled = !profiles.some((p) => p.id === 'compute')
 function openTwin() {
   attempt(() => {
     const { design: sample } = buildStack(
@@ -849,9 +885,13 @@ function openTwin() {
 $('open-twin').onclick = openTwin
 $('open-twin').disabled = !profiles.some((p) => p.id === 'baseTwo')
 const params = new URLSearchParams(location.search)
+if (params.get('example') === 'pico') await openPico(params.get('card'))
+if (params.get('example') === 'compute') openCompute()
 if (params.get('example') === 'stack') {
   openTwin()
   if (design.stack && params.get('view') === 'usb') explorer.usb()
+  if (design.stack && params.get('view') === 'codec')
+    explorer.bus('bay2h1Local')
 }
 
 if (params.get('example') === 'usb')

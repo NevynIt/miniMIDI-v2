@@ -63,52 +63,129 @@
 .bus > summary {
   color: var(--ink);
 }
-.network {
-  display: grid;
-  grid-template-columns: minmax(0, 32%) 1fr;
-  align-items: center;
-  margin: 10px 0 2px;
+#wiring .bus > summary {
+  display: block;
+  padding: 10px 12px;
+}
+#wiring .bus > summary::-webkit-details-marker {
+  display: none;
+}
+#wiring .bus > summary::before {
+  content: '▸';
+  margin-right: 7px;
+}
+#wiring .bus[open] > summary::before {
+  content: '▾';
+}
+#wiring .bus[hidden] {
+  display: none;
+}
+#wiring .bus-finder input {
+  flex: 1 1 173px;
+  min-width: 0;
+  width: auto;
+}
+.bus-finder small {
+  margin: 0;
+  white-space: nowrap;
+}
+#wiring .trace-bus {
+  float: right;
+  margin: -5px 0 3px 4px;
+  min-height: 32px;
+  border: 1px solid var(--ink);
+  padding: 4px 10px;
+  background: white;
+  color: var(--ink);
   font-size: 13px;
 }
-.origin,
-.branch {
+#wiring .trace-bus:hover {
   background: var(--tint);
-  padding: 9px;
-  border-radius: 7px;
-  position: relative;
-  display: block;
 }
-.origin {
-  margin-right: 15px;
-  background: var(--ink);
+.wire-route,
+.route-ends,
+.route-mux,
+.branch,
+.route-root {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.wire-route {
+  clear: both;
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #243c50;
+  gap: 5px 0;
+}
+.route-root,
+.branch,
+.route-mux {
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.route-root {
   color: white;
+  background: var(--ink);
 }
-.origin:after,
-.branch:before {
+.route-root span {
+  font-weight: 400;
+}
+.route-mux,
+.route-ends {
+  margin-left: 16px;
+  position: relative;
+}
+.route-mux {
+  border: 1px solid var(--ink);
+  background: white;
+}
+.route-mux span,
+.branch b {
+  font-weight: 500;
+  font-family: monospace;
+}
+.route-mux b {
+  color: var(--ink);
+  font-size: 12px;
+}
+.route-mux::before,
+.route-ends::before {
   content: '';
   position: absolute;
-  top: 50%;
-  width: 16px;
-  border-top: 3px solid var(--ink);
-}
-.origin:after {
-  left: 100%;
-}
-.branch:before {
   right: 100%;
+  width: 16px;
+  border-top: 2px solid var(--ink);
+  top: 50%;
 }
-.branches {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  padding-left: 14px;
-  border-left: 3px solid var(--ink);
+.wire-route:has(.route-mux) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
 }
-.branch span {
-  display: block;
-  color: #223548;
-  font-weight: 500;
-  line-height: 1.55;
+.wire-route:has(.route-mux) :is(.route-ends, .route-mux) {
+  margin: 10px 0 0;
+}
+.wire-route:has(.route-mux) :is(.route-ends, .route-mux)::before {
+  top: -11px;
+  left: 15px;
+  height: 10px;
+  width: 0;
+  border: 0;
+  border-left: 2px solid var(--ink);
+}
+.wire-route:has(.route-mux) :is(.route-ends, .route-mux)::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 12px;
+  border: 4px solid transparent;
+  border-top: 5px solid var(--ink);
 }
 .wire-tools {
   display: flex;
@@ -187,9 +264,7 @@
   #wiring details[open] > summary {
     margin-inline: -9px;
   }
-  .network {
-    grid-template-columns: 37% 1fr;
-  }
+
   .wire-tools label {
     flex-basis: 100px;
   }

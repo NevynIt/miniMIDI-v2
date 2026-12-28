@@ -55,7 +55,19 @@ function arrange(graph, options, positions) {
     return edge
   })
   let x = 24
-  const gap = overview || local ? 198 : options.layer === 'signals' ? 125 : 140
+  const board = options.layer === 'compute'
+  const pitch = options.compact ? 20 : 28
+  const gap = options.compact
+    ? 65
+    : board
+      ? overview
+        ? 258
+        : 80
+      : overview || local
+        ? 198
+        : options.layer === 'signals'
+          ? 125
+          : 140
   for (const rank of cols) {
     const column = [...nodes.values()].filter((n) => n.rank === rank)
     let y = 22,
@@ -75,6 +87,15 @@ function arrange(graph, options, positions) {
           : options.layer === 'signals'
             ? 193
             : 216
+      if (board && !overview) n.w = 187
+      if (options.compact) {
+        n.w = 156
+        if (n.cpu) n.title = n.title.split(' · ').slice(1).join(' · ')
+        if (n.primary) {
+          n.title = n.title.replace(' A0', '')
+          n.sub = 'Base pins · TDM'
+        }
+      }
       const extra = []
       if (n.entries.length) {
         for (const entry of n.entries) {
@@ -93,14 +114,21 @@ function arrange(graph, options, positions) {
           const text = (source ? e.left : e.right) || '—'
           const id =
             (source &&
-            (!overview || e.kind === 'clock' || e.kind === 'switch') &&
+            (!overview ||
+              e.kind === 'clock' ||
+              e.kind === 'switch' ||
+              options.layer === 'compute') &&
             !e.missing
               ? e.net
               : e.i) +
             ' ' +
             text
           if (!pins.has(id))
-            pins.set(id, { text, edges: [], y: n.offset + 18 + pins.size * 28 })
+            pins.set(id, {
+              text,
+              edges: [],
+              y: n.offset + 18 + pins.size * pitch,
+            })
           const pin = pins.get(id)
           pin.edges.push(e)
           e[i ? 'lp' : 'rp'] = pin
@@ -108,7 +136,7 @@ function arrange(graph, options, positions) {
         return [...pins.values()]
       })
       n.slots = slots
-      n.h = n.offset + 12 + 28 * Math.max(slots[0].length, slots[1].length)
+      n.h = n.offset + 12 + pitch * Math.max(slots[0].length, slots[1].length)
       n.x = x
       n.y = y
       const saved = positions?.[n.id]
@@ -124,7 +152,7 @@ function arrange(graph, options, positions) {
     let floor = 22
     const column = [...nodes.values()].filter((n) => n.rank === rank)
     for (const n of column) {
-      if (positions[n.id] || local) continue
+      if (positions[n.id] || local || options.compact) continue
       const peers = new Set([
         ...n.left.map((e) => e.l),
         ...n.right.map((e) => e.r),
@@ -147,6 +175,7 @@ function arrange(graph, options, positions) {
   for (const n of nodes.values()) {
     if (
       !n.primary ||
+      options.compact ||
       options.layer === 'i2c' ||
       [...nodes.values()].some((q) => q !== n && q.rank === n.rank)
     )
@@ -171,19 +200,35 @@ function arrange(graph, options, positions) {
       n.h = Math.max(n.h, previous + 19)
     }
   }
-  if (options.portrait) stackRows(nodes, cols, positions)
+  if (board && !options.portrait) {
+    const source = [...nodes.values()].find((n) => n.primary)
+    if (source && !positions[source.id]) {
+      const others = [...nodes.values()].filter((n) => n !== source)
+      source.y = Math.max(
+        22,
+        (Math.max(...others.map((n) => n.y + n.h)) + 22 - source.h) / 2,
+      )
+    }
+  }
+  if (options.portrait) stackRows(nodes, cols, positions, options.simple)
   return { nodes, links }
 }
 // On a phone the processor sits above the switches. Reuse the same graph,
 // hit targets, traces and drag logic, with one row per circuit stage.
-function stackRows(nodes, cols, positions) {
+function stackRows(nodes, cols, positions, simple) {
   let y = 20
   for (const rank of cols) {
     const row = [...nodes.values()].filter((n) => n.rank === rank)
     let x = 20
     for (const n of row) {
       n.w = row.length === 1 ? 358 : 170
-      n.h = 60 + n.notes.length * 18 + (n.right.length ? 25 : 0)
+      n.padTop = simple && n.left.length ? 28 : 0
+      n.h =
+        n.padTop +
+        60 +
+        n.notes.length * 18 +
+        (n.right.length ? 25 : 0) +
+        (n.cpu ? 23 : 0)
       n.x = x
       n.y = y
       const saved = positions[n.id]
@@ -259,6 +304,7 @@ const bounds = (nodes) => {
 }
 export function draw(canvas, graph, opts, positions, actions) {
   const { nodes, links } = arrange(graph, opts, positions)
+  const compute = opts.layer === 'compute'
   const overview = opts.mode === 'overview',
     local = opts.layer === 'local'
   const wires = svg('g'),
@@ -362,9 +408,22 @@ export function draw(canvas, graph, opts, positions, actions) {
             : 0.18 + ((tracks.get(id) * 5) % 17) * 0.039)
       const color = palette[e.kind] ?? palette.unknown
       const dx = u - x
-      const t = overview ? x + dx * 0.5 : col
+      const t =
+        compute && overview
+          ? x +
+            dx *
+              (opts.compact
+                ? e.kind === 'clock'
+                  ? 0.65
+                  : 0.38
+                : e.kind === 'clock'
+                  ? 0.26
+                  : 0.14)
+          : overview
+            ? x + dx * 0.5
+            : col
       const path =
-        overview && dx > 0
+        overview && !compute && dx > 0
           ? 'M' +
             x +
             ' ' +
@@ -396,7 +455,7 @@ export function draw(canvas, graph, opts, positions, actions) {
               ' H' +
               u
       for (const p of e.strokes) p.setAttribute('d', path)
-      const mid = overview ? (y + v) / 2 : v
+      const mid = overview && !compute ? (y + v) / 2 : v
       for (const { arrow, onRight } of e.arrows) {
         arrow.setAttribute(
           'transform',
@@ -412,7 +471,11 @@ export function draw(canvas, graph, opts, positions, actions) {
       if (e.tag)
         e.tag.setAttribute(
           'transform',
-          'translate(' + (x + u) / 2 + ' ' + mid + ')',
+          'translate(' +
+            (compute ? x + dx * 0.64 : (x + u) / 2) +
+            ' ' +
+            mid +
+            ')',
         )
       if (e.dot) {
         const id = e.l.id + ':' + e.lp.y
@@ -476,7 +539,7 @@ export function draw(canvas, graph, opts, positions, actions) {
     e.el = group
     bindTrace(group, e)
     if (opts.portrait) continue
-    if (overview || local) {
+    if ((overview || local) && !opts.compact) {
       const width = Math.min(185, Math.max(46, e.label.length * 7.7 + 16))
       const tag = (e.tag = svg('g'))
       tag.append(
@@ -505,6 +568,8 @@ export function draw(canvas, graph, opts, positions, actions) {
   for (const n of nodes.values()) {
     const color = n.primary ? '#0c5853' : (palette[n.kind] ?? '#294962')
     const g = (n.el = svg('g', { 'data-node': n.id }))
+    if (n.cpu || n.cpuIds?.length)
+      g.dataset.cpus = (n.cpuIds ?? [n.cpu]).join(' ')
     const handle = svg('g', {
       class: 'pd-handle',
       tabindex: 0,
@@ -557,7 +622,11 @@ export function draw(canvas, graph, opts, positions, actions) {
       ),
       caption(
         cut(
-          n.group ? n.members.length + ' parts · open group' : n.sub,
+          n.group
+            ? (n.cpuIds?.length
+                ? n.cpuIds.length + ' processors'
+                : n.members.length + ' parts') + ' · open group'
+            : n.sub,
           Math.floor(n.w / 7) - 4,
         ),
         12,
@@ -576,13 +645,15 @@ export function draw(canvas, graph, opts, positions, actions) {
             fill: overview ? color : '#c6deea',
           }),
         )
+    if (n.padTop)
+      handle.setAttribute('transform', 'translate(0 ' + n.padTop + ')')
     g.append(handle)
     n.notes.forEach((s, i) =>
       g.append(
         caption(
           cut(s, Math.floor(n.w / 7.2) - 3),
           11,
-          69 + i * 18,
+          69 + i * 18 + (n.padTop || 0),
           12.4,
           '#405e73',
         ),
@@ -606,12 +677,21 @@ export function draw(canvas, graph, opts, positions, actions) {
               'stroke-width': 2.5,
             }),
           )
-          if (side)
+          if (side || n.cpu || n.padTop)
             l.append(
               caption(
-                cut(pin.caption, Math.floor(n.w / list.length / 7.1)),
+                cut(
+                  opts.simple && list.length > 3
+                    ? pin.caption
+                        .replace(/  +/g, ' ')
+                        .replace(/^(GP[0-9]+) .+$/, '$1')
+                    : compute && list.length > 2
+                      ? pin.caption.split(' ')[0]
+                      : pin.caption,
+                  Math.floor(n.w / list.length / 7.1),
+                ),
                 pin.x,
-                n.h - 12,
+                !side && n.padTop ? 19 : n.h - 12,
                 13,
                 color,
                 'middle',
@@ -637,7 +717,17 @@ export function draw(canvas, graph, opts, positions, actions) {
           }),
           svg('circle', { cx: x, cy: pin.y, r: 2.5, fill: color }),
           caption(
-            cut(pin.text, max),
+            cut(
+              opts.compact && overview && !side && e.kind === 'clock'
+                ? pin.text.replace(' / GP', '/') + ' · BCLK/FS'
+                : opts.compact &&
+                    overview &&
+                    !side &&
+                    e.label === 'Shared D0–D3'
+                  ? 'D0–D3 · ' + pin.text
+                  : pin.text,
+              max,
+            ),
             x + (side ? -13 : 13),
             pin.y + 4,
             13.2,
@@ -758,7 +848,8 @@ export function draw(canvas, graph, opts, positions, actions) {
   route()
   frame(
     nodes.values(),
-    opts.layer === 'usb' ||
+    opts.simple ||
+      ['usb', 'compute', 'bus'].includes(opts.layer) ||
       (canvas.clientWidth > 760 &&
         Math.max(...[...nodes.values()].map((n) => n.y + n.h), 0) < 1010),
   )
@@ -768,7 +859,8 @@ export function draw(canvas, graph, opts, positions, actions) {
     read: () =>
       frame(
         nodes.values(),
-        opts.layer === 'usb' ||
+        opts.simple ||
+          ['usb', 'compute', 'bus'].includes(opts.layer) ||
           (canvas.clientWidth > 760 &&
             Math.max(...[...nodes.values()].map((n) => n.y + n.h), 0) < 1010),
       ),

@@ -1,5 +1,12 @@
 import { flexibleGroups } from './model/pio.mjs'
-import { busPath } from './bus-view.mjs'
+import {
+  busPath,
+  upstream,
+  busTitle,
+  partName,
+  hex,
+  position,
+} from './bus-view.mjs'
 import * as model from './model/index.mjs'
 
 const names = {
@@ -106,6 +113,7 @@ export function wiring(
   commit,
   notice,
   view,
+  showBus,
 ) {
   const expanded = new Set(
     [...root.querySelectorAll('details[open]')].map((e) => e.id),
@@ -162,7 +170,7 @@ export function wiring(
       commit(make())
     } catch (error) {
       notice(error.message)
-      wiring(root, d, profiles, check, invalid, commit, notice, view)
+      wiring(root, d, profiles, check, invalid, commit, notice, view, showBus)
     }
     const el = document.getElementById(focus)
     if (!el) return
@@ -282,7 +290,14 @@ export function wiring(
     const box = details(
       parent,
       'link-' + c.id,
-      c.component + ' · ' + c.port + ' / ' + role,
+      c.component +
+        ' · ' +
+        c.port +
+        ' / ' +
+        role +
+        ((port?.address?.fixed ?? c.address) !== undefined
+          ? ' · Address 0x' + (port?.address?.fixed ?? c.address).toString(16)
+          : ''),
     )
     box.className = 'endpoint'
     const body = tag('div', '', 'pin-body')
@@ -313,7 +328,12 @@ export function wiring(
     if (compatible.length > 1) {
       const move = field(
         'Move port to bus',
-        compatible.map((b) => [b.id, b.id + ' · ' + b.controller]),
+        compatible.map((b) => [
+          b.id,
+          busTitle(d, b) +
+            ' · ' +
+            (busPath(d, b) || partName(check, b.controller, d)),
+        ]),
         bus.id,
         (value) => {
           const next = structuredClone(d)
@@ -639,6 +659,34 @@ export function wiring(
       ),
     )
   }
+  const searchRows = []
+  if (d.buses.length > 4) {
+    const tools = tag('div', '', 'wire-tools bus-finder')
+    const input = tag('input')
+    input.type = 'search'
+    input.placeholder = 'Find a bus, board, pin or address'
+    input.setAttribute('aria-label', input.placeholder)
+    const count = tag('small')
+    count.setAttribute('aria-live', 'polite')
+    input.oninput = () => {
+      const terms = input.value.toLowerCase().trim().split(/\s+/)
+      let shown = 0
+      for (const [box, value] of searchRows) {
+        box.hidden = !terms.every((term) => value.includes(term))
+        if (!box.hidden) shown++
+      }
+      count.textContent = shown + ' / ' + searchRows.length + ' buses'
+    }
+    tools.append(
+      input,
+      count,
+      action('Show all', () => {
+        input.value = ''
+        input.oninput()
+      }),
+    )
+    panel.append(tools)
+  }
   for (const bus of d.buses) {
     const alias = exposed(bus)
     const all = d.connections.filter((c) => c.bus === bus.id)
@@ -650,6 +698,7 @@ export function wiring(
         hidden.get(c.component) !== hidden.get(bus.controller),
     )
     if (!visible(bus) && !links.length) continue
+    const title = busTitle(d, bus)
     const box = details(
       panel,
       'bus-' + bus.id,
@@ -658,66 +707,96 @@ export function wiring(
         (alias
           ? hidden.get(bus.controller).name + ' / ' + alias.id + ' · '
           : '') +
-        bus.id,
+        title,
     )
     box.className = 'bus ' + bus.type
-    if (bus.via) {
-      box.firstChild.append(tag('span', busPath(d, bus), 'mux-path'))
-      branchControls(bus, box)
-    }
-    const map = tag('span', '', 'network')
-    map.append(
-      tag(
-        'span',
-        (hidden.has(bus.controller)
-          ? hidden.get(bus.controller).id + ' / '
-          : '') +
-          bus.controller +
-          ' · ' +
-          (bus.type === 'tdm' ? 'clock driver' : 'controller'),
-        'origin',
-      ),
-    )
-    const branches = tag('span', '', 'branches')
-    for (const c of links) {
-      const port = check.resolved
-        .get(c.component)
-        ?.ports.find((p) => p.id === c.port)
-      const branch = tag('span', '', 'branch')
-      branch.append(
-        tag(
-          'b',
-          c.component +
-            ' · ' +
-            c.port +
-            ' · ' +
-            (c.clock || port?.role || 'unresolved'),
-        ),
-      )
-      const signals = options.get(c.id).signals
-      const address = port?.address?.fixed ?? c.address
-      if (address !== undefined)
-        branch.append(tag('span', 'Address 0x' + address.toString(16)))
-      if (check.wiringIssues.some((i) => relevant(i, c)))
-        branch.append(tag('small', 'Review pins or port', 'attention'))
-      branch.append(
+    const summary = box.firstChild
+    const path = upstream(d, bus)
+    const parts = path.steps.map((s) => s.link).filter(Boolean)
+    const first = parts[0] ?? links[0]
+    const root = path.root?.controller
+    const route = check.routes.find((r) => r.connection === first?.id)
+    const controller = root && partName(check, root, d)
+    const origin =
+      path.fault ??
+      [
+        hidden.get(root)?.id,
+        controller,
+        bus.type === 'tdm'
+          ? 'clock driver'
+          : route?.resource && /^(i2c|spi)\d+$/.test(route.resource)
+            ? route.resource.toUpperCase().replace('I2C', 'I²C')
+            : route?.mode === 'pio'
+              ? 'PIO'
+              : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    const map = tag('span', '', 'wire-route')
+    const start = tag('span', origin, 'route-root')
+    if (path.fault) start.classList.add('attention')
+    if (bus.type === 'i2c' && first)
+      start.append(
         tag(
           'span',
-          signals
-            .map(
-              (s) =>
-                s.toUpperCase() +
-                ' ' +
-                (c.pins[s] || '—') +
-                (c.peerPins ? ' → ' + (c.peerPins[s] || '—') : ''),
-            )
-            .join(' · '),
+          [first.pins.sda, first.pins.scl].filter(Boolean).join(' / '),
         ),
       )
-      branches.append(branch)
+    map.append(start)
+    for (const { link, connection, channel } of path.steps) {
+      const port = link && portFor(link)
+      let name = link ? partName(check, link.component, d) : connection
+      if (!/mux/i.test(name)) name += ' MUX'
+      const hop = tag('span', name, 'route-mux')
+      const addr = hex(port?.address?.fixed ?? link?.address)
+      hop.append(
+        tag('span', addr || 'Address pending'),
+        tag('b', 'channel ' + channel),
+      )
+      if (!port?.channels || channel >= port.channels)
+        hop.classList.add('attention')
+      map.append(hop)
+    }
+    const ends = tag('span', '', 'route-ends')
+    const summaryEnds = new Map()
+    for (const c of links) {
+      const port = portFor(c)
+      const address = port?.address?.fixed ?? c.address
+      const label =
+        c.port === 'descriptor'
+          ? (d.stack ? position(c.component).split(' ')[0] + ' ' : '') +
+            'EEPROM'
+          : partName(check, c.component, d) +
+            (port?.channels && !/mux/i.test(partName(check, c.component, d))
+              ? ' MUX'
+              : '')
+      const key =
+        c.component + ' ' + (c.port.startsWith('lane') ? 'lanes' : c.port)
+      let branch = summaryEnds.get(key)
+      if (!branch) {
+        branch = tag('span', label, 'branch')
+        if (address !== undefined) branch.append(tag('b', hex(address)))
+        if (c.port.startsWith('lane'))
+          branch.append(
+            tag(
+              'b',
+              links
+                .filter(
+                  (l) =>
+                    l.component === c.component && l.port.startsWith('lane'),
+                )
+                .map((l) => 'D' + l.port.slice(4))
+                .join(' '),
+            ),
+          )
+        ends.append(branch)
+        summaryEnds.set(key, branch)
+      }
+      if (check.wiringIssues.some((i) => relevant(i, c)))
+        branch.classList.add('attention')
     }
     if (all.length > links.length)
-      branches.append(
+      ends.append(
         tag(
           'span',
           'Internal · ' +
@@ -728,9 +807,35 @@ export function wiring(
           'branch',
         ),
       )
-    if (!all.length) branches.append(tag('span', 'Add a participant', 'branch'))
-    map.append(branches)
-    box.firstChild.append(map)
+    if (!all.length) ends.append(tag('span', 'Add a participant', 'branch'))
+    map.append(ends)
+    if (all.length || parts.length) {
+      const trace = action(
+        'Trace',
+        (e) => {
+          e.preventDefault()
+          showBus(bus.id)
+        },
+        'trace-bus',
+      )
+      trace.setAttribute('aria-label', 'Trace ' + title + ' in port diagram')
+      summary.append(trace)
+    }
+    summary.append(map)
+    const info = tag(
+      'small',
+      [bus.id, busPath(d, bus)].filter(Boolean).join(' · '),
+      'mux-path',
+    )
+    box.append(info)
+    if (bus.via) branchControls(bus, box)
+    const findText = [
+      summary.textContent,
+      info.textContent,
+      bus.controller,
+      ...all.flatMap((c) => [c.component, c.id, ...Object.values(c.pins)]),
+    ]
+    searchRows.push([box, findText.join(' ').toLowerCase()])
     for (const c of links) participant(box, bus, c)
     const endpoints = []
     for (const c of d.components) {
@@ -837,6 +942,7 @@ export function wiring(
       }),
     )
   }
+  panel.querySelector('.bus-finder input')?.oninput()
   if (check.wiringIssues.length) {
     const list = tag('div', '', 'wire-alerts')
     list.setAttribute('aria-live', 'polite')
@@ -848,6 +954,7 @@ export function wiring(
           action('Edit ' + c.id, () => {
             const el = document.getElementById('link-' + c.id)
             if (!el) return view.trace(c)
+            el.parentElement.hidden = false
             el.parentElement.open = el.open = true
             el.firstChild.focus()
           }),

@@ -19,6 +19,24 @@ python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
 
 The [YAML reference](web/model/README.md) describes the files. The [standard library](web/standard.zip) is an editable starting point. Portable designs can use up to 8 MiB. The [profile and ZIP limits](evidence/H03.md) still apply to library files.
 
+## Start small or explore a stack
+
+For a first design, open a Pico 2 with an OLED and a microSD reader. Choose [SPI](https://ai.dweomyr.it/minimidi/configurator/?example=pico) to use four pins for the card or [four-bit SDIO](https://ai.dweomyr.it/minimidi/configurator/?example=pico&card=sdio) to try a six-pin PIO layout. The display stays on GP6 and GP7. You can edit either example and save your own copy.
+
+To understand a larger design, start with **Port diagram**. **Choose a board** lists the occupied positions. For example, 1A sits next to the Base in bay 1 and 1B sits above it. Projects with more than twelve buses open with the position list visible when they have a stack. Open **GPIO**, **Blocks** or **Handoff** from the navigation bar when you need the details.
+
+### Trace a device through the switches
+
+[Follow the Audio board in 2A](https://ai.dweomyr.it/minimidi/configurator/?example=stack&view=codec). The Base talks to its switch at 0x72. Channel 1 leads to the Audio board’s switch at 0x70. Its channel 0 reaches the codec at 0x18 and the EEPROM at 0x50. Devices on another branch can have the same address, so the switch channels are part of the route.
+
+In **Wiring**, search for `2A 0x18` and choose **Trace**. Choose the codec from **All participants** to see only its route, including both switches. **Back to Wiring** opens the same bus for editing.
+
+### See the four processors on Compute
+
+[Open Compute](https://ai.dweomyr.it/minimidi/configurator/?example=compute). The Base discovers one board. Inside it, four RP2350A processors share the same four TDM data lines and clock pair. U1 also starts the other three processors. Choose **Wires & pins**, select **U4**, then select its heading to inspect all 30 GPIOs. **All four** shows the shared wiring for that board.
+
+The [Compute A0 design](../hardware/compute/README.md) is a proposal. These connections describe the planned wiring. The firmware planner still needs to assign the time slots.
+
 ## Plan USB ports
 
 [Try the Processing selector](https://ai.dweomyr.it/minimidi/configurator/?example=stack&view=usb). Choose **High** under **Preview JP2**. The Host socket now reaches the native controller through both switches. J1 stays visible with its data path disconnected. Choose **Low** to restore both paths. **Saved setting** is the separate choice that the firmware planner receives. Use **USB ports** in the port diagram to open this view in any supported project.
@@ -57,7 +75,7 @@ The miniMIDI Base provides the common TDM clock pair. In **Handoff**, compare th
 
 Tap any section heading to fold or reopen it. The top links reopen their destination. You can hide Wiring while editing a profile and return to the same expanded buses.
 
-Expand **Reference designs**, choose a project and tap **Open reference**. Save any work you want to keep first. The library includes 24 profiles and eight editable projects.
+Expand **Reference designs**, choose a project and tap **Open reference**. Save any work you want to keep first. The library includes 24 profiles and ten editable projects.
 
 - **Pico • Alternate I²C** starts on GP8 and GP9. In Wiring, choose an SDA and SCL pair and press **Apply pair**. Pico and Pico 2 each offer 42 native pairs per controller. Check the wiring for conflicts with the other components.
 - **Pico • Twin displays** uses two displays with address 0x3C. Each has its own switch branch. Move them onto the same branch to see the address conflict. The design assumes only one branch is active at a time.

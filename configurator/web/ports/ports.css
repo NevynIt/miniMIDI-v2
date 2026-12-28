@@ -611,3 +611,131 @@
     height: clamp(370px, 46dvh, 475px);
   }
 }
+#port-intro .starters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+}
+#port-intro label {
+  margin: 0;
+}
+#pd-workers,
+#pd-bus-path {
+  color: #204866;
+  background: #eaf4f8;
+  border: 1px solid #cfe2ec;
+  padding: 10px 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+#pd-bus-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#pd-workers small {
+  margin-top: 7px;
+  line-height: 1.45;
+}
+#port-workbench #worker-focus button {
+  flex: 0 1 auto;
+  min-width: 44px;
+}
+#ports.pd-computing:not(.usb-portrait) #pd-map {
+  height: clamp(490px, 73vh, 810px);
+}
+@media (max-width: 700px) {
+  #ports.pd-computing.pd-worker-list #pd-map {
+    height: 660px;
+  }
+}
+#ports.pd-computing.usb-portrait #pd-map {
+  height: 292px;
+}
+@media (max-width: 700px) {
+  #port-intro > button {
+    flex: auto;
+  }
+  #port-intro .starters {
+    width: 100%;
+    margin-bottom: 5px;
+  }
+  #port-intro .starters label {
+    width: 100%;
+  }
+  #port-intro .starters :is(select, button) {
+    flex: 1;
+  }
+  #port-workbench #worker-focus button {
+    padding: 6px;
+  }
+}
+#pd-stack {
+  margin: 0 0 10px;
+  background: #f3f8fa;
+  border-radius: 9px;
+  border: 1px solid #d5e0e6;
+}
+#pd-stack summary {
+  font-size: 14px;
+  padding: 10px 12px;
+  color: #215161;
+  cursor: pointer;
+  font-weight: 650;
+}
+#pd-bays {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+.pd-bay {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+#port-workbench .pd-bay button {
+  font-size: 13px;
+  text-align: left;
+  background: white;
+  border-color: #ccdce2;
+}
+#port-workbench .pd-bay button:hover {
+  border-color: #087368;
+  background: #e9f8f4;
+}
+.pd-bay small {
+  font-size: 12px;
+  color: #456077;
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.35;
+}
+@media (max-width: 720px) {
+  #pd-bays {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  #port-workbench .pd-bay button {
+    padding: 6px;
+    min-height: 48px;
+    font-size: 12px;
+  }
+  #port-workbench #pd-compute {
+    padding-inline: 7px;
+  }
+}
+#pd-bus-path select {
+  max-width: 100%;
+  min-width: 0;
+}
+#pd-bus-path strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1 1 270px;
+}
