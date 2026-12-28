@@ -462,9 +462,9 @@
       "recorded": "2026-12-28",
       "consulted": "2026-12-28",
       "kind": "Reused source code",
-      "contribution": "Approved header for L01 import",
+      "contribution": "Original Windows header for shared audio and event storage",
       "license": "Project",
-      "changes": "Original preserved. Import changes tracked by L01",
+      "changes": "The original remains available. The maintained header adds documentation and reformats declarations. See the L01 import record for provenance.",
       "used_by": [
         "PLAN.md §2"
       ]

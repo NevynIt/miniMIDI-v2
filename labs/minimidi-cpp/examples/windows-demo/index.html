@@ -7,7 +7,7 @@
 <header><a href="/minimidi" aria-label="miniMIDI Labs"><svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><span>C++ / Windows</span></header>
 <main>
 <h1>Shape an echo</h1>
-<p>Press Play, then raise the echo by an octave. The original melody stays in place because the edit happens after the first reader hears each block.</p>
+<p>Press Play, then select Raise echo one octave. Listen for the higher notes following the original notes. Select Echo only to hear the delay on its own. Reset all stops playback and restores both experiments.</p>
 <noscript>Enable JavaScript to run the compiled examples.</noscript>
 <p id="status" role="status">Loading WebAssembly…</p>
 <fieldset disabled id="controls" aria-label="Windows experiments">
@@ -27,18 +27,18 @@
 <p role="alert" id="error"></p>
 <p id="route"></p>
 <details><summary>How much memory does the loop use?</summary>
-<p>At 48 kHz, each block holds 32 mono samples. The synth writes two blocks ahead. The track keeps 1,021 past blocks and one current block. This player offers four delay settings.</p>
-<p>1,024 slots × 64 bytes = 65,536 bytes of pulse-code modulation (PCM) data. The Track object adds <span id="musicSize"></span> bytes in WebAssembly. Two float outputs add 737,280 bytes before browser audio buffers.</p>
+<p>At 48,000 frames per second, each block holds 32 samples for one channel. The synthesizer writes two blocks ahead. The track keeps 1,021 past blocks and one current block. Each delay step spans 180 blocks (120 ms). The melody accepts one to four steps. The 600 ms option tests what happens when you ask for five.</p>
+<p>1,024 slots × 64 bytes = 65,536 bytes of pulse-code modulation (PCM) data. The Track object adds <span id="musicSize"></span> bytes in WebAssembly. The direct and delayed signals occupy another 737,280 bytes as floating-point samples. The browser also uses its own audio buffers.</p>
 </details>
 </section>
 <section id="history">
 <small>02 / Block inspector</small>
 <h2>Write ahead, then read back</h2>
-<p>This separate, silent track starts with a click two blocks ahead. Advance twice to bring it to the present. Advance once more to find it in history.</p>
+<p>This silent track runs separately from the melody. Find 12000 at offset +2. Advance twice to bring the click to Now. Advance once more to move it to −1.</p>
 <div id="cells"></div>
 <p id="now"></p>
 <div class="row"><button class="primary" id="advance">Advance one block</button><button id="clear">Restart track</button></div>
-<p>Choose an offset from −5 to +2 relative to now. Try +3 to see the track reject a write beyond its lookahead.</p>
+<p>At −1, choose Write −6000 and then Read sample. Try writing at +3. The track rejects the write because it only reserves two blocks ahead. Choose −5 through +2 to try again.</p>
 <div class="row"><label>Offset <input type="number" id="offset" value="-1" min="-6" max="3"></label>
 <button id="write">Write −6000</button><button id="read">Read sample</button></div>
 <p id="result" role="status"></p>
@@ -47,13 +47,13 @@
 </section>
 </fieldset>
 <section id="source"><h2>Run the same C++</h2>
-<p>WebAssembly renders a looping bar in advance. The bars show the signal level before mixing. The cursor follows the browser audio clock. This offline model simulates playback without measuring hardware timing.</p>
+<p>The compiled C++ prepares one bar of music before playback. For each block, the direct reader takes the original samples. The octave option rewrites that block one block later, before the echo reader reaches it. The bars show each signal level before mixing. The cursor follows the browser audio clock. This simulation provides no hardware timing measurements.</p>
 <a href="windows-demo.zip" download>Download the complete example (.zip)</a>
 <details><summary>Inspect the melody and delay</summary><pre tabindex="0">@@listen.cpp@@</pre></details>
 <details><summary>See how the track advances</summary><pre tabindex="0">@@lab.cpp@@</pre></details>
 <p>Individual source files</p>
 <nav><a href="listen.cpp">Melody and delay</a> · <a href="lab.cpp">Block inspector</a> · <a href="windows.hpp">Windows header</a></nav>
-<p>The miniMIDI Contract Design Consumer Engineers created the original melody and two-reader example. This player uses their C++ with the named Windows header. © 2026 NevynIt · MIT</p>
+<p>The miniMIDI Contract Design Consumer Engineers created the original melody and two-reader example. This player compiles their C++ with minimidi/windows.hpp. © 2026 NevynIt · MIT</p>
 </section></main>
 <script src="windows.js"></script><script src="app.js"></script>
 </html>

@@ -1,6 +1,6 @@
 # References
 
-Generated from [the registry](references.json). See [Credits](CREDITS.md) for reuse terms.
+This list comes from [the source registry](references.json). See [Credits](CREDITS.md) for reuse terms.
 
 Dates marked “recorded” refer to offline citations. Original consultation dates, where documented, remain in the linked research. Source IDs connect each citation to its context.
 
@@ -176,7 +176,7 @@ Independent examples and usability tests. Used by [PLAN.md §11](PLAN.md).
 
 [D01 · Shared memory & circular buffers](<https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D01/contract.hpp>) · Contract Architect · 356ea53d844d1619f36b96af73f9c667891fe229 · consulted 2026-12-28
 
-Approved header for L01 import. Used by [PLAN.md §2](PLAN.md).
+Original Windows header for shared audio and event storage. Used by [PLAN.md §2](PLAN.md).
 
 ## D01-examples
 

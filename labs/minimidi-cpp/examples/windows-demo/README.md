@@ -9,10 +9,10 @@ index. All playback code runs locally. No server or network is required.
 Use Tab and Enter to reach and start playback. Arrow keys change delay
 and volume. Space toggles checkboxes. Pause holds your place. Stop returns
 to the beginning. Reset all restores both examples and stops playback.
-The bars show RMS levels for each of the 16 steps before mixing.
+The bars show the root mean square (RMS) level of each signal before mixing, one bar per step in the 16-step loop.
 The loop uses the original Consumer Engineer D01/listen.cpp unchanged
 from the named-header migration. The separate lab.cpp inspector uses the
-click and edit values from D01/examples.cpp. The delay limit belongs to
+click and edit values from D01/examples.cpp. The four-step delay limit belongs to
 the melody, while the inspector tests Track's own offset bounds.
 
 For automated checks install Python Playwright and its Chromium browser.

@@ -1,7 +1,7 @@
 'use strict';
 const el = id => document.getElementById(id);
 const show = (id, value) => el(id).textContent = value;
-WindowsLab().then(start).catch(() => show('status', 'Unable to load the compiled example.'));
+WindowsLab().then(start).catch(() => show('status', 'The example could not load. Check that windows.js is available and reload the page.'));
 
 function start(m) {
   const size = 92160, duration = size / 48000;
@@ -99,7 +99,7 @@ function start(m) {
       halt();
       show('route', 'render(5, ' + Number(edit) + ') returned nullptr.');
       show('lag', 'Unavailable');
-      show('error', 'The melody accepts one to four steps. Select 120–480 ms to enable Play.');
+      show('error', 'This melody supports delays of one to four steps. Select 120–480 ms to enable Play.');
       return;
     }
     planes = m.HEAPF32.slice(ptr / 4, ptr / 4 + 2 * size);
@@ -140,10 +140,10 @@ function start(m) {
   function restart() {
     el('trace').replaceChildren();
     el('offset').value = -1;
-    inspect(m._restart() && m._stamp(2,12000) ? 'edit(+2) wrote 12000' : 'Setup failed');
+    inspect(m._restart() && m._stamp(2,12000) ? 'edit(+2) wrote 12000' : 'Setup failed. Select Restart track to try again.');
   }
   el('clear').onclick = restart;
-  el('advance').onclick = () => inspect(m._step() ? 'advance succeeded' : 'advance failed');
+  el('advance').onclick = () => inspect(m._step() ? 'advance succeeded' : 'advance failed. Select Restart track to start over.');
   for (const id of ['read','write']) {
     el(id).onclick = () => {
       const n = el('offset').valueAsNumber;
@@ -152,7 +152,7 @@ function start(m) {
       const value = write ? m._stamp(n,-6000) : m._sample(n);
       const rejected = write ? !value : value === 65536;
       inspect((write ? 'edit' : 'read') + '(' + n + ')' +
-        (rejected ? ' returned nullptr. Choose −5 to +2.' : write ? ' wrote −6000' : ' returned sample ' + value));
+        (rejected ? ' returned nullptr. Choose an offset from −5 to +2.' : write ? ' wrote −6000' : ' returned sample ' + value));
     };
   }
 
