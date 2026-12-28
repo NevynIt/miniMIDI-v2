@@ -1,0 +1,14 @@
+name: Adjustable display
+source: Synthetic review fixture
+type: peripheral
+kind: hardware-profile
+id: oled
+version: 1
+revision: 10
+ports:
+- bus: i2c
+  id: display
+  role: device
+  address:
+    choices: [0x3C, 61]
+    method: Solder bridge

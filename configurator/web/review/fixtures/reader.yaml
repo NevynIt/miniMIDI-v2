@@ -1,0 +1,12 @@
+kind: hardware-profile
+version: 1
+revision: 7
+id: custom_sd
+name: Desk reader
+source: Synthetic review fixture
+type: peripheral
+ports:
+  - id: card
+    bus: spi
+    role: device
+    signals: [SCK, MOSI, MISO, CS]

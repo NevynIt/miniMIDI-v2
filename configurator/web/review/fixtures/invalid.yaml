@@ -1,0 +1,9 @@
+kind: hardware-profile
+version: 1
+id: oled
+revision: 11
+name: Reserved address
+source: Synthetic review fixture
+type: peripheral
+ports:
+- {id: display, bus: i2c, role: device, address: {fixed: 120}}
