@@ -13,3 +13,7 @@ Test both conversion directions by comparing the data and its meaning. Include a
 The binary formats must support direct access to a requested item without scanning preceding records or loading the whole file into RAM. The configurator may store redundant derived values and indexes when they reduce work or memory on the device. These values must agree with the editable data, including after device-side edits.
 
 Test a lookup near the end of a large file. Record bytes read and peak working memory. After editing a source value, check that the next lookup cannot silently return an outdated derived result.
+
+## Format evolution
+
+Version each of the five formats independently. The configurator handles conversion of older files when needed and prepares a binary version supported by the target. Firmware need not interpret every historical format. A file format version is separate from the revision of a component profile in the catalogue.
