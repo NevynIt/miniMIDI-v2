@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hardware Designer · miniMIDI</title>
+  <link rel="stylesheet" href="./app.css" />
+  <header>
+    <a href="/minimidi" aria-label="miniMIDI Labs" class="brand"
+      ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect width="30" height="30" rx="8" fill="#58e1bc" />
+        <path
+          d="M6 17v-4m6 10V7m6 13V10m6 7v-4"
+          stroke="#142737"
+          stroke-width="3"
+          stroke-linecap="round"
+        /></svg
+      >miniMIDI</a
+    >
+    <h1>Hardware Designer</h1>
+    <button id="open">Open design</button><button id="save">Save design</button>
+  </header>
+  <div id="notice" role="alert"></div>
+  <main>
+    <aside>
+      <h2>Component library</h2>
+      <p id="step"></p>
+      <div id="parts"></div>
+      <div class="tools">
+        <button id="load">Import YAML or ZIP</button
+        ><button id="export">Save library ZIP</button>
+      </div>
+      <a href="./standard.zip" download>Download original standard ZIP ↓</a>
+      <p>
+        Keep your edited library with your design. Changes stay in this tab
+        until you download them.
+      </p>
+    </aside>
+    <section>
+      <label for="name">Design name</label>
+      <input id="name" value="Untitled design" />
+      <div class="line">
+        <h2>Port diagram</h2>
+        <span id="status"></span>
+      </div>
+      <div id="blocks"></div>
+      <div id="checks" aria-live="polite"></div>
+      <div id="selection"></div>
+    </section>
+    <article>
+      <h2>YAML editor</h2>
+      <nav aria-label="YAML source">
+        <button id="project">Design</button
+        ><button id="profile">Profile</button>
+      </nav>
+      <label for="source" id="caption"></label>
+      <p id="help"></p>
+      <div id="preview" aria-live="polite"></div>
+      <div id="error" role="alert"></div>
+      <textarea
+        id="source"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+      ></textarea>
+      <div class="tools">
+        <button id="raw">Save raw YAML</button
+        ><button id="restore">Open raw YAML</button
+        ><button id="reset">Revert invalid text</button>
+      </div>
+      <div id="pending"></div>
+    </article>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</html>
