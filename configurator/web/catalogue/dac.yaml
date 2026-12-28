@@ -1,0 +1,12 @@
+kind: hardware-profile
+version: 1
+id: dac
+revision: 1
+name: I²S audio DAC
+type: peripheral
+source: firmware/breadboard-builds.md#L48
+ports:
+  - id: playback
+    bus: i2s
+    role: sink
+    signals: [bclk, lrclk, din]
