@@ -9,7 +9,7 @@
       "slot"
     ],
     "preview": "A block groups 32 consecutive audio frames in miniMIDI.",
-    "explanation": "All channels cover the same interval. Divide 32 by the sample rate to find its duration in seconds.",
+    "explanation": "All channels cover the same interval. Divide 32 by the sample rate in frames per second to find the block duration in seconds.",
     "examples": [
       "At 48,000 frames per second, one block lasts about 0.67 milliseconds."
     ],
@@ -43,7 +43,7 @@
     "aliases": [
       "block index"
     ],
-    "preview": "Block is the unsigned number identifying an interval in a performance.",
+    "preview": "The C++ type Block stores the unsigned index of a 32-frame interval in a performance.",
     "explanation": "Divide the absolute frame number by 32 and discard the remainder. The largest valid index is last_block.",
     "examples": [
       "Frames 32 through 63 belong to block 1."
@@ -79,7 +79,7 @@
       "audio frame"
     ],
     "preview": "A frame collects the samples for one instant across all channels.",
-    "explanation": "A frame number counts time even when storage wraps.",
+    "explanation": "Frame numbers keep increasing even as the track reuses storage.",
     "examples": [
       "A stereo frame contains one left sample and one right sample."
     ],
@@ -112,7 +112,7 @@
       "audio sample"
     ],
     "preview": "A sample is one channel’s signal value at one instant.",
-    "explanation": "A miniMIDI PCM window stores signed 16-bit samples.",
+    "explanation": "A miniMIDI pulse-code modulation (PCM) window stores signed 16-bit samples.",
     "examples": [
       "In a silent window all 32 values are zero."
     ],
@@ -143,7 +143,7 @@
     "context": "audio",
     "aliases": [],
     "preview": "The sample rate counts audio frames per second.",
-    "explanation": "One hertz means one cycle per second. A kilohertz is a thousand hertz.",
+    "explanation": "A sample rate of one kilohertz means 1,000 frames per second.",
     "examples": [
       "At 48 kilohertz, 48 frames span one millisecond."
     ],
@@ -197,7 +197,7 @@
     "aliases": [
       "saturating mix"
     ],
-    "preview": "Saturation holds a sum at the nearest limit when it exceeds the sample range.",
+    "preview": "Saturation limits a sum to the nearest value the sample can hold.",
     "explanation": "Pcm::add limits the result to −32768 through 32767. Supply a frame index from 0 through 31.",
     "examples": [
       "Adding 1000 to 32000 stores 32767."
@@ -324,7 +324,7 @@
     "name": "Track",
     "context": "cpp",
     "aliases": [],
-    "preview": "A Track gives you access to blocks around a current position in caller-provided storage.",
+    "preview": "A Track lets you work with past, current and future blocks in an array you provide.",
     "explanation": "One owner calls its methods. The track reuses slots as time advances and cannot be copied.",
     "examples": [
       "Prepare eight slots with two reserved ahead and you have room for five past blocks."
@@ -426,7 +426,7 @@
       "window"
     ],
     "preview": "The track window spans all the blocks currently within reach.",
-    "explanation": "It includes the past, the current block and the reserved future. A transfer can temporarily restrict access.",
+    "explanation": "It covers retained history, the current block and space for future blocks. A transfer can temporarily restrict access.",
     "examples": [
       "With five past blocks and two ahead, offsets run from −5 through +2."
     ],
@@ -460,7 +460,7 @@
       "track history"
     ],
     "preview": "History is the space a track reserves for blocks before the current one.",
-    "explanation": "Subtract one current block and Future from Slots. At startup, past positions can hold silent padding.",
+    "explanation": "To find the history capacity in blocks, subtract Future and one current block from Slots. At startup, past positions can hold silent padding.",
     "examples": [
       "With eight slots and two ahead, read five blocks back for a delay of 160 frames."
     ],
@@ -493,7 +493,7 @@
       "Future",
       "future blocks"
     ],
-    "preview": "Lookahead reserves space for blocks ahead of the current one.",
+    "preview": "Lookahead gives you space to prepare blocks before they become current.",
     "explanation": "Future must be smaller than Slots. Leave enough block numbers after the starting position for this reservation.",
     "examples": [
       "With Future set to two, you can prepare offsets +1 and +2."
@@ -566,7 +566,7 @@
     "context": "scheduling",
     "aliases": [],
     "preview": "An advance moves the track to a requested block or confirms its current position.",
-    "explanation": "The track clears newly exposed slots. It rejects an unprepared track, backward movement, a target beyond last_block minus Future or reuse of a busy slot. Failure preserves the slots.",
+    "explanation": "The track clears newly exposed slots. The call fails before preparation, when moving backward or when the target exceeds last_block minus Future. It also fails if a transfer holds a slot needed for reuse. Failure preserves all slots.",
     "examples": [
       "If a transfer prevents reuse, skip affected work and catch up after retirement."
     ],
@@ -627,7 +627,7 @@
       "view"
     ],
     "preview": "A local view gives temporary access to a window through a pointer.",
-    "explanation": "A null pointer means unavailable. A receive blocks both reading and editing that slot. A borrow still permits reading.",
+    "explanation": "A null pointer means the window is unavailable. While an external writer replaces a window, you cannot read or edit it. A borrow still permits reading.",
     "examples": [
       "Check the pointer before reading and finish using it before advancing or submitting a transfer."
     ],
@@ -696,7 +696,7 @@
     "context": "memory",
     "aliases": [],
     "preview": "A transfer lets an external agent access one window under the track owner’s control.",
-    "explanation": "Only one transfer can be active per track. Synchronize handoff and return. Null data means no submission.",
+    "explanation": "Each track allows one active transfer. Synchronize both the handoff and the return. If the data pointer is null, do not submit any work.",
     "examples": [
       "While a borrow is active, a second request returns null data even for a different slot."
     ],
@@ -728,7 +728,7 @@
     "context": "memory",
     "aliases": [],
     "preview": "A borrow lends a window for reading.",
-    "explanation": "Concurrent readers are allowed. Retire the transfer before conflicting access, another submission or reuse of the slot.",
+    "explanation": "Other readers can use the same window. Complete the transfer before conflicting access, another submission or reuse of the slot.",
     "examples": [
       "With five history slots, retire a borrow of block 10 before advancing to 16."
     ],
@@ -754,7 +754,7 @@
     "context": "memory",
     "aliases": [],
     "preview": "A receive gives an external writer exclusive access to replace a window.",
-    "explanation": "There is no initial clear. Fill every logical field before reporting success and retire before reading. Use edit for overlays.",
+    "explanation": "The track leaves the old contents in place. Fill every logical field before reporting success. Complete the transfer before reading. Use edit to mix with existing audio.",
     "examples": [
       "If only 20 samples arrive, fill the remaining 12 with silence before reporting a successful PCM receive."
     ],
@@ -782,7 +782,7 @@
     "preview": "A ticket identifies one transfer on its owning track.",
     "explanation": "Return it unchanged after the agent has stopped accessing the data, even on cancellation. Drain duplicate callbacks before reusing the track address.",
     "examples": [
-      "For a matching active receive, complete with success set to false returns true for ticket acceptance and empties the window."
+      "If a writer fails, wait for it to stop and call complete with its active ticket and false. The call returns true because the ticket matches. The window becomes empty."
     ],
     "related": [
       "memory-transfer",
@@ -814,7 +814,7 @@
       "class template"
     ],
     "preview": "A class template describes a family of types using parameters.",
-    "explanation": "Track takes a window type and two compile-time counts. Its static assertions reject invalid combinations.",
+    "explanation": "Track takes a window type, a slot count and a lookahead count. The compiler checks the template restrictions when it instantiates the class.",
     "examples": [
       "Choosing six slots fails the power-of-two check."
     ],
@@ -897,7 +897,7 @@
     "context": "cpp",
     "aliases": [],
     "preview": "A function declared noexcept promises that no exception will escape it.",
-    "explanation": "Check the documented result for ordinary failure.",
+    "explanation": "A call can still fail. Check the return value described for that function.",
     "examples": [
       "An already prepared track reports false from prepare even though the function is noexcept."
     ],

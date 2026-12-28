@@ -10,16 +10,16 @@ HEADER = 'minimidi/windows.hpp'
 DEMO = '<a href="./demo/">Shape an echo →</a>'
 CLASSES = {
     'Pcm': 'Mix one channel',
-    'Track': 'Schedule audio in a ring',
+    'Track': 'Keep past and future audio in one array',
     'Track::Ticket': 'Identify the active transfer',
     'Track::Transfer': 'Share a slot temporarily',
 }
 LESSONS = {
-    'Setup': 'Use eight slots for five past blocks, the present and two future blocks. Each slot holds 64 bytes, so reserve 512 bytes plus the track object. Preparation clears all eight. The array must outlive the track and every callback.',
-    'Mix': 'Mix two signals into frame zero. The sum clips to 32767. Put a quieter note one block ahead. Finish using both pointers before moving the clock.',
-    'Advance': 'Step to block one. The clipped note moves to offset −1 and the quieter note becomes current. The mask maps absolute block numbers to slots without copying retained audio.',
-    'Borrow': 'Simulate an external reader of block zero. Moving to block six would recycle its slot, so the clock stays at one. Once the reader stops, return its ticket exactly once.',
-    'Replace': 'Simulate a writer one block ahead. Supply a whole quiet block before adding a sample. A second transfer illustrates cancellation after the writer stops. Acceptance of that ticket clears the failed input, so it reads as silence.',
+    'Setup': 'Reserve eight slots for five past blocks, the current block and two future blocks. Each slot holds 64 bytes of audio, so the array uses 512 bytes in addition to the track object. Keep the array alive and reserved for the track through the last callback. The first call to prepare clears all eight slots. The second fails without changing them.',
+    'Mix': 'Add 24000 and 12000 at frame zero. The mixer limits the sum to 32767. Write 8000 one block ahead. Finish using both pointers before advancing.',
+    'Advance': 'Advance to block one. Offset −1 now gives you 32767 and offset zero gives you 8000. The track selects a slot using the low bits of the block number. Both samples stay in their original slots.',
+    'Borrow': 'Lend block zero to a simulated reader. Advancing to block six would reuse its slot, so the track stays at block one. After the reader stops, complete the transfer with its original ticket. The last assertion deliberately repeats the call to check that the track rejects a duplicate.',
+    'Replace': 'Replace the block one step ahead with silence and add 4000 at frame zero. Then simulate a second write that fails. Once the writer stops, pass false to complete. The call returns true because the ticket matches. The failed receive clears the block, so the next read gives you zero.',
 }
 EXAMPLES = {
     'Setup': 'Track slots future history prepare base',
@@ -79,13 +79,13 @@ def tutorial(term):
     chunks = re.split(r'^    // (\w+)\n', code, flags=re.M)
     if chunks[1::2] != list(LESSONS):
         raise ValueError('Lesson steps changed')
-    body = f"""<h2>Follow a note through eight slots</h2>
-<p>{DEMO} In the inspector, step forward and compare the current
-{term('audio-block')} with the previous one. Try editing history.
-Earlier readers heard the original. Later readers can hear your change.</p>
+    body = f"""<h2>Follow a sample through eight slots</h2>
+<p>{DEMO} In the silent block inspector, advance three times. Compare the current
+{term('audio-block')} with the previous one. At offset −1, write −6000 and read the sample again.
+The new value replaces 12000 for subsequent reads. Restart the track to repeat the experiment.</p>
 <p>Use C++17 with the downloaded headers. Save the complete program as
 windows.cpp and run <code>c++ -std=c++17 -Iinclude windows.cpp -o lesson &amp;&amp; ./lesson</code>.
-Keep assertions enabled. Success is silent. The five fragments run in order inside main.</p>
+Keep assertions enabled. The program exits without printing anything when all checks pass. The five steps below run in order inside main.</p>
 <details><summary>Complete checked program</summary><pre>{escape(code)}</pre></details>"""
     for title,part in zip(chunks[1::2],chunks[2::2]):
         body += f'<article id="step-{title}" data-title="{title}"><h2>{title}</h2><p>{LESSONS[title]}</p>'
@@ -97,16 +97,16 @@ def diagrams(headers, header):
     consumers = [header(h) for h,v in headers.items() if HEADER in v['includes']]
     return f"""<h2>Windows dependencies</h2>
 <p>Arrows point from each consumer to what it uses.</p>
-<figure><figcaption>Direct imports from Clang and the standard includes in the header</figcaption>
+<figure><figcaption>Clang identifies the headers that include windows.hpp directly. The standard headers it uses appear on the right.</figcaption>
 <p>{', '.join(consumers)} → {header(HEADER)} → <code>cstdint · cstddef · type_traits</code></p></figure>
-<figure><figcaption>Eight-slot example at block five, from oldest to newest</figcaption>
+<figure><figcaption>Block numbers from oldest to newest, before and after advancing from five to six</figcaption>
 <pre>History         Current   Future
 [0][1][2][3][4] → [5] → [6][7]
 [1][2][3][4][5] → [6] → [7][8]</pre>
 <p>Advancing once clears slot zero for block eight. A transfer holding block zero prevents this step.</p></figure>
 <figure><figcaption>External access, coordinated by one owner</figcaption>
 <p>Track → Transfer → external reader or writer → echoed Ticket → Track.complete</p>
-<p>Budget service and return publication before reuse. Synchronize both directions.
+<p>Allow time for the agent to finish and send the ticket back before the slot is needed again. Synchronize both the request and the return.
 If a deadline slips, skip conflicting work until the agent stops and the owner retires the ticket.</p></figure>"""
 
 
@@ -124,10 +124,10 @@ def classes(page, rows, link, declaration, term):
         if name == 'Track':
             body += f"""<p>For a delayed note, choose enough {term('memory-history')} for the delay and
 reserve {term('scheduling-lookahead')} for early writes. Allocate Slots × sizeof(Window)
-bytes plus the track. Construction binds nothing. Prepare once before playback.
-Lookup takes constant time. Advancing clears at most the smaller of elapsed blocks and Slots.</p>"""
+bytes plus the track. A new track has no storage. Call prepare once before playback.
+Lookup takes constant time. An advance clears one slot per elapsed block, up to the total number of slots.</p>"""
         if name.startswith('Track::'):
-            body += '<p>Use the value returned by borrow or receive. A transfer holds one pointer and a ticket. The ticket holds a track pointer and a block-sized serial. Padding depends on the target. Neither value owns the storage.</p>'
+            body += '<p>Use the value returned by borrow or receive. A transfer holds one pointer and a ticket. The ticket holds a track pointer and a 64-bit sequence number. Padding depends on the target. Neither value owns the storage.</p>'
         for private in (False,True):
             members = [rows[k] for k in row['members'] if (rows[k]['access']=='PRIVATE' or rows[k]['kind']=='STATIC_ASSERT') == private]
             if members:

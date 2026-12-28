@@ -8,10 +8,10 @@
 <input type="search" aria-label="Search API, glossary and sources" placeholder="Search API, glossary and sources"></header>
 <div class="shell">
 <aside><nav aria-label="Library">@nav</nav>
-<label><input id="auto" type="checkbox" checked> Automatic previews</label></aside>
+<label><input id="auto" type="checkbox" checked> Show glossary previews automatically</label></aside>
 <main><div id="results" hidden><h1 aria-live="polite"></h1><ul></ul></div>
 @content
-</main></div><button class="top" onclick="document.querySelector('header a').focus();scrollTo(0,0)">↑ Top</button>
+</main></div><button class="top" onclick="document.querySelector('header a').focus();scrollTo(0,0)">↑ Back to top</button>
 <div id="popup" role="dialog" aria-label="Glossary preview" hidden>
-<button aria-label="Close preview">×</button><strong></strong><p></p><div></div><a>Full explanation →</a>
+<button aria-label="Close preview">×</button><strong></strong><p></p><div></div><a>Read the full definition →</a>
 </div></body></html>

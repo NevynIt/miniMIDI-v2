@@ -1,6 +1,6 @@
 # Credits
 
-See [References](REFERENCES.md) for revisions and dates. L05 links to historical work. The Lua player remains in D09. No third-party assets accompany these pages.
+See [References](REFERENCES.md) for revisions and dates. The original Lua player remains in the D09 research archive. The Shape an echo demo includes a generated loader and WebAssembly. See the [Emscripten notices](web/emscripten-license.txt) for contributor credits and terms.
 
 ## License inventory
 
@@ -234,7 +234,7 @@ See [References](REFERENCES.md) for revisions and dates. L05 links to historical
 
 ## Reused source code
 
-- Contract Architect · [D01 · Shared memory & circular buffers](<https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D01/contract.hpp>) (Original preserved. Import changes tracked by L01) · Project · Approved header for L01 import.
+- Contract Architect · [D01 · Shared memory & circular buffers](<https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D01/contract.hpp>) (The original remains available. The maintained header adds documentation and reformats declarations. See the L01 import record for provenance.) · Project · Original Windows header for shared audio and event storage.
 - Contract Architect · [D02 · MIDI events & communication streams](<https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D02/contract.hpp>) (Original preserved. Import changes tracked by L01) · Project · Approved header for L01 import.
 - Contract Architect · [Voice slots & processing jobs · D03R](<https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D03R/contract.hpp>) (Original preserved. Import changes tracked by L01) · Project · Approved header for L01 import.
 - Contract Architect · [Callable libraries · D04R](<https://github.com/NevynIt/miniMIDI-v2/blob/356ea53d844d1619f36b96af73f9c667891fe229/labs/contract-design/web/D04R/contract.hpp>) (Original preserved. Import changes tracked by L01) · Project · Approved header for L01 import.

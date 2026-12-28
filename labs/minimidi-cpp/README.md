@@ -1,7 +1,7 @@
 # miniMIDI for C++17
 
 The starter mixes two signals into the first sample of an audio block.
-It advances playback by one block and reads the result from history.
+It advances the track by one block and reads the first sample of the previous block from history.
 The sum of 24,000 and 12,000 exceeds the range of a signed 16-bit sample,
 so the mixer limits it to 32,767. The program prints the result without
 opening an audio device.
@@ -48,7 +48,7 @@ The headers come from miniMIDI Contract Design, copyright 2026 NevynIt.
 See [LICENSE](LICENSE) for the MIT terms. [provenance.json](provenance.json)
 maps each installed name to its approved final revision, review round,
 Git commit, repository path and original SHA-256 digest. The import
-changes only dependency include paths.
+changes dependency include paths. The maintained Windows header also includes documentation comments and formatting changes. The executable C++ is unchanged.
 
 In a Git checkout with the original commits available, run
 `python3 tests/check.py` to compare the imports and test both packages.

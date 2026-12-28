@@ -1,8 +1,8 @@
-# Play a click and edit its echo
+# Trace a click and edit its history
 
 Run these commands from the directory containing LICENSE and include/.
 The first command builds the independent Consumer Engineer's D01 example.
-The program records a click at 12000. Both history readers hear the replacement at −6000.
+The program prints sample values without playing audio. Both readers first see 12000. After the edit, both read −6000 from history.
 
 ```sh
 g++ -std=c++17 -Iinclude examples/D01/examples.cpp -o click
@@ -16,9 +16,9 @@ compiled WebAssembly without opening an audio device. Find the outputs in the
 temporary directory printed at startup. Set PREFIX to an absolute installation
 prefix to use its include directory.
 
-In D01/listen.cpp, render(delaySteps, edited) returns two consecutive planes
+In D01/listen.cpp, render(delaySteps, edited) returns two consecutive arrays
 of 92160 floats each at 48 kHz. Copy both before rendering again. The first
-plane contains the direct signal. The second reads history one to four steps
+array contains the direct signal. The second contains audio read from history one to four steps
 later (120 ms per step). Set edited to 1 to hear the echo an octave higher.
 An invalid delay returns a null pointer. Load listen.js as a classic script,
 await Module(), then call the instance's _render and read HEAPF32 at the

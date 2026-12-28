@@ -67,9 +67,9 @@ def validate(data):
 
 
 def render(data):
-    refs = ['# References', 'Generated from [the registry](references.json). See [Credits](CREDITS.md) for reuse terms.',
+    refs = ['# References', 'This list comes from [the source registry](references.json). See [Credits](CREDITS.md) for reuse terms.',
             'Dates marked “recorded” refer to offline citations. Original consultation dates, where documented, remain in the linked research. Source IDs connect each citation to its context.']
-    credits = ['# Credits', 'See [References](REFERENCES.md) for revisions and dates. L05 links to historical work. The Lua player remains in D09. No third-party assets accompany these pages.',
+    credits = ['# Credits', 'See [References](REFERENCES.md) for revisions and dates. The original Lua player remains in the D09 research archive. The Shape an echo demo includes a generated loader and WebAssembly. See the [Emscripten notices](web/emscripten-license.txt) for contributor credits and terms.',
                '## License inventory']
     for name, terms in data['licenses'].items():
         credits.append(f'**{name}** — {terms}')
