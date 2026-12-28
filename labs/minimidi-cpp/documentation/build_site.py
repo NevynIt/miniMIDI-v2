@@ -113,8 +113,8 @@ def fields(row):
 
 
 cards = '<div class="grid">'+''.join('<div>'+link('class-'+n,n)+'<br>'+label+'</div>'
-    for n,label in zip(windows.CLASSES,['Mix two hits','Keep a beat in memory',
-                                       'Copy a block safely','Check which take finished']))+'</div>'
+    for n,label in zip(windows.CLASSES,['Mix two hits','Read back a previous hit',
+                                       'Lend a block to a recorder','Check which take finished']))+'</div>'
 intro,starter = guide('start').split(downloads)
 hero, heading = intro.rsplit('<h2',1)
 page('start','Getting started','<div class="hero"><small>miniMIDI / C++17</small>'+hero+
@@ -131,7 +131,7 @@ page('headers','Library headers',guide('headers')+'<div class="grid">'+''.join(
     for h in headers)+'</div>')
 coverage = model['coverage']
 page('api','API reference',guide('api')+cards+f"""<h2>Generated declarations</h2>
-<p>Choose a signature to distinguish operations with the same name. A declaration marked
+<p>When two operations share a name, compare their parameter lists. A declaration marked
 <code>= delete</code> shows a call the compiler rejects. Only windows.hpp has a full reference.</p>
 <details><summary>How we checked the inventory</summary>
 <p>Clang identified {len(rows)} declarations and related records. Doxygen supplied no XML match for
@@ -143,10 +143,10 @@ page('architecture','Architecture',guide('architecture')+windows.diagrams(header
      listing(header(h)+' → '+(', '.join(map(header,v['includes'])) or 'No local includes') for h,v in headers.items()))
 page('tutorials','Tutorials',windows.tutorial(guide,link))
 page('cookbook','Cookbook',guide('cookbook')+listing(link('step-'+title,text) for title,text in
-     [('Setup','Reserve eight blocks'),('Mix','Limit a peak'),('Advance','Read the previous block'),
+     [('Setup','Reserve space for eight blocks'),('Mix','Limit a peak'),('Advance','Read the previous block'),
       ('Borrow','Keep a borrowed block available'),('Replace','Recover from a failed replacement')]))
 page('playground','Playground',guide('playground')+'<p>'+windows.DEMO+'</p>'+
-     link('step-Advance','Trace the same movement in C++'))
+     link('step-Advance','Follow a block as the C++ track advances'))
 glossary = guide('glossary')
 for key,t in sorted(terms.items(), key=lambda pair: pair[1]['name'].casefold()):
     matches = []
@@ -166,7 +166,7 @@ for key,t in sorted(terms.items(), key=lambda pair: pair[1]['name'].casefold()):
     glossary += listing(matches) + '<details><summary>Sources</summary>' + listing(
         esc(' · '.join(r.values())) for r in t['references']) + '</details></article>'
 page('glossary','Glossary',glossary)
-research, credits = guide('research')+'<p>Follow a source title to the original work. Recorded dates identify when we catalogued a source. An unknown consultation date means the registry has no date for that visit.</p>', ''
+research, credits = guide('research')+'<p>Choose a title to open the original source. External links need a network connection. Recorded tells you when we added the citation. Consulted tells you when someone read the source, if that date is known.</p>', ''
 for key,s in sources.items():
     research += f'<article id="ref-{key}" data-title="{esc(s["title"])}"><h2><a href="{esc(s["url"])}">{esc(s["title"])}</a></h2>'
     research += link('ref-'+key,'Permanent link')+' · '
@@ -176,11 +176,11 @@ for key,s in sources.items():
     credits += '<li>'+credit(key)+'</li>'
 page('research','Research',research)
 page('downloads','Downloads',guide('downloads')+downloads+' '+link('start-run-the-starter','Run the starter')+
-     '<h2>Rebuild the echo demo</h2><p><a href="./demo/windows-demo.zip" download>Download the demo source (.zip)</a>. Extract it and follow examples/windows-demo/README.md to build with Emscripten.</p>'+
-     '<h2>Individual headers</h2><p>Keep these files together in <code>include/minimidi/</code>.</p>'+
+     '<h2>Rebuild the echo demo</h2><p><a href="./demo/windows-demo.zip" download>Download the demo source (.zip)</a>. Extract the ZIP and open <code>examples/windows-demo/README.md</code> for the Emscripten 3.1.64 build instructions.</p>'+
+     '<h2>Individual headers</h2><p>For the tutorial commands, save <code>windows.hpp</code> in <code>miniMIDI/include/minimidi/</code>. Keep the full set together there if you use the other modules.</p>'+
      listing(f'<a href="./include/{h}" download>{h}</a>' for h in headers)+
      '<a href="../contracts/">Original contracts and playable examples</a>')
-page('credits','Credits',guide('credits')+'<p>The Raise the echo demo uses Emscripten 3.1.64 to compile the C++ examples into WebAssembly and load them in your browser. <a href="./emscripten-license.txt">Emscripten authors and license notices</a> · '+link('ref-plan-19','Toolchain reference')+'</p>'+listing(esc(k+' · '+v) for k,v in registry['licenses'].items())+
+page('credits','Credits',guide('credits')+'<p>We used Emscripten 3.1.64 to compile the C++ examples into WebAssembly. Your browser runs that code when you open Raise the echo. <a href="./emscripten-license.txt">Emscripten authors and license notices</a> · '+link('ref-plan-19','Toolchain reference')+'</p>'+listing(esc(k+' · '+v) for k,v in registry['licenses'].items())+
      '<pre>'+esc(Path('LICENSE').read_text())+'</pre><ul>'+credits+'</ul>')
 order = ['start','playground','concepts','tutorials','cookbook','architecture',
          'headers','api','glossary','downloads','research','credits']
@@ -225,7 +225,7 @@ for h,v in headers.items():
             pending = {'prose':'explanation', 'parameters':'parameters', 'templates':'template parameters',
                        'returns':'returns', 'xml':'Doxygen match'}
             gaps = dict.fromkeys(pending[x.split('/')[0]] for x in r['missing'])
-            body += '<p>Missing from this inventory entry · '+', '.join(gaps)+'</p>'
+            body += '<p>Details still to document · '+', '.join(gaps)+'</p>'
         for label,items in [('Parent',[r['parent']] if r['parent'] else []),('Members',r['members']),('Dependencies',r['dependencies'])]:
             if items:
                 body += f'<details><summary>{label} ({len(items)})</summary>'+listing(map(declaration,items))+'</details>'

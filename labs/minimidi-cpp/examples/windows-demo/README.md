@@ -1,8 +1,8 @@
 # Hear the same note twice, at two pitches
 
 Build the player to hear a plucked tune with a softer repeat. Then use
-the silent inspector to see how a player can change a repeat after the
-original sound has gone by.
+the separate silent inspector to follow a click and edit it after the
+track has moved past it.
 
 ## Open the player
 

@@ -1,6 +1,6 @@
 # Change a click after recording it
 
-Suppose you want the echo to change while the recording stays the same.
+Save a click, then change the sound an echo would play.
 Run the click example to see which value each reader gets. It prints
 numbers in your terminal and leaves your speakers silent.
 
