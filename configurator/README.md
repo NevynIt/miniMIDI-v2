@@ -19,11 +19,25 @@ python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
 
 The [YAML reference](web/model/README.md) describes the files. The [standard library](web/standard.zip) is an editable starting point. See [file limits and archive support](evidence/H03.md).
 
+## Assemble miniMIDI v2
+
+In **Library**, open **Build a miniMIDI stack**. Try the two-stack example to see a Processing board under a UI board and an Audio board under an LED panel. Or choose a Base and add your boards one layer at a time, starting next to the Base. The Two-slot Base has two more bays underneath. A Spacer takes a position and changes the address of the next board. UI and LED finish a stack.
+
+Expand **Review connections and limits** to check the plan. **Create wired design** builds the buses and locks the prewired signals. It asks before replacing an existing project. Expand a board in **Diagram** to edit its connections. Save the project as YAML to keep both the initial layout and your changes. **Recall design layout** copies the original positions back into the builder. Creating another design from them generates fresh wiring and discards manual changes if you approve the replacement.
+
+Choose **Parts** next to a layer or open **Board internals**. Search Audio for `TLV320`, expand U1 and tap a net to see the other pads it reaches. The [inventory](evidence/H19.md) covers 12 board designs, including the candidate Compute layout. The [stack builder](evidence/H20.md) uses functional endpoints to represent boards. Fixed parts such as resistors belong to the board inventory.
+
+## Check a programmable route
+
+On a Pico, choose GP3 and GP4 for an OLED. The designer uses the board’s PIO capability to recognise the pair. With GP8 and GP9 it prefers native I²C. The [routing guide](web/model/pio.md) explains the signal order and how to define a programmable capability in a custom profile. Keep additional application metadata under `extensions` in the design or profile. Unknown routing rules still require support in the checker.
+
+The miniMIDI Base provides the common TDM clock pair. In **Handoff**, compare the clock and data assignments across the participants. Firmware must still schedule the data lanes, assign time slots and check actual PIO resources. A clear design check does not verify power, clearance, drivers or timing.
+
 ## Explore the wiring on a phone
 
 Tap any section heading to fold or reopen it. The top links reopen their destination. You can hide Wiring while editing a profile and return to the same expanded buses.
 
-Expand **Reference designs**, choose a project and tap **Open reference**. Save any work you want to keep first. The library includes 20 profiles and seven editable projects.
+Expand **Reference designs**, choose a project and tap **Open reference**. Save any work you want to keep first. The library includes 22 profiles and seven editable projects.
 
 - **Pico • Alternate I²C** starts on GP8 and GP9. In Wiring, choose an SDA and SCL pair and press **Apply pair**. Pico and Pico 2 each offer 42 native pairs per controller. Check the wiring for conflicts with the other components.
 - **Pico • Twin displays** uses two displays with address 0x3C. Each has its own switch branch. Move them onto the same branch to see the address conflict. The design assumes only one branch is active at a time.
@@ -54,7 +68,7 @@ This milestone covers the first step of the planned workflow.
 
 ## Scope and verification
 
-The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). See the [final offline checks](evidence/H12.md) for reproduction steps and limits.
+The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). See the [integrated offline checks](evidence/H21.md) for reproduction steps and limits.
 
 ## Starting evidence
 
