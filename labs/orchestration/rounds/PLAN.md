@@ -5914,6 +5914,54 @@ Resources offline
 
 Remove starter prompts, the Pico walkthrough and duplicate navigation. Open Hardware Designer with all sections collapsed and offer complete reference projects by board family. Include Compute SWD, reset and TDM paths in the diagrams and portable handoff. Replay the supplied stack privately on desktop and phone, then update the existing Labs site. Browser only. No hardware access or push. See [shared behaviour](../../../docs/one-minimidi.md).
 
+## R572 | cfg-designer | L | CFG-F01 — Factory discovery and specialized profiles
+
+Requires R571
+
+Resources offline
+
+Trace accepted decisions on factory discovery, optimized builds, firmware versus rack, targets, USB modes and channel persistence. Walk a musician through changing boards and swapping setups on the same hardware. Ground the trade-offs in evidence and identify only unresolved product choices. Write [evidence/F01.md](../../../configurator/evidence/F01.md) in English. See [shared behaviour](../../../docs/one-minimidi.md). Offline preparation only. No product code, hardware, publication or push.
+
+## R573 | cfg-platform | L | CFG-F02 — Independent hardware input audit
+
+Requires R571
+
+Resources offline
+
+Exercise the offline reader on the reference catalogue, a private stack and adverse inputs. Check which facts survive without the editor, including processor, pin, TDM, USB and review data. Separate data gaps from firmware choices. Give reproducible public cases without private files. Write [evidence/F02.md](../../../configurator/evidence/F02.md) in English. See [shared behaviour](../../../docs/one-minimidi.md). Offline preparation only. No product code, hardware, publication or push.
+
+## R574 | cfg-engine | L | CFG-F03 — Engine timing and resource feasibility
+
+Requires R571
+
+Resources offline
+
+Recover Labs evidence for engine time, shared tracks, numeric policy, clock, TDM, memory and per-processor scheduling. Show a worked resource check and an impossible case. Distinguish measured results, models and choices for the RP boards and portable core. Write [evidence/F03.md](../../../configurator/evidence/F03.md) in English. See [shared behaviour](../../../docs/one-minimidi.md). Offline preparation only. No product code, hardware, publication or push.
+
+## R575 | cfg-storage | L | CFG-F04 — Boot, modules and recovery
+
+Requires R571
+
+Resources offline
+
+Trace the installed catalogue, dynamic modules and services, storage adapters, boot and recovery evidence. Test the assumptions behind SD changes, flash-only startup, compatibility checks, partial failure and recovery across processors. Include portable targets and concrete replay cases. Write [evidence/F04.md](../../../configurator/evidence/F04.md) in English. See [shared behaviour](../../../docs/one-minimidi.md). Offline preparation only. No product code, hardware, publication or push.
+
+## R576 | cfg-review | L | CFG-F05 — Independent challenge before the interview
+
+Requires R572 R573 R574 R575
+
+Resources offline
+
+Independently verify F01 through F04 against the decisions, source and public replays. Challenge at least one failure case and both factory and specialized use. Report errors with corrections and which questions genuinely need Jill. Check portable targets and evidence limits. Write [evidence/F05.md](../../../configurator/evidence/F05.md) in English. See [shared behaviour](../../../docs/one-minimidi.md). Offline preparation only. No product code, hardware, publication or push.
+
+## R577 | coordinator | L | CFG-F06 — Firmware Designer discussion checkpoint
+
+Requires R576
+
+Resources offline
+
+Verify and integrate F01 through F05. Record evidence, settled terms, open decisions with alternatives and dependencies, and a voice agenda for Jill. Stop the watchdog and pause before Grill with Docs. Leave implementation, deployment and architecture decisions for later. Write [evidence/F06.md](../../../configurator/evidence/F06.md) in English. See [shared behaviour](../../../docs/one-minimidi.md). Offline preparation only. No product code, hardware, publication or push.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185

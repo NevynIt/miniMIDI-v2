@@ -576,6 +576,12 @@ flowchart LR
     R569["R569 · coordinator"]
     R570["R570 · coordinator"]
     R571["R571 · coordinator"]
+    R572["R572 · cfg-designer"]
+    R573["R573 · cfg-platform"]
+    R574["R574 · cfg-engine"]
+    R575["R575 · cfg-storage"]
+    R576["R576 · cfg-review"]
+    R577["R577 · coordinator"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -1612,6 +1618,15 @@ flowchart LR
     R568 --> R569
     R569 --> R570
     R570 --> R571
+    R571 --> R572
+    R571 --> R573
+    R571 --> R574
+    R571 --> R575
+    R572 --> R576
+    R573 --> R576
+    R574 --> R576
+    R575 --> R576
+    R576 --> R577
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -2289,5 +2304,11 @@ flowchart LR
 | R568 CFG-H22 — Connected diagrams and portable hardware designs | R567 | — | R569 | — |
 | R569 CFG-H23 — USB ports and conditional hardware routing | R568 | — | R570 | — |
 | R570 CFG-H24 — Trace mux branches and show Compute processors | R569 | — | R571 | — |
-| R571 CFG-H25 — Compact workspace and Compute debug paths | R570 | — | — | — |
+| R571 CFG-H25 — Compact workspace and Compute debug paths | R570 | — | R572 R573 R574 R575 | — |
+| R572 CFG-F01 — Factory discovery and specialized profiles | R571 | — | R576 | — |
+| R573 CFG-F02 — Independent hardware input audit | R571 | — | R576 | — |
+| R574 CFG-F03 — Engine timing and resource feasibility | R571 | — | R576 | — |
+| R575 CFG-F04 — Boot, modules and recovery | R571 | — | R576 | — |
+| R576 CFG-F05 — Independent challenge before the interview | R572 R573 R574 R575 | — | R577 | — |
+| R577 CFG-F06 — Firmware Designer discussion checkpoint | R576 | — | — | — |
 | R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 | — | — | — |
