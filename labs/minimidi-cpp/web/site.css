@@ -70,3 +70,18 @@ input::placeholder{color:var(--muted)}
 label{margin:0;border:0;padding:.6rem;font-size:.95rem}
 main{padding-top:.25rem}
 }
+
+/* Each row stays at the same address across both clock positions. */
+#architecture #history{scroll-margin-block:1rem}
+#architecture #history figure{margin:1.5rem 0;max-width:38rem}
+#architecture #history table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:center}
+#architecture #history caption{text-align:left;font-size:1.2rem;font-weight:700;padding-bottom:.6rem}
+#architecture #history :is(th,td){padding:.4rem .25rem;border-bottom:1px solid var(--line)}
+#architecture #history thead{background:#193840}
+#architecture #history tbody tr:first-child{background:#283547;color:#ffd48d;font-weight:700;border-bottom:2px solid currentColor}
+#architecture #history td span{display:inline-block}
+#architecture #history figcaption{color:var(--muted);margin-top:.7rem}
+@media(max-width:480px){
+  #architecture #history table{font-size:.92rem}
+  #architecture #history :is(th,td){padding:.35rem .1rem}
+}

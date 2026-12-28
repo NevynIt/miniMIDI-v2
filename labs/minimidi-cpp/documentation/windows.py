@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 from zipfile import ZipFile
 
+from visuals.slots import comparison
+
 HEADER = 'minimidi/windows.hpp'
 DEMO = '<a href="./demo/">Raise the echo →</a>'
 CLASSES = ('Pcm', 'Track', 'Track::Transfer', 'Track::Ticket')
@@ -75,6 +77,8 @@ def tutorial(guide, link):
         key = 'step-'+title
         body += f'<article id="{key}" data-title="{title}"><small>{title}</small>'+guide(key)
         body += '<pre class="excerpt">'+escape(part.removesuffix('}\n').rstrip())+'</pre>'
+        if title == 'Borrow':
+            body += '<p>'+link('history','See why block 8 needs slot 0')+'. The diagram isolates the last step, from block 5 to 6. The program tries the whole jump from block 1.</p>'
         body += link('lesson','Back to the complete program')
         if title in PAIRS:
             body += ' · '+link('class-'+PAIRS[title], PAIRS[title]+' guide')
@@ -84,22 +88,25 @@ def tutorial(guide, link):
 
 def diagrams(headers, header):
     consumers = [header(h) for h,v in headers.items() if HEADER in v['includes']]
-    return f"""<h2>Where the sound lives</h2>
-<figure><figcaption>Each slot in this example holds 32 samples for one channel. Ask Track for a block and it finds the slot in your array.</figcaption>
-<p>Mixer → Track → one of eight slots → 32 samples</p></figure>
-<figure><figcaption>Read each row from oldest to newest. The numbers identify blocks. The first row shows block 5 playing and the second shows block 6.</figcaption>
-<pre>History         Current   Future
-[0][1][2][3][4] → [5] → [6][7]
-[1][2][3][4][5] → [6] → [7][8]</pre>
-<p>Block 0 drops out of history. Block 8 comes into reach. Both use slot 0, so the track clears that slot for block 8. If a recorder still holds block 0, the move fails and the first row still applies.</p></figure>
-<figure><figcaption>How a recorder returns a block</figcaption>
-<p>Track → Transfer → recorder → original Ticket → owner calls complete</p>
-<p>Allow time for the recorder to copy the data and send back the ticket before the mixer needs the slot again. Synchronize both the request and the return.
-If a deadline slips, skip conflicting work until the recorder stops using the slot and the owner calls complete.</p></figure>
+    return f"""<div id="history"><h2>When can slot 0 hold block 8?</h2>
+<p>This track has eight slots. Each holds 32 samples for one channel.
+Five blocks lie behind the current block and two lie ahead. Compare the same slots before
+and after moving forward from block 5 to block 6.</p>
+{comparison()}</div>
+<h2>When can the mixer reuse a slot?</h2>
+<p>The owner calls <code>borrow</code>. If the data pointer is null, send nothing. Otherwise the owner sends the recorder the read-only pointer and ticket. After its
+last read, the recorder sends the original ticket back. Synchronize both
+handoffs. Only the owner calls <code>complete</code>.</p>
+<p>If the recorder is late, skip work that would conflict with it. Wait until
+the recorder has stopped using the slot, complete the transfer and check
+the clock again before retrying. <a href="#step-Borrow">Follow the recorder example</a>.</p>
+<p><a href="./demo/#history">Try the silent inspector</a> to follow one click
+from +2 to now. Press Advance one block twice. Restart track puts the click
+back at +2. The inspector shows time order and runs without a recorder.</p>
 <h2>Which headers to include</h2>
 <p>To use the audio types, include <code>&lt;minimidi/windows.hpp&gt;</code>. Each arrow points from a file to the headers it includes.</p>
-<figure><figcaption>The files on the left include windows.hpp directly. On the right are the standard C++ headers that windows.hpp includes.</figcaption>
-<p>{', '.join(consumers)} → {header(HEADER)} → <code>cstdint · cstddef · type_traits</code></p></figure>"""
+<p>{', '.join(consumers)} → {header(HEADER)}</p>
+<p>{header(HEADER)} → <code>cstdint</code>, <code>cstddef</code>, <code>type_traits</code></p>"""
 
 
 def classes(page, rows, link, guide, fields):
@@ -114,6 +121,8 @@ def classes(page, rows, link, guide, fields):
         if name != 'Track':
             instructions += '<p>Keep assertions enabled. Success returns you to the shell without printing anything. An assertion failure stops the program at the failed check.</p>'
         body = guide('class-'+name).replace('</pre>', '</pre>'+instructions, 1)
+        if name == 'Track':
+            body += '<p>'+link('history','Compare all eight slots before and after one advance')+'</p>'
         body += '<p>'+link('step-'+step,'Try the '+step+' step')+' · '+DEMO+'</p>'
         body += '<hr><h2>Generated C++ reference</h2>'
         body += '<p>'+link(key,'Declaration in windows.hpp')+' · '+link('annotated','Read the source')+'</p>'
