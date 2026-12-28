@@ -1,0 +1,52 @@
+// Closed, executable schemas. Errors name the first invalid field.
+export function requireThat(ok, path, expected) {
+  if (!ok) throw new TypeError(path + ': expected ' + expected)
+}
+const check = (predicate, description) => (value, path) =>
+  requireThat(predicate(value), path, description)
+const text = check(v => typeof v === 'string' && v.trim(), 'nonblank text')
+const id = check(v => typeof v === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(v), 'identifier')
+const revision = check(v => Number.isSafeInteger(v) && v > 0, 'positive integer')
+const one = (...values) => check(v => values.includes(v), values.join(' or '))
+const record = fields => (value, path) => {
+  requireThat(value && Object.getPrototypeOf(value) === Object.prototype, path, 'mapping')
+  for (const key of Object.keys(value))
+    requireThat(Object.hasOwn(fields, key), path + '.' + key, 'declared field')
+  for (const [key, validate] of Object.entries(fields))
+    validate(value[key], path + '.' + key)
+}
+const list = (item, min = 0) => (value, path) => {
+  requireThat(Array.isArray(value) && value.length >= min, path, 'list of at least ' + min)
+  const seen = new Set()
+  value.forEach((v, i) => {
+    const at = path + '[' + i + ']'
+    item(v, at)
+    const key = v.id ?? v
+    requireThat(!seen.has(key), at, 'unique identifier')
+    seen.add(key)
+  })
+}
+const pins = list(id, 1)
+const address = check(v => Number.isInteger(v) && v >= 8 && v <= 119, 'I²C address 8..119')
+function port(v, path) {
+  const fields = {id, bus: one('i2c', 'spi', 'i2s')}
+  if (v?.bus === 'i2c' && v.role === 'controller') {
+    record({...fields, role: one('controller'), native: record({sda: pins, scl: pins})})(v, path)
+  } else if (v?.bus === 'i2c') {
+    const rule = v.address?.choices ? {choices: list(address, 2), method: text} : {fixed: address}
+    record({...fields, role: one('device'), address: record(rule)})(v, path)
+  } else {
+    record({...fields, role: one(v?.bus === 'spi' ? 'device' : 'sink'), signals: pins})(v, path)
+  }
+}
+export const profileV1 = record({
+  kind: one('hardware-profile'), version: one(1), id, revision, name: text,
+  type: one('board', 'peripheral', 'platform'), source: text, ports: list(port)
+})
+const reserved = check(v => Array.isArray(v) && !v.length, 'empty list in this release')
+export const designV1 = record({
+  kind: one('hardware-design'), version: one(1), name: text,
+  primary: (v, path) => { if (v !== null) id(v, path) },
+  components: list(record({id, profile: id, revision})),
+  buses: reserved, connections: reserved, groups: reserved, assembly: reserved, locks: reserved
+})

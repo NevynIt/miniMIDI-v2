@@ -1,0 +1,12 @@
+kind: hardware-profile
+version: 1
+id: oled
+revision: 1
+name: I²C OLED
+type: peripheral
+source: labs/probe-hub/r113/oled.hpp
+ports:
+  - id: display
+    bus: i2c
+    role: device
+    address: {fixed: 0x3c}
