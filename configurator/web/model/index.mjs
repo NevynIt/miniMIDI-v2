@@ -1,3 +1,5 @@
+import {checkAssembly, updateProgress, reconcile, wireState} from './assembly.mjs'
+export {addGroup, extractGroup, instantiate, wireState, reconcile, removeConnection} from './assembly.mjs'
 import {choices, checkWiring} from './wiring.mjs'
 import {load, dump, CORE_SCHEMA} from '../vendor/js-yaml.mjs'
 import {profileV1, designV1, requireThat} from './schema.mjs'
@@ -7,6 +9,7 @@ export function validate(value, kind = value?.kind) {
   requireThat(value?.kind === kind, "kind", kind)
   const schema = kind === 'hardware-profile' ? profileV1 : designV1
   schema(value, '$')
+  if (kind === 'hardware-design') checkAssembly(value)
   return value
 }
 
@@ -79,7 +82,9 @@ export function edit(design,{type,connection:id,signal,value}) {
   const d = JSON.parse(JSON.stringify(validate(design,'hardware-design')))
   const c = connection(d,id)
   const matches = l => l.connection === id && l.signal === signal
-  if (type === 'group') {
+  if (type === 'progress') {
+    updateProgress(d,id,signal,value)
+  } else if (type === 'group') {
     for (const [key,pin] of Object.entries(value)) {
       requireThat(!Object.hasOwn(c.pins,key) && !d.locks.some(l => l.connection === id && l.signal === key),id,'open signal')
       c.pins[key] = pin
@@ -96,7 +101,7 @@ export function edit(design,{type,connection:id,signal,value}) {
     if (value === null) delete c.pins[signal]
     else c.pins[signal] = value
   }
-  return validate(d,'hardware-design')
+  return reconcile(design,d)
 }
 
 export function proposals(d,profiles) {
@@ -140,5 +145,6 @@ export function proposals(d,profiles) {
     for (const value of addresses)
       offer({type:'address',connection:c.id,value}, c.component + ' → 0x' + value.toString(16) + ' using ' + method)
   }
-  return result
+  const moves = ({action:a}) => Number(a.type === 'pin' && wireState(d,a.connection,a.signal).connected)
+  return result.sort((a,b) => moves(a) - moves(b))
 }
