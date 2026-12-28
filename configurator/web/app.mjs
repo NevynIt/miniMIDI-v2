@@ -54,13 +54,18 @@ const hex = (n) => '0x' + n.toString(16).padStart(2, '0')
 
 function portView(port) {
   const row = node('span', '', 'port ' + port.role)
-  const bus = { i2c: 'I²C', spi: 'SPI', i2s: 'I²S' }[port.bus] || port.bus
+  const bus =
+    { i2c: 'I²C', spi: 'SPI', i2s: 'I²S', tdm: 'TDM', sdio: 'SDIO' }[
+      port.bus
+    ] || port.bus
   row.append(node('b', bus + ' · ' + port.role), node('small', port.id))
   if (port.native)
     for (const [signal, pins] of Object.entries(port.native))
       row.append(node('small', signal.toUpperCase() + ' · ' + pins.join(', ')))
   if (Array.isArray(port.signals))
     row.append(node('small', port.signals.join(' · ')))
+  if (port.channels)
+    row.append(node('small', port.channels + ' switch channels'))
   const a = port.address
   if (a)
     row.append(
@@ -109,7 +114,7 @@ function add(p, target) {
 function show(key, destination = 'caption') {
   active = key
   render()
-  if (destination === 'caption') $('source').focus({ preventScroll: true })
+  if (destination === 'caption') return jumpEditor()
   $(destination).scrollIntoView({ block: 'nearest' })
 }
 
@@ -135,7 +140,15 @@ function render(editing = false) {
   for (const [i, p] of profiles.entries()) {
     if (p !== latest(p.id) || (target && p.type === 'peripheral')) continue
     const item = button('', () => add(p, target))
-    const label = node('span', p.name)
+    const label = node(
+      'span',
+      p.ports.some((port) => port.bus === 'sdio')
+        ? 'SDIO · ' + p.name.replace(/microSD/i, 'card')
+        : p.name,
+    )
+    item.title = p.name
+    if (p.ports.some((port) => port.bus === 'sdio'))
+      item.setAttribute('aria-label', 'Add SDIO · ' + p.name)
     label.append(node('small', p.type + ' · r' + p.revision))
     item.append(label)
     item.disabled = !!broken(PROJECT)
@@ -170,6 +183,7 @@ function render(editing = false) {
       },
       'block',
     )
+    block.dataset.instance = c.id
     block.setAttribute('aria-pressed', String(selected === c.id))
     const head = node('strong', p?.name ?? c.profile)
     head.append(
@@ -224,7 +238,9 @@ function render(editing = false) {
   $('selection').replaceChildren()
   if (c) {
     const details = $('selection')
-    details.append(node('strong', c.id + ' · ' + c.profile))
+    details.append(
+      node('strong', 'Selected · ' + c.id + ' · ' + (p?.name || c.profile)),
+    )
     if (p) {
       details.append(
         node(
@@ -290,12 +306,50 @@ function render(editing = false) {
   $('project').setAttribute('aria-pressed', String(project))
   $('profile').disabled = !p
   $('profile').setAttribute('aria-pressed', String(!project))
+  const shared = project ? p : current(active)
+  const matches = project || p === shared
+  const instance = c?.id || 'No block'
+  const context = shared
+    ? shared.name + ' · ' + shared.id + ' r' + shared.revision
+    : c
+      ? 'Missing profile · ' + c.profile
+      : design.name
+  $('context-title').textContent =
+    (project ? 'Design YAML' : 'Profile YAML') + ' · ' + instance
+  $('context-profile').textContent =
+    (matches ? '' : 'Editing another profile · ') + context
+  $('context').title =
+    $('context-title').textContent + ' · ' + $('context-profile').textContent
+  $('to-block').disabled = !c
+  $('instance').replaceChildren()
+  for (const part of design.components) {
+    if (view.hidden.has(part.id)) continue
+    $('instance').add(
+      new Option(
+        part.id + ' · ' + (check.resolved.get(part.id)?.name || part.profile),
+        part.id,
+      ),
+    )
+  }
+  $('instance').disabled = !c
+  $('instance').value = selected || ''
   $('caption').textContent = project
-    ? 'Design YAML'
-    : 'Profile YAML · ' + current(active).id
+    ? 'Design YAML · ' + design.name
+    : 'Shared profile YAML · ' + context
+  $('instance').onchange = (e) => {
+    selected = e.target.value
+    const profile = selectedProfile()
+    active = profile ? profiles.indexOf(profile) : PROJECT
+    render()
+    $('instance').focus()
+  }
   $('help').textContent = project
     ? 'Edit the board and component list here. Select a block to edit its shared profile.'
-    : 'Changes affect every use of this profile. Keep the ID to update matching blocks. Increase revision when sharing a correction.'
+    : (matches ? '' : 'The selected block does not use this revision. ') +
+      'Changes affect all matching instances (' +
+      design.components.filter((x) => check.resolved.get(x.id) === shared)
+        .length +
+      '). Keep the profile ID to update them together.'
   if (!editing)
     $('source').value = drafts.get(active)?.text ?? write(current(active))
   const profile = current(active)
@@ -412,23 +466,95 @@ $('restore').onclick = () => {
     edit(text)
   })
 }
+function jumpEditor() {
+  $('source').focus({ preventScroll: true })
+  $('source').scrollIntoView({ block: 'center' })
+}
+$('to-editor').onclick = jumpEditor
+$('to-block').onclick = () => {
+  const block = $('blocks').querySelector('[aria-pressed=true]')
+  block?.focus({ preventScroll: true })
+  block?.scrollIntoView({ block: 'center' })
+}
+
+function replaceDesign(next) {
+  inspect(next, profiles)
+  const inUse =
+    drafts.has(PROJECT) ||
+    design.name !== 'Untitled design' ||
+    ['components', 'buses', 'connections', 'groups', 'assembly', 'locks'].some(
+      (key) => design[key].length,
+    ) ||
+    design.primary !== null
+  if (
+    inUse &&
+    !confirm(
+      'Replace this design and its YAML draft with “' +
+        next.name +
+        '”? Download any edits you want to keep first. Your profile library stays open.',
+    )
+  )
+    return false
+  drafts.delete(PROJECT)
+  active = PROJECT
+  resetAssembly()
+  changeDesign(next, next.primary, true)
+  return true
+}
 $('open').onclick = () =>
-  pick(async (file) => {
-    const next = await files.readDesign(file)
-    inspect(next, profiles)
+  pick(async (file) => replaceDesign(await files.readDesign(file)))
+
+async function referenceAsset(file) {
+  const res = await fetch(new URL('./designs/' + file, import.meta.url))
+  if (!res.ok) throw Error('Could not open ' + file + '.')
+  return res
+}
+let references
+$('references').ontoggle = async () => {
+  if (!$('references').open || references) return
+  $('description').textContent = 'Loading reference designs…'
+  try {
+    const list = await (await referenceAsset('index.json')).json()
     if (
-      (design.components.length ||
-        drafts.has(PROJECT) ||
-        design.name !== 'Untitled design') &&
-      !confirm(
-        'Replace this design and its YAML draft? Download any edits you want to keep first.',
+      !Array.isArray(list) ||
+      !list.length ||
+      list.some(
+        (r) =>
+          !r.name ||
+          !r.description ||
+          !/^[-a-zA-Z0-9_.]+[.]ya?ml$/.test(r.file),
       )
     )
-      return
-    drafts.delete(PROJECT)
-    active = PROJECT
-    resetAssembly()
-    changeDesign(next, next.primary, true)
+      throw Error('No valid reference designs found.')
+    references = list
+    const select = $('reference')
+    select.replaceChildren(
+      ...list.map(
+        (r) =>
+          new Option(
+            r.file === 'sdio.yaml' && !r.name.includes('SDIO')
+              ? 'SDIO · ' + r.name
+              : r.name,
+            r.file,
+          ),
+      ),
+    )
+    select.onchange = () =>
+      ($('description').textContent = list[select.selectedIndex].description)
+    select.onchange()
+    select.disabled = $('load-reference').disabled = false
+  } catch (e) {
+    $('description').textContent = e.message + ' Close and reopen to retry.'
+  }
+}
+$('load-reference').onclick = () =>
+  attempt(async () => {
+    const file = $('reference').value
+    const response = await referenceAsset(file)
+    if (file !== $('reference').value) return
+    if (replaceDesign(await files.readDesign(await response.blob()))) {
+      $('diagram').scrollIntoView()
+    }
   })
 $('save').onclick = () =>
   attempt(async () => {

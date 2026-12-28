@@ -1,3 +1,4 @@
+import { busPath } from './bus-view.mjs'
 import * as model from './model/index.mjs'
 
 const $ = (id) => document.getElementById(id)
@@ -413,6 +414,7 @@ function wires(d) {
         from,
         to,
         controller: bus?.controller,
+        path: busPath(d, bus),
         locked,
         ...state,
       }
@@ -523,7 +525,13 @@ function checklist(ctx, all) {
       progress(mark.firstChild, 'connected')
       progress(colour.lastChild, 'colour')
       item.append(
-        el('strong', c.bus + ' · ' + (w.connected ? 'Connected' : 'Pending')),
+        el(
+          'strong',
+          (w.path ? w.path + ' → ' : '') +
+            c.bus +
+            ' · ' +
+            (w.connected ? 'Connected' : 'Pending'),
+        ),
         line,
         el(
           'small',
@@ -580,6 +588,7 @@ function handoff({ d, check }, all) {
             .get(c.component)
             ?.ports.find((p) => p.id === c.port)
           const address = port?.address?.fixed ?? c.address
+          const route = check.routes.find((r) => r.connection === c.id)
           return (
             c.component +
             '.' +
@@ -588,15 +597,16 @@ function handoff({ d, check }, all) {
             (c.clock || port?.role || 'unknown role') +
             (address ? ' 0x' + address.toString(16) : '') +
             ', ' +
-            (check.routes.find((r) => r.connection === c.id)?.mode ||
-              'unresolved') +
-            ')'
+            (route?.mode || 'unresolved') +
+            ')' +
+            (route?.resource ? ' · ' + route.resource : '')
           )
         })
       return (
         b.id +
         ' · ' +
         b.type.toUpperCase() +
+        (b.via ? ' · ' + busPath(d, b) : '') +
         ' · ' +
         b.controller +
         ' → ' +

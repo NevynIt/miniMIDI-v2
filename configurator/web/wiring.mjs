@@ -1,6 +1,18 @@
+import { busPath } from './bus-view.mjs'
 import * as model from './model/index.mjs'
 
-const names = { i2c: 'I²C', spi: 'SPI', i2s: 'I²S', tdm: 'TDM' }
+const names = { i2c: 'I²C', spi: 'SPI', i2s: 'I²S', tdm: 'TDM', sdio: 'SDIO' }
+// Preserve the catalogue's preferred order within each set of pairs.
+function adjacent({ sda, scl } = {}) {
+  const first = /^(.*?)([0-9]+)$/.exec(sda ?? '')
+  const second = /^(.*?)([0-9]+)$/.exec(scl ?? '')
+  return !!(
+    first &&
+    second &&
+    first[1] === second[1] &&
+    Number(second[2]) === Number(first[2]) + 1
+  )
+}
 function tag(type, text = '', cls = '') {
   const el = document.createElement(type)
   el.textContent = text
@@ -38,6 +50,17 @@ function without(d, buses, links) {
   }
 }
 function removable(d, links, notice) {
+  const branch = d.buses.find(
+    (b) => b.via && links.some((c) => c.id === b.via.connection),
+  )
+  if (branch) {
+    notice(
+      'Remove or reroute branch ' +
+        branch.id +
+        ' before disconnecting its switch.',
+    )
+    return false
+  }
   const lock = d.locks.find((l) => links.some((c) => c.id === l.connection))
   if (lock) {
     notice(
@@ -196,6 +219,53 @@ export function wiring(
       issue.message.startsWith(c.bus + '.')
     )
   }
+  const portFor = (c) =>
+    check.resolved.get(c.component)?.ports.find((p) => p.id === c.port)
+  function branchControls(bus, box) {
+    const paths = [['', 'Direct controller']]
+    const targets = new Map()
+    for (const link of d.connections) {
+      const port = portFor(link)
+      if (!port?.channels || link.bus === bus.id) continue
+      const parent = d.buses.find((b) => b.id === link.bus)
+      if (!parent || parent.controller !== bus.controller) continue
+      for (let channel = 0; channel < port.channels; channel++) {
+        const key = link.id + ':' + channel
+        targets.set(key, { connection: link.id, channel })
+        paths.push([
+          key,
+          link.component + ' channel ' + channel + ' · ' + parent.id,
+        ])
+      }
+    }
+    const selected = bus.via.connection + ':' + bus.via.channel
+    if (!targets.has(selected))
+      paths.push([selected, 'Unavailable · ' + selected])
+    const path = field('Upstream path', paths, selected)
+    const change = action('Change path', () => {
+      const key = path.lastChild.value
+      if (key === selected) return
+      if (
+        !confirm(
+          'Change the upstream path for ' +
+            bus.id +
+            '? Check downstream pins before connecting.',
+        )
+      )
+        return
+      apply(() => {
+        const next = structuredClone(d)
+        const target = next.buses.find((b) => b.id === bus.id)
+        if (key) target.via = targets.get(key)
+        else delete target.via
+        return next
+      }, box.id)
+    })
+    const tools = tag('div', '', 'wire-tools')
+    tools.append(path, change)
+    box.append(tools)
+  }
+
   function participant(parent, bus, c) {
     const opts = options.get(c.id)
     const port = check.resolved
@@ -212,7 +282,13 @@ export function wiring(
     const body = tag('div', '', 'pin-body')
     box.append(body)
     body.append(
-      tag('small', c.id + ' · Pin group: ' + (route?.mode || 'pending')),
+      tag(
+        'small',
+        c.id +
+          ' · Pin group: ' +
+          (route?.mode || 'pending') +
+          (route?.resource ? ' · ' + route.resource : ''),
+      ),
     )
     const compatible = d.buses.filter(
       (b) => visible(b) && b.type === bus.type && b.controller !== c.component,
@@ -272,7 +348,95 @@ export function wiring(
       addr.lastChild.id = id
       body.append(addr)
     }
-    if (bus.type === 'tdm') {
+    if (bus.type === 'i2c') {
+      const pairs = []
+      for (const ctrl of check.resolved.get(bus.controller)?.ports || []) {
+        if (!ctrl.native) continue
+        for (const sda of ctrl.native.sda)
+          for (const scl of ctrl.native.scl)
+            pairs.push({ sda, scl, controller: ctrl.id })
+      }
+      if (pairs.length) {
+        const id = 'pair-' + c.id
+        pairs.sort((a, b) => adjacent(b) - adjacent(a))
+        const options = pairs.map(({ controller, sda, scl }) => [
+          sda + ':' + scl,
+          controller + ' · ' + sda + ' / ' + scl,
+        ])
+        const selected = c.pins.sda + ':' + c.pins.scl
+        const pair = field(
+          'Native pins (SDA / SCL)',
+          [['', 'Choose a pair'], ...options],
+          options.some(([key]) => key === selected) ? selected : '',
+        )
+        pair.lastChild.id = id
+        const assign = action('Apply pair', () => {
+          const [sda, scl] = pair.lastChild.value.split(':')
+          if (!scl) return notice('Choose a controller pin pair first.')
+          apply(() => {
+            let next = d
+            for (const [signal, value] of Object.entries({ sda, scl })) {
+              if (c.pins[signal] !== value)
+                next = model.edit(next, {
+                  type: 'pin',
+                  connection: c.id,
+                  signal,
+                  value,
+                })
+            }
+            return next
+          }, id)
+        })
+        const tools = tag('div', '', 'wire-tools')
+        tools.classList.add('pin-pair')
+        tools.append(pair, assign)
+        body.append(
+          tools,
+          tag(
+            'small',
+            'Applies to this port only. All participants on the same physical bus must use matching pins.',
+          ),
+        )
+      }
+      if (port?.channels) {
+        const tools = tag('div', '', 'wire-tools')
+        const channel = field(
+          'Switch channel',
+          Array.from({ length: port.channels }, (_, i) => String(i)),
+        )
+        const create = action(
+          'Add branch',
+          () => {
+            const n = Number(channel.lastChild.value)
+            const existing = d.buses.find(
+              (b) => b.via?.connection === c.id && b.via.channel === n,
+            )
+            if (existing)
+              return notice('Channel already exposed on ' + existing.id + '.')
+            const branch = {
+              id: uid(c.component + '-ch' + n, d.buses),
+              type: 'i2c',
+              controller: bus.controller,
+              via: { connection: c.id, channel: n },
+            }
+            apply(
+              () => ({ ...d, buses: [...d.buses, branch] }),
+              'bus-' + branch.id,
+            )
+          },
+          'positive',
+        )
+        tools.append(channel, create)
+        body.append(
+          tools,
+          tag(
+            'small',
+            'Different channels isolate devices from each other. Upstream addresses remain visible.',
+          ),
+        )
+      }
+    }
+    if (bus.type === 'tdm' && port?.role !== 'codec') {
       const clock = field(
         'Peer clock role',
         c.clock
@@ -324,7 +488,7 @@ export function wiring(
       input.lastChild.id = id
       input.lastChild.disabled = locked
       row.append(input)
-      if (bus.type === 'tdm') {
+      if (bus.type === 'tdm' && port?.role !== 'codec') {
         const peerInput = field(
           c.component + ' · ' + name,
           [
@@ -376,7 +540,7 @@ export function wiring(
             'No local repair found for this port. Check locks, missing pins and other participants.',
           ),
         )
-      for (const proposal of proposals) {
+      function preview(proposal) {
         const next = model.edit(d, proposal.action)
         const remaining = new Set(
           model.inspect(next, profiles).issues.map(model.describe),
@@ -392,7 +556,10 @@ export function wiring(
                 .join(' · ')
             : proposal.message
         card.append(
-          tag('strong', summary),
+          tag(
+            'strong',
+            (proposal.resource ? proposal.resource + ' · ' : '') + summary,
+          ),
           tag('p', 'Resolves: ' + resolved.join(' · ')),
           action('Accept', () => apply(() => next, box.id), 'positive'),
           action('Decline', () => {
@@ -402,6 +569,29 @@ export function wiring(
         )
         offers.append(card)
       }
+      if (bus.type === 'i2c' && proposals.length > 1) {
+        const isPair = (item) =>
+          item.action.type === 'group' && adjacent(item.action.value)
+        proposals.sort((a, b) => isPair(b) - isPair(a))
+        const choices = field(
+          'Suggested changes',
+          proposals.map(({ resource, action, message }, i) => {
+            const prefix = resource ? resource + ' · ' : ''
+            const text =
+              action.type === 'group'
+                ? Object.values(action.value).join(' / ')
+                : message
+            return [i, prefix + text]
+          }),
+          0,
+          (i) => {
+            offers.querySelector('.proposal')?.remove()
+            preview(proposals[i])
+          },
+        )
+        offers.append(choices)
+        preview(proposals[0])
+      } else proposals.forEach(preview)
     })
     body.append(suggest, offers)
     body.append(
@@ -431,6 +621,10 @@ export function wiring(
         bus.id,
     )
     box.className = 'bus ' + bus.type
+    if (bus.via) {
+      box.firstChild.append(tag('span', busPath(d, bus), 'mux-path'))
+      branchControls(bus, box)
+    }
     const map = tag('span', '', 'network')
     map.append(
       tag(
@@ -448,7 +642,14 @@ export function wiring(
         ?.ports.find((p) => p.id === c.port)
       const branch = tag('span', '', 'branch')
       branch.append(
-        tag('b', c.component + ' · ' + (c.clock || port?.role || c.port)),
+        tag(
+          'b',
+          c.component +
+            ' · ' +
+            c.port +
+            ' · ' +
+            (c.clock || port?.role || 'unresolved'),
+        ),
       )
       const signals = options.get(c.id).signals
       const address = port?.address?.fixed ?? c.address
@@ -517,7 +718,7 @@ export function wiring(
               bus: bus.id,
               pins: {},
             }
-            if (bus.type === 'tdm')
+            if (bus.type === 'tdm' && portFor(c)?.role !== 'codec')
               Object.assign(c, { clock: 'follower', peerPins: {} })
             apply(
               () => ({ ...d, connections: [...d.connections, c] }),
@@ -527,6 +728,18 @@ export function wiring(
           'positive',
         ),
       )
+      if (bus.via) {
+        const mux = d.connections.find((x) => x.id === bus.via.connection)
+        box.append(
+          tag(
+            'small',
+            'Match upstream SDA and SCL: ' +
+              (mux?.pins.sda || 'unassigned') +
+              ' / ' +
+              (mux?.pins.scl || 'unassigned'),
+          ),
+        )
+      }
       box.append(tools)
     } else
       box.append(

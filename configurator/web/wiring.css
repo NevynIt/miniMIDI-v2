@@ -207,3 +207,19 @@
 #wiring:empty {
   display: none;
 }
+#wiring .sdio {
+  --ink: #804115;
+  --tint: #fff0d9;
+}
+.mux-path {
+  display: block;
+  color: #11594f;
+  margin: 6px 0;
+  font-size: 14px;
+}
+#wiring .pin-pair label {
+  flex-basis: 218px;
+}
+#wiring .pin-pair button {
+  flex-grow: 1;
+}
