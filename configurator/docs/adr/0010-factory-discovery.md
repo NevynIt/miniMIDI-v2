@@ -7,3 +7,5 @@ A firmware profile can provide for optional boards up to a declared capacity. As
 Three or four codecs illustrate the desired flexibility. They are not verified simultaneous capacities. Validate [shared codec framing and output enables](../../../docs/firmware-research/08-tdm-peer-transport.md) separately from discovery.
 
 For the original Base, the configurator defines the supported expansion options independently of which boards are fitted at a given startup. This lets one installed configuration serve several physical arrangements. Other targets need not implement this discovery model.
+
+The module EEPROM describes the board type. There is no per-board serial number for discovery. The Base distinguishes boards of the same type by their physical positions in the current assembly.
