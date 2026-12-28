@@ -7,3 +7,5 @@ Show a shared bus as a first-class element of the design. Connect each participa
 For I²C, the processor acts as controller and the OLED as an addressed device. Other devices can join the same bus. Flag conflicting addresses among devices visible at the same time. Account for [isolated branches on the Base](../../../docs/product-guide/miniMIDI-v2.md#follow-the-i²c-tree) where addresses can repeat. For TDM, distinguish the clock source from followers and identify who transmits and receives on each data lane. Keep unresolved firmware slot assignments visible.
 
 Each I²C component profile declares a fixed address or the addresses the component supports and how to select them. The designer checks the chosen address against other visible participants and suggests feasible alternatives. A fixed address cannot be reassigned in software.
+
+The designer may suggest a connection or setting and explain why it fits. Apply a suggestion only after the user accepts it. Detecting a conflict does not authorize changing existing wiring or settings.
