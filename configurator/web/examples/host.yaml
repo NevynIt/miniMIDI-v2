@@ -1,0 +1,8 @@
+kind: hardware-profile
+version: 1
+id: host
+revision: 1
+name: Browser
+type: platform
+source: configurator/docs/adr/0008-primary-board.md
+ports: []

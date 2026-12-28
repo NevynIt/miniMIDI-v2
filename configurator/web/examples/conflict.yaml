@@ -1,0 +1,18 @@
+kind: hardware-design
+version: 1
+name: Display and card
+primary: main
+components:
+  - {id: main, profile: pico, revision: 1}
+  - {id: screen, profile: oled, revision: 1}
+  - {id: storage, profile: sd, revision: 1}
+buses:
+  - {id: displayBus, type: i2c, controller: main}
+  - {id: cards, type: spi, controller: main}
+connections:
+  - {id: screenLink, bus: displayBus, component: screen, port: display, pins: {sda: GP6, scl: GP7}}
+  - {id: reader, bus: cards, component: storage, port: card, pins: {sck: GP2, mosi: GP3, miso: GP4, cs: GP6}}
+locks:
+  - {connection: reader, signal: cs}
+groups: []
+assembly: []
