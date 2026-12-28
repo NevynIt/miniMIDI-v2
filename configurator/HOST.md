@@ -16,3 +16,5 @@ Redirect `/minimidi/configurator` to `/minimidi/configurator/` and strip the pre
 The [Labs entrypoint](../labs/environment/entrypoint.sh) includes the server. If it is absent, first verify that the port is free. From the primary checkout run `python3 -u -m http.server 8115 --bind 0.0.0.0 --directory configurator/web`. No firmware, hardware or device-control service is involved.
 
 For the stack builder, serve the entire current web directory, including the inventory JSON, CSS, model modules and standard ZIP. Open **Build a miniMIDI stack**, try the example, and open **Parts** for Audio to verify the inventory loads through the same URL prefix.
+
+The [two-stack example](https://ai.dweomyr.it/minimidi/configurator/?example=stack) uses the same upstream. Preserve the query string and serve the full `ports/` directory, `model/hardware.mjs`, `inventory/pads.mjs`, the inventory JSON files and `standard.zip` together. Confirm that **Trace GP20** highlights Processing and Audio. Open **GPIO** and check for two processors and 60 GPIOs. The Node reader runs locally, outside the served directory.
