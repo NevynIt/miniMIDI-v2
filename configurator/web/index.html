@@ -32,8 +32,21 @@
     <a href="#handoff">Handoff</a>
     <a href="#guide" id="start-link">Quick start</a>
   </nav>
+  <div id="context">
+    <div aria-live="polite">
+      <strong id="context-title"></strong><small id="context-profile"></small>
+    </div>
+    <button id="to-block">Block</button><button id="to-editor">Editor</button>
+  </div>
   <main>
     <aside id="library">
+      <details id="references">
+        <summary>Reference designs</summary>
+        <label for="reference">Choose a starting design</label>
+        <select id="reference" disabled></select>
+        <p id="description" role="status"></p>
+        <button id="load-reference" disabled>Open reference</button>
+      </details>
       <h2>Component library</h2>
       <p id="step"></p>
       <div id="parts"></div>
@@ -85,6 +98,8 @@
         <button id="project">Design</button
         ><button id="profile">Profile</button>
       </nav>
+      <label for="instance">Selected instance</label>
+      <select id="instance"></select>
       <label for="source" id="caption"></label>
       <p id="help"></p>
       <div id="preview" aria-live="polite"></div>

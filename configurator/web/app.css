@@ -356,3 +356,73 @@ textarea {
   max-height: 150px;
   overflow: auto;
 }
+#references {
+  margin-bottom: 18px;
+  border: 1px solid #bdd5d2;
+  border-radius: 10px;
+  padding: 0 12px;
+  background: #eff9f7;
+}
+#references summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 11px 0;
+  color: #08665d;
+  font-weight: 650;
+}
+#references button {
+  margin-bottom: 12px;
+}
+#reference,
+#instance {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 6px 0 12px;
+  font: 16px system-ui;
+  color: #172e42;
+  border: 1px solid #adc1ce;
+  border-radius: 8px;
+  padding: 6px;
+  background: white;
+}
+#context {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 2vw;
+  background: #172e42;
+  color: white;
+}
+#context div {
+  flex: 1;
+  min-width: 0;
+}
+#context strong,
+#context small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#context small {
+  margin: 0;
+  color: #a1e9d9;
+}
+#context button {
+  background: #26475e;
+  border-color: #587688;
+  color: white;
+  padding-inline: 10px;
+}
+#context button:hover {
+  background: #08665d;
+}
+#blocks .block[aria-pressed='true'] strong:before {
+  content: 'Selected';
+  display: block;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #c1fff2;
+}
