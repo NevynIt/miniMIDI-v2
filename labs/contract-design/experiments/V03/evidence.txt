@@ -1,0 +1,5 @@
+window=256 jobs emit/split/join/voice/probe=3/3/3/40/3
+PASS 68 ordered events, 51/52, recovery, three exact PCM renders
+79c27c4771d7ec8a49320f0f5a685bd7281c10d8be1db8889c7ad1c8a0c7c7cc  out/native
+PASS local HTTP, downloads, silent start, 3 mixes, progress, mute, stop 320
+PASS local HTTP, downloads, silent start, 3 mixes, progress, mute, stop 1200
