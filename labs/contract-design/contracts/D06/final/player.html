@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduling a harmony · miniMIDI</title>
+<style>
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} output{display:block;color:#ffd793}
+</style>
+<a href="/minimidi" target="_top" aria-label="miniMIDI Labs index">◈ miniMIDI</a>
+<h1>Can the harmony catch up?</h1>
+<p>Listen for a higher voice on beats three and four. The scheduler has two chances to prepare it while the melody keeps playing.</p>
+<label>Slow blocks <select id="slots"><option value="0">None</option><option value="1">One</option><option value="2">Two</option></select></label>
+<progress aria-label="Loop position" max="2" value="0"></progress>
+<button id="play">Play</button>
+<button id="stop" disabled>Stop</button>
+<button id="mute" aria-pressed="false">Mute</button>
+<output>Stopped</output>
+<p>Each slow block uses one cycle more than its budget, so the background turn waits. One retry still makes the cue. Two delays leave the melody solo. C++ simulates timing and Web Audio loops the result at 48 kHz.</p>
+<script>
+const bytes=Uint8Array.from(atob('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'), c=>c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=>document.querySelector(s)
+const play=get('#play'), halt=get('#stop'), mute=get('#mute'), slots=get('select')
+const bar=get('progress'), statusText=get('output')
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const detail=beat<3?'Melody':['Ready','Retry made it','Cue missed'][wasm.outcome()]
+ statusText.value=(muted?'Muted · ':'')+beat+' / 4 · '+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ statusText.value='Stopped'
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value='Render failed';return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=>{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value='Audio unavailable'}
+}
+halt.onclick=stopLoop
+mute.onclick=()=>{
+ muted=!muted
+ mute.setAttribute('aria-pressed',String(muted))
+ mute.textContent=muted?'Unmute':'Mute'
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=>{if(source) run()}
+</script></html>

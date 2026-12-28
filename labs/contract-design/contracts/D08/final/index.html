@@ -1,0 +1,949 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interaction and shared state · D08 · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f6f5ee;color:#112932;font:17px/1.58 system-ui;overflow-wrap:anywhere}header,section,nav,footer{margin:0 4%;padding:22px 0;border-bottom:1px solid #becbc6}
+header,nav,.links{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}header{justify-content:space-between}a{color:#006557;text-underline-offset:4px}header a{font-size:22px;font-weight:800;text-decoration:none}small,summary,nav{font-weight:650}h1,h2,h3{line-height:1.1;letter-spacing:-.03em}h1{font-size:clamp(2rem,5vw,3.8rem);margin:.3em 0}h2{font-size:1.65rem;margin:1.4em 0 .6em}p,li{max-width:80ch}li{margin-bottom:12px}
+.hero{background:#10222b;color:#effaf8;display:grid;grid-template-columns:42% 58%;align-items:center;margin-top:24px;border-radius:20px;overflow:hidden}.story{padding:8%}.story small{color:#75edcd}iframe{display:block;width:100%;height:36rem;border:0}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;padding:24px 0}.flow b{padding:14px;background:#e1ece5;border-radius:10px;text-align:center}.lanes{display:grid;gap:4px}.lanes b{padding:5px 16px;background:#ffe2a6}
+pre{overflow:auto;max-height:70vh;background:#10222b;color:#effaf8;padding:16px;border-radius:10px}code{font:15px/1.55 ui-monospace,monospace}details{margin:14px 0}summary{cursor:pointer;padding:12px;background:#e1ece5;border-radius:8px}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:left;padding:9px;border-bottom:1px solid #bdcbc6;vertical-align:top}td:first-child,th:first-child{width:30%}.links a{padding:6px 11px;background:white;border-radius:6px}a:focus-visible,summary:focus-visible{outline:3px solid #cb5900}
+@media(max-width:780px){.hero{display:block;border-radius:0}.story{padding:18px 16px 0}iframe{height:36rem}.flow{flex-direction:column}.flow span{transform:rotate(90deg)}.lanes{display:flex}.lanes b{padding:6px}td,th{padding:5px;font-size:15px}}
+</style></head><body>
+<header><a aria-label="miniMIDI Labs index" href="/minimidi">◈ miniMIDI</a><small>CONTRACTS / D08</small></header>
+<nav aria-label="Sections"><a href="#listen">Listen</a><a href="#guide">Use the API</a><a href="#source">Source</a><a href="#decisions">Five tests</a><a href="#build">Build</a></nav>
+<main><div class="hero" id="listen"><div class="story"><small>D08 · INTERACTION · C++17</small><h1>The deciding beat</h1><p>Try all three pedal edits. Two sound identical, but the editor gives a different reason for each. Watch the decision on beat three.</p></div>
+<iframe title="Hear the rehearsal range edit" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Rehearsal edits · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} #credit{min-height:1.5em;color:#75edcd;font-variant-numeric:tabular-nums} output{display:block;color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;Will the pedal change the loop?&lt;/h1&gt;
+&lt;p&gt;The pedal queues a rehearsal range on beat two. Listen for the jump to higher notes on beat three.&lt;/p&gt;
+&lt;label&gt;Pedal edit &lt;select id=&quot;slots&quot;&gt;&lt;option value=&quot;0&quot;&gt;Recall steps 9–12&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;Remote edited first&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;Reversed · 12–9&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;div id=&quot;credit&quot;&gt;&lt;/div&gt;&lt;p&gt;Only an applied edit moves the playhead. A remote change makes the pedal’s copy stale. Reversed ranges are refused. C++ renders each four-beat trial and Web Audio repeats it at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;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&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const detail=beat===1?&#x27;Playing&#x27;:beat===2?&#x27;Queued&#x27;:[&#x27;Applied&#x27;,&#x27;Stale&#x27;,&#x27;Refused&#x27;][wasm.outcome()]
+ get(&#x27;#credit&#x27;).textContent=&#x27;Score step &#x27;+wasm.stepAt(beat-1)
+ statusText.value=(muted?&#x27;Muted · &#x27;:&#x27;&#x27;)+beat+&#x27; / 4 · &#x27;+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ get(&#x27;#credit&#x27;).textContent=&#x27;&#x27;
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+"></iframe></div>
+<section id="guide"><h2>Interaction and shared state</h2>
+<div class="flow" aria-label="Resolve queued requests before projecting applied state"><b>Submit</b><span>→</span><b>Check session</b><span>→</span><div class="lanes"><b>Check revision</b><b>Validate edit</b></div><span>→</span><b>Show applied state</b></div><p>Use <a href="contract.hpp">contract.hpp</a> with C++17 and <code>minimidi::interaction</code>. Choose the smallest operation that fits. The <a href="acceptance.md">five checks</a> contain executable conformance probes. See <a href="DECISIONS.md">coverage and evidence</a> for admission limits.</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Operation</th>
+<th>Authoritative owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local knob, automation or shared register</td>
+<td>Value<Unit, Low, High></td>
+<td>The job or library applying due writes</td>
+</tr>
+<tr>
+<td>Gesture whose target must survive navigation</td>
+<td>Held<Target></td>
+<td>The originating surface or processor before a merge</td>
+</tr>
+<tr>
+<td>Competing edits against a common snapshot</td>
+<td>Peer and Edits<State, Intent, Depth></td>
+<td>One serialized owner per conflict domain</td>
+</tr>
+<tr>
+<td>Early work area returned exactly once</td>
+<td>Startup<Work></td>
+<td>Boot owner</td>
+</tr>
+</tbody>
+</table>
+<h2>Apply local controls directly</h2>
+<p>D05 Controls supplies ordered axes and contact coordinates from 0 to 65535, signed deltas, down/up edges, touch/lift and calibrated microvolts. Keep D02 MIDI messages on their own ports. Check session, kind, ID, units and capability before mapping. Endpoint IDs identify detachable functions. MIDI cable numbers and local page numbers do not identify a session.</p>
+<p>Use a distinct unit tag and signed 16-bit bounds, for example <code>Value&lt;struct Pan,-10000,10000&gt;</code>. The initial value is Low. Set and check the intended default before activation. Convert to a representable signed 32-bit input before set(). It rejects out-of-range values without mutation. Scale, smooth or implement pickup in the mapping provider. A held absolute knob may need to cross an already applied value before taking control.</p>
+<p>Bind names to typed fields offline. Order due writes by absolute block, frame offset 0–31, prepared writer order and stable input order. For equal times the last successful write wins. Apply before the affected sample or render segment. D02 event offsets and D05 control offsets carry local timing. Keep future events in the transport. A control observed too late must be explicitly deferred or rejected. Never backdate a write. One owner may lend a const view to ordered readers. Transfer an immutable copy with the full schema, units, epoch and revision across owners. Validate the entire incoming bank before replacement. Never race readers against mutable fields.</p>
+<h2>Submit an edit</h2>
+<ol>
+<li>Choose small, self-contained, trivially copyable State and Intent records. Provide nonthrowing copy and assignment, default construction for Intent and semantic bool equality for State. Avoid owning pointers, borrowed transient payloads and padding comparisons. Validate initial state offline. For larger objects store a pinned prepared index. Keep old and candidate generations live through retirement.</li>
+<li>Construct Edits(initial) once at a stable address. The initial revision is zero. Keep a distinct noncopyable Peer per endpoint and edit domain, constructed from the actual D02 Endpoint. Maintain a single sequence stream per such pair. Never create a second peer to bypass its high-water mark. Peers and endpoints must outlive queued work. Keep session IDs unique and reject previous process epochs before decoding. A session is a lifetime token, not authentication.</li>
+<li>Validate wire version, length, permissions, action and target before submit(peer, session, sequence, expectedRevision, intent). Capture the revision the user saw. Sequence numbers start at one, increase without wrap and may skip lost packets. Only queued consumes the sequence. Busy permits retry unchanged before a newer submission. Duplicate includes zero and older accepted numbers. Offline means the endpoint is no longer live. Renew an exhausted sequence through a fresh attach after cleanup.</li>
+<li>Serialize producers into one ordered ingress. step<Reduce>() consumes at most one FIFO entry. Use the same reducer for the domain throughout. Its signature is <code>bool(State&amp;, const Intent&amp;) noexcept</code>. It operates only on a private candidate. Return false to discard it or true to accept the normalized candidate. Perform no external actions, reentrant calls, retained references or device waits. Equality produces unchanged. Only applied replaces the authoritative state and increments revision. An exhausted revision requires a fresh quiescent epoch. A detached generation yields offline even after reconnect. A conflicting expected revision yields stale before reduction.</li>
+<li>The receipt contains source session, sequence, resulting revision and outcome. Idle has zero identity. Pair receipts with the domain and epoch. Reserve response space before dispatch or provide explicit snapshot resynchronization. Read revision() and read() together before any mutation. The reference aliases current state. Copy it for later use. A receipt can accompany a newer complete refresh, but never label that refresh with the older revision. Reconnect from a fresh snapshot without replay. On conflict re-read before explicitly rebasing. A queued request must never light an applied lamp.</li>
+</ol>
+<h2>Boundary and feedback</h2>
+<p>For an APC route change keep performance keys independent of the edit path. Submit one prepared wiring selection for the entire change. Reserve a boundary service before promising the next tick. Freeze ingress for that cut, resolve the admitted batch before the first reader, then use the selected binding for the complete block. Later requests await the next cut. If only one edit fits, refuse extra admission or label it pending for a later cut. A stereo swap uses one candidate. A score editor similarly switches a validated inactive score index while older readers finish. The applied field must itself select the real prepared data. Do not acknowledge applied based on forwarding to another queue.</p>
+<p>Subtract outstanding requests from both queue depth and guaranteed steps before promising a cut. With three slots, one pending request and two guaranteed steps, only one new request can be promised for that cut. Include stale and offline work. Reserve receipt capacity separately. Stop a bounded drain on idle. Even an idle step may call a clearing helper for its receipt. Include linked helpers in SRAM placement and timing. Run constructors before playback.</p>
+<p>A surface projects read() into D05 Pixels or D02 MIDI feedback using its private page, layout and mapping. Retain the last confirmed picture across busy sends, coalesce replaceable refreshes, repaint on attachment and preserve nonreplaceable edges. Distinguish physical presses from sounding voices. Follow the applied playhead while playing, including 4→5, 8→9, wrap and jumps. Keep a fully visible 32-step view fixed. Browsing stopped or opening a second view changes no shared music. Headless owners omit all display state.</p>
+<h2>Release and recovery</h2>
+<p>Reserve release output before admitting a press. Capture the original transformed action after checking a free Held slot and before making the attack visible. Keep separate slots for independent controllers, repeated keys, pedals and held edits. An already captured slot refuses replacement. The nonthrowing bool callback to release receives a const target. Only true consumes the obligation. False must leave no partial delivery. Retry under a bounded cleanup plan. Stop ingress on disconnect, invalidate queued work, retire hardware views, discharge distinguishable obligations through the still-valid path, then detach and invalidate staged work before reuse. Serialize this transition without stepping edits in the middle. If delivery is impossible, quarantine and report the unresolved output. Never silence an unrelated merged player by guessing.</p>
+<p>A captured action identifies the source-side release, not a remembered cable destination. A cable change sends no cleanup, chase or replay. Later messages follow the current patch. Removing an automatic feedback delay discards its pending data. Audio may click. A jump tests its landing only and may skip a literal key-up. Stop suppresses new sequencer steps but preserves committed releases, echoes, applied controls and tails. Panic needs a reserved path independent of edit pressure. Latch silence, request external silence, clear queued musical traffic including Returns, reject fresh music and retain control and repair paths. Only explicit Resume admits fresh traffic. Neither reconnect nor an edit resumes it. External sound already delivered cannot be recalled.</p>
+<h2>Retire startup</h2>
+<p>Construct one Startup around the boot allocation for the whole boot epoch. Use get() for minimal controls, RGB and OLED until selection is committed. Stop dispatch, revoke input sessions, finish or cancel device borrows with confirmed quiescence and end all views. Then take() returns the allocation once for reclamation and disables get() permanently. Later takes return null. Do not reconstruct the guard or keep aliases. Main UI acquires fresh sessions and repaints. A serial-only or headless plan need not instantiate display or startup storage. Panic, recovery and browser disconnect never recapture BIOS.</p>
+<h2>Hear the decision on beat three</h2>
+<p>Open the <a href="player.html">player</a> and press Play. A simulated pedal requests a new rehearsal range on beat two. The editor decides on beat three. Watch the score step as you compare these choices.</p>
+<table>
+<thead>
+<tr>
+<th>Pedal edit</th>
+<th>Decision</th>
+<th>Played steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recall steps 9–12</td>
+<td>Applied at the boundary</td>
+<td>1, 2, 9, 10</td>
+</tr>
+<tr>
+<td>Remote edited first</td>
+<td>Stale because the pedal observed an older revision</td>
+<td>1, 2, 3, 4</td>
+</tr>
+<tr>
+<td>Reversed range 12–9</td>
+<td>Refused by the range validator</td>
+<td>1, 2, 3, 4</td>
+</tr>
+</tbody>
+</table>
+<p>The last two phrases sound alike for different reasons. The remote edit selected 1–4. Refusing the reversed range kept 1–8. The four-beat excerpt ends before those ranges would diverge.</p>
+<p>The <a href="listen.cpp">C++ renderer</a> uses the editor from <a href="support.hpp">support.hpp</a>. WebAssembly renders 96000 mono float samples per trial. Web Audio loops the two-second buffer and drives the display from the recorded decision and step numbers. Changing the selection restarts the trial. The browser buffer and playback copy are separate from the editor's memory cost.</p></section><section id="source"><h2>Source and downloads</h2><div class="links"><a href="contract.hpp" download>contract.hpp</a><a href="examples.cpp" download>examples.cpp</a><a href="support.hpp" download>support.hpp</a><a href="listen.cpp" download>listen.cpp</a><a href="player.html" download>player.html</a><a href="verify.py" download>verify.py</a><a href="README.md" download>README.md</a><a href="DECISIONS.md" download>DECISIONS.md</a><a href="CHECKS.md" download>CHECKS.md</a><a href="acceptance.md" download>acceptance.md</a><a download="D01.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlIDxjc3RkaW50PgojaW5jbHVkZSA8Y3N0ZGRlZj4KI2luY2x1ZGUgPHR5cGVfdHJhaXRzPgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKc3RydWN0IFBjbSB7CiAgICBzdGQ6OmludDE2X3Qgc2FtcGxlWzMyXTsKICAgIC8vIEV4cGxpY2l0IHNhdHVyYXRpbmcgbWl4LiBBcyBmb3IgaW5kZXhpbmcsIGZyYW1lIG11c3QgYmUgYmVsb3cgMzIuCiAgICB2b2lkIGFkZCh1bnNpZ25lZCBmcmFtZSwgc3RkOjppbnQxNl90IHNpZ25hbCkgbm9leGNlcHQgewogICAgICAgIGNvbnN0IGF1dG8gc3VtID0gc3RkOjppbnQzMl90KHNhbXBsZVtmcmFtZV0pICsgc2lnbmFsOwogICAgICAgIHNhbXBsZVtmcmFtZV0gPSBzdW0gPiAzMjc2NyA/IDMyNzY3IDogc3VtIDwgLTMyNzY4ID8gLTMyNzY4IDogc3VtOwogICAgfQp9OwpzdGF0aWNfYXNzZXJ0KHNpemVvZihQY20pID09IDY0KTsKCnVzaW5nIEJsb2NrID0gc3RkOjp1aW50NjRfdDsgLy8gYWJzb2x1dGUgZnJhbWUgLyAzMiB3aXRoaW4gb25lIHBlcmZvcm1hbmNlCmNvbnN0ZXhwciBCbG9jayBsYXN0X2Jsb2NrID0gVUlOVDY0X01BWCA+PiA1OwoKLy8gT25lIG93bmVyIGNhbGxzIGFsbCBtZXRob2RzLiBFeHRlcm5hbCBhZ2VudHMgcmVjZWl2ZSBvbmx5IGRhdGEgYW5kCi8vIGVjaG8gYSB0aWNrZXQuIExvY2FsIHZpZXdzIGV4cGlyZSBiZWZvcmUgYWR2YW5jZSBvciB0cmFuc2ZlciBzdWJtaXNzaW9uLgovLyBXaW5kb3d7fSBtdXN0IHJlcHJlc2VudCBhIHNpbGVudC9lbXB0eSBpbnRlcnZhbC4KdGVtcGxhdGU8Y2xhc3MgV2luZG93LCBzdGQ6OnNpemVfdCBTbG90cywgc3RkOjpzaXplX3QgRnV0dXJlPgpjbGFzcyBUcmFjayB7CiAgICBzdGF0aWNfYXNzZXJ0KFNsb3RzICYmICEoU2xvdHMgJiAoU2xvdHMtMSkpICYmIEZ1dHVyZSA8IFNsb3RzKTsKICAgIHN0YXRpY19hc3NlcnQoU2xvdHMgPD0gSU5UMzJfTUFYICYmIHNpemVvZihXaW5kb3cpJTY0ID09IDApOwogICAgc3RhdGljX2Fzc2VydChzdGQ6OmlzX3RyaXZpYWxfdjxXaW5kb3c+ICYmIHN0ZDo6aXNfY29weV9hc3NpZ25hYmxlX3Y8V2luZG93Pik7CiAgICBCbG9jayBub3cgPSAwOwogICAgQmxvY2sgc2VyaWFsID0gMDsKICAgIFdpbmRvdyogYmFzZSA9IG51bGxwdHI7CiAgICBXaW5kb3cqIGJ1c3kgPSBudWxscHRyOwogICAgYm9vbCByZWNlaXZpbmcgPSBmYWxzZTsKCiAgICBXaW5kb3cqIGNlbGwoQmxvY2sgYikgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gYmFzZSArIChiICYgKFNsb3RzLTEpKTsgfQogICAgV2luZG93KiBsb2NhdGUoc3RkOjppbnQ2NF90IGRlbHRhKSBjb25zdCBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFiYXNlIHx8IGRlbHRhIDwgLWhpc3RvcnkgfHwgZGVsdGEgPiBzdGQ6OmludDY0X3QoRnV0dXJlKSkgcmV0dXJuIG51bGxwdHI7CiAgICAgICAgcmV0dXJuIGNlbGwobm93ICsgQmxvY2soZGVsdGEpKTsKICAgIH0KcHVibGljOgogICAgc3RhdGljIGNvbnN0ZXhwciBzdGQ6OnNpemVfdCBzbG90cyA9IFNsb3RzLCBmdXR1cmUgPSBGdXR1cmU7CiAgICBzdGF0aWMgY29uc3RleHByIHN0ZDo6aW50NjRfdCBoaXN0b3J5ID0gU2xvdHMtMS1GdXR1cmU7CiAgICBUcmFjaygpID0gZGVmYXVsdDsKICAgIFRyYWNrKGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CiAgICBUcmFjayYgb3BlcmF0b3I9KGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CgogICAgLy8gU2V0dXAgb25jZSB3aXRoIGV4Y2x1c2l2ZWx5IHJlc2VydmVkIGxpdmUgc3RvcmFnZS4gQmVmb3JlIGVwb2NoLAogICAgLy8gbmVnYXRpdmUgaGlzdG9yeSBpcyBzaWxlbnQgcGFkZGluZywgYWxzbyBhdmFpbGFibGUgZm9yIHByZS1yb2xsLgogICAgW1tub2Rpc2NhcmRdXSBib29sIHByZXBhcmUoV2luZG93ICgmc3RvcmFnZSlbU2xvdHNdLCBCbG9jayBzdGFydCA9IDApIG5vZXhjZXB0IHsKICAgICAgICBpZiAoYmFzZSB8fCBzdGFydCA+IGxhc3RfYmxvY2stRnV0dXJlKSByZXR1cm4gZmFsc2U7CiAgICAgICAgZm9yIChhdXRvJiB3IDogc3RvcmFnZSkgdyA9IFdpbmRvd3t9OwogICAgICAgIGJhc2UgPSBzdG9yYWdlOwogICAgICAgIG5vdyA9IHN0YXJ0OwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQogICAgQmxvY2sgY3VycmVudCgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIG5vdzsgfQogICAgLy8gUmVzb2x2ZSBvbmNlIHBlciBqb2IgcGVyIHBvcnQuIE51bGwgbWVhbnMgdW5hdmFpbGFibGUuCiAgICBjb25zdCBXaW5kb3cqIHJlYWQoc3RkOjppbnQ2NF90IGRlbHRhID0gMCkgY29uc3Qgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGxvY2F0ZShkZWx0YSk7CiAgICAgICAgcmV0dXJuIHJlY2VpdmluZyAmJiBwID09IGJ1c3kgPyBudWxscHRyIDogcDsKICAgIH0KICAgIFdpbmRvdyogZWRpdChzdGQ6OmludDY0X3QgZGVsdGEgPSAwKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICByZXR1cm4gcCA9PSBidXN5ID8gbnVsbHB0ciA6IHA7CiAgICB9CiAgICAvLyBSZWNvbmNpbGUgdG8gYSBjbG9jayBzbmFwc2hvdC4gRmFpbHVyZSBsZWF2ZXMgYWxsIHNsb3RzIGludGFjdC4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBhZHZhbmNlKEJsb2NrIHRhcmdldCkgbm9leGNlcHQgewogICAgICAgIGlmICghYmFzZSB8fCB0YXJnZXQgPCBub3cgfHwgdGFyZ2V0ID4gbGFzdF9ibG9jay1GdXR1cmUpIHJldHVybiBmYWxzZTsKICAgICAgICBjb25zdCBCbG9jayBlbGFwc2VkID0gdGFyZ2V0LW5vdzsKICAgICAgICBjb25zdCBCbG9jayBjb3VudCA9IGVsYXBzZWQgPCBTbG90cyA/IGVsYXBzZWQgOiBTbG90czsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICBjb25zdCBhdXRvIGZpcnN0ID0gKG5vdytGdXR1cmUrMSkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGNvbnN0IGF1dG8gZGlzdGFuY2UgPSAoc3RkOjpzaXplX3QoYnVzeS1iYXNlKS1maXJzdCkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGlmIChkaXN0YW5jZSA8IGNvdW50KSByZXR1cm4gZmFsc2U7CiAgICAgICAgfQogICAgICAgIGZvciAoQmxvY2sgaT0wOyBpPGNvdW50OyArK2kpICpjZWxsKG5vdytGdXR1cmUrMStpKSA9IFdpbmRvd3t9OwogICAgICAgIG5vdyA9IHRhcmdldDsKICAgICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KCiAgICBzdHJ1Y3QgVGlja2V0IHsgY29uc3QgVHJhY2sqIG93bmVyOyBCbG9jayBpZDsgfTsKICAgIHRlbXBsYXRlPGNsYXNzIFQ+IHN0cnVjdCBUcmFuc2ZlciB7IFQqIGRhdGE7IFRpY2tldCB0aWNrZXQ7IH07CiAgICAvLyBBdCBtb3N0IG9uZSB0cmFuc2ZlciBwZXIgdHJhY2ssIGV2ZW4gZm9yIGRpc2pvaW50IHNsb3RzLiBOdWxsIGRhdGEKICAgIC8vIG1lYW5zIG5vIHN1Ym1pc3Npb24uIEJvcnJvdyBwZXJtaXRzIGNvbmN1cnJlbnQgcmVhZHMgb25seS4KICAgIC8vIFBsYW4gcmV0aXJlbWVudCAoaW5jbHVkaW5nIHNlcnZpY2UgYW5kIHJldHVybiBwdWJsaWNhdGlvbikgYmVmb3JlCiAgICAvLyB0aGUgbmV4dCBzdWJtaXNzaW9uLCBjb25mbGljdGluZyBhY2Nlc3Mgb3IgYWR2YW5jZSB0byBib3Jyb3dlZAogICAgLy8gYmxvY2sgKyBoaXN0b3J5ICsgMS4gT24gYSBtaXNzIHNraXAgYWZmZWN0ZWQgd29yayBhbmQgY2F0Y2ggdXAgbGF0ZXIuCiAgICAvLyBTeW5jaHJvbml6ZSBwdWJsaWNhdGlvbiBpbiBib3RoIGRpcmVjdGlvbnMuIEVjaG8gdGlja2V0cyB1bmNoYW5nZWQuCiAgICAvLyBEcmFpbiBldmVyeSBjYWxsYmFjayBpbmNsdWRpbmcgZHVwbGljYXRlcyBiZWZvcmUgdHJhY2sgYWRkcmVzcyByZXVzZS4KICAgIFRyYW5zZmVyPGNvbnN0IFdpbmRvdz4gYm9ycm93KHN0ZDo6aW50NjRfdCBkZWx0YSkgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGJlZ2luKGRlbHRhLGZhbHNlKTsKICAgICAgICByZXR1cm4ge3Ase3RoaXMscCA/IHNlcmlhbCA6IDB9fTsKICAgIH0KICAgIC8vIEV4Y2x1c2l2ZSByZXBsYWNlbWVudC4gUmV0aXJlIGJlZm9yZSBmaXJzdCByZWFkLiBTdWNjZXNzIHJlcXVpcmVzCiAgICAvLyBldmVyeSBsb2dpY2FsIGZpZWxkIHZhbGlkIChwYWQgc2hvcnQgUENNIHdpdGggc2lsZW5jZSwgc2V0IGV2ZW50CiAgICAvLyBjb3VudHMpIG9yIHJlcG9ydCBmYWlsdXJlLiBObyBpbml0aWFsIGNsZWFyLiBVc2UgZWRpdCBmb3Igb3ZlcmxheXMuCiAgICBUcmFuc2ZlcjxXaW5kb3c+IHJlY2VpdmUoc3RkOjppbnQ2NF90IGRlbHRhKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gYmVnaW4oZGVsdGEsdHJ1ZSk7CiAgICAgICAgcmV0dXJuIHtwLHt0aGlzLHAgPyBzZXJpYWwgOiAwfX07CiAgICB9CiAgICAvLyBPbmx5IGFmdGVyIGNvbmZpcm1lZCBxdWllc2NlbmNlLCBldmVuIG9uIGNhbmNlbGxhdGlvbi4gUmV0dXJucwogICAgLy8gdGlja2V0IGFjY2VwdGFuY2UgcmVnYXJkbGVzcyBvZiBzdWNjZXNzLiBGYWlsZWQgaW5wdXQgYmVjb21lcyBlbXB0eS4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBjb21wbGV0ZShUaWNrZXQgdCwgYm9vbCBzdWNjZXNzKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFidXN5IHx8IHQub3duZXIgIT0gdGhpcyB8fCB0LmlkICE9IHNlcmlhbCkgcmV0dXJuIGZhbHNlOwogICAgICAgIGlmIChyZWNlaXZpbmcgJiYgIXN1Y2Nlc3MpICpidXN5ID0gV2luZG93e307CiAgICAgICAgYnVzeSA9IG51bGxwdHI7CiAgICAgICAgcmVjZWl2aW5nID0gZmFsc2U7CiAgICAgICAgcmV0dXJuIHRydWU7CiAgICB9CnByaXZhdGU6CiAgICBXaW5kb3cqIGJlZ2luKHN0ZDo6aW50NjRfdCBkZWx0YSwgYm9vbCBpbnB1dCkgbm9leGNlcHQgewogICAgICAgIGlmIChidXN5IHx8IHNlcmlhbCA9PSBVSU5UNjRfTUFYKSByZXR1cm4gbnVsbHB0cjsKICAgICAgICBidXN5ID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICArK3NlcmlhbDsKICAgICAgICAgICAgcmVjZWl2aW5nID0gaW5wdXQ7CiAgICAgICAgfQogICAgICAgIHJldHVybiBidXN5OwogICAgfQp9Owp9IC8vIG5hbWVzcGFjZSBtaW5pbWlkaQo=">D01 dependency</a><a download="D02.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlICIuLi8uLi9EMDEvZmluYWwvY29udHJhY3QuaHBwIgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKdXNpbmcgQnl0ZSA9IHN0ZDo6dWludDhfdDsKCi8vIENvbXBpbGUtdGltZSBNSURJIHBvc2l0aW9ucywgQzQgPSA2MC4gTm8gdHVuaW5nIG9yIG9zY2lsbGF0b3IgcG9saWN5LgplbnVtIGNsYXNzIFBpdGNoIDogQnl0ZSB7IEMsIENzLCBELCBEcywgRSwgRiwgRnMsIEcsIEdzLCBBLCBBcywgQiB9Owp0ZW1wbGF0ZTxQaXRjaCBQLCBpbnQgT2N0YXZlPgpjb25zdGV4cHIgQnl0ZSBub3RlKCkgbm9leGNlcHQgewogICAgc3RhdGljX2Fzc2VydChPY3RhdmUgPj0gLTEgJiYgT2N0YXZlIDw9IDkgJiYgQnl0ZShQKSA8IDEyKTsKICAgIGNvbnN0ZXhwciBpbnQga2V5ID0gKE9jdGF2ZSsxKSoxMiArIEJ5dGUoUCk7CiAgICBzdGF0aWNfYXNzZXJ0KGtleSA8PSAxMjcpOwogICAgcmV0dXJuIEJ5dGUoa2V5KTsKfQoKLy8gU2V0dXAgb25seS4gVmFsaWRhdGUgdGhlIG9yaWdpbmFsIGluZGV4IGJlZm9yZSBwYXNzaW5nIGEgQnl0ZSB0byBhcHBlbmQsCi8vIHNlbGVjdCBvciBzY2hlZHVsZS4gQXNzaWduIGF0IG1vc3QgMjU2IGRpc3RpbmN0IGxpdmUgYmluZGluZ3MgcGVyIGdyYXBoLgpbW25vZGlzY2FyZF1dIGNvbnN0ZXhwciBib29sIHByZXBhcmVQb3J0KHN0ZDo6dWludDY0X3QgaW5kZXgsIEJ5dGUmIHBvcnQpIG5vZXhjZXB0IHsKICAgIGlmIChpbmRleCA+IDI1NSkgcmV0dXJuIGZhbHNlOwogICAgcG9ydCA9IEJ5dGUoaW5kZXgpOwogICAgcmV0dXJuIHRydWU7Cn0KCi8vIENvbXBsZXRlIE1JREkgMS4wIHNob3J0IG1lc3NhZ2UuIE9taXR0ZWQgYnl0ZXMgYXJlIHplcm8sIG5ldmVyIHJ1bm5pbmcgc3RhdHVzLgpzdHJ1Y3QgTWVzc2FnZSB7CiAgICBCeXRlIHN0YXR1cywgYSwgYjsKICAgIGNvbnN0ZXhwciB1bnNpZ25lZCBsZW5ndGgoKSBjb25zdCBub2V4Y2VwdCB7CiAgICAgICAgaWYgKHN0YXR1cyA8IDB4ODApIHJldHVybiAwOwogICAgICAgIGlmIChzdGF0dXMgPCAweGYwKSByZXR1cm4gc3RhdHVzID49IDB4YzAgJiYgc3RhdHVzIDwgMHhlMCA/IDIgOiAzOwogICAgICAgIHN3aXRjaCAoc3RhdHVzKSB7CiAgICAgICAgICAgIGNhc2UgMHhmMjogcmV0dXJuIDM7CiAgICAgICAgICAgIGNhc2UgMHhmMTogY2FzZSAweGYzOiByZXR1cm4gMjsKICAgICAgICAgICAgY2FzZSAweGY2OiBjYXNlIDB4Zjg6IGNhc2UgMHhmYTogY2FzZSAweGZiOiBjYXNlIDB4ZmM6CiAgICAgICAgICAgIGNhc2UgMHhmZTogY2FzZSAweGZmOiByZXR1cm4gMTsKICAgICAgICAgICAgZGVmYXVsdDogcmV0dXJuIDA7IC8vIHJlc2VydmVkIG9yIFN5c0V4IGZyYW1pbmcKICAgICAgICB9CiAgICB9CiAgICBjb25zdGV4cHIgYm9vbCB2YWxpZCgpIGNvbnN0IG5vZXhjZXB0IHsKICAgICAgICBjb25zdCBhdXRvIG4gPSBsZW5ndGgoKTsKICAgICAgICByZXR1cm4gbiAmJiBhIDwgMTI4ICYmIGIgPCAxMjggJiYgKG4gPj0gMiB8fCAhYSkgJiYgKG4gPT0gMyB8fCAhYik7CiAgICB9CiAgICAvLyBOb3RlIHJlbGVhc2VzIG9ubHkuIEFsc28gYnVkZ2V0IHBlZGFsLXVwIGFuZCBvdGhlciBjb250cm9sbGVyIGNoYW5nZXMuCiAgICBjb25zdGV4cHIgYm9vbCByZWxlYXNlKCkgY29uc3Qgbm9leGNlcHQgewogICAgICAgIHJldHVybiAoc3RhdHVzID4+IDQpID09IDggfHwgKChzdGF0dXMgPj4gNCkgPT0gOSAmJiBiID09IDApOwogICAgfQp9OwoKLy8gUG9ydCBpbmRleGVzIGEgcHJlcGFyZWQgcm91dGUuIEEgSEFMIGJhdGNoIG5lZWRzIG5vIGNsb2NrIGFyZ3VtZW50LgovLyBMb2NhbGx5IHNjaGVkdWxlZCBldmVudHMgdXNlIG9mZnNldHMgMC4uMzEgZnJvbSB0aGUgYmxvY2sgc3RhcnQuCnN0cnVjdCBFdmVudCB7IE1lc3NhZ2UgbWVzc2FnZTsgQnl0ZSBwb3J0LCBvZmZzZXQ7IH07CmVudW0gY2xhc3MgRGVsaXZlcnkgeyBvaywgaW52YWxpZCwgdW5vcmRlcmVkLCBmdWxsLCB1bmF2YWlsYWJsZSB9OwoKLy8gVmFsdWUtaW5pdGlhbGl6ZSB3aXRoIHt9LiBPd25lciB3cml0ZXMsIHRoZW4gc2hhcmVzIGNvbnN0IHJlZmVyZW5jZXMuCi8vIE9uZSB3aW5kb3cgcGVyIGJsb2NrLiBBIHJlamVjdGlvbiBsZWF2ZXMgdGhlIGRlc3RpbmF0aW9uIHVuY2hhbmdlZC4KY2xhc3MgTWlkaVdpbmRvdyB7CnB1YmxpYzoKICAgIHN0YXRpYyBjb25zdGV4cHIgdW5zaWduZWQgY2FwYWNpdHkgPSA1MTsKICAgIC8vIE9mZmxpbmUgd29yc3QgY2FzZXMgaW5jbHVkZSBwZW5kaW5nIHJlbGVhc2VzLCByZXBlYXRzIGFuZCBzdXN0YWluLgogICAgLy8gUmVqZWN0IG92ZXJsb2FkIGJlZm9yZSBhY2NlcHRpbmcgYXR0YWNrcyBhdCBhIHNoYXJlZCBvcmRlcmVkIHNpbmsuCiAgICBzdGF0aWMgY29uc3RleHByIGJvb2wgZml0cyh1bnNpZ25lZCBsZWZ0LCB1bnNpZ25lZCByaWdodCkgbm9leGNlcHQgewogICAgICAgIHJldHVybiBsZWZ0IDw9IGNhcGFjaXR5ICYmIHJpZ2h0IDw9IGNhcGFjaXR5LWxlZnQ7CiAgICB9CiAgICB1bnNpZ25lZCBzaXplKCkgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gdXNlZDsgfQogICAgdW5zaWduZWQgcm9vbSgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIGNhcGFjaXR5IC0gdXNlZDsgfQogICAgY29uc3QgRXZlbnQmIG9wZXJhdG9yW10odW5zaWduZWQgaSkgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gZXZlbnRzW2ldOyB9IC8vIGkgPCBzaXplKCkKICAgIHZvaWQgY2xlYXIoKSBub2V4Y2VwdCB7IHVzZWQgPSAwOyB9CgogICAgW1tub2Rpc2NhcmRdXSBEZWxpdmVyeSBhcHBlbmQoQnl0ZSBwb3J0LCBNZXNzYWdlIG0sIHVuc2lnbmVkIG9mZnNldCA9IDApIG5vZXhjZXB0IHsKICAgICAgICBpZiAoIW0udmFsaWQoKSB8fCBvZmZzZXQgPj0gMzIpIHJldHVybiBEZWxpdmVyeTo6aW52YWxpZDsKICAgICAgICBpZiAodXNlZCAmJiBldmVudHNbdXNlZC0xXS5vZmZzZXQgPiBvZmZzZXQpIHJldHVybiBEZWxpdmVyeTo6dW5vcmRlcmVkOwogICAgICAgIGlmICghcm9vbSgpKSByZXR1cm4gRGVsaXZlcnk6OmZ1bGw7CiAgICAgICAgZXZlbnRzW3VzZWQrK10gPSB7bSxwb3J0LEJ5dGUob2Zmc2V0KX07CiAgICAgICAgcmV0dXJuIERlbGl2ZXJ5OjpvazsKICAgIH0KCiAgICAvLyBPbiBvdmVyZmxvdyBwcmVzZXJ2ZSBhbGwgdGhyZWUgd2luZG93cy4gRG8gbm90IHB1Ymxpc2ggc3RhbGUgb3V0cHV0CiAgICAvLyBvciBjb25jYXRlbmF0ZSBpbnB1dHMgYXMgYSBmYWxsYmFjayBmb3IgYSBzaW5nbGUgb3JkZXJlZCBzaW5rLgogICAgLy8gUmVwbGFjZSBhIHNlcGFyYXRlIG91dHB1dC4gRm9yIGVxdWFsIG9mZnNldHMgdGhlIGxlZnQgaW5wdXQgZ29lcyBmaXJzdC4KICAgIFtbbm9kaXNjYXJkXV0gRGVsaXZlcnkgbWVyZ2UoY29uc3QgTWlkaVdpbmRvdyYgbGVmdCwgY29uc3QgTWlkaVdpbmRvdyYgcmlnaHQpIG5vZXhjZXB0IHsKICAgICAgICBpZiAodGhpcyA9PSAmbGVmdCB8fCB0aGlzID09ICZyaWdodCkgcmV0dXJuIERlbGl2ZXJ5OjppbnZhbGlkOwogICAgICAgIGlmIChsZWZ0LnNpemUoKSArIHJpZ2h0LnNpemUoKSA+IGNhcGFjaXR5KSByZXR1cm4gRGVsaXZlcnk6OmZ1bGw7CiAgICAgICAgc3RkOjp1aW50MTZfdCBpPTAsIGo9MDsKICAgICAgICB3aGlsZSAoaSA8IGxlZnQuc2l6ZSgpIHx8IGogPCByaWdodC5zaXplKCkpIHsKICAgICAgICAgICAgY29uc3QgYm9vbCB0YWtlTGVmdCA9IGogPT0gcmlnaHQuc2l6ZSgpIHx8CiAgICAgICAgICAgICAgICAoaSA8IGxlZnQuc2l6ZSgpICYmIGxlZnRbaV0ub2Zmc2V0IDw9IHJpZ2h0W2pdLm9mZnNldCk7CiAgICAgICAgICAgIGNvcHkoZXZlbnRzW2kral0sIHRha2VMZWZ0ID8gbGVmdFtpXSA6IHJpZ2h0W2pdKTsKICAgICAgICAgICAgaWYgKHRha2VMZWZ0KSArK2k7CiAgICAgICAgICAgIGVsc2UgKytqOwogICAgICAgIH0KICAgICAgICB1c2VkID0gQnl0ZShpK2opOwogICAgICAgIHJldHVybiBEZWxpdmVyeTo6b2s7CiAgICB9CgogICAgLy8gUmVwbGFjZSBhIHNlcGFyYXRlIHJvdXRlZCBvdXRwdXQuIEZhbm91dCB3aXRob3V0IGZpbHRlcmluZyBqdXN0IHNoYXJlcyBhIGNvbnN0IHZpZXcuCiAgICBbW25vZGlzY2FyZF1dIERlbGl2ZXJ5IHNlbGVjdChjb25zdCBNaWRpV2luZG93JiBzb3VyY2UsIEJ5dGUgcG9ydCkgbm9leGNlcHQgewogICAgICAgIGlmICgmc291cmNlID09IHRoaXMpIHJldHVybiBEZWxpdmVyeTo6aW52YWxpZDsKICAgICAgICBjbGVhcigpOwogICAgICAgIGZvciAoc3RkOjp1aW50MTZfdCBpPTA7IGk8c291cmNlLnNpemUoKTsgKytpKQogICAgICAgICAgICBpZiAoc291cmNlW2ldLnBvcnQgPT0gcG9ydCkgY29weShldmVudHNbdXNlZCsrXSxzb3VyY2VbaV0pOwogICAgICAgIHJldHVybiBEZWxpdmVyeTo6b2s7CiAgICB9CnByaXZhdGU6CiAgICAvLyBBdm9pZCBhIHBlci1ldmVudCBtZW1jcHkgY2FsbCBmb3IgdW5hbGlnbmVkIGZpdmUtYnl0ZSByZWNvcmRzIG9uIE0wKy4KICAgIHN0YXRpYyB2b2lkIGNvcHkoRXZlbnQmIGRzdCwgY29uc3QgRXZlbnQmIHNyYykgbm9leGNlcHQgewogICAgICAgIGRzdC5tZXNzYWdlLnN0YXR1cyA9IHNyYy5tZXNzYWdlLnN0YXR1czsKICAgICAgICBkc3QubWVzc2FnZS5hID0gc3JjLm1lc3NhZ2UuYTsKICAgICAgICBkc3QubWVzc2FnZS5iID0gc3JjLm1lc3NhZ2UuYjsKICAgICAgICBkc3QucG9ydCA9IHNyYy5wb3J0OwogICAgICAgIGRzdC5vZmZzZXQgPSBzcmMub2Zmc2V0OwogICAgfQogICAgQnl0ZSB1c2VkOwogICAgRXZlbnQgZXZlbnRzW2NhcGFjaXR5XTsKfTsKc3RhdGljX2Fzc2VydChzaXplb2YoRXZlbnQpPT01ICYmIHNpemVvZihNaWRpV2luZG93KT09MjU2KTsKc3RhdGljX2Fzc2VydChzdGQ6OmlzX3RyaXZpYWxfdjxNaWRpV2luZG93Pik7CgovLyBBcHBlbmQgaW4gcHJlcGFyZWQgZnJhbWUgb3JkZXIsIG5ldmVyIGZvbGQgYW4gZXhwaXJlZCBjdWUgaW50byBhbm90aGVyIHR1cm4uCnRlbXBsYXRlPHN0ZDo6c2l6ZV90IE4sIHN0ZDo6c2l6ZV90IEY+Cltbbm9kaXNjYXJkXV0gRGVsaXZlcnkgc2NoZWR1bGUoVHJhY2s8TWlkaVdpbmRvdyxOLEY+JiB0cmFjaywgc3RkOjp1aW50NjRfdCBmcmFtZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBCeXRlIHBvcnQsIE1lc3NhZ2UgbSkgbm9leGNlcHQgewogICAgY29uc3QgQmxvY2sgYmxvY2sgPSBmcmFtZSA+PiA1OwogICAgaWYgKGJsb2NrIDwgdHJhY2suY3VycmVudCgpIHx8IGJsb2NrLXRyYWNrLmN1cnJlbnQoKSA+IEYpIHJldHVybiBEZWxpdmVyeTo6dW5hdmFpbGFibGU7CiAgICBhdXRvKiBvdXQgPSB0cmFjay5lZGl0KGJsb2NrLXRyYWNrLmN1cnJlbnQoKSk7CiAgICByZXR1cm4gb3V0ID8gb3V0LT5hcHBlbmQocG9ydCxtLGZyYW1lICYgMzEpIDogRGVsaXZlcnk6OnVuYXZhaWxhYmxlOwp9CgovLyBTaW5nbGUgb3duZXIuIFJhdyBieXRlcywgaW5jbHVkaW5nIE5VTC4gRXhhY3Qgd3JpdGVzIGFuZCByZWFkcywgbm8gcGFydGlhbCBjb25zdW1wdGlvbi4KLy8gQ2FsbGVyIHN1cHBsaWVzIGRpc2pvaW50IGFycmF5cyBvZiBhdCBsZWFzdCBjb3VudCBieXRlcy4KY2xhc3MgQnl0ZVN0cmVhbSB7CiAgICBCeXRlIGRhdGFbNjRde307CiAgICBCeXRlIGhlYWQgPSAwLCBjb3VudCA9IDA7CnB1YmxpYzoKICAgIHVuc2lnbmVkIHNpemUoKSBjb25zdCBub2V4Y2VwdCB7IHJldHVybiBjb3VudDsgfQogICAgdW5zaWduZWQgcm9vbSgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIDY0LWNvdW50OyB9CiAgICBbW25vZGlzY2FyZF1dIGJvb2wgd3JpdGUoY29uc3QgQnl0ZSogc3JjLCB1bnNpZ25lZCBuKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFzcmMgfHwgbiA+IHJvb20oKSkgcmV0dXJuIGZhbHNlOwogICAgICAgIGZvciAoc3RkOjp1aW50MTZfdCBpPTA7IGk8bjsgKytpKSBkYXRhWyhoZWFkK2NvdW50K2kpJjYzXSA9IHNyY1tpXTsKICAgICAgICBjb3VudCArPSBuOwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQogICAgW1tub2Rpc2NhcmRdXSBib29sIHJlYWQoQnl0ZSogZHN0LCB1bnNpZ25lZCBuKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFkc3QgfHwgbiA+IGNvdW50KSByZXR1cm4gZmFsc2U7CiAgICAgICAgZm9yIChzdGQ6OnVpbnQxNl90IGk9MDsgaTxuOyArK2kpIGRzdFtpXSA9IGRhdGFbKGhlYWQraSkmNjNdOwogICAgICAgIGhlYWQgPSAoaGVhZCtuKSY2MzsKICAgICAgICBjb3VudCAtPSBuOwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQp9OwoKc3RydWN0IFNlc3Npb24geyBzdGQ6OnVpbnQzMl90IGlkLCBnZW5lcmF0aW9uOyB9OwoKLy8gU3RhYmxlIG5vbnplcm8gcmVnaXN0cnkgSUQgcGVyIGRldGFjaGFibGUgZnVuY3Rpb24uIFVzZSBNaWRpV2luZG93IG9yIEJ5dGVTdHJlYW0uCi8vIEFsbCBjYWxscyBhbmQgdmlld3Mgc2VyaWFsaXplZCBieSB0aGUgb3duZXIuIEVuZCB2aWV3cyBhbmQgcXVpZXNjZSBhZGFwdGVycwovLyBiZWZvcmUgZGV0YWNoLiBOZXZlciByZWN5Y2xlIGFuIElEL2dlbmVyYXRpb24gd2hpbGUgc3RhbGUgd29yayBjYW4gZXhpc3QuCnRlbXBsYXRlPGNsYXNzIFN0cmVhbT4KY2xhc3MgRW5kcG9pbnQgewpwdWJsaWM6CiAgICAvLyBFbmdpbmUgcmVhZHMgUlggYW5kIHdyaXRlcyBUWC4gUHVibGlzaCBlYWNoIE1JREkgZGlyZWN0aW9uIGV4YWN0bHkKICAgIC8vIG9uY2UgcGVyIGJsb2NrIChldmVuIGVtcHR5KSwgdGhlbiBjbGVhciBhZnRlciBpdHMgbGFzdCByZWFkZXIuCiAgICAvLyBCeXRlIHF1ZXVlcyBwZXJzaXN0IGFjcm9zcyBibG9ja3MgdW50aWwgY29uc3VtZWQgb3IgZGV0YWNoZWQuCiAgICBzdHJ1Y3QgUGFpciB7IFN0cmVhbSByeCwgdHg7IH07CiAgICBleHBsaWNpdCBFbmRwb2ludChzdGQ6OnVpbnQzMl90IGlkKSBub2V4Y2VwdCA6IGlkXyhpZCkge30KICAgIEVuZHBvaW50KGNvbnN0IEVuZHBvaW50JikgPSBkZWxldGU7CiAgICBFbmRwb2ludCYgb3BlcmF0b3I9KGNvbnN0IEVuZHBvaW50JikgPSBkZWxldGU7CgogICAgW1tub2Rpc2NhcmRdXSBTZXNzaW9uIGF0dGFjaCgpIG5vZXhjZXB0IHsKICAgICAgICBpZiAoIWlkXyB8fCBsaXZlIHx8IGdlbmVyYXRpb24gPT0gVUlOVDMyX01BWCkgcmV0dXJuIHt9OwogICAgICAgIGxpdmUgPSB0cnVlOwogICAgICAgIHJldHVybiB7aWRfLCsrZ2VuZXJhdGlvbn07CiAgICB9CiAgICAvLyBOb24tY29uc3VtaW5nLiBTZXNzaW9uIGNoZWNrcyBjYW5ub3QgcmV2b2tlIHJldHVybmVkIHBvaW50ZXJzLgogICAgUGFpciogYWNjZXNzKFNlc3Npb24gcykgbm9leGNlcHQgewogICAgICAgIHJldHVybiBsaXZlICYmIHMuaWQgPT0gaWRfICYmIHMuZ2VuZXJhdGlvbiA9PSBnZW5lcmF0aW9uID8gJnBhaXIgOiBudWxscHRyOwogICAgfQogICAgLy8gQmVmb3JlIGRldGFjaCBmaW5pc2ggdmlld3MgYW5kIHF1aWVzY2UgZGV2aWNlcyBpbmNsdWRpbmcgRDAxIGJvcnJvd3MuCiAgICAvLyBCZWZvcmUgcG9ydCByZXVzZSByZXRpcmUgb3IgaW52YWxpZGF0ZSBzdGFnZWQvZnV0dXJlIGV2ZW50cyBhbmQgcmVsZWFzZQogICAgLy8gdGhlIG9sZCBvd25lcidzIG5vdGVzLiBEZXRhY2ggYWxvbmUgb25seSBkaXNjYXJkcyB0aGlzIHBhaXIuCiAgICBbW25vZGlzY2FyZF1dIGJvb2wgZGV0YWNoKFNlc3Npb24gcykgbm9leGNlcHQgewogICAgICAgIGlmICghYWNjZXNzKHMpKSByZXR1cm4gZmFsc2U7CiAgICAgICAgbGl2ZSA9IGZhbHNlOwogICAgICAgIHBhaXIgPSB7fTsKICAgICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KcHJpdmF0ZToKICAgIFBhaXIgcGFpcnt9OwogICAgY29uc3Qgc3RkOjp1aW50MzJfdCBpZF87CiAgICBzdGQ6OnVpbnQzMl90IGdlbmVyYXRpb24gPSAwOwogICAgYm9vbCBsaXZlID0gZmFsc2U7Cn07Cn0gLy8gbmFtZXNwYWNlIG1pbmltaWRpCg==">D02 dependency</a><a download="D03R.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlICIuLi8uLi9EMDIvZmluYWwvY29udHJhY3QuaHBwIgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKbmFtZXNwYWNlIHByb2Nlc3Npbmcgewp1c2luZyBTYW1wbGUgPSBzdGQ6OmludDE2X3Q7CnVzaW5nIENvdW50ID0gc3RkOjp1aW50MTZfdDsKZW51bSBjbGFzcyBSZXN1bHQgOiBzdGQ6OnVpbnQzMl90IHsgb2s9MCwgaWRsZT0xLCBpbnZhbGlkPTIsIHN0b3BwZWQ9MywgZmF1bHQ9NCB9OwoKLy8gT3duZXIgcmVjb3ZlcnkgZm9yIGVhY2ggZXhjbHVzaXZlIGZhaWxlZCBQQiBkZXN0aW5hdGlvbiwgYmVmb3JlIGFueQovLyByZWFkZXIsIHRyYW5zZmVyIG9yIGNsb2NrIGFkdmFuY2UuIERvZXMgbm90IGRpc2NoYXJnZSBub3RlIG9ibGlnYXRpb25zLgppbmxpbmUgdm9pZCBkaXNjYXJkKFBjbSYgb3V0cHV0KSBub2V4Y2VwdCB7IG91dHB1dD1QY217fTsgfQppbmxpbmUgdm9pZCBkaXNjYXJkKE1pZGlXaW5kb3cmIG91dHB1dCkgbm9leGNlcHQgeyBvdXRwdXQuY2xlYXIoKTsgfQoKLy8gT2ZmbGluZSBkaW1lbnNpb25zIHBlciBqb2IuIE9uZSBNSURJIHBvcnQgaGVyZSBtZWFucyBvbmUgRDAyIHdpbmRvdywKLy8gcG90ZW50aWFsbHkgY2FycnlpbmcgbWFueSBsb2NhbCByb3V0ZSBJRHMuIENvdW50IGV2ZXJ5IHNlbGVjdGVkIGpvYi4KZW51bSBjbGFzcyBFbnRyaWVzIDogQnl0ZSB7IHBiLCByciwgYm90aCB9OwpzdHJ1Y3QgV29yayB7CiAgICBzdGF0aWMgY29uc3RleHByIHVuc2lnbmVkIGZyYW1lcz0zMjsKICAgIENvdW50IHZvaWNlcywgYXVkaW9JbiwgYXVkaW9PdXQsIG1pZGlJbiwgbWlkaU91dDsKICAgIEVudHJpZXMgZW50cmllczsKICAgIHVuc2lnbmVkIHJhdGU9NDgwMDA7IC8vIHNlbGVjdGVkIGJ1aWxkIHByb2ZpbGUsIGZyYW1lcyBwZXIgc2Vjb25kCiAgICBjb25zdGV4cHIgdW5zaWduZWQgbWF4RXZlbnRzKCkgY29uc3QgeyByZXR1cm4gbWlkaUluICogTWlkaVdpbmRvdzo6Y2FwYWNpdHk7IH0KfTsKCm5hbWVzcGFjZSBkZXRhaWwgewp0ZW1wbGF0ZTxjbGFzcyBQLCBFbnRyaWVzID0gUDo6d29yay5lbnRyaWVzPgpzdHJ1Y3QgUG9ydFR5cGUgeyB1c2luZyB0eXBlID0gdHlwZW5hbWUgUDo6UG9ydHM7IH07CnRlbXBsYXRlPGNsYXNzIFA+CnN0cnVjdCBQb3J0VHlwZTxQLEVudHJpZXM6OnJyPiB7IHN0cnVjdCB0eXBlIHt9OyB9Owp9CgovLyBQcm92aWRlciBjb250cmFjdCBmb3IgdHlwZWQgYW5kIG5hdGl2ZSBjYWxscy4gU2VyaWFsaXplIFBCLCBSUiBhbmQgbGlmZWN5Y2xlLgovLyBTZXR1cCBpcyB2YWx1ZS1pbml0aWFsaXphYmxlIGFuZCBjb3B5LWFzc2lnbmFibGUuIEtlZXAgaXQgc21hbGwuIFByb2Nlc3NvcgovLyBpcyB2YWx1ZS1pbml0aWFsaXphYmxlIGFuZCBhc3NpZ25hYmxlIGZyb20gYSBmcmVzaCB2YWx1ZS4gcHJlcGFyZSBjaGVja3MKLy8gc3RhdGljIHZhbGlkKGNvbmZpZyksIGNvcGllcyBTZXR1cCBhbmQgcmVzZXRzIHN0YXRlIHdoaWxlIHN0b3BwZWQuIFBpbgovLyByZWZlcmVuY2VkIGFzc2V0cyB0aHJvdWdoIHN0b3AuIE5ldmVyIHRvdWNoIHJldGlyZWQgYXNzZXRzIGZyb20gb2xkIHN0YXRlLgovLyBTdXBwbHkgY29uc3RleHByIFdvcmsgd29yaywgcHJvY2VzcyhzZXR1cCxibG9jayxwb3J0cykgZm9yIFBCIGFuZAovLyBzdGVwKHNldHVwKSBmb3IgUlIuIE5vIHRocm93cy4gUEIgcmV0dXJucyBvayAoaW5jbHVkaW5nIHNpbGVuY2UpLCBpbnZhbGlkIGJlZm9yZQovLyBhbnkgbXV0YXRpb24sIG9yIGZhdWx0IGFmdGVyIGEgcG9zc2libGUgcGFydGlhbCB1cGRhdGUuIFJSIG1heSBhbHNvIHJldHVybgovLyBpZGxlIGZvciBubyBwcm9ncmVzcy4gSm9iIHJldHVybnMgc3RvcHBlZCB3aGVuIGluYWN0aXZlLgp0ZW1wbGF0ZTxjbGFzcyBQcm9jZXNzb3I+CmNsYXNzIEpvYiB7CnB1YmxpYzoKICAgIHVzaW5nIFNldHVwID0gdHlwZW5hbWUgUHJvY2Vzc29yOjpTZXR1cDsKICAgIHVzaW5nIFBvcnRzID0gdHlwZW5hbWUgZGV0YWlsOjpQb3J0VHlwZTxQcm9jZXNzb3I+Ojp0eXBlOwogICAgc3RhdGljIGNvbnN0ZXhwciBXb3JrIHdvcmsgPSBQcm9jZXNzb3I6Ondvcms7CiAgICBzdGF0aWNfYXNzZXJ0KHdvcmsucmF0ZSAmJiAod29yay5lbnRyaWVzPT1FbnRyaWVzOjpwYiB8fCB3b3JrLmVudHJpZXM9PUVudHJpZXM6OmJvdGggfHwKICAgICAgICAod29yay5lbnRyaWVzPT1FbnRyaWVzOjpyciAmJiAhd29yay5hdWRpb0luICYmICF3b3JrLmF1ZGlvT3V0ICYmCiAgICAgICAgICF3b3JrLm1pZGlJbiAmJiAhd29yay5taWRpT3V0KSksICJpbnZhbGlkIHJhdGUgb3IgZW50cnkgZGltZW5zaW9ucyIpOwogICAgSm9iKCkgPSBkZWZhdWx0OwogICAgSm9iKGNvbnN0IEpvYiYpID0gZGVsZXRlOwogICAgSm9iJiBvcGVyYXRvcj0oY29uc3QgSm9iJikgPSBkZWxldGU7CgogICAgW1tub2Rpc2NhcmRdXSBSZXN1bHQgcHJlcGFyZShjb25zdCBTZXR1cCYgY29uZmlnKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKGFjdGl2ZSB8fCAhUHJvY2Vzc29yOjp2YWxpZChjb25maWcpKSByZXR1cm4gUmVzdWx0OjppbnZhbGlkOwogICAgICAgIHNldHVwPWNvbmZpZzsKICAgICAgICBzdGF0ZT1Qcm9jZXNzb3J7fTsKICAgICAgICBhY3RpdmU9dHJ1ZTsKICAgICAgICByZXR1cm4gUmVzdWx0OjpvazsKICAgIH0KICAgIC8vIE93bmVyIHN1cHBsaWVzIG9uZSBjb2hlcmVudCBibG9jayBpbiBvcmRlci4gUG9ydHMgZXhwaXJlIG9uIHJldHVybi4KICAgIC8vIE5vIHJvbGxiYWNrOiBvbiBhbnkgbm9uLW9rIFBCIHJlc3VsdCBkaXNjYXJkIGVhY2ggZXhjbHVzaXZlbHkgb3duZWQKICAgIC8vIG91dHB1dCBiZWZvcmUgZnVydGhlciB1c2UsIGluY2x1ZGluZyBkZWxheWVkIHRhcHMsIG9yIHN1cHByZXNzIGV2ZXJ5CiAgICAvLyB1c2UgdGhyb3VnaCByZXRpcmVtZW50LiBOZXZlciByZXBsYXkgYSBmYXVsdGVkIGJsb2NrLiBDbGVhbiB1cCBub3RlCiAgICAvLyBvd25lcnNoaXAgYW5kIHByZXBhcmUgYWZyZXNoLiBVc2Ugc2VwYXJhdGUgc3RvcmFnZSBpZiBvcmlnaW5hbHMgbXVzdAogICAgLy8gc3Vydml2ZS4gSW4tcGxhY2UgcmVxdWlyZXMgdGhlIGxhc3QgdXNlIG9mIHRoZSBvcmlnaW5hbCBpbnB1dC4KICAgIFtbbm9kaXNjYXJkXV0gUmVzdWx0IHBiKEJsb2NrIGJsb2NrLCBjb25zdCBQb3J0cyYgcG9ydHMpIG5vZXhjZXB0IHsKICAgICAgICBpZiAoIWFjdGl2ZSkgcmV0dXJuIFJlc3VsdDo6c3RvcHBlZDsKICAgICAgICBzdGF0aWNfYXNzZXJ0KHdvcmsuZW50cmllcyE9RW50cmllczo6cnIsICJubyBQQiBlbnRyeSIpOwogICAgICAgIGlmIChibG9jaz5sYXN0X2Jsb2NrKSByZXR1cm4gUmVzdWx0OjppbnZhbGlkOwogICAgICAgIGNvbnN0IGF1dG8gcmVzdWx0PXN0YXRlLnByb2Nlc3Moc3RhdGljX2Nhc3Q8Y29uc3QgU2V0dXAmPihzZXR1cCksYmxvY2sscG9ydHMpOwogICAgICAgIGlmIChyZXN1bHQ9PVJlc3VsdDo6ZmF1bHQpIGFjdGl2ZT1mYWxzZTsKICAgICAgICByZXR1cm4gcmVzdWx0OwogICAgfQogICAgW1tub2Rpc2NhcmRdXSBSZXN1bHQgcnIoKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFhY3RpdmUpIHJldHVybiBSZXN1bHQ6OnN0b3BwZWQ7CiAgICAgICAgc3RhdGljX2Fzc2VydCh3b3JrLmVudHJpZXMhPUVudHJpZXM6OnBiLCAibm8gUlIgZW50cnkiKTsKICAgICAgICBjb25zdCBhdXRvIHJlc3VsdD1zdGF0ZS5zdGVwKHN0YXRpY19jYXN0PGNvbnN0IFNldHVwJj4oc2V0dXApKTsKICAgICAgICBpZiAocmVzdWx0PT1SZXN1bHQ6OmZhdWx0KSBhY3RpdmU9ZmFsc2U7CiAgICAgICAgcmV0dXJuIHJlc3VsdDsKICAgIH0KICAgIC8vIFF1aWVzY2UgZmlyc3QuIENsZWFycyBTZXR1cCwgcmV0YWlucyBzdGF0ZSBzdG9yYWdlIHVudGlsIHJlc2V0LgogICAgLy8gUmVzb3VyY2VzIG1heSByZXRpcmUgYWZ0ZXIgc3RvcC4gTm8gcmVzZXQvZGVzdHJ1Y3RvciBtYXkgYWNjZXNzIHRoZW0uCiAgICB2b2lkIHN0b3AoKSBub2V4Y2VwdCB7IGFjdGl2ZT1mYWxzZTsgc2V0dXA9e307IH0KcHJpdmF0ZToKICAgIFNldHVwIHNldHVwe307CiAgICBQcm9jZXNzb3Igc3RhdGV7fTsKICAgIGJvb2wgYWN0aXZlPWZhbHNlOwp9OwoKLy8gTmF0aXZlIHYxLiBUaGUgbG9hZGVyIHN1cHBsaWVzIGFuIGFsaWduZWQgbGl2ZSBKb2IgYW5kIG1hdGNoaW5nIHNjaGVtYXMuCi8vIE5vbi1udWxsIHBvaW50ZXJzIG9mIHRoZSB3cm9uZyB0eXBlIGFyZSBvdXRzaWRlIHRoaXMgdHJ1c3RlZCBBQkkuCmV4dGVybiAiQyIgewogICAgdHlwZWRlZiBzdGQ6OnVpbnQzMl90IFByZXBhcmUodm9pZCosY29uc3Qgdm9pZCopOwogICAgdHlwZWRlZiBzdGQ6OnVpbnQzMl90IFByb2Nlc3Modm9pZCosc3RkOjp1aW50NjRfdCxjb25zdCB2b2lkKik7CiAgICB0eXBlZGVmIHN0ZDo6dWludDMyX3QgU2VydmljZSh2b2lkKik7CiAgICB0eXBlZGVmIHZvaWQgU3RvcCh2b2lkKik7Cn0KCi8vIEVtaXQgb25jZSBpbiBhIHByb3ZpZGVyIHRyYW5zbGF0aW9uIHVuaXQsIHBhc3NpbmcgYSBjb25jcmV0ZSBKb2IgYWxpYXMuCi8vIE1vZGUgaXMgdGhlIGxvd2VyY2FzZSB0b2tlbiBwYiwgcnIgb3IgYm90aC4gQW4gcnItb25seSBwcm92aWRlciBuZWVkcwovLyBuZWl0aGVyIFBvcnRzIG5vciBwcm9jZXNzLiBUaGUgc2VsZWN0ZWQgZW50cnkgc2V0IG11c3QgbWF0Y2ggV29yay4KLy8gU2VwYXJhdGUgc3ltYm9scyBhdm9pZCBhIHNlbGVjdG9yIG9yIGV4dHJhIGRpc3BhdGNoIG9uIHRoZSBQQiBwYXRoLgojZGVmaW5lIE1JTklNSURJX0pPQl9WMShuYW1lLCBUeXBlLCBtb2RlKSBcCnN0YXRpY19hc3NlcnQoVHlwZTo6d29yay5lbnRyaWVzPT1taW5pbWlkaTo6cHJvY2Vzc2luZzo6RW50cmllczo6bW9kZSwgImVudHJ5IG1pc21hdGNoIik7IFwKZXh0ZXJuICJDIiBzdGQ6OnVpbnQzMl90IG5hbWUjI19wcmVwYXJlKHZvaWQqIGosY29uc3Qgdm9pZCogcykgeyBcCiAgICBpZiAoIWogfHwgIXMpIHJldHVybiBzdGQ6OnVpbnQzMl90KG1pbmltaWRpOjpwcm9jZXNzaW5nOjpSZXN1bHQ6OmludmFsaWQpOyBcCiAgICByZXR1cm4gc3RkOjp1aW50MzJfdChzdGF0aWNfY2FzdDxUeXBlKj4oaiktPnByZXBhcmUoKnN0YXRpY19jYXN0PGNvbnN0IFR5cGU6OlNldHVwKj4ocykpKTsgXAp9IFwKZXh0ZXJuICJDIiB2b2lkIG5hbWUjI19zdG9wKHZvaWQqIGopIHsgaWYgKGopIHN0YXRpY19jYXN0PFR5cGUqPihqKS0+c3RvcCgpOyB9IFwKTUlOSU1JRElfREVUQUlMXyMjbW9kZShuYW1lLCBUeXBlKQoKI2RlZmluZSBNSU5JTUlESV9ERVRBSUxfcGIobmFtZSwgVHlwZSkgXApleHRlcm4gIkMiIHN0ZDo6dWludDMyX3QgbmFtZSMjX3BiKHZvaWQqIGosc3RkOjp1aW50NjRfdCBiLGNvbnN0IHZvaWQqIHApIHsgXAogICAgaWYgKCFqIHx8ICFwKSByZXR1cm4gc3RkOjp1aW50MzJfdChtaW5pbWlkaTo6cHJvY2Vzc2luZzo6UmVzdWx0OjppbnZhbGlkKTsgXAogICAgcmV0dXJuIHN0ZDo6dWludDMyX3Qoc3RhdGljX2Nhc3Q8VHlwZSo+KGopLT5wYihiLCpzdGF0aWNfY2FzdDxjb25zdCBUeXBlOjpQb3J0cyo+KHApKSk7IFwKfQoKI2RlZmluZSBNSU5JTUlESV9ERVRBSUxfcnIobmFtZSwgVHlwZSkgXApleHRlcm4gIkMiIHN0ZDo6dWludDMyX3QgbmFtZSMjX3JyKHZvaWQqIGopIHsgXAogICAgaWYgKCFqKSByZXR1cm4gc3RkOjp1aW50MzJfdChtaW5pbWlkaTo6cHJvY2Vzc2luZzo6UmVzdWx0OjppbnZhbGlkKTsgXAogICAgcmV0dXJuIHN0ZDo6dWludDMyX3Qoc3RhdGljX2Nhc3Q8VHlwZSo+KGopLT5ycigpKTsgXAp9CgojZGVmaW5lIE1JTklNSURJX0RFVEFJTF9ib3RoKG5hbWUsIFR5cGUpIFwKTUlOSU1JRElfREVUQUlMX3BiKG5hbWUsIFR5cGUpIFwKTUlOSU1JRElfREVUQUlMX3JyKG5hbWUsIFR5cGUpCgovLyBPcHRpb25hbCBzdGFibGUgc2xvdHMuIEtlZXAga2VybmVscyBhbmQgbm90ZSBvd25lcnNoaXAgb3V0c2lkZSB0aGlzIGluZGV4LgovLyBSYW5rcyBhcmUgZGVuc2UgZnJvbSAxIChvbGRlc3QpIHRvIHVzZWQuIFplcm8gbWVhbnMgdmFjYW50LiBObyBhZ2Ugd3JhcC4KdGVtcGxhdGU8Q291bnQgTj4KY2xhc3MgVm9pY2VzIHsKICAgIHN0YXRpY19hc3NlcnQoTj4wLCAiZW1wdHkgdm9pY2UgYmFuayIpOwogICAgQ291bnQgb3JkZXJbTl17fTsKICAgIENvdW50IHVzZWQ9MDsKcHVibGljOgogICAgc3RhdGljIGNvbnN0ZXhwciBDb3VudCBub25lPU47CiAgICBjb25zdGV4cHIgQ291bnQgcmFuayhDb3VudCBpKSBjb25zdCBub2V4Y2VwdCB7IHJldHVybiBpPE4gPyBvcmRlcltpXSA6IDA7IH0KCiAgICAvLyBVc2UgdmFjYW5jeSBmaXJzdCB1bmxlc3MgdGhlIGNhbGxlciBkaXJlY3RzIGEgcGFydGljdWxhciBzbG90LgogICAgY29uc3RleHByIENvdW50IHZhY2FudCgpIGNvbnN0IG5vZXhjZXB0IHsKICAgICAgICBmb3IgKENvdW50IGk9MDtpPE47KytpKSBpZiAoIW9yZGVyW2ldKSByZXR1cm4gaTsKICAgICAgICByZXR1cm4gbm9uZTsKICAgIH0KICAgIC8vIEEgbm9uLW11dGF0aW5nIHByZWRpY2F0ZSBzZWxlY3RzIGVsaWdpYmxlIHZpY3RpbXMsIGUuZy4gdGFpbHMuCiAgICB0ZW1wbGF0ZTxjbGFzcyBFbGlnaWJsZT4KICAgIGNvbnN0ZXhwciBDb3VudCBvbGRlc3QoRWxpZ2libGUgZWxpZ2libGUpIGNvbnN0IG5vZXhjZXB0IHsKICAgICAgICBDb3VudCBiZXN0PW5vbmU7CiAgICAgICAgZm9yIChDb3VudCBpPTA7aTxOOysraSkKICAgICAgICAgICAgaWYgKG9yZGVyW2ldICYmIChiZXN0PT1ub25lIHx8IG9yZGVyW2ldPG9yZGVyW2Jlc3RdKSAmJiBlbGlnaWJsZShpKSkKICAgICAgICAgICAgICAgIGJlc3Q9aTsKICAgICAgICByZXR1cm4gYmVzdDsKICAgIH0KICAgIFtbbm9kaXNjYXJkXV0gY29uc3RleHByIGJvb2wgZmluaXNoKENvdW50IGkpIG5vZXhjZXB0IHsKICAgICAgICBjb25zdCBDb3VudCBvbGQ9cmFuayhpKTsKICAgICAgICBpZiAoIW9sZCkgcmV0dXJuIGZhbHNlOwogICAgICAgIGZvciAoYXV0byYgcjpvcmRlcikgaWYgKHI+b2xkKSAtLXI7CiAgICAgICAgb3JkZXJbaV09MDsKICAgICAgICAtLXVzZWQ7CiAgICAgICAgcmV0dXJuIHRydWU7CiAgICB9CiAgICAvLyBTdGFydCwgZXhwbGljaXRseSByZXBsYWNlLCBvciByZWZyZXNoIGFnZSBvbiBhIHRyYW5zaXRpb24uCiAgICAvLyBDYWxsZXIgcmVzb2x2ZXMgb3duZXJzaGlwIGJlZm9yZSByZXBsYWNlbWVudC4gTmV2ZXIgbW92ZXMgRFNQIHN0YXRlLgogICAgW1tub2Rpc2NhcmRdXSBjb25zdGV4cHIgYm9vbCBzdGFydChDb3VudCBpKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKGk+PU4pIHJldHVybiBmYWxzZTsKICAgICAgICBpZiAob3JkZXJbaV0pICh2b2lkKWZpbmlzaChpKTsKICAgICAgICBvcmRlcltpXT0rK3VzZWQ7CiAgICAgICAgcmV0dXJuIHRydWU7CiAgICB9Cn07Cn0gLy8gbmFtZXNwYWNlIHByb2Nlc3NpbmcKfSAvLyBuYW1lc3BhY2UgbWluaW1pZGkK">D03R dependency</a><a download="D04R.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlIDxjc3RkaW50PgojaW5jbHVkZSA8dHlwZV90cmFpdHM+CgpuYW1lc3BhY2UgbWluaW1pZGk6OmNhbGxzIHsKCi8vIEJpbmQgZXZpZGVuY2UgdG8gYSBjb25jcmV0ZSBmcmVlIGZ1bmN0aW9uIG9yIG1lbWJlciB3aXRob3V0IHdyYXBwaW5nIGl0LgovLyBVc2UgY29uc3RleHByIGRlY2xhcmF0aW9ucyBpbiB0aGUgcGxhbm5lci4gQ2FsbCB0aGUgb3JpZ2luYWwgZnVuY3Rpb24uCi8vIEEgYmxvY2stcXVhbGlmaWVkIGNsb3N1cmUgbWF5IGFsc28gcnVuIG9uIHNlcnZpY2UgdW5kZXIgdGhlIHNhbWUgcHJvZmlsZS4KZW51bSBjbGFzcyBQYXRoIHsgYmxvY2ssIHNlcnZpY2UgfTsKCnRlbXBsYXRlPGF1dG8gRW50cnk+CnN0cnVjdCBCb3VuZCB7CiAgICB1c2luZyBGID0gZGVjbHR5cGUoRW50cnkpOwogICAgc3RhdGljX2Fzc2VydChzdGQ6OmlzX2Z1bmN0aW9uX3Y8c3RkOjpyZW1vdmVfcG9pbnRlcl90PEY+PiB8fAogICAgICAgICAgICAgICAgICBzdGQ6OmlzX21lbWJlcl9mdW5jdGlvbl9wb2ludGVyX3Y8Rj4sICJleHBlY3RlZCBhIGZ1bmN0aW9uIik7CiAgICBzdGF0aWNfYXNzZXJ0KCFzdGQ6OmlzX3NhbWVfdjxzdGQ6OmludGVncmFsX2NvbnN0YW50PEYsRW50cnk+LAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgc3RkOjppbnRlZ3JhbF9jb25zdGFudDxGLG51bGxwdHI+PiwgIm1pc3NpbmcgZW50cnkiKTsKCiAgICBzdGQ6OnVpbnQzMl90IHByb2ZpbGU7IC8vIG5vbnplcm8ga2V5IGludG8gdGhlIHByZXBhcmVkIGJ1aWxkIGV2aWRlbmNlCiAgICBQYXRoIHBhdGg7CiAgICBzdGQ6OnVpbnQzMl90IGxpbWl0OyAgIC8vIG1heCB1bml0cyBwZXIgaW52b2NhdGlvbiAoMSBmb3IgZml4ZWQgd29yaykKICAgIHN0ZDo6dWludDMyX3QgY3ljbGVzOyAgLy8gc3RhcnQgd2l0aCBleGNsdXNpdmUgY29zdCwgemVybyBpcyB1bnF1YWxpZmllZAoKICAgIC8vIENoZWNrIGFuIGludm9jYXRpb24gYWdhaW5zdCBpdHMgY2FsbGVyLiBDaGFyZ2UgZnVsbCBjb3N0IGV2ZW4gZm9yCiAgICAvLyBzbWFsbGVyIHJlcXVlc3RzLiBBIG1pc3NpbmcgcHJvb2YgbmV2ZXIgZml0cywgZXZlbiB3aXRoIHNwYXJlIGJ1ZGdldC4KICAgIGNvbnN0ZXhwciBib29sIGZpdHMoc3RkOjp1aW50MzJfdCBidWlsZCwgUGF0aCBjYWxsZXIsIHN0ZDo6dWludDY0X3QgdW5pdHMsCiAgICAgICAgICAgICAgICAgICAgICAgIHN0ZDo6dWludDMyX3QgYXZhaWxhYmxlKSBjb25zdCBub2V4Y2VwdCB7CiAgICAgICAgcmV0dXJuIHByb2ZpbGUgJiYgcHJvZmlsZT09YnVpbGQgJiYgbGltaXQgJiYgdW5pdHM8PWxpbWl0ICYmCiAgICAgICAgICAgICAgIGN5Y2xlcyAmJiBjeWNsZXM8PWF2YWlsYWJsZSAmJgogICAgICAgICAgICAgICAoY2FsbGVyPT1QYXRoOjpibG9jayB8fCBjYWxsZXI9PVBhdGg6OnNlcnZpY2UpICYmCiAgICAgICAgICAgICAgIChwYXRoPT1QYXRoOjpibG9jayB8fCAocGF0aD09UGF0aDo6c2VydmljZSAmJiBjYWxsZXI9PVBhdGg6OnNlcnZpY2UpKTsKICAgIH0KCiAgICAvLyBEZWNsYXJlIG9uZSBzeW5jaHJvbm91cyBlZGdlIHdpdGggaXRzIHdvcnN0IHdvcmtsb2FkIGFuZCBtdWx0aXBsaWNpdHkuCiAgICAvLyBVc2UgdGhlIGNoaWxkJ3MgaW5jbHVzaXZlIGJvdW5kLiBSZWplY3Qgb3ZlcmZsb3cgaW5zdGVhZCBvZiB3cmFwcGluZy4KICAgIC8vIFJldHVybnMgYSBuZXcgdG90YWwgd2l0aG91dCByZXRhaW5pbmcgZWRnZXMuIEluZGVwZW5kZW50bHkgY2hlY2sKICAgIC8vIHRoZSBsaW5rZWQgY2FsbCBncmFwaCBmb3IgbWlzc2luZyBlZGdlcyBhbmQgaW5jb3JyZWN0IGNvdW50cy4KICAgIHRlbXBsYXRlPGF1dG8gQ2hpbGQ+CiAgICBbW25vZGlzY2FyZF1dIGNvbnN0ZXhwciBCb3VuZCBpbmNsdWRpbmcoQm91bmQ8Q2hpbGQ+IGNoaWxkLCBzdGQ6OnVpbnQ2NF90IHVuaXRzLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0ZDo6dWludDY0X3QgY2FsbHM9MSkgY29uc3Qgbm9leGNlcHQgewogICAgICAgIEJvdW5kIHRvdGFsPSp0aGlzOwogICAgICAgIGlmICghY3ljbGVzIHx8ICFjYWxscyB8fCAhY2hpbGQuZml0cyhwcm9maWxlLHBhdGgsdW5pdHMsVUlOVDMyX01BWCkgfHwKICAgICAgICAgICAgY2FsbHM+KFVJTlQzMl9NQVgtY3ljbGVzKS9jaGlsZC5jeWNsZXMpCiAgICAgICAgICAgIHRvdGFsLmN5Y2xlcz0wOwogICAgICAgIGVsc2UKICAgICAgICAgICAgdG90YWwuY3ljbGVzKz1zdGQ6OnVpbnQzMl90KGNhbGxzKSpjaGlsZC5jeWNsZXM7CiAgICAgICAgcmV0dXJuIHRvdGFsOwogICAgfQp9OwoKLy8gSW5mYWxsaWJsZSBkaXJlY3QgZnVuY3Rpb25zIG1heSByZXR1cm4gYW4gb3JkaW5hcnkgdmFsdWUgb3Igdm9pZC4KLy8gb2sgaXMgY29tcGxldGUuIGFjY2VwdGVkIHRyYW5zZmVycyBhIHJlcXVlc3QuIGJ1c3kgdGFrZXMgbm90aGluZy4KZW51bSBjbGFzcyBTdGF0dXMgOiBzdGQ6OnVpbnQzMl90IHsKICAgIG9rLCBhY2NlcHRlZCwgYnVzeSwgcGVuZGluZywgaWRsZSwgaW52YWxpZCwgc3RhbGUsIGZhaWxlZCwgZXhoYXVzdGVkCn07CgovLyBTbWFsbCBmaXhlZCBkZXNjcmlwdG9yIHBvb2wuIFNpbmdsZSBzZXJpYWxpemVkIG93bmVyIE9OTFkuIEEgd29ya2VyIGdldHMKLy8gYSBjb3BpZWQgcmVxdWVzdCBhbmQgdGlja2V0IHZpYSBhIHNlcGFyYXRlIHN5bmNocm9uaXplZCBoYW5kb2ZmLiBJdCBuZXZlcgovLyB0b3VjaGVzIHRoaXMgb2JqZWN0LiBDYWxsZXIgcGlucyBhbnkgcmVmZXJlbmNlZCByZXNvdXJjZXMgdW50aWwgcXVpZXNjZW50Ci8vIGNvbXBsZXRpb24gYW5kIGNvbnN1bXB0aW9uLiBObyB0aWNrZXQgbWF5IHN1cnZpdmUgaXRzIHF1ZXVlIGxpZmV0aW1lLgovLyBVc2Ugc21hbGwgdmFsdWUgcmVjb3JkcywgbmV2ZXIgY29weSBwYXlsb2FkIHJhbmdlcyB0aHJvdWdoIHRoaXMgQVBJLgp0ZW1wbGF0ZTxjbGFzcyBSZXF1ZXN0LGNsYXNzIFJlcGx5LHVuc2lnbmVkIE4+CmNsYXNzIFF1ZXVlIHsKICAgIHN0YXRpY19hc3NlcnQoTj4wICYmIE48PTY1NTM1KTsKICAgIHRlbXBsYXRlPGNsYXNzIFQ+IHN0YXRpYyBjb25zdGV4cHIgYm9vbCByZWNvcmQ9c3RkOjppc190cml2aWFsbHlfY29weWFibGVfdjxUPiAmJgogICAgICAgIHN0ZDo6aXNfbm90aHJvd19kZWZhdWx0X2NvbnN0cnVjdGlibGVfdjxUPiAmJgogICAgICAgIHN0ZDo6aXNfdHJpdmlhbGx5X2NvcHlfYXNzaWduYWJsZV92PFQ+OwogICAgc3RhdGljX2Fzc2VydChyZWNvcmQ8UmVxdWVzdD4gJiYgcmVjb3JkPFJlcGx5Pik7CiAgICBlbnVtIGNsYXNzIFBoYXNlIDogc3RkOjp1aW50OF90IHsgZnJlZSwgcXVldWVkLCBhY3RpdmUsIHJlYWR5LCBlcnJvciB9OwogICAgc3RydWN0IFNsb3QgewogICAgICAgIFJlcGx5IG91dHB1dDsKICAgICAgICBzdGQ6OnVpbnQzMl90IHNlcXVlbmNlOwogICAgICAgIFJlcXVlc3QgaW5wdXQ7CiAgICAgICAgUGhhc2UgcGhhc2U7CiAgICB9OwogICAgU2xvdCBzbG90c1tOXXt9OwogICAgc3RkOjp1aW50MzJfdCBzZXJpYWw9MDsKcHVibGljOgogICAgc3RhdGljIGNvbnN0ZXhwciB1bnNpZ25lZCBjYXBhY2l0eT1OOwogICAgUXVldWUoKT1kZWZhdWx0OwogICAgUXVldWUoY29uc3QgUXVldWUmKT1kZWxldGU7CiAgICBRdWV1ZSYgb3BlcmF0b3I9KGNvbnN0IFF1ZXVlJik9ZGVsZXRlOwogICAgY2xhc3MgVGlja2V0IHsKICAgICAgICBmcmllbmQgY2xhc3MgUXVldWU7CiAgICAgICAgY29uc3QgUXVldWUqIG93bmVyPW51bGxwdHI7CiAgICAgICAgc3RkOjp1aW50MzJfdCBzZXF1ZW5jZT0wOwogICAgICAgIHN0ZDo6dWludDE2X3QgaW5kZXg9MDsKICAgIH07CgogICAgLy8gVXNlIGRpc3RpbmN0IHRpY2tldCBzdG9yYWdlIGZvciBlYWNoIGxpdmUgcmVxdWVzdC4gQWNjZXB0YW5jZSB3cml0ZXMKICAgIC8vIG91dCBldmVuIGlmIGl0IGhlbGQgeW91ciBvbmx5IGhhbmRsZSB0byBhbiBlYXJsaWVyIHJlc3VsdC4KICAgIC8vIEF0IG1vc3QgTiBwcm9iZXMuIE9uIHJlZnVzYWwgbmVpdGhlciB0aWNrZXQgbm9yIHF1ZXVlIGNoYW5nZXMuCiAgICBbW25vZGlzY2FyZF1dIFN0YXR1cyBzdWJtaXQoY29uc3QgUmVxdWVzdCYgcmVxdWVzdCxUaWNrZXQmIG91dCkgbm9leGNlcHQgewogICAgICAgIGlmIChzZXJpYWw9PVVJTlQzMl9NQVgpIHJldHVybiBTdGF0dXM6OmV4aGF1c3RlZDsKICAgICAgICBmb3IgKHVuc2lnbmVkIGk9MDtpPE47KytpKSB7CiAgICAgICAgICAgIGF1dG8mIHM9c2xvdHNbaV07CiAgICAgICAgICAgIGlmIChzLnBoYXNlIT1QaGFzZTo6ZnJlZSkgY29udGludWU7CiAgICAgICAgICAgIHMuaW5wdXQ9cmVxdWVzdDsKICAgICAgICAgICAgcy5zZXF1ZW5jZT0rK3NlcmlhbDsKICAgICAgICAgICAgcy5waGFzZT1QaGFzZTo6cXVldWVkOwogICAgICAgICAgICBvdXQub3duZXI9dGhpczsKICAgICAgICAgICAgb3V0LnNlcXVlbmNlPXNlcmlhbDsKICAgICAgICAgICAgb3V0LmluZGV4PXN0ZDo6dWludDE2X3QoaSk7CiAgICAgICAgICAgIHJldHVybiBTdGF0dXM6OmFjY2VwdGVkOwogICAgICAgIH0KICAgICAgICByZXR1cm4gU3RhdHVzOjpidXN5OwogICAgfQoKICAgIC8vIE9uZSBGSUZPIGRpc3BhdGNoLiBSZXNlcnZlIGRvd25zdHJlYW0gY2FwYWNpdHkgZmlyc3QuIFNlcGFyYXRlIG91dHB1dAogICAgLy8gc3RvcmFnZSBmb3IgZWFjaCBsaXZlIHRpY2tldC4gSWRsZSBsZWF2ZXMgb3V0cHV0cyB1bnRvdWNoZWQuCiAgICAvLyBTaHV0ZG93biBvdXRzaWRlIFBCOiBzdG9wIGFkbWlzc2lvbiwgc3RhcnQgcXVldWVkIGl0ZW1zIGluIEZJRk8KICAgIC8vIG9yZGVyIGFuZCBmYWlsIGVhY2ggd2l0aG91dCBsYXVuY2hpbmcuIERvIG5vdCBmYWlsIGEgcXVldWVkIHRpY2tldC4KICAgIFtbbm9kaXNjYXJkXV0gU3RhdHVzIHN0YXJ0KFJlcXVlc3QmIHJlcXVlc3QsVGlja2V0JiBlY2hvKSBub2V4Y2VwdCB7CiAgICAgICAgdW5zaWduZWQgZmlyc3Q9TjsKICAgICAgICBmb3IgKHVuc2lnbmVkIGk9MDtpPE47KytpKQogICAgICAgICAgICBpZiAoc2xvdHNbaV0ucGhhc2U9PVBoYXNlOjpxdWV1ZWQgJiYKICAgICAgICAgICAgICAgIChmaXJzdD09TiB8fCBzbG90c1tpXS5zZXF1ZW5jZTxzbG90c1tmaXJzdF0uc2VxdWVuY2UpKSBmaXJzdD1pOwogICAgICAgIGlmIChmaXJzdD09TikgcmV0dXJuIFN0YXR1czo6aWRsZTsKICAgICAgICBhdXRvJiBzPXNsb3RzW2ZpcnN0XTsKICAgICAgICBzLnBoYXNlPVBoYXNlOjphY3RpdmU7CiAgICAgICAgcmVxdWVzdD1zLmlucHV0OwogICAgICAgIGVjaG8ub3duZXI9dGhpczsKICAgICAgICBlY2hvLnNlcXVlbmNlPXMuc2VxdWVuY2U7CiAgICAgICAgZWNoby5pbmRleD1zdGQ6OnVpbnQxNl90KGZpcnN0KTsKICAgICAgICByZXR1cm4gU3RhdHVzOjpvazsKICAgIH0KCiAgICAvLyBPbmx5IGFmdGVyIGNvbmZpcm1lZCByZXRpcmVtZW50IG9mIHdvcmtlciBhY2Nlc3MgYW5kIHZpc2liaWxpdHkgb2YKICAgIC8vIHRoZSBieXRlcy4gRmFpbHVyZSBhbHNvIHJlcXVpcmVzIHF1aWVzY2VuY2UuIE91dC1vZi1vcmRlciBpcyBmaW5lLgogICAgLy8gQWZ0ZXIgbGF1bmNoIHJlZnVzYWwgZmFpbCB0aGUgYWN0aXZlIHRpY2tldC4gRHJhaW4gYWxsIHRlcm1pbmFsCiAgICAvLyB0aWNrZXRzIHZpYSBwb2xsLiBTZXBhcmF0ZWx5IGNvbXBsZXRlIGFueSBEMDEgdHJhbnNmZXIsIGV2ZW4gb24KICAgIC8vIGZhaWx1cmUuIEZyZWVpbmcgYSBxdWV1ZSBzbG90IGNhbm5vdCByZWxlYXNlIHRoYXQgcmVzZXJ2YXRpb24uCiAgICBbW25vZGlzY2FyZF1dIFN0YXR1cyBmaW5pc2goVGlja2V0IHRpY2tldCxjb25zdCBSZXBseSYgcmVwbHkpIG5vZXhjZXB0IHsKICAgICAgICBTbG90KiBzPWZpbmQodGlja2V0KTsKICAgICAgICBpZiAoIXMgfHwgcy0+cGhhc2UhPVBoYXNlOjphY3RpdmUpIHJldHVybiBTdGF0dXM6OnN0YWxlOwogICAgICAgIHMtPm91dHB1dD1yZXBseTsKICAgICAgICBzLT5waGFzZT1QaGFzZTo6cmVhZHk7CiAgICAgICAgcmV0dXJuIFN0YXR1czo6b2s7CiAgICB9CiAgICBbW25vZGlzY2FyZF1dIFN0YXR1cyBmYWlsKFRpY2tldCB0aWNrZXQpIG5vZXhjZXB0IHsKICAgICAgICBTbG90KiBzPWZpbmQodGlja2V0KTsKICAgICAgICBpZiAoIXMgfHwgcy0+cGhhc2UhPVBoYXNlOjphY3RpdmUpIHJldHVybiBTdGF0dXM6OnN0YWxlOwogICAgICAgIHMtPnBoYXNlPVBoYXNlOjplcnJvcjsKICAgICAgICByZXR1cm4gU3RhdHVzOjpvazsKICAgIH0KCiAgICAvLyBMYXRlciBvd25lciB0dXJuLiBvayBjb3BpZXMgdGhlIHJlc3VsdC4gZmFpbGVkIHJldHVybnMgbm8gZGF0YS4KICAgIC8vIEVpdGhlciBjb25zdW1lcyB0aGUgdGlja2V0LiBBbGwgb3RoZXIgcmVzdWx0cyBsZWF2ZSBvdXRwdXRzIHVudG91Y2hlZC4KICAgIFtbbm9kaXNjYXJkXV0gU3RhdHVzIHBvbGwoVGlja2V0IHRpY2tldCxSZXBseSYgb3V0KSBub2V4Y2VwdCB7CiAgICAgICAgU2xvdCogcz1maW5kKHRpY2tldCk7CiAgICAgICAgaWYgKCFzKSByZXR1cm4gU3RhdHVzOjpzdGFsZTsKICAgICAgICBpZiAocy0+cGhhc2U9PVBoYXNlOjpxdWV1ZWQgfHwgcy0+cGhhc2U9PVBoYXNlOjphY3RpdmUpIHJldHVybiBTdGF0dXM6OnBlbmRpbmc7CiAgICAgICAgY29uc3QgYm9vbCByZWFkeT1zLT5waGFzZT09UGhhc2U6OnJlYWR5OwogICAgICAgIGlmIChyZWFkeSkgb3V0PXMtPm91dHB1dDsKICAgICAgICBzLT5waGFzZT1QaGFzZTo6ZnJlZTsKICAgICAgICByZXR1cm4gcmVhZHkgPyBTdGF0dXM6Om9rIDogU3RhdHVzOjpmYWlsZWQ7CiAgICB9CnByaXZhdGU6CiAgICBTbG90KiBmaW5kKFRpY2tldCB0KSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKHQub3duZXIhPXRoaXMpIHJldHVybiBudWxscHRyOwogICAgICAgIGF1dG8mIHM9c2xvdHNbdC5pbmRleF07CiAgICAgICAgcmV0dXJuIHMucGhhc2UhPVBoYXNlOjpmcmVlICYmIHMuc2VxdWVuY2U9PXQuc2VxdWVuY2UgPyAmcyA6IG51bGxwdHI7CiAgICB9Cn07Cgp9IC8vIG5hbWVzcGFjZSBtaW5pbWlkaTo6Y2FsbHMK">D04R dependency</a><a download="D05.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlICIuLi8uLi9EMDEvZmluYWwvY29udHJhY3QuaHBwIgojaW5jbHVkZSAiLi4vLi4vRDA0Ui9maW5hbC9jb250cmFjdC5ocHAiCgpuYW1lc3BhY2UgbWluaW1pZGk6OmhhbCB7CnVzaW5nIGNhbGxzOjpTdGF0dXM7CgovLyBPcHRpb25hbGx5IGluY2x1ZGUgRDAyIGV4cGxpY2l0bHkgZm9yIEVuZHBvaW50PE1pZGlXaW5kb3c+LAovLyBFbmRwb2ludDxCeXRlU3RyZWFtPiBvciBFbmRwb2ludDxDb250cm9sczxOPj4uIE9uZSBkdXBsZXggRW5kcG9pbnQKLy8gb3ducyByeCBhbmQgdHggdW5kZXIgb25lIGF0dGFjaCBnZW5lcmF0aW9uLiBBdWRpbyB1c2VzIG9uZSBEMDEKLy8gVHJhY2s8UGNtLC4uLj4gcGVyIGNoYW5uZWwgYW5kIGRpcmVjdGlvbi4gUmVjZWl2ZSBvciBib3Jyb3cgYSBzbG90Ci8vIGFuZCBjb21wbGV0ZSBpdCBhZnRlciByZXRpcmVtZW50LiBTZXJpYWxpemUgYWxsIG93bmVyIGNhbGxzLgovLyBPbmUgb3JkZXJlZCBjb250cm9sIHdpbmRvdyBwZXIgZGlyZWN0aW9uIHBlciBEMDIgRW5kcG9pbnQgc2Vzc2lvbi4KLy8gQXhpcyBhbmQgY29udGFjdCBjb29yZGluYXRlcyBhcmUgMC4uNjU1MzUuIERlbHRhIHVzZXMgc2lnbmVkIGNvdW50cywKLy8gYnV0dG9uIGFuZCBnYXRlIHVzZSAwLzEsIENWIHVzZXMgY2FsaWJyYXRlZCBzaWduZWQgbWljcm92b2x0cy4KLy8gSURzIGFuZCBzdXBwb3J0ZWQga2luZHMgYXJlIGJvdW5kIHBlciBlbmRwb2ludC4gUHJlc2VydmUgc2FtZS1mcmFtZSBlZGdlcy4KZW51bSBjbGFzcyBLaW5kIDogc3RkOjp1aW50OF90IHsgYXhpcywgZGVsdGEsIGJ1dHRvbiwgZ2F0ZSwgdG91Y2gsIG1vdmUsIGxpZnQsIG1pY3Jvdm9sdHMgfTsKc3RydWN0IENvbnRyb2wgewogICAgc3RkOjppbnQzMl90IHg7CiAgICBzdGQ6OnVpbnQxNl90IHk7CiAgICBzdGQ6OnVpbnQxNl90IGlkOwogICAgc3RkOjp1aW50OF90IG9mZnNldDsKICAgIEtpbmQga2luZDsKfTsKdGVtcGxhdGU8dW5zaWduZWQgTj4KY2xhc3MgQ29udHJvbHMgewogICAgc3RhdGljX2Fzc2VydChOICYmIE48PTY1NTM1KTsKICAgIENvbnRyb2wgZXZlbnRzW05de307CiAgICBzdGQ6OnVpbnQxNl90IHVzZWQ9MDsKcHVibGljOgogICAgc3RhdGljIGNvbnN0ZXhwciB1bnNpZ25lZCBjYXBhY2l0eT1OOwogICAgdW5zaWduZWQgc2l6ZSgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIHVzZWQ7IH0KICAgIGNvbnN0IENvbnRyb2wmIG9wZXJhdG9yW10odW5zaWduZWQgaSkgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gZXZlbnRzW2ldOyB9IC8vIGk8c2l6ZSgpCiAgICB2b2lkIGNsZWFyKCkgbm9leGNlcHQgeyB1c2VkPTA7IH0gLy8gYWZ0ZXIgbGFzdCByZWFkZXIKICAgIC8vIFJlamVjdCBiZWZvcmUgbXV0YXRpb24uIFJlc2VydmUgcmVsZWFzZSBjYXBhY2l0eSBiZWZvcmUgYWNjZXB0aW5nIGRvd25zLgogICAgW1tub2Rpc2NhcmRdXSBTdGF0dXMgYXBwZW5kKEtpbmQgayx1bnNpZ25lZCBpZCxzdGQ6OmludDMyX3QgeCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB1bnNpZ25lZCBvZmZzZXQ9MCx1bnNpZ25lZCB5PTApIG5vZXhjZXB0IHsKICAgICAgICBpZiAoaWQ+NjU1MzUgfHwgb2Zmc2V0Pj0zMiB8fCB5PjY1NTM1IHx8CiAgICAgICAgICAgICh1c2VkICYmIG9mZnNldDxldmVudHNbdXNlZC0xXS5vZmZzZXQpKSByZXR1cm4gU3RhdHVzOjppbnZhbGlkOwogICAgICAgIHN3aXRjaCAoaykgewogICAgICAgICAgICBjYXNlIEtpbmQ6OmF4aXM6IGlmICh5KSByZXR1cm4gU3RhdHVzOjppbnZhbGlkOyBbW2ZhbGx0aHJvdWdoXV07CiAgICAgICAgICAgIGNhc2UgS2luZDo6dG91Y2g6IGNhc2UgS2luZDo6bW92ZTogY2FzZSBLaW5kOjpsaWZ0OgogICAgICAgICAgICAgICAgaWYgKHg8MCB8fCB4PjY1NTM1KSByZXR1cm4gU3RhdHVzOjppbnZhbGlkOwogICAgICAgICAgICAgICAgYnJlYWs7CiAgICAgICAgICAgIGNhc2UgS2luZDo6YnV0dG9uOiBjYXNlIEtpbmQ6OmdhdGU6CiAgICAgICAgICAgICAgICBpZiAoeSB8fCAoeCE9MCAmJiB4IT0xKSkgcmV0dXJuIFN0YXR1czo6aW52YWxpZDsKICAgICAgICAgICAgICAgIGJyZWFrOwogICAgICAgICAgICBjYXNlIEtpbmQ6OmRlbHRhOiBjYXNlIEtpbmQ6Om1pY3Jvdm9sdHM6CiAgICAgICAgICAgICAgICBpZiAoeSkgcmV0dXJuIFN0YXR1czo6aW52YWxpZDsKICAgICAgICAgICAgICAgIGJyZWFrOwogICAgICAgICAgICBkZWZhdWx0OiByZXR1cm4gU3RhdHVzOjppbnZhbGlkOwogICAgICAgIH0KICAgICAgICBpZiAodXNlZD09TikgcmV0dXJuIFN0YXR1czo6YnVzeTsKICAgICAgICBldmVudHNbdXNlZCsrXT17eCxzdGQ6OnVpbnQxNl90KHkpLHN0ZDo6dWludDE2X3QoaWQpLHN0ZDo6dWludDhfdChvZmZzZXQpLGt9OwogICAgICAgIHJldHVybiBTdGF0dXM6Om9rOwogICAgfQp9OwoKLy8gT25lIHByZXBhcmVkIHJhbmdlIGNoYW5uZWwgcGVyIGluZGVwZW5kZW50IGluLWZsaWdodCBidWZmZXIgYW5kIG9iamVjdAovLyBnZW5lcmF0aW9uLiBJbnB1dCBmaWxscyB3cml0YWJsZSBzdG9yYWdlLiBPdXRwdXQgYm9ycm93cyBpbW11dGFibGUgYnl0ZXMuCi8vIENvbnN0cnVjdCBkdXJpbmcgc3RvcHBlZCBzZXR1cCBvciB2ZXJpZnkgc3RhcnR1cCBydW5zIHN0YXRpYyBjb25zdHJ1Y3RvcnMuCi8vIFRoZSBjYWxsZXIgcGlucyB0aGUgYXJyYXkgZm9yIHRoZSBjaGFubmVsIGxpZmV0aW1lLiBObyBvdmVybGFwcGluZyB3cml0ZXJzLgovLyBPd25lciBjYWxscyBvbmx5LCBpbmNsdWRpbmcgY29tcGxldGlvbiBhZnRlciBhIHN5bmNocm9uaXplZCBkZXZpY2UgcmV0dXJuLgp0ZW1wbGF0ZTxjbGFzcyBUPgpjbGFzcyBMYW5lIHsKICAgIHVzaW5nIEVsZW1lbnQ9c3RkOjpyZW1vdmVfY29uc3RfdDxUPjsKICAgIHN0YXRpY19hc3NlcnQoc3RkOjppc19zYW1lX3Y8RWxlbWVudCxzdGQ6OnVpbnQ4X3Q+IHx8IHN0ZDo6aXNfc2FtZV92PEVsZW1lbnQsc3RkOjppbnQxNl90Pik7CnB1YmxpYzoKICAgIHN0cnVjdCBSZXF1ZXN0IHsgc3RkOjp1aW50NjRfdCBvZmZzZXQ7IFQqIGRhdGE7IHN0ZDo6dWludDMyX3QgYnl0ZXM7IH07CnByaXZhdGU6CiAgICAvLyBUaGUgcGlubmVkIHBvaW50ZXIgbmV2ZXIgY2hhbmdlcy4gUXVldWUgb25seSB0aGUgb2JqZWN0IG9mZnNldC4KICAgIHVzaW5nIFBvb2w9Y2FsbHM6OlF1ZXVlPHN0ZDo6dWludDY0X3Qsc3RkOjp1aW50MzJfdCwxPjsKcHVibGljOgogICAgdXNpbmcgVGlja2V0PXR5cGVuYW1lIFBvb2w6OlRpY2tldDsKICAgIHN0cnVjdCBSZWFkeSB7IGNvbnN0IEVsZW1lbnQqIGRhdGE7IHN0ZDo6dWludDMyX3QgYnl0ZXM7IH07CiAgICAvLyBleHRlbnQgaXMgdGhlIHByZXBhcmVkIG9iamVjdCdzIGJ5dGUgbGVuZ3RoLiBGb3IgYSBkaXNwbGF5LCBvbmUgdGlsZS4KICAgIHRlbXBsYXRlPHN0ZDo6c2l6ZV90IE4+CiAgICBMYW5lKFQgKCZzdG9yYWdlKVtOXSxzdGQ6OnVpbnQ2NF90IGV4dGVudCkgbm9leGNlcHQKICAgICAgICA6IGxpbWl0KGV4dGVudCksZGF0YShzdG9yYWdlKSxjYXBhY2l0eShzaXplb2Ygc3RvcmFnZSkgewogICAgICAgIHN0YXRpY19hc3NlcnQoc2l6ZW9mIHN0b3JhZ2U8PVVJTlQzMl9NQVgpOwogICAgfQoKICAgIC8vIENvdW50cyBhbmQgb2JqZWN0LXJlbGF0aXZlIG9mZnNldHMgaW4gYnl0ZXMsIGFsaWduZWQgdG8gd2hvbGUKICAgIC8vIGVsZW1lbnRzLiBQQ00gcmVxdWlyZXMgbmF0aXZlIHJlcHJlc2VudGF0aW9uLgogICAgLy8gRW5kIGFsbCBwcmlvciByZWFkcyBiZWZvcmUgc3VibWl0dGluZy4gQWNjZXB0YW5jZSByZXZva2VzIG9sZCB2aWV3cy4KICAgIC8vIEJ1c3kgb3IgaW52YWxpZCBsZWF2ZXMgdGhlIHRpY2tldCBhbmQgYW55IHB1Ymxpc2hlZCB2aWV3IHVuY2hhbmdlZC4KICAgIFtbbm9kaXNjYXJkXV0gU3RhdHVzIHN1Ym1pdChzdGQ6OnVpbnQ2NF90IG9mZnNldCxzdGQ6OnVpbnQ2NF90IGJ5dGVzLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFRpY2tldCYgdGlja2V0KSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFieXRlcyB8fCBvZmZzZXQlc2l6ZW9mKFQpIHx8IGJ5dGVzJXNpemVvZihUKSB8fCBieXRlcz5jYXBhY2l0eSB8fAogICAgICAgICAgICBvZmZzZXQ+bGltaXQgfHwgYnl0ZXM+bGltaXQtb2Zmc2V0KQogICAgICAgICAgICByZXR1cm4gU3RhdHVzOjppbnZhbGlkOwogICAgICAgIGNvbnN0IGF1dG8gc3RhdHVzPXBvb2wuc3VibWl0KG9mZnNldCx0aWNrZXQpOwogICAgICAgIGlmIChzdGF0dXM9PVN0YXR1czo6YWNjZXB0ZWQpIGV4cGVjdGVkPXN0ZDo6dWludDMyX3QoYnl0ZXMpOwogICAgICAgIHJldHVybiBzdGF0dXM7CiAgICB9CiAgICAvLyBSZXNlcnZlIGhhcmR3YXJlIHNwYWNlIGZpcnN0LiBPbmx5IHBhc3MgYSBzdWNjZXNzZnVsIGRpc3BhdGNoIHRvIEhBTC4KICAgIFtbbm9kaXNjYXJkXV0gU3RhdHVzIHN0YXJ0KFJlcXVlc3QmIHJlcXVlc3QsVGlja2V0JiBlY2hvKSBub2V4Y2VwdCB7CiAgICAgICAgY29uc3QgYXV0byBzdGF0dXM9cG9vbC5zdGFydChyZXF1ZXN0Lm9mZnNldCxlY2hvKTsKICAgICAgICBpZiAoc3RhdHVzPT1TdGF0dXM6Om9rKSB7CiAgICAgICAgICAgIHJlcXVlc3QuZGF0YT1kYXRhOwogICAgICAgICAgICByZXF1ZXN0LmJ5dGVzPWV4cGVjdGVkOwogICAgICAgIH0KICAgICAgICByZXR1cm4gc3RhdHVzOwogICAgfQogICAgLy8gRWNobyB0aGUgZXhhY3QgdGlja2V0IGFmdGVyIGNvbmZpcm1lZCBxdWllc2NlbmNlIGFuZCBtZW1vcnkgdmlzaWJpbGl0eS4KICAgIC8vIEV4YWN0IHRyYW5zZmVycyBvbmx5LiBBIHNob3J0IGNvbXBsZXRpb24gcG9zdHMgZmFpbHVyZSwgd2l0aCBubyBwcmVmaXguCiAgICAvLyBSZXR1cm4gb2sgbWVhbnMgdGhlIG91dGNvbWUgd2FzIHBvc3RlZC4gVGhlIGNhbGxlciBsZWFybnMgaXQgdmlhIHBvbGwuCiAgICBbW25vZGlzY2FyZF1dIFN0YXR1cyBmaW5pc2goVGlja2V0IGVjaG8sc3RkOjp1aW50NjRfdCB0cmFuc2ZlcnJlZCkgbm9leGNlcHQgewogICAgICAgIHJldHVybiB0cmFuc2ZlcnJlZD09ZXhwZWN0ZWQgPyBwb29sLmZpbmlzaChlY2hvLGV4cGVjdGVkKSA6IHBvb2wuZmFpbChlY2hvKTsKICAgIH0KICAgIC8vIExhdW5jaCByZWZ1c2VkLCBjYW5jZWxsZWQsIHJlbW92ZWQgb3IgZmFpbGVkLiBRdWV1ZWQgd29yayBtdXN0IGZpcnN0CiAgICAvLyBiZSBzdGFydGVkIHdpdGhvdXQgbGF1bmNoLiBUaW1lb3V0IGFsb25lIG5ldmVyIGF1dGhvcml6ZXMgZmFpbHVyZS4KICAgIFtbbm9kaXNjYXJkXV0gU3RhdHVzIGZhaWwoVGlja2V0IGVjaG8pIG5vZXhjZXB0IHsgcmV0dXJuIHBvb2wuZmFpbChlY2hvKTsgfQoKICAgIC8vIEZyZXNoIHNjcmF0Y2ggcGVyIHBvbGwuIE9ubHkgb2sgZXhwb3NlcyBhIHJhbmdlLiBUZXJtaW5hbCBwb2xsIGNvbnN1bWVzCiAgICAvLyB0aGUgdGlja2V0LiBBbiBvdXRwdXQgYWNrbm93bGVkZ2VtZW50IGlzIG5vdCBhIHN0b3JhZ2UgZmx1c2guCiAgICBbW25vZGlzY2FyZF1dIFN0YXR1cyBwb2xsKFRpY2tldCB0aWNrZXQsUmVhZHkmIG91dCkgbm9leGNlcHQgewogICAgICAgIG91dD17fTsKICAgICAgICBjb25zdCBhdXRvIHN0YXR1cz1wb29sLnBvbGwodGlja2V0LG91dC5ieXRlcyk7CiAgICAgICAgaWYgKHN0YXR1cz09U3RhdHVzOjpvaykgb3V0LmRhdGE9ZGF0YTsKICAgICAgICByZXR1cm4gc3RhdHVzOwogICAgfQpwcml2YXRlOgogICAgY29uc3Qgc3RkOjp1aW50NjRfdCBsaW1pdDsKICAgIFQqIGNvbnN0IGRhdGE7CiAgICBjb25zdCBzdGQ6OnVpbnQzMl90IGNhcGFjaXR5OwogICAgc3RkOjp1aW50MzJfdCBleHBlY3RlZD0wOwogICAgUG9vbCBwb29sOwp9Owp1c2luZyBJbnB1dD1MYW5lPHN0ZDo6dWludDhfdD47CnVzaW5nIE91dHB1dD1MYW5lPGNvbnN0IHN0ZDo6dWludDhfdD47CgovLyBQcmVwYXJlZCBsb2dpY2FsIGltYWdlIG9yIHRpbGUuIEJ5dGUgc3RyaWRlIGluY2x1ZGVzIHBhZGRpbmcuIFRoZSBhZGFwdGVyCi8vIG93bnMgcGxhY2VtZW50LCByZWZyZXNoIGFuZCB3aXJlIG9yZGVyLiBGcmVlemUgdGhyb3VnaCBPdXRwdXQgcmV0aXJlbWVudC4KZW51bSBjbGFzcyBGb3JtYXQgeyBtb25vLCByZ2I1NjUsIHJnYiB9Owp0ZW1wbGF0ZTx1bnNpZ25lZCBXLEZvcm1hdCBGPgpjb25zdGV4cHIgc3RkOjpzaXplX3Qgcm93Qnl0ZXMoKSB7CiAgICBzdGF0aWNfYXNzZXJ0KFcgJiYgVzw9NjU1MzUpOwogICAgc3RhdGljX2Fzc2VydChGPT1Gb3JtYXQ6Om1vbm8gfHwgRj09Rm9ybWF0OjpyZ2I1NjUgfHwgRj09Rm9ybWF0OjpyZ2IpOwogICAgcmV0dXJuIEY9PUZvcm1hdDo6bW9ubyA/IChXKzcpLzggOiBXKihGPT1Gb3JtYXQ6OnJnYjU2NSA/IDIgOiAzKTsKfQp0ZW1wbGF0ZTx1bnNpZ25lZCBXLHVuc2lnbmVkIEgsRm9ybWF0IEYsc3RkOjpzaXplX3QgU3RyaWRlPXJvd0J5dGVzPFcsRj4oKT4Kc3RydWN0IFBpeGVscyB7CiAgICBzdGF0aWNfYXNzZXJ0KEggJiYgSDw9NjU1MzUgJiYgU3RyaWRlPj1yb3dCeXRlczxXLEY+KCkgJiYgU3RyaWRlPD1VSU5UMzJfTUFYL0gpOwogICAgc3RhdGljIGNvbnN0ZXhwciB1bnNpZ25lZCB3aWR0aD1XLCBoZWlnaHQ9SCwgc3RyaWRlPVN0cmlkZTsKICAgIHN0YXRpYyBjb25zdGV4cHIgRm9ybWF0IGZvcm1hdD1GOwogICAgc3RkOjp1aW50OF90IGJ5dGVzW1N0cmlkZSpIXXt9OwogICAgLy8gUkdCODg4IGlucHV0LiBNb25vIHBhY2tzIE1TQiBmaXJzdCwgYW55IG5vbmJsYWNrIGlzIG9uLgogICAgLy8gUkdCNTY1IGlzIGxpdHRsZSBlbmRpYW4sIFJHQiB1c2VzIFIsRyxCIGJ5dGVzLgogICAgW1tub2Rpc2NhcmRdXSBib29sIHB1dCh1bnNpZ25lZCB4LHVuc2lnbmVkIHksc3RkOjp1aW50OF90IHIsc3RkOjp1aW50OF90IGcsc3RkOjp1aW50OF90IGIpIG5vZXhjZXB0IHsKICAgICAgICBpZiAoeD49VyB8fCB5Pj1IKSByZXR1cm4gZmFsc2U7CiAgICAgICAgc3RkOjp1aW50OF90KiByb3c9Ynl0ZXMreSpTdHJpZGU7CiAgICAgICAgaWYgY29uc3RleHByIChGPT1Gb3JtYXQ6Om1vbm8pIHsKICAgICAgICAgICAgY29uc3Qgc3RkOjp1aW50OF90IG1hc2s9c3RkOjp1aW50OF90KDEyOHU+Pih4JTgpKTsKICAgICAgICAgICAgaWYgKHJ8fGd8fGIpIHJvd1t4LzhdfD1tYXNrOwogICAgICAgICAgICBlbHNlIHJvd1t4LzhdJj1zdGQ6OnVpbnQ4X3Qofm1hc2spOwogICAgICAgIH0gZWxzZSBpZiBjb25zdGV4cHIgKEY9PUZvcm1hdDo6cmdiNTY1KSB7CiAgICAgICAgICAgIGNvbnN0IGF1dG8gdj0oKHI+PjMpPDwxMSl8KChnPj4yKTw8NSl8KGI+PjMpOwogICAgICAgICAgICByb3dbMip4XT1zdGQ6OnVpbnQ4X3Qodik7CiAgICAgICAgICAgIHJvd1syKngrMV09c3RkOjp1aW50OF90KHY+PjgpOwogICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgIHJvd1szKnhdPXI7CiAgICAgICAgICAgIHJvd1szKngrMV09ZzsKICAgICAgICAgICAgcm93WzMqeCsyXT1iOwogICAgICAgIH0KICAgICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KfTsKfQo=">D05 dependency</a><a download="D06.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlIDxpbml0aWFsaXplcl9saXN0PgojaW5jbHVkZSA8dHlwZV90cmFpdHM+CiNpbmNsdWRlICIuLi8uLi9EMDNSL2ZpbmFsL2NvbnRyYWN0LmhwcCIKCm5hbWVzcGFjZSBtaW5pbWlkaTo6dGltaW5nIHsKdXNpbmcgcHJvY2Vzc2luZzo6UmVzdWx0Owp1c2luZyBDeWNsZXMgPSBzdGQ6OnVpbnQzMl90OwoKLy8gT2ZmbGluZS4gWmVybyBpcyB1bnN1cHBvcnRlZC4gVUlOVDMyX01BWCBpcyByZXNlcnZlZCBmb3IgdGltZXIgc2F0dXJhdGlvbi4KY29uc3RleHByIEN5Y2xlcyBwZXJpb2QoQ3ljbGVzIGh6LCBDeWNsZXMgcmF0ZSkgbm9leGNlcHQgewogICAgY29uc3QgYXV0byBuPXJhdGUgPyBzdGQ6OnVpbnQ2NF90KGh6KSozMi9yYXRlIDogMDsKICAgIHJldHVybiBuPFVJTlQzMl9NQVggPyBDeWNsZXMobikgOiAwOwp9CgovLyBPbmUgdHlwZWQgb3BlcmF0aW9uIG9uIG9uZSBzdGFibGUgbXV0YWJsZSBvd25lci4gVGhlIGZ1bmN0aW9uIGluY2x1ZGVzCi8vIGJpbmRpbmcgYW5kIGZhaWx1cmUgZGlzcG9zYWwuIE5vIGNvcHlpbmcgcG9ydHMgb3IgY2FzdGluZyBpbiB0aGUgY2xpZW50LgpjbGFzcyBFbnRyeSB7CiAgICBmcmllbmQgY2xhc3MgQ29yZTsKICAgIHZvaWQqIHN0YXRlOwogICAgUmVzdWx0ICgqY2FsbCkodm9pZCosQmxvY2spIG5vZXhjZXB0OwogICAgQ3ljbGVzIGxpbWl0OwoKICAgIC8vIENoZWNrIGRlY2xhcmVkIHR5cGVzIGJlZm9yZSBlcmFzdXJlLiBJbnZvY2FiaWxpdHkgcGVybWl0cyBuYXJyb3dpbmcuCiAgICB0ZW1wbGF0ZTxjbGFzcyBGLGNsYXNzIFQsY2xhc3MuLi4gQT4KICAgIHN0YXRpYyBjb25zdGV4cHIgYm9vbCBtZW1iZXIgPQogICAgICAgIHN0ZDo6aXNfc2FtZV92PEYsUmVzdWx0IChUOjoqKShBLi4uKSBub2V4Y2VwdD4gfHwKICAgICAgICBzdGQ6OmlzX3NhbWVfdjxGLFJlc3VsdCAoVDo6KikoQS4uLikgY29uc3Qgbm9leGNlcHQ+IHx8CiAgICAgICAgc3RkOjppc19zYW1lX3Y8RixSZXN1bHQgKFQ6OiopKEEuLi4pICYgbm9leGNlcHQ+IHx8CiAgICAgICAgc3RkOjppc19zYW1lX3Y8RixSZXN1bHQgKFQ6OiopKEEuLi4pIGNvbnN0ICYgbm9leGNlcHQ+OwpwdWJsaWM6CiAgICB0ZW1wbGF0ZTxhdXRvIFJ1bixjbGFzcyBUPgogICAgc3RhdGljIGNvbnN0ZXhwciBFbnRyeSBiaW5kKFQmIG9iamVjdCxDeWNsZXMgaW5jbHVzaXZlKSBub2V4Y2VwdCB7CiAgICAgICAgdXNpbmcgRj1kZWNsdHlwZShSdW4pOwogICAgICAgIGlmIGNvbnN0ZXhwciAoc3RkOjppc19tZW1iZXJfZnVuY3Rpb25fcG9pbnRlcl92PEY+KSB7CiAgICAgICAgICAgIHN0YXRpY19hc3NlcnQobWVtYmVyPEYsVD4gfHwgbWVtYmVyPEYsVCxCbG9jaz4sCiAgICAgICAgICAgICAgICAgICAgICAgICAgImJpbmQgYSBSZXN1bHQgbWVtYmVyIHRha2luZyAoKSBvciAoQmxvY2spIG5vZXhjZXB0IG9uIFQiKTsKICAgICAgICB9IGVsc2UgewogICAgICAgICAgICBzdGF0aWNfYXNzZXJ0KHN0ZDo6aXNfc2FtZV92PEYsUmVzdWx0ICgqKShUJixCbG9jaykgbm9leGNlcHQ+LAogICAgICAgICAgICAgICAgICAgICAgICAgICJiaW5kIGEgUmVzdWx0IGZ1bmN0aW9uIHRha2luZyAoVCYsIEJsb2NrKSBub2V4Y2VwdCIpOwogICAgICAgIH0KICAgICAgICBzdGF0aWNfYXNzZXJ0KCFzdGQ6OmlzX3NhbWVfdjxzdGQ6OmludGVncmFsX2NvbnN0YW50PEYsUnVuPiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBzdGQ6OmludGVncmFsX2NvbnN0YW50PEYsbnVsbHB0cj4+LAogICAgICAgICAgICAgICAgICAgICAgImJpbmQgcmVxdWlyZXMgYSBub24tbnVsbCBvcGVyYXRpb24iKTsKICAgICAgICByZXR1cm4geyZvYmplY3QsIFtdKHZvaWQqIHAsQmxvY2sgYikgbm9leGNlcHQgewogICAgICAgICAgICBhdXRvJiBvd25lcj0qc3RhdGljX2Nhc3Q8VCo+KHApOwogICAgICAgICAgICBpZiBjb25zdGV4cHIgKCFzdGQ6OmlzX2ludm9jYWJsZV92PEYsVCYsQmxvY2s+KSByZXR1cm4gKG93bmVyLipSdW4pKCk7CiAgICAgICAgICAgIGVsc2UgaWYgY29uc3RleHByIChzdGQ6OmlzX21lbWJlcl9mdW5jdGlvbl9wb2ludGVyX3Y8Rj4pIHJldHVybiAob3duZXIuKlJ1bikoYik7CiAgICAgICAgICAgIGVsc2UgcmV0dXJuIFJ1bihvd25lcixiKTsKICAgICAgICB9LGluY2x1c2l2ZX07CiAgICB9CnByaXZhdGU6CiAgICBjb25zdGV4cHIgRW50cnkodm9pZCogcCxSZXN1bHQgKCpmKSh2b2lkKixCbG9jaykgbm9leGNlcHQsQ3ljbGVzIG4pIG5vZXhjZXB0CiAgICAgICAgOnN0YXRlKHApLGNhbGwoZiksbGltaXQobikge30KfTsKCi8vIEJvcnJvdyBmaXhlZCB0YWJsZXMgdGhyb3VnaCBxdWllc2NlbmNlLiBFbXB0eSBsaXN0IGlzIHt9LgpjbGFzcyBMaXN0IHsKICAgIGZyaWVuZCBjbGFzcyBDb3JlOwogICAgY29uc3QgRW50cnkqIGRhdGE9bnVsbHB0cjsKICAgIHN0ZDo6c2l6ZV90IGNvdW50PTA7CnB1YmxpYzoKICAgIGNvbnN0ZXhwciBMaXN0KCk9ZGVmYXVsdDsKICAgIHRlbXBsYXRlPHN0ZDo6c2l6ZV90IE4+CiAgICBjb25zdGV4cHIgTGlzdChjb25zdCBFbnRyeSAoJmEpW05dKSBub2V4Y2VwdCA6ZGF0YShhKSxjb3VudChOKSB7fQoKICAgIC8vIE9mZmxpbmUgUlIgY2hlY2sgZm9yIG9uZSByZXF1aXJlZCB0dXJuLCBpbmNsdWRpbmcgb25lIGNvbXBsZXRpb24KICAgIC8vIGJsb2NrLiBEZWZlcnJhbHMgYXJlIHRoZSB0b3RhbCBwZXIgcm90YXRpb24sIG5vdCBwZXIgam9iLgogICAgY29uc3RleHByIGJvb2wgZml0c0xlYWQoc3RkOjp1aW50MzJfdCBkZWZlcnJhbHMsc3RkOjp1aW50MzJfdCBkZWxheUZyYW1lcywKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0ZDo6dWludDMyX3QgbGVhZEZyYW1lcykgY29uc3Qgbm9leGNlcHQgewogICAgICAgIGlmICghY291bnQgfHwgZGVsYXlGcmFtZXM+bGVhZEZyYW1lcykgcmV0dXJuIGZhbHNlOwogICAgICAgIGNvbnN0IGF1dG8gYmxvY2tzPShsZWFkRnJhbWVzLWRlbGF5RnJhbWVzKS8zMjsKICAgICAgICByZXR1cm4gZGVmZXJyYWxzPGJsb2NrcyAmJiBjb3VudDxibG9ja3MtZGVmZXJyYWxzOwogICAgfQp9OwoKc3RydWN0IFBsYW4gewogICAgQ3ljbGVzIGh6LHJhdGU7CiAgICBDeWNsZXMgcGIscnI7IC8vIHJlc2VydmVzLCBub3Qgb2JzZXJ2ZWQgYXZlcmFnZXMKICAgIEN5Y2xlcyBzZXJ2aWNlOyAvLyBtYW5kYXRvcnkgSEFMLCBJUlEgYW5kIHJlc2lkdWFsIGNvbnRlbnRpb24gYWxsb3dhbmNlCiAgICBDeWNsZXMgbWFyZ2luOyAgLy8gZGlzcGF0Y2gsIHB1YmxpY2F0aW9uLCB0aW1pbmcgdW5jZXJ0YWludHkgYW5kIGd1YXJkCiAgICBMaXN0IGJsb2Nrcyx0dXJuczsKfTsKCnN0cnVjdCBSZXBvcnQgewogICAgY29uc3QgRW50cnkqIHR1cm49bnVsbHB0cjsgLy8gYWN0dWFsIFJSIGNhbGwsIGluY2x1ZGluZyBpZGxlIG9yIGZhaWx1cmUKICAgIFJlc3VsdCBycj1SZXN1bHQ6OmlkbGU7CiAgICBib29sIGFjY2VwdGVkPWZhbHNlLCBwYk92ZXI9ZmFsc2UsIGRlZmVycmVkPWZhbHNlLCByck92ZXI9ZmFsc2U7CiAgICBib29sIGZhaWxlZD1mYWxzZSwgbGF0ZT1mYWxzZTsKfTsKCi8vIE9wdGlvbmFsIG1vbml0b3IgZm9yIG9uZSByZXF1aXJlZCBwcm9ncmVzcyBzdHJlYW0uIE9ic2VydmUgb25jZSBhdAovLyBlYWNoIGJsb2NrIGJvdW5kYXJ5LCBpbmNsdWRpbmcgZGVmZXJyYWxzLiBJZGxlIG5lZWQgbm90IG1lYW4gcHJvZ3Jlc3MuCi8vIEZpcnN0IGRlYWRsaW5lIGlzIGluY2x1c2l2ZS4gQSBsYXRlIHN1Y2Nlc3MgcmVwb3J0cyB0aGUgbWlzcyB0aGVuIHJlYXJtcy4KY2xhc3MgQ2FkZW5jZSB7CiAgICBCbG9jayBkdWU7CiAgICBzdGQ6OnVpbnQzMl90IGdhcDsKcHVibGljOgogICAgY29uc3RleHByIENhZGVuY2UoQmxvY2sgZmlyc3REdWUsc3RkOjp1aW50MzJfdCBtYXhHYXApIG5vZXhjZXB0CiAgICAgICAgOmR1ZShmaXJzdER1ZSksZ2FwKGZpcnN0RHVlPD1sYXN0X2Jsb2NrID8gbWF4R2FwIDogMCkge30KICAgIFtbbm9kaXNjYXJkXV0gY29uc3RleHByIGJvb2wgbWlzc2VkKEJsb2NrIGJsb2NrLGJvb2wgcHJvZ3Jlc3MpIG5vZXhjZXB0IHsKICAgICAgICBpZiAoIWdhcCB8fCBibG9jaz5sYXN0X2Jsb2NrKSByZXR1cm4gdHJ1ZTsKICAgICAgICBjb25zdCBib29sIGxvc3M9YmxvY2s+ZHVlIHx8IChibG9jaz09ZHVlICYmICFwcm9ncmVzcyk7CiAgICAgICAgaWYgKHByb2dyZXNzKSBkdWU9YmxvY2srZ2FwOwogICAgICAgIHJldHVybiBsb3NzOwogICAgfQp9OwoKLy8gT25lIHNlcmlhbGl6ZWQgZHJpdmVyIHBlciBjb3JlLiBJbmRlcGVuZGVudCByZWxlYXNlIGNsb2NrLCBubyBzaGFyZWQKLy8gY3Vyc29yIG9yIGltcGxpY2l0IGJhcnJpZXIuIFByZXBhcmUgdGhlIGNvbXBsZXRlIGdyb3VwIHdoaWxlIHN0b3BwZWQuCmNsYXNzIENvcmUgewogICAgQmxvY2sgbmV4dD0wOwogICAgY29uc3QgUGxhbiogcGxhbj1udWxscHRyOwogICAgc3RkOjpzaXplX3QgY3Vyc29yPTA7CiAgICBDeWNsZXMgZGVhZGxpbmU9MDsKICAgIGJvb2wgcnVubmluZz1mYWxzZTsKCiAgICBzdGF0aWMgYm9vbCB2YWxpZChjb25zdCBQbGFuJiBwKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFwZXJpb2QocC5oeixwLnJhdGUpIHx8CiAgICAgICAgICAgIHN0ZDo6dWludDY0X3QocC5wYikrcC5ycitwLnNlcnZpY2UrcC5tYXJnaW4+cGVyaW9kKHAuaHoscC5yYXRlKSkKICAgICAgICAgICAgcmV0dXJuIGZhbHNlOwogICAgICAgIEN5Y2xlcyBsZWZ0PXAucGI7CiAgICAgICAgZm9yIChhdXRvIGxpc3Q6e3AuYmxvY2tzLHAudHVybnN9KSB7CiAgICAgICAgICAgIGlmIChsaXN0LmNvdW50ICYmICFsaXN0LmRhdGEpIHJldHVybiBmYWxzZTsKICAgICAgICAgICAgZm9yIChzdGQ6OnNpemVfdCBpPTA7aTxsaXN0LmNvdW50OysraSkgewogICAgICAgICAgICAgICAgY29uc3QgYXV0byYgZT1saXN0LmRhdGFbaV07CiAgICAgICAgICAgICAgICBpZiAoIWUubGltaXQpIHJldHVybiBmYWxzZTsKICAgICAgICAgICAgICAgIGZvciAoc3RkOjpzaXplX3Qgaj0wO2o8aTsrK2opCiAgICAgICAgICAgICAgICAgICAgaWYgKGxpc3QuZGF0YVtqXS5zdGF0ZT09ZS5zdGF0ZSkgcmV0dXJuIGZhbHNlOwogICAgICAgICAgICB9CiAgICAgICAgfQogICAgICAgIGZvciAoc3RkOjpzaXplX3QgaT0wO2k8cC5ibG9ja3MuY291bnQ7KytpKSB7CiAgICAgICAgICAgIGNvbnN0IGF1dG8gY29zdD1wLmJsb2Nrcy5kYXRhW2ldLmxpbWl0OwogICAgICAgICAgICBpZiAoY29zdD5sZWZ0KSByZXR1cm4gZmFsc2U7CiAgICAgICAgICAgIGxlZnQtPWNvc3Q7CiAgICAgICAgfQogICAgICAgIGZvciAoc3RkOjpzaXplX3QgaT0wO2k8cC50dXJucy5jb3VudDsrK2kpCiAgICAgICAgICAgIGlmIChwLnR1cm5zLmRhdGFbaV0ubGltaXQ+cC5ycikgcmV0dXJuIGZhbHNlOwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQpwdWJsaWM6CiAgICBDb3JlKCk9ZGVmYXVsdDsKICAgIENvcmUoY29uc3QgQ29yZSYpPWRlbGV0ZTsKICAgIENvcmUmIG9wZXJhdG9yPShjb25zdCBDb3JlJik9ZGVsZXRlOwoKICAgIC8vIEZhaWx1cmUgbGVhdmVzIGFsbCBwcmV2aW91cyBiaW5kaW5ncyBpbnRhY3QuIFBsYW5zIG11c3QgcmVtYWluCiAgICAvLyBpbW11dGFibGUgYW5kIGxpdmUuIENoZWNrIGFsaWFzZXMgYmVoaW5kIGRpc3RpbmN0IGNvbnRleHRzIG9mZmxpbmUuCiAgICB0ZW1wbGF0ZTxzdGQ6OnNpemVfdCBOPgogICAgW1tub2Rpc2NhcmRdXSBzdGF0aWMgYm9vbCBwcmVwYXJlKENvcmUgKCZjb3JlcylbTl0sY29uc3QgUGxhbiAoJnBsYW5zKVtOXSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgQmxvY2sgZmlyc3Q9MCkgbm9leGNlcHQgewogICAgICAgIGlmIChmaXJzdD5sYXN0X2Jsb2NrKSByZXR1cm4gZmFsc2U7CiAgICAgICAgZm9yIChzdGQ6OnNpemVfdCBpPTA7aTxOOysraSkgewogICAgICAgICAgICBjb25zdCBhdXRvJiBwPXBsYW5zW2ldOwogICAgICAgICAgICBpZiAoY29yZXNbaV0ucnVubmluZyB8fCBwLnJhdGUhPXBsYW5zWzBdLnJhdGUgfHwgIXZhbGlkKHApKSByZXR1cm4gZmFsc2U7CiAgICAgICAgICAgIGZvciAoc3RkOjpzaXplX3Qgaj0wO2o8aTsrK2opCiAgICAgICAgICAgICAgICBmb3IgKGF1dG8gYTp7cC5ibG9ja3MscC50dXJuc30pCiAgICAgICAgICAgICAgICAgICAgZm9yIChhdXRvIGI6e3BsYW5zW2pdLmJsb2NrcyxwbGFuc1tqXS50dXJuc30pCiAgICAgICAgICAgICAgICAgICAgICAgIGZvciAoc3RkOjpzaXplX3QgeD0wO3g8YS5jb3VudDsrK3gpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBmb3IgKHN0ZDo6c2l6ZV90IHk9MDt5PGIuY291bnQ7Kyt5KQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGlmIChhLmRhdGFbeF0uc3RhdGU9PWIuZGF0YVt5XS5zdGF0ZSkgcmV0dXJuIGZhbHNlOwogICAgICAgIH0KICAgICAgICBmb3IgKHN0ZDo6c2l6ZV90IGk9MDtpPE47KytpKSB7CiAgICAgICAgICAgIGF1dG8mIGM9Y29yZXNbaV07CiAgICAgICAgICAgIGMucGxhbj0mcGxhbnNbaV07CiAgICAgICAgICAgIGMuZGVhZGxpbmU9cGVyaW9kKHBsYW5zW2ldLmh6LHBsYW5zW2ldLnJhdGUpOwogICAgICAgICAgICBjLm5leHQ9Zmlyc3Q7CiAgICAgICAgICAgIGMuY3Vyc29yPTA7CiAgICAgICAgfQogICAgICAgIHJldHVybiB0cnVlOwogICAgfQoKICAgIC8vIGVsYXBzZWQoKSBnaXZlcyBub25kZWNyZWFzaW5nIGN5Y2xlcyBmcm9tIHNjaGVkdWxlZCByZWxlYXNlLCBpbmNsdWRpbmcKICAgIC8vIHN0YXJ0IGxhZy4gU2F0dXJhdGUgcmF0aGVyIHRoYW4gd3JhcHBpbmcuIE1lYXN1cmUgYWdhaW4gYWZ0ZXIgYWxsCiAgICAvLyBleHRlcm5hbCBwdWJsaWNhdGlvbiBhbmQgc2VydmljZSwgZXZlbiB3aGVuIHRoZXJlIGFyZSBubyBqb2JzLgogICAgdGVtcGxhdGU8Y2xhc3MgQ2xvY2s+CiAgICBbW25vZGlzY2FyZF1dIFJlcG9ydCB0aWNrKEJsb2NrIGJsb2NrLENsb2NrJiYgZWxhcHNlZCkgbm9leGNlcHQgewogICAgICAgIHN0YXRpY19hc3NlcnQoc3RkOjppc19zYW1lX3Y8ZGVjbHR5cGUoZWxhcHNlZCgpKSxDeWNsZXM+LAogICAgICAgICAgICAgICAgICAgICAgImNsb2NrIG11c3QgcmV0dXJuIHNhdHVyYXRlZCByZWxhdGl2ZSBDeWNsZXMiKTsKICAgICAgICBSZXBvcnQgcnt9OwogICAgICAgIGlmICghcGxhbiB8fCBydW5uaW5nIHx8IGJsb2NrIT1uZXh0IHx8IGJsb2NrPmxhc3RfYmxvY2spIHJldHVybiByOwogICAgICAgIHJ1bm5pbmc9dHJ1ZTsKICAgICAgICByLmFjY2VwdGVkPXRydWU7CiAgICAgICAgY29uc3QgYXV0byYgcD0qcGxhbjsKICAgICAgICBmb3IgKHN0ZDo6c2l6ZV90IGk9MDtpPHAuYmxvY2tzLmNvdW50OysraSkgewogICAgICAgICAgICBjb25zdCBhdXRvJiBlPXAuYmxvY2tzLmRhdGFbaV07CiAgICAgICAgICAgIGNvbnN0IEN5Y2xlcyBiZWdpbj1lbGFwc2VkKCk7CiAgICAgICAgICAgIGNvbnN0IGF1dG8gc3RhdHVzPWUuY2FsbChlLnN0YXRlLGJsb2NrKTsKICAgICAgICAgICAgY29uc3QgQ3ljbGVzIGVuZD1lbGFwc2VkKCk7CiAgICAgICAgICAgIGlmIChlbmQtYmVnaW4+ZS5saW1pdCkgci5wYk92ZXI9dHJ1ZTsKICAgICAgICAgICAgaWYgKHN0YXR1cyE9UmVzdWx0Ojpvaykgci5mYWlsZWQ9dHJ1ZTsKICAgICAgICB9CiAgICAgICAgaWYgKHAudHVybnMuY291bnQpIHsKICAgICAgICAgICAgY29uc3QgYXV0byYgZT1wLnR1cm5zLmRhdGFbY3Vyc29yXTsKICAgICAgICAgICAgY29uc3QgQ3ljbGVzIGJlZ2luPWVsYXBzZWQoKTsKICAgICAgICAgICAgaWYgKHIucGJPdmVyIHx8IHIuZmFpbGVkIHx8IGJlZ2luPmRlYWRsaW5lLXAuc2VydmljZS1wLm1hcmdpbi1lLmxpbWl0KSB7CiAgICAgICAgICAgICAgICByLmRlZmVycmVkPXRydWU7CiAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICByLnR1cm49JmU7CiAgICAgICAgICAgICAgICByLnJyPWUuY2FsbChlLnN0YXRlLGJsb2NrKTsKICAgICAgICAgICAgICAgIHIucnJPdmVyPWVsYXBzZWQoKS1iZWdpbj5lLmxpbWl0OwogICAgICAgICAgICAgICAgci5mYWlsZWQ9ci5yciE9UmVzdWx0OjpvayAmJiByLnJyIT1SZXN1bHQ6OmlkbGU7CiAgICAgICAgICAgICAgICBpZiAoKytjdXJzb3I9PXAudHVybnMuY291bnQpIGN1cnNvcj0wOwogICAgICAgICAgICB9CiAgICAgICAgfQogICAgICAgICsrbmV4dDsKICAgICAgICByLmxhdGU9ZWxhcHNlZCgpPmRlYWRsaW5lOwogICAgICAgIHJ1bm5pbmc9ZmFsc2U7CiAgICAgICAgcmV0dXJuIHI7CiAgICB9Cn07Cn0gLy8gbmFtZXNwYWNlIG1pbmltaWRpOjp0aW1pbmcK">D06 dependency</a></div><p>Save each dependency as contract.hpp in its own final folder. See <a href="#build">build instructions</a>.</p><details><summary>contract.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &quot;../../D02/final/contract.hpp&quot;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+namespace minimidi::interaction {
+
+// One owner, already in effective write order. Distinct unit tags prevent
+// accidental binding of equal numeric ranges. No session or revision.
+template&lt;class Unit,std::int16_t Low,std::int16_t High&gt;
+class Value {
+    static_assert(Low&lt;=High);
+    std::int16_t current=Low;
+public:
+    constexpr std::int16_t get() const noexcept { return current; }
+    friend constexpr bool operator==(Value a,Value b) noexcept { return a.current==b.current; }
+    [[nodiscard]] constexpr bool set(std::int32_t n) noexcept {
+        if (n&lt;Low || n&gt;High) return false;
+        current=static_cast&lt;std::int16_t&gt;(n);
+        return true;
+    }
+};
+
+// One per independently releasable gesture. Preserve the accepted target
+// until its release is accepted. Retry without changing the mapping.
+template&lt;class Target&gt;
+class Held {
+    static_assert(std::is_trivially_copyable_v&lt;Target&gt; &amp;&amp;
+                  std::is_nothrow_default_constructible_v&lt;Target&gt; &amp;&amp;
+                  std::is_trivially_copy_assignable_v&lt;Target&gt;);
+    Target target{};
+    bool down=false;
+public:
+    Held()=default;
+    Held(const Held&amp;)=delete;
+    Held&amp; operator=(const Held&amp;)=delete;
+    const Target* get() const noexcept { return down ? &amp;target : nullptr; }
+    [[nodiscard]] bool capture(const Target&amp; value) noexcept {
+        if (down) return false;
+        target=value;
+        down=true;
+        return true;
+    }
+    template&lt;class Send&gt;
+    [[nodiscard]] bool release(Send&amp;&amp; send) noexcept {
+        static_assert(std::is_same_v&lt;decltype(send(std::as_const(target))),bool&gt;
+                      &amp;&amp; noexcept(send(std::as_const(target))));
+        if (!down || !send(std::as_const(target))) return false;
+        down=false;
+        return true;
+    }
+};
+
+// One per ordered ingress stream. Keep the endpoint and peer alive through
+// retirement. Check the actual D02 session again at the owner boundary.
+class Peer {
+    void* endpoint;
+    bool (*live)(void*,Session) noexcept;
+    std::uint32_t generation=0,last=0;
+    template&lt;class,class,unsigned&gt; friend class Edits;
+public:
+    template&lt;class Stream&gt;
+    explicit Peer(Endpoint&lt;Stream&gt;&amp; port) noexcept
+        :endpoint(&amp;port),live([](void* p,Session s) noexcept {
+            return static_cast&lt;Endpoint&lt;Stream&gt;*&gt;(p)-&gt;access(s)!=nullptr;
+        }) {}
+    Peer(const Peer&amp;)=delete;
+    Peer&amp; operator=(const Peer&amp;)=delete;
+};
+
+enum class Result : std::uint8_t {
+    queued, busy, duplicate, offline, idle, stale, refused, unchanged, applied, exhausted
+};
+struct Receipt {
+    Session source;
+    std::uint32_t sequence,revision;
+    Result result;
+};
+
+// One small authoritative state per conflict domain. Resolve effects only
+// from applied state. Serialize all access and do not reenter from reducers.
+template&lt;class State,class Intent,unsigned Depth&gt;
+class Edits {
+    static_assert(Depth &amp;&amp; Depth&lt;=65535);
+    static_assert(std::is_trivially_copyable_v&lt;State&gt; &amp;&amp;
+                  std::is_trivially_copyable_v&lt;Intent&gt;);
+    static_assert(std::is_trivially_copy_constructible_v&lt;State&gt; &amp;&amp;
+                  std::is_trivially_copy_assignable_v&lt;State&gt; &amp;&amp;
+                  std::is_nothrow_default_constructible_v&lt;Intent&gt; &amp;&amp;
+                  std::is_trivially_copy_constructible_v&lt;Intent&gt; &amp;&amp;
+                  std::is_trivially_copy_assignable_v&lt;Intent&gt;);
+    struct Request {
+        Peer* peer;
+        Session source;
+        std::uint32_t sequence,expected;
+        Intent intent;
+    };
+    State current;
+    std::uint32_t version=0;
+    std::uint16_t head=0,count=0;
+    Request fifo[Depth]{};
+public:
+    explicit Edits(const State&amp; initial) noexcept :current(initial) {}
+    Edits(const Edits&amp;)=delete;
+    Edits&amp; operator=(const Edits&amp;)=delete;
+    const State&amp; read() const noexcept { return current; }
+    std::uint32_t revision() const noexcept { return version; }
+
+    [[nodiscard]] Result submit(Peer&amp; peer,Session source,std::uint32_t sequence,
+                                std::uint32_t expected,const Intent&amp; intent) noexcept {
+        if (!peer.live(peer.endpoint,source)) return Result::offline;
+        if (!sequence || (peer.generation==source.generation &amp;&amp; sequence&lt;=peer.last))
+            return Result::duplicate;
+        if (count==Depth) return Result::busy;
+        unsigned tail=head+unsigned(count);
+        if (tail&gt;=Depth) tail-=Depth;
+        fifo[tail]={&amp;peer,source,sequence,expected,intent};
+        peer.generation=source.generation;
+        peer.last=sequence;
+        ++count;
+        return Result::queued;
+    }
+
+    // Use the same reducer for every step in this domain.
+    // One FIFO request at its effective boundary. A pure reducer may
+    // normalize the private candidate. False discards all its writes.
+    template&lt;bool (*Reduce)(State&amp;,const Intent&amp;) noexcept&gt;
+    [[nodiscard]] Receipt step() noexcept {
+        // GCC 12 under UBSan can reject a direct function address comparison.
+        using F=decltype(Reduce);
+        static_assert(!std::is_same_v&lt;std::integral_constant&lt;F,Reduce&gt;,
+                                      std::integral_constant&lt;F,nullptr&gt;&gt;,
+                      &quot;step requires a non-null reducer&quot;);
+        static_assert(noexcept(std::as_const(current)==std::as_const(current)));
+        if (!count) return {{},0,version,Result::idle};
+        const auto&amp; r=fifo[head];
+        if (++head==Depth) head=0;
+        --count;
+        Result result;
+        if (!r.peer-&gt;live(r.peer-&gt;endpoint,r.source)) result=Result::offline;
+        else if (r.expected!=version) result=Result::stale;
+        else if (version==UINT32_MAX) result=Result::exhausted;
+        else {
+            State candidate=current;
+            if (!Reduce(candidate,r.intent)) result=Result::refused;
+            else if (std::as_const(candidate)==std::as_const(current)) result=Result::unchanged;
+            else {
+                current=candidate;
+                ++version;
+                result=Result::applied;
+            }
+        }
+        return {r.source,r.sequence,version,result};
+    }
+};
+
+// Construct once per boot. Stop dispatch and quiesce devices before take.
+// Only the first take transfers the working allocation back to its owner.
+template&lt;class Work&gt;
+class Startup {
+    Work* work;
+public:
+    explicit Startup(Work&amp; w) noexcept :work(&amp;w) {}
+    Startup(const Startup&amp;)=delete;
+    Startup&amp; operator=(const Startup&amp;)=delete;
+    Work* get() const noexcept { return work; }
+    [[nodiscard]] Work* take() noexcept { return std::exchange(work,nullptr); }
+};
+}
+</code></pre></details><details><summary>examples.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+#include &lt;cassert&gt;
+#include &lt;cstdio&gt;
+using namespace rehearsal;
+
+void local() {
+  Level level;
+  assert(level.set(25));
+  hal::Controls&lt;1&gt; panel;
+  assert(panel.append(hal::Kind::axis, 3, 32768, 8) == hal::Status::ok);
+  int values[32]{};
+  for (unsigned f = 0; f &lt; 32; ++f) {
+    if (f == panel[0].offset) {
+      assert(knob(level, panel[0]) &amp;&amp; level.get() == 50);
+      assert(level.set(70)); // automation is the later writer at this frame
+      assert(!level.set(101));
+    }
+    values[f] = level.get();
+  }
+  assert(values[7] == 25 &amp;&amp; values[8] == 70 &amp;&amp; values[31] == 70);
+}
+
+void headless() {
+  Endpoint&lt;hal::Controls&lt;1&gt;&gt; pedal(3);
+  auto s = pedal.attach();
+  Peer foot(pedal);
+  Endpoint&lt;ByteStream&gt; remote(4);
+  auto other = remote.attach();
+  Peer panel(remote);
+  Editor editor({1, 32});
+  const Span old = editor.read();
+  assert(editor.submit(foot, s, 1, 0, {9, 4}) == Result::queued);
+  Span recall{};
+  {
+    auto &amp;controls = pedal.access(s)-&gt;rx;
+    assert(controls.append(hal::Kind::button, 7, 1) == hal::Status::ok);
+    const auto &amp;c = controls[0];
+    if (c.kind == hal::Kind::button &amp;&amp; c.id == 7 &amp;&amp; c.x)
+      recall = {9, 12};
+    controls.clear();
+    assert(controls.append(hal::Kind::button, 7, 0) == hal::Status::ok);
+    controls.clear();
+  }
+  assert(editor.submit(foot, s, 2, 0, recall) == Result::busy);
+  assert(editor.step&lt;selectSpan&gt;().result == Result::refused &amp;&amp;
+         editor.read() == old);
+  assert(editor.submit(foot, s, 2, 0, recall) == Result::queued);
+  assert(advance(editor.read(), 4) == 5);
+  auto cut = editor.step&lt;selectSpan&gt;();
+  assert(cut.result == Result::applied &amp;&amp; cut.sequence == 2 &amp;&amp;
+         cut.revision == 1);
+  assert(advance(editor.read(), 4) == 9 &amp;&amp; advance(editor.read(), 12) == 9);
+  assert(advance(old, 12) == 13);
+  assert(editor.submit(panel, other, 1, 0, {1, 8}) == Result::queued);
+  assert(editor.step&lt;selectSpan&gt;().result == Result::stale &amp;&amp;
+         editor.read() == recall);
+  assert(remote.detach(other) &amp;&amp; pedal.detach(s));
+}
+
+void surfaces() {
+  Endpoint&lt;MidiWindow&gt; apc(1);
+  Endpoint&lt;ByteStream&gt; browser(2);
+  auto a = apc.attach(), b = browser.attach();
+  Peer pad(apc), web(browser);
+  Board board({0});
+  Lamps lamps{};
+  Held&lt;Byte&gt; key;
+  Music music;
+  assert(music.press(key, 60, board.read()));
+  assert(music.out[0].port == 0);
+  music.out.clear(); // delivered
+  {
+    // Fixture mapping on a dedicated APC control cable.
+    auto &amp;rx = apc.access(a)-&gt;rx;
+    assert(rx.append(0, {0x90, 41, 127}) == Delivery::ok);
+    assert(rx.append(0, {0x80, 41, 0}, 1) == Delivery::ok);
+    for (unsigned i = 0; i &lt; rx.size(); ++i) {
+      auto m = rx[i].message;
+      if (m.status == 0x90 &amp;&amp; m.b &amp;&amp; m.a == 41)
+        assert(board.submit(pad, a, 1, 0, 1) == Result::queued);
+    }
+    rx.clear();
+  }
+  assert(board.submit(web, b, 1, 0, 0) == Result::queued);
+  assert(board.submit(web, b, 2, 0, 1) == Result::busy);
+  assert(paint(board, lamps) &amp;&amp; lamps.bytes[1] == 255 &amp;&amp; !lamps.bytes[4]);
+  const auto cut = board.step&lt;route&gt;();
+  assert(cut.result == Result::applied &amp;&amp; cut.source.id == a.id);
+  assert(board.step&lt;route&gt;().result == Result::stale);
+  assert(paint(board, lamps) &amp;&amp; lamps.bytes[4] == 255 &amp;&amp; !lamps.bytes[1]);
+  assert(!music.out.size() &amp;&amp; !key.capture(65));
+  assert(board.submit(pad, a, 2, 1, 0) == Result::queued);
+  // Quiesce ingress. Keep the distinguishable action across delivery failure.
+  assert(!music.release(key, board.read(), false) &amp;&amp; *key.get() == 60);
+  assert(music.release(key, board.read(), true) &amp;&amp; !key.get());
+  assert(music.out[0].port == 1 &amp;&amp; music.out[0].message.a == 60 &amp;&amp;
+         music.out[0].message.release());
+  music.out.clear();
+  assert(apc.detach(a));
+  auto fresh = apc.attach();
+  assert(board.step&lt;route&gt;().result == Result::offline &amp;&amp;
+         board.revision() == 1);
+  assert(board.submit(pad, a, 3, 1, 0) == Result::offline);
+  assert(board.submit(pad, fresh, 1, 1, 0) == Result::queued);
+  assert(board.submit(pad, fresh, 1, 1, 0) == Result::duplicate);
+  assert(board.submit(web, b, 2, 1, 1) == Result::queued);
+  assert(music.returns.append(0, {0x90, 72, 100}) == Delivery::ok);
+  music.panic();
+  assert(!music.returns.size() &amp;&amp; music.externalSilence &amp;&amp; !music.resume());
+  assert(board.step&lt;route&gt;().result == Result::applied);
+  assert(board.step&lt;route&gt;().result == Result::stale);
+  assert(!music.press(key, 64, board.read()));
+  music.externalSilence = false; // adapter acknowledges
+  assert(music.resume() &amp;&amp; music.press(key, 64, board.read()));
+  assert(music.release(key, board.read(), true));
+  music.out.clear();
+  assert(apc.detach(fresh) &amp;&amp; browser.detach(b));
+}
+
+int main() {
+  static_assert(!fits&lt;Editor&gt;(256, 2, 2, 900, 450));
+  static_assert(fits&lt;Board&gt;(256, 2, 2, 600, 300));
+  static_assert(fits&lt;Editor&gt;(256, 1, 1, 600, 450));
+  static_assert(!fits&lt;Board&gt;(256, 2, 1, 600, 300));
+  static_assert(!fits&lt;Editor&gt;(256, 1, 1, 449, 450));
+  Lamps boot{};
+  Startup&lt;Lamps&gt; bios(boot);
+  assert(bios.get()-&gt;put(0, 0, 255, 0, 0));
+  assert(bios.take() == &amp;boot &amp;&amp; !bios.get() &amp;&amp; !bios.take());
+  local();
+  headless();
+  surfaces();
+  assert(!bios.get());
+  std::printf(
+      &quot;ok level=%zu held=%zu board=%zu editor=%zu peer=%zu pixels=%zu\n&quot;,
+      sizeof(Level), sizeof(Held&lt;Byte&gt;), sizeof(Board), sizeof(Editor),
+      sizeof(Peer), sizeof(Lamps));
+}
+</code></pre></details><details><summary>support.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &quot;../../D05/final/contract.hpp&quot;
+#include &quot;contract.hpp&quot;
+
+namespace rehearsal {
+using namespace minimidi;
+using namespace minimidi::interaction;
+using Level = Value&lt;struct Percent, 0, 100&gt;;
+inline bool knob(Level &amp;level, const hal::Control &amp;c) noexcept {
+  return c.kind == hal::Kind::axis &amp;&amp; c.id == 3 &amp;&amp; c.x &gt;= 0 &amp;&amp; c.x &lt;= 65535 &amp;&amp;
+         level.set((c.x * 100 + 32767) / 65535);
+}
+struct Patch {
+  Byte port;
+  bool operator==(const Patch &amp;other) const noexcept {
+    return port == other.port;
+  }
+};
+inline bool route(Patch &amp;p, const Byte &amp;port) noexcept {
+  if (port &gt; 1)
+    return false;
+  p.port = port;
+  return true;
+}
+using Board = Edits&lt;Patch, Byte, 2&gt;;
+using Lamps = hal::Pixels&lt;2, 1, hal::Format::rgb&gt;;
+inline bool paint(const Board &amp;board, Lamps &amp;lamps) noexcept {
+  for (unsigned i = 0; i &lt; 2; ++i)
+    if (!lamps.put(i, 0, 0, i == board.read().port ? 255 : 0, 0))
+      return false;
+  return true;
+}
+
+// One-based inclusive score endpoints. One footswitch recalls a prepared pair.
+struct Span {
+  unsigned first, last;
+  bool operator==(const Span &amp;s) const noexcept {
+    return first == s.first &amp;&amp; last == s.last;
+  }
+};
+inline bool selectSpan(Span &amp;candidate, const Span &amp;intent) noexcept {
+  candidate = intent;
+  return candidate.first &amp;&amp; candidate.first &lt;= candidate.last &amp;&amp;
+         candidate.last &lt;= 32;
+}
+using Editor = Edits&lt;Span, Span, 1&gt;;
+inline unsigned advance(Span span, unsigned playhead) noexcept {
+  return playhead &lt; span.first || playhead &gt;= span.last ? span.first
+                                                        : playhead + 1;
+}
+
+// Reserve one receipt and one reducer invocation per accepted boundary slot.
+template &lt;class T&gt; struct Capacity;
+template &lt;class S, class I, unsigned N&gt; struct Capacity&lt;Edits&lt;S, I, N&gt;&gt; {
+  static constexpr unsigned depth = N;
+};
+template &lt;class Domain&gt;
+constexpr bool fits(unsigned memory, unsigned count, unsigned receipts,
+                    unsigned cycles, unsigned inclusive) noexcept {
+  return sizeof(Domain) &lt;= memory &amp;&amp; count &amp;&amp;
+         count &lt;= Capacity&lt;Domain&gt;::depth &amp;&amp; count &lt;= receipts &amp;&amp; inclusive &amp;&amp;
+         count &lt;= cycles / inclusive;
+}
+
+struct Music {
+  MidiWindow out{}, returns{};
+  bool muted = false;
+  bool externalSilence = false;
+  void panic() noexcept {
+    muted = true;
+    externalSilence = true;
+    out.clear();
+    returns.clear();
+  }
+  bool resume() noexcept {
+    if (externalSilence)
+      return false;
+    muted = false;
+    return true;
+  }
+  bool press(Held&lt;Byte&gt; &amp;key, Byte note, Patch patch) noexcept {
+    if (muted || note &gt;= 128 || out.room() &lt; 2 || !key.capture(note))
+      return false;
+    return out.append(patch.port, {0x90, note, 90}, 31) == Delivery::ok;
+  }
+  bool release(Held&lt;Byte&gt; &amp;key, Patch patch, bool connected) noexcept {
+    return key.release([&amp;](const Byte &amp;note) noexcept {
+      return connected &amp;&amp; !muted &amp;&amp;
+             out.append(patch.port, {0x80, note, 0}, 31) == Delivery::ok;
+    });
+  }
+};
+} // namespace rehearsal
+</code></pre></details><details><summary>listen.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+using namespace rehearsal;
+
+namespace {
+float audio[96000];
+unsigned played[4], decision;
+
+// A synthetic twelve-step score. Each attack has its own short decay.
+void sound(unsigned beat, unsigned step) {
+  constexpr unsigned pitch[] = {5, 6, 8, 6, 5, 8, 9, 10, 10, 12, 15, 12};
+  for (unsigned i = 0; i &lt; 24000; ++i) {
+    int phase = (i * pitch[step - 1]) &amp; 1023;
+    int tri = phase &lt; 256 ? phase : phase &lt; 768 ? 512 - phase : phase - 1024;
+    float attack = i &lt; 192 ? i / 192.f : 1.f;
+    float fade = (23999 - i) / 24000.f;
+    audio[beat * 24000 + i] = tri * (attack * fade * fade / 1024.f);
+  }
+}
+} // namespace
+extern &quot;C&quot; unsigned outcome() { return decision; }
+extern &quot;C&quot; unsigned stepAt(unsigned beat) {
+  return beat &lt; 4 ? played[beat] : 0;
+}
+extern &quot;C&quot; float *render(unsigned mode) {
+  if (mode &gt; 2)
+    return nullptr;
+  Endpoint&lt;hal::Controls&lt;1&gt;&gt; pedal(1);
+  Endpoint&lt;ByteStream&gt; remote(2);
+  auto a = pedal.attach(), b = remote.attach();
+  Peer foot(pedal), web(remote);
+  Editor editor({1, 8});
+  const auto observed = editor.revision();
+  unsigned cursor = 0;
+  for (unsigned beat = 0; beat &lt; 4; ++beat) {
+    if (beat == 1) {
+      // The pedal still holds revision zero when a remote edit wins.
+      if (mode == 1 &amp;&amp;
+          (editor.submit(web, b, 1, observed, {1, 4}) != Result::queued ||
+           editor.step&lt;selectSpan&gt;().result != Result::applied))
+        return nullptr;
+      Span requested = mode == 2 ? Span{12, 9} : Span{9, 12};
+      if (editor.submit(foot, a, 1, observed, requested) != Result::queued)
+        return nullptr;
+    }
+    if (beat == 2) {
+      auto receipt = editor.step&lt;selectSpan&gt;();
+      switch (receipt.result) {
+      case Result::applied:
+        decision = 0;
+        break;
+      case Result::stale:
+        decision = 1;
+        break;
+      case Result::refused:
+        decision = 2;
+        break;
+      default:
+        return nullptr;
+      }
+    }
+    cursor = advance(editor.read(), cursor);
+    played[beat] = cursor;
+    sound(beat, cursor);
+  }
+  if (!pedal.detach(a) || !remote.detach(b))
+    return nullptr;
+  return audio;
+}
+</code></pre></details><details><summary>player.html</summary><pre tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Rehearsal edits · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} #credit{min-height:1.5em;color:#75edcd;font-variant-numeric:tabular-nums} output{display:block;color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;Will the pedal change the loop?&lt;/h1&gt;
+&lt;p&gt;The pedal queues a rehearsal range on beat two. Listen for the jump to higher notes on beat three.&lt;/p&gt;
+&lt;label&gt;Pedal edit &lt;select id=&quot;slots&quot;&gt;&lt;option value=&quot;0&quot;&gt;Recall steps 9–12&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;Remote edited first&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;Reversed · 12–9&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;div id=&quot;credit&quot;&gt;&lt;/div&gt;&lt;p&gt;Only an applied edit moves the playhead. A remote change makes the pedal’s copy stale. Reversed ranges are refused. C++ renders each four-beat trial and Web Audio repeats it at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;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&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const detail=beat===1?&#x27;Playing&#x27;:beat===2?&#x27;Queued&#x27;:[&#x27;Applied&#x27;,&#x27;Stale&#x27;,&#x27;Refused&#x27;][wasm.outcome()]
+ get(&#x27;#credit&#x27;).textContent=&#x27;Score step &#x27;+wasm.stepAt(beat-1)
+ statusText.value=(muted?&#x27;Muted · &#x27;:&#x27;&#x27;)+beat+&#x27; / 4 · &#x27;+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ get(&#x27;#credit&#x27;).textContent=&#x27;&#x27;
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+</code></pre></details><details><summary>verify.py</summary><pre tabindex="0"><code>&quot;&quot;&quot;Run beside player.html. Check the embedded module against the fresh build.&quot;&quot;&quot;
+from pathlib import Path
+import base64
+import re
+import sys
+import ctypes
+import hashlib
+from playwright.sync_api import sync_playwright
+
+html = Path(&quot;player.html&quot;).read_text()
+payload = base64.b64encode(Path(&quot;loop.wasm&quot;).read_bytes()).decode()
+assert re.search(r&quot;atob\(&#x27;([^&#x27;]+)&#x27;&quot;, html)[1] == payload
+native = ctypes.CDLL(str(Path(&quot;listen.so&quot;).resolve()))
+native.render.restype = ctypes.c_void_p
+assert not native.render(3)
+digests = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={&quot;width&quot;: 320, &quot;height&quot;: 600})
+    page.goto(sys.argv[1])
+    page.context.set_offline(True)
+    assert page.locator(&quot;a&quot;).get_attribute(&quot;href&quot;) == &quot;/minimidi&quot;
+    assert page.evaluate(&quot;document.documentElement.scrollWidth &lt;= innerWidth&quot;)
+    page.click(&quot;#play&quot;)
+    page.wait_for_function(&quot;source &amp;&amp; bar.value &gt; 0&quot;)
+    page.evaluate(&quot;&quot;&quot;() =&gt; {
+        window.monitor = ctx.createAnalyser()
+        gain.connect(monitor)
+        window.peak = () =&gt; {
+            const data = new Float32Array(monitor.fftSize)
+            monitor.getFloatTimeDomainData(data)
+            return Math.max(...data.map(Math.abs))
+        }
+    }&quot;&quot;&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    for mode, label in enumerate((&quot;Applied&quot;, &quot;Stale&quot;, &quot;Refused&quot;)):
+        page.select_option(&quot;select&quot;, str(mode))
+        page.wait_for_function(&quot;bar.value &gt; 0 &amp;&amp; bar.value &lt; 0.5&quot;)
+        assert &quot;Playing&quot; in page.locator(&quot;output&quot;).inner_text()
+        page.wait_for_function(&quot;bar.value &gt;= 0.5 &amp;&amp; bar.value &lt; 1&quot;)
+        assert &quot;Queued&quot; in page.locator(&quot;output&quot;).inner_text()
+        assert page.locator(&quot;#credit&quot;).inner_text() == &quot;Score step 2&quot;
+        page.wait_for_function(&quot;bar.value &gt;= 1 &amp;&amp; bar.value &lt; 1.5&quot;)
+        assert page.locator(&quot;output&quot;).inner_text() == &quot;3 / 4 · &quot; + label
+        audible = page.evaluate(&quot;&quot;&quot;() =&gt; {
+            const pcm = source.buffer.getChannelData(0)
+            return [0,1,2,3].map(i =&gt; pcm.slice(i*24000,(i+1)*24000).some(x =&gt; x !== 0))
+        }&quot;&quot;&quot;)
+        assert all(audible)
+        ptr = native.render(mode)
+        assert ptr and native.outcome() == mode
+        expected = [1,2,9,10] if mode == 0 else [1,2,3,4]
+        assert [native.stepAt(i) for i in range(4)] == expected
+        assert page.evaluate(&quot;[0,1,2,3].map(i=&gt;wasm.stepAt(i))&quot;) == expected
+        assert page.locator(&quot;#credit&quot;).inner_text() == f&quot;Score step {expected[2]}&quot;
+        pcm = ctypes.string_at(ptr, 96000*4)
+        digest = page.evaluate(&quot;&quot;&quot;async () =&gt; {
+            const bytes = source.buffer.getChannelData(0).buffer
+            return Array.from(new Uint8Array(await crypto.subtle.digest(&#x27;SHA-256&#x27;,bytes)))
+        }&quot;&quot;&quot;)
+        assert bytes(digest) == hashlib.sha256(pcm).digest()
+        digests.append(pcm)
+    applied, stale, refused = digests
+    assert stale == refused
+    assert applied[:48000*4] == stale[:48000*4]
+    for beat in (2, 3):
+        part = slice(beat*24000*4, (beat+1)*24000*4)
+        assert applied[part] != stale[part]
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;bar.value &lt; 0.3 &amp;&amp; peak() === 0 &amp;&amp; muted &amp;&amp; source !== null&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#stop&quot;)
+    page.wait_for_function(&quot;peak() === 0 &amp;&amp; !source &amp;&amp; bar.value === 0&quot;)
+    print(&quot;offline ok: native PCM match, applied, stale, refused, signal, mute, resume, stop&quot;)
+    browser.close()
+</code></pre></details></section><section id="decisions"><h2>Five acceptance decisions</h2><p>The header and acceptance answers match revision <code>2cbc01a0872cbb756144ddc8b7665a0d90189513</code>. The Consumer Engineer supplied the examples, library, renderer, player and verifier.</p>
+<table>
+<thead>
+<tr>
+<th>Approval</th>
+<th>Git revision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Planner</td>
+<td>3ccb9a68a85f2af056f140973e319b728744493a</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>d29dc77e2fea7814735e2a59befe358e73361bdc</td>
+</tr>
+<tr>
+<td>Consumer</td>
+<td>c439bd2dce9858e3eb1a3f06e7fce3bac9247f57</td>
+</tr>
+</tbody>
+</table>
+<h2>Five tests</h2>
+<ol>
+<li><strong>Independent extension.</strong> A headless pedal recalls a pair of loop limits. A reversed range tentatively changes a private copy and fails validation. Both original limits survive. A busy request succeeds on retry. Duplicate toggle suppression prevents undoing a valid change.</li>
+<li><strong>Isolation.</strong> D02 and D01 suffice for the header. One owner chooses one reducer per domain. Compile-time type comparison rejects a null reducer even with GCC 12 undefined-behavior instrumentation. Mapping, score navigation and painting stay in consumer code.</li>
+<li><strong>Coverage.</strong> The consumer applied a knob then automation at frame 8, changed a route at a boundary, retried a held release through current wiring and kept Panic available with a full queue. The startup guard returned scratch storage once. Physical cleanup remains an adapter obligation.</li>
+<li><strong>Uniform preparation.</strong> Reserve queue slots, steps and replies for outstanding plus new work. Even a disconnected writer costs one retirement. In the example two route edits at 300 modeled cycles each need 600 cycles and two replies. A 450-cycle range edit fails admission at 449. These are arithmetic checks.</li>
+<li><strong>Unused cost.</strong> The direct level and held key each use two bytes. On x86-64 the example route domain uses 80 bytes, the editor 48 and each peer 24. Headless operation omits the six-byte lamp array. Charge endpoint checks, candidate copies, receipt clearing and synchronized handoffs separately.</li>
+</ol>
+<h2>Ownership and coverage</h2>
+<p>The full 57-unit and 90-capability matrix is in D08/v1/analysis.md at 9037ead3e9da99be6885be241258c52532b407ff. The following responsibilities include design inspection beyond executed fixtures.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I01–03, I05, I07, I09</td>
+<td>Normalize input, bind units, capture original gestures and reserve release capacity</td>
+</tr>
+<tr>
+<td>I04, I06, I08, I10–11</td>
+<td>Project applied snapshots, keep navigation private and submit requests outside critical deadlines</td>
+</tr>
+<tr>
+<td>L01–04, P01–07</td>
+<td>Apply whole bindings and due writes in order. Preserve literal cable edits, jumps and committed releases</td>
+</tr>
+<tr>
+<td>L05–08, P08–24</td>
+<td>Pin prepared generations, reconcile voice ownership, expose readiness and validate remote messages</td>
+</tr>
+<tr>
+<td>Engine and tools</td>
+<td>Retire startup resources, reserve independent Panic service, bind schemas and replay controller races</td>
+</tr>
+</tbody>
+</table>
+<p>Tracks and Rhythm keep held edits tied to the original part, pattern, step and parameter. Preserve ordered automation across frame 31 and the next frame 0, independent sustained Tracks chords, choke and stale releases. Missing replacements require explicit fallback. Full scene, timing and remote compensation checks remain V08 work.</p></section><section id="build"><h2>Build and verification</h2><p>Run from D08/final in the Git worktree with assertions enabled, Emscripten 3.1.64 and Python Playwright with Chromium. On the lab host source <code>/opt/emsdk/emsdk_env.sh</code> and prepend <code>/opt/browser-venv/bin</code> to PATH.</p>
+<pre><code class="language-sh">set -eu
+tmp=$(mktemp -d)
+root=labs/contract-design/contracts
+out=&quot;$tmp/D08/final&quot;
+mkdir -p &quot;$out&quot;
+git show 2cbc01a0872cbb756144ddc8b7665a0d90189513:$root/D08/v2/contract.hpp &gt; &quot;$out/contract.hpp&quot;
+stage_header(){
+  mkdir -p &quot;$tmp/$1/final&quot;
+  git show &quot;$2:$root/$1/final/contract.hpp&quot; &gt; &quot;$tmp/$1/final/contract.hpp&quot;
+}
+stage_header D01 1849d20afadfa6b5a44754b4488567036c44d024
+stage_header D02 29dfd601b3bfb0fe36403539b1da50f6165921b1
+flags=&quot;-std=c++17 -O2 -Wall -Wextra -Werror&quot;
+echo '#include &quot;contract.hpp&quot;' | g++ $flags -I&quot;$out&quot; -x c++ -fsyntax-only -
+stage_header D04R 921ae0ce9ee519f2e130042d43241aa90c8d2fc8
+stage_header D05 1bc8258189cd4e65068630f8813f5276ddeab685
+cp player.html listen.cpp verify.py support.hpp examples.cpp &quot;$out/&quot;
+cd &quot;$out&quot;
+g++ $flags examples.cpp -o check
+./check
+g++ $flags -fsanitize=undefined examples.cpp -o sanitized
+UBSAN_OPTIONS=halt_on_error=1 ./sanitized
+cat &gt; null.cpp &lt;&lt;'CPP'
+#include &quot;support.hpp&quot;
+void probe(rehearsal::Editor&amp; e) { (void)e.step&lt;nullptr&gt;(); }
+CPP
+for opt in &quot;&quot; &quot;-fsanitize=undefined&quot;; do
+  if g++ $flags $opt -fsyntax-only null.cpp 2&gt;error; then exit 1; fi
+  grep -q 'step requires a non-null reducer' error
+done
+em++ $flags -Oz --no-entry -sSTANDALONE_WASM -sEXPORTED_FUNCTIONS=_render,_outcome,_stepAt listen.cpp -o loop.wasm
+g++ $flags -fPIC -shared listen.cpp -o listen.so
+python3 - &lt;&lt;'PY'
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from threading import Thread
+from urllib.request import urlopen
+with HTTPServer(('127.0.0.1', 0), SimpleHTTPRequestHandler) as server:
+    thread = Thread(target=server.serve_forever)
+    thread.start()
+    try:
+        for name in ('contract.hpp', 'support.hpp', 'examples.cpp', 'listen.cpp', 'player.html', 'verify.py'):
+            with urlopen(f'http://127.0.0.1:{server.server_port}/{name}') as response:
+                assert response.read() == Path(name).read_bytes()
+        print('6 exact downloads')
+        import subprocess, sys
+        subprocess.run([sys.executable, 'verify.py', f'http://127.0.0.1:{server.server_port}/player.html'], check=True)
+    finally:
+        server.shutdown()
+        thread.join()
+PY
+</code></pre>
+<p>Expected and observed on x86-64 Linux, GCC 12.2, exit 0 with matching plain and sanitized output and six exact downloads.</p>
+<pre><code>ok level=2 held=2 board=80 editor=48 peer=24 pixels=6
+6 exact downloads
+</code></pre>
+<p>The size line appeared twice. Both null probes failed with the expected “step requires a non-null reducer” diagnostic. Expected and observed browser output was <code>offline ok: native PCM match, applied, stale, refused, signal, mute, resume, stop</code>.</p>
+<p>The test checks the fresh WASM build against the embedded bytes, loads the page over loopback HTTP at 320 CSS pixels and disables networking. It checks the Labs link target, horizontal fit, queued and resolved labels, applied step numbers and every rendered buffer against native C++ using SHA-256. A post-gain analyser measured peak above 0.01 during playback and after unmute, zero on mute and after Stop. Stop detaches the source and resets progress.</p>
+<h2>Using downloads</h2>
+<p>Open player.html directly for offline playback. For a build, save the six source and player downloads in D08/final. Save D01, D02, D04R and D05 dependencies as contract.hpp in their respective sibling Dxx/final directories. From D08/final use the flags above and start at the examples.cpp compile command. To embed a rebuild replace the base64 argument of atob in player.html with the newly encoded loop.wasm. Run the server and verifier in separate terminals in the build folder.</p>
+<pre><code class="language-sh">python3 -m http.server 8765 --bind 127.0.0.1
+# Second terminal
+python3 verify.py http://127.0.0.1:8765/player.html
+</code></pre>
+<h2>Final checks</h2>
+<p>Run the <a href="acceptance.md">reviewed acceptance probes</a> from D08/final in place of D08/v2. Their research link and Git commands refer to the repository. The extra D03R and D06 downloads support the timing probe. Native UBSan and Node WASM matched the documented results. Both Arm object comparisons and 29 R240 rows matched. The second planner client passed at depths two and three. The runtime client applied 10 and released the captured target 4 at revision two.</p>
+<p>The assembled page check repeats the verifier's audio assertions with external output muted. It compares all ten local downloads and six dependency headers byte for byte, checks embedded source text and tests the standalone player, the embedded page over temporary loopback HTTP and the offline index at 320, 390 and 1280 CSS pixels. Digital playback and serialized simulations leave physical device timing, remote delivery and speaker output unqualified.</p>
+<p>Intended address after coordinator integration and host sync is https://ai.dweomyr.it/minimidi/contracts/D08/. Verification covers local staging only.</p></section></main><footer><a href="#listen">Back to the player ↑</a></footer></body></html>

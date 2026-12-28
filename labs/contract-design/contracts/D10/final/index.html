@@ -1,0 +1,1256 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Native linking and module packaging · D10 · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f6f5ee;color:#112932;font:17px/1.58 system-ui;overflow-wrap:anywhere}header,section,nav,footer{margin:0 4%;padding:22px 0;border-bottom:1px solid #becbc6}
+header,nav,.links{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}header{justify-content:space-between}a{color:#006557;text-underline-offset:4px}header a{font-size:22px;font-weight:800;text-decoration:none}small,summary,nav{font-weight:650}h1,h2,h3{line-height:1.1;letter-spacing:-.03em}h1{font-size:clamp(2rem,5vw,3.8rem);margin:.3em 0}h2{font-size:1.65rem;margin:1.4em 0 .6em}p,li{max-width:80ch}li{margin-bottom:12px}
+.hero{background:#10222b;color:#effaf8;display:grid;grid-template-columns:42% 58%;align-items:center;margin-top:24px;border-radius:20px;overflow:hidden}.story{padding:8%}.story small{color:#75edcd}iframe{display:block;width:100%;height:36rem;border:0}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;padding:24px 0}.flow b{padding:14px;background:#e1ece5;border-radius:10px;text-align:center}.lanes{display:grid;gap:4px}.lanes b{padding:5px 16px;background:#ffe2a6}
+pre{overflow:auto;max-height:70vh;background:#10222b;color:#effaf8;padding:16px;border-radius:10px}code{font:15px/1.55 ui-monospace,monospace}details{margin:14px 0}summary{cursor:pointer;padding:12px;background:#e1ece5;border-radius:8px}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:left;padding:9px;border-bottom:1px solid #bdcbc6;vertical-align:top}td:first-child,th:first-child{width:30%}.links a{padding:6px 11px;background:white;border-radius:6px}a:focus-visible,summary:focus-visible{outline:3px solid #cb5900}
+@media(max-width:780px){.hero{display:block;border-radius:0}.story{padding:18px 16px 0}iframe{height:36rem}.flow{flex-direction:column}.flow span{transform:rotate(90deg)}.lanes{display:flex}.lanes b{padding:6px}td,th{padding:5px;font-size:15px}}
+</style></head><body>
+<header><a aria-label="miniMIDI Labs index" href="/minimidi">◈ miniMIDI</a><small>CONTRACTS / D10</small></header>
+<nav aria-label="Sections"><a href="#listen">Listen</a><a href="#guide">Use the API</a><a href="#source">Source</a><a href="#decisions">Five tests</a><a href="#build">Build</a></nav>
+<main><div class="hero" id="listen"><div class="story"><small>D10 · NATIVE LINKING · C++17</small><h1>Three voices, one routine</h1><p>Change the mix and listen to beat three. The same code plays a high note, a bass pulse or a three-note chord.</p></div>
+<iframe title="Hear the three shared-code voices" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Shared synth voices · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} #credit{min-height:1.5em;color:#75edcd;font-variant-numeric:tabular-nums} output{display:block;color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;One synth, three voices&lt;/h1&gt;
+&lt;p&gt;Three oscillators share the same code. Each keeps its own pitch and phase, even when you can’t hear it.&lt;/p&gt;
+&lt;label&gt;Mix &lt;select id=&quot;slots&quot;&gt;&lt;option value=&quot;0&quot;&gt;Pass the melody&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;Bass alone&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;Build a chord&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;div id=&quot;credit&quot;&gt;&lt;/div&gt;&lt;p&gt;Listen to beat three. Each voice writes to the mix or a spare buffer. Changing that destination needs no relink. C++ renders four beats and Web Audio loops them at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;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&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const mask=wasm.maskAt(beat-1)
+ const detail=[&#x27;Low&#x27;,&#x27;Middle&#x27;,&#x27;High&#x27;].filter((_,i)=&gt;mask&amp;(1&lt;&lt;i)).join(&#x27; + &#x27;)
+ get(&#x27;#credit&#x27;).textContent=[1,2,3].filter(i=&gt;mask&amp;(1&lt;&lt;(i-1))).map(i=&gt;187.5*i+&#x27; Hz&#x27;).join(&#x27; · &#x27;)
+ statusText.value=(muted?&#x27;Muted · &#x27;:&#x27;&#x27;)+beat+&#x27; / 4 · &#x27;+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ get(&#x27;#credit&#x27;).textContent=&#x27;&#x27;
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+"></iframe></div>
+<section id="guide"><h2>Native linking and module packaging</h2>
+<div class="flow" aria-label="Stopped installation sequence"><b>Verify plan</b><span>→</span><b>Stage bytes</b><span>→</span><div class="lanes"><b>Prepare rows</b><b>Connect peers</b></div><span>→</span><b>Publish schedule</b></div><p>Use one package for a module across memory profiles. Choose an exact binary variant offline. Install only the final linked bytes while stopped. Call the existing C entries directly during performance. <a href="contract.hpp">Header</a> · <a href="acceptance.md">Executable checks</a> · <a href="DECISIONS.md">Evidence and coverage</a>.</p>
+<h2>Three jobs for the developer</h2>
+<ol>
+<li><strong>Author.</strong> Implement the processor with D03R and emit MINIMIDI_JOB_V1 once or export individually typed C functions for a library. Give each exported name one schema and declare every imported name with its expected schema. Keep mutable state per instance. Declare shared immutable objects once.</li>
+<li><strong>Prepare offline.</strong> Select the variant by Target and Binding. Pass the selected Module rows in local initialization order to minimidi::native::check. Resolve and audit with the target linker. Reserve contiguous units for the whole linked residence, separate cells for data and separate stack space. Bind the resulting verified plan to the actual pool. Verify activation groups and call Pool::fits for every residence before retiring anything.</li>
+<li><strong>Install stopped.</strong> With exclusive ownership, stage all slots with Slot::stage, construct the required typed objects, then call Slot::activate in verified group order with stable Instance rows. Publish the schedule only after every required slot succeeds. At retirement quiesce first, call stop and destroy objects before reusing storage. Never copy an active slot.</li>
+</ol>
+<p>All forms are in namespace minimidi::native. Word is unsigned 32-bit. Rows borrows a C array or a pointer and count. Zero count allows null. All nonempty ranges must be real, adequately sized objects. Keep metadata immutable and outside the destination. The contract handles trusted native modules. No C++ pointer or function pointer is a file offset.</p>
+<h2>Package v1 · offline interchange</h2>
+<p>One package is a directory with manifest.json (UTF-8, no duplicate keys) and a relocatable ELF object per Arm variant. Use the same logical manifest for host builds with separately linked native or WASM artifacts. Below is the required field grammar. Records use the listed member names, lists are ordered arrays, identifiers are nonzero unsigned 32-bit catalogue numbers and byte sizes and offsets are unsigned 32-bit integers. Unknown version, missing field, ambiguous match or unsupported requirement fails preparation. Empty lists are explicit. No generated executable is portable by implication.</p>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Members and interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root</td>
+<td>format = 1, module, revision, variants[]</td>
+</tr>
+<tr>
+<td>Variant</td>
+<td>machine, convention, abi, binding (direct or context), object (local filename), sha256 (64 lowercase hex digits), sections[], exports[], imports[], resources[], entries[], audit</td>
+</tr>
+<tr>
+<td>Section</td>
+<td>name (unique ELF section name), kind (text, rodata, data or bss), bytes, align (power of two). Match allocatable content exactly including permitted literal pools. BSS occupies memory only</td>
+</tr>
+<tr>
+<td>Export</td>
+<td>name and schema IDs, symbol (defined ELF name). Schema pins version, kind, extent, alignment, fixed field offsets, mutability, units and callable signature as applicable</td>
+</tr>
+<tr>
+<td>Import</td>
+<td>name and schema IDs, symbol (undefined ELF name or JSON null for an init-only edge), neededAtInit (boolean). Supply approved constants, engine services and named regions through selected providers. Resolve optional features by selecting a variant with a complete closure</td>
+</tr>
+<tr>
+<td>Resource</td>
+<td>name, schema, bytes, align, scope (shared, instance or scratch), access (read, write or view), memory (sram, flash or external). Include context, heap, stack and maximum scratch as applicable. A view is borrowed for one invocation</td>
+</tr>
+<tr>
+<td>Entry</td>
+<td>name (export ID), role (prepare, connect, stop, pb, rr or call), work and bound IDs into the associated evidence catalogue. No scheduled entry required for a library</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>ID resolving to exact build flags, toolchain, object digests, schema dictionary, disassembly, call and memory closure, stack and workload bounds and qualification limits</td>
+</tr>
+</tbody>
+</table>
+<p>The shared catalogue binds module revision, provider identity and version to IDs before projection into Module. Reject colliding IDs and schema drift. Use additional exports to express non-callable dependencies. An init-only import uses "symbol": null and "neededAtInit": true with the exact name and schema of a real provider export. It creates an ordering requirement without an undefined ELF name or relocation. Reject missing or empty symbol fields, null on any other import and any attempt to satisfy an actual undefined reference this way. Reject unresolved weak symbols or hidden imports. The package carries relocation records in the object, with section, site, symbol, kind and addend per ELF. No parallel relocation language. Metadata normalization and trusted input verification belong to T01–03. check operates on that projection, not raw files. It checks valid target triples, binding tags, unique exports, exact required schemas and earlier providers for neededAtInit. It neither chooses variants nor validates machine instructions.</p>
+<h3>What changes the binary</h3>
+<p>Machine pins ISA, instruction features, byte order and pointer width. Convention pins calling and floating-point ABI, alignment and toolchain interoperability. ABI pins engine version, function table extent and layout rules. The fourth key, binding, selects direct or context within each module. Record that choice in the plan even when both variants have identical exports. Different modules may use different bindings. Never reuse an M33 build on M0+ by changing the pool. PC, Pi Zero, mobile and browser require independent builds. Fixed point or floating point choices that change required features, ABI, layout or timing need matching evidence.</p>
+<p>For the initial little-endian Arm object subset allow only aligned R_ARM_ABS32 words and halfword-aligned R_ARM_THM_CALL Thumb BL sites. Use the ABI addend including the encoded branch bias exactly once. Preserve Thumb state in callable pointers. Check actual instruction, symbol type, section bounds, target, alignment, non-overlap and representable range. Reject unsupported encodings, out-of-range calls, unexpected veneers, constructors, TLS, guards and unaccounted runtime helpers. Retain ABI-required metadata in the audit or reject that build. Use the offline toolchain for layout and resolution. No runtime fixups, GOT lookup or byte-pattern patching.</p>
+<h3>Prepared image v1</h3>
+<p>The builder emits one verified plan and a binary prefix per contiguous residence. The plan records format 1, unique plan ID, selected modules and bindings, machine/convention/abi, base, resident bytes, payload length and digest, aligned section map, resolved exports and entry offsets, resource ranges and permissions, instance and connection order, schema IDs and linked evidence including D06 schedule identity. Bind <strong>all</strong> of these to the trusted installation record. A changed placement, helper, direct address or binary requires a fresh plan. Never take a package's own digest as authority. Compare against an independently approved record and check exact file length before projecting Image. No struct dumps.</p>
+<p>Place text, constants, initialized data and deterministic padding in the prefix, then zero storage up to resident. Validate intervals without wrap, overlaps or writes into read-only destinations. Check entry offsets inside executable sections, with correct Thumb tagging. The offline map proves alignment and separation. Stage copies the prefix and zeros the tail only. One linked closure can share a residence. Charge units(resident) contiguous 2048-byte units per reservation including internal padding. Charge cells(bytes) of 64 bytes for separate arena resources after alignment. Example sizing of 1808 resident bytes including 400 BSS consumes one unit and copies 1408 bytes. Three separately aligned 136-byte states require nine cells. Pool base is a 64-byte aligned target address, bytes covers the exclusive reservation and ram maps it. Partial units never count. Check physical mapping, alignment, code visibility barriers and cache maintenance in the platform adapter. Host probes model 32-bit target addresses. A host function pointer never passes through Word.</p>
+<p>Pool::fits compares the trusted target, plan and base, validates the prefix and range and checks capacity. A failed stage leaves RAM untouched. Slot models a single writable residence. Installed XIP code needs separate read-only deployment and evidence, with mutable contexts in RAM. Never stage into flash. Validate the entire plan and reserve all pools before writing any. The owner pins loaded code and shared providers until the last consumer retires. No active compaction.</p>
+<h3>Prove the activation order before retiring the old plan</h3>
+<p>One activation group is the complete ordered list of instances for one Slot and its residence. A library may have an empty group. Record each instance exactly once, with its setup, backing resources, preparation prerequisites and the peers whose prepared state its connect hook reads. Bind these facts and the ordered groups to the plan ID. Resolve peer identities per instance even when many instances share a module. Changing the grouping requires fresh verification.</p>
+<p>The planner checks two rules for every dependency. Number groups and their rows in execution order.</p>
+<table>
+<thead>
+<tr>
+<th>What a hook needs</th>
+<th>Required position of the provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prepared state during prepare</td>
+<td>Earlier group or earlier row of this group</td>
+</tr>
+<tr>
+<td>Prepared state during connect</td>
+<td>Earlier group or any row of this group</td>
+</tr>
+</tbody>
+</table>
+<p>Slot::activate prepares <strong>all rows of that slot</strong> and then connects them before returning. Staging another slot only initializes bytes. For example, if A and B each connect to the other's prepared state, neither split order works. Place them together in one residence and activate both rows in one call. If co-placement cannot fit, refuse the plan before retirement. A one-way connection can use a separate earlier provider group. No connection may require another connection to have completed.</p>
+<p>If precise connect evidence is absent, group all potential peers together, including peers reached through setup or shared services. Reject an unknown peer set or unproven prepare order. A proven address-only cycle imposes no activation order. Never invent neededAtInit edges for connect-only dependencies. Validate group and row order offline alongside catalogue check and all reservations. Neither check nor Pool::fits reads hook dependencies. No runtime graph search is required.</p>
+<h2>Calling and replacement</h2>
+<p>Use processing::Prepare, Stop, Process and Service from D03R. Prepare receives state and a const setup pointer, connect uses Service on state, stop returns void. Success for init and connect is zero. Keep setup valid through stop and use null only where the provider allows it. Process receives state, absolute 64-bit block index and a const port view for the agreed 32 frames. Service receives state alone. Use D03R Result codes and its failure and discard rules. Only matching schemas cross the boundary. Never pass an STL object, allocator ownership or exception. Construct a live aligned Job before prepare. No implicit lifetime for objects in copied bytes.</p>
+<p>Resolve the selected stable D08 route once at the owner cut. Pass the current typed Ports to Process. Do not retain it after return. Immutable table addresses can stay direct in either case. Changing a view never patches code. A direct reference to the destination itself requires a stopped relink. Bind the concrete call with D04R inclusive evidence and the prepared D06 entry. Count all linked helpers, views, stack, timing reads and interference. MCU PB requires the entire reachable closure in internal SRAM. Keep unqualified work offline. No package lookup or Slot check belongs inside processing.</p>
+<p>Local prepare may use only already prepared prerequisites. A pure link cycle is fine. Connect only after the group and all required earlier peers are prepared. Connections must be independent of peer connection order. Disallow unbounded recursion and require explicit delayed state for musical feedback. A malformed instance list leaves the slot staged for retry. A failed prepare cleans its own partial state. The slot stops prior successes in reverse order. A connect failure stops every prepared row in reverse order. Hooks must tolerate partial connection and never depend on an already stopped peer. Both failures empty the slot. No start is implicit. An empty list activates a library.</p>
+<p>Pin every backing residence, hook target, row, setup, shared provider and live state through the entire transaction and reverse cleanup. Publish nothing while groups are activating. On failure abandon the transaction. The failing slot unwinds its own successful preparations as described above. Stop earlier successful groups in reverse activation order, then call stop on remaining staged slots, including any with malformed rows. Only after all stops may the owner destroy objects and release pins or reuse bytes. Normal retirement uses the same reverse group order. An active slot indicates local success only.</p>
+<p>One serialized owner keeps exclusive access and passes only the verified instance set for that plan. No concurrent mutation or callback reentry. Remove scheduled references, drain devices, replies and cross-core users and settle note obligations before stop. Stop discards even a staged image logically. Failure after overwriting the old residence leaves playback stopped. Reload a known good plan explicitly. Publish a fresh epoch at the agreed frame only after every dependency succeeds. Keep recovery and the loader's own storage path independently resident.</p>
+<h2>Hear the route change</h2>
+<p>Open <a href="player.html">the player</a> and press Play. All three mixes start on the same low note. On beat three, Pass the melody reaches the high voice, Bass alone stays low and Build a chord routes all three voices together. Mute keeps the clock running. Stop resets the phrase. Changing the mix starts a fresh render.</p>
+<p><a href="listen.cpp">listen.cpp</a> uses D10 to stage three pitch increments and activate three independent D03R jobs. One linked voice routine calls the same <a href="helper.cpp">pulse helper</a> for each. Even unheard voices keep their phase. During the 3000 blocks only the destination views change at beat boundaries. The mix adds an attack and fade, then Web Audio loops 96,000 mono samples at 48 kHz. The display follows the audio clock. The browser executes the linked WASM implementation. The staged bank contains setup data only.</p>
+<p>For the stopped swap and failure cases, run <a href="examples.cpp">examples.cpp</a> with <a href="support.hpp">support.hpp</a> and helper.cpp using <a href="CHECKS.md">the build instructions</a>.</p></section><section id="source"><h2>Source and downloads</h2><div class="links"><a href="contract.hpp" download>contract.hpp</a><a href="examples.cpp" download>examples.cpp</a><a href="support.hpp" download>support.hpp</a><a href="helper.cpp" download>helper.cpp</a><a href="listen.cpp" download>listen.cpp</a><a href="player.html" download>player.html</a><a href="verify.py" download>verify.py</a><a href="README.md" download>README.md</a><a href="DECISIONS.md" download>DECISIONS.md</a><a href="CHECKS.md" download>CHECKS.md</a><a href="acceptance.md" download>acceptance.md</a><a download="D01.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlIDxjc3RkaW50PgojaW5jbHVkZSA8Y3N0ZGRlZj4KI2luY2x1ZGUgPHR5cGVfdHJhaXRzPgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKc3RydWN0IFBjbSB7CiAgICBzdGQ6OmludDE2X3Qgc2FtcGxlWzMyXTsKICAgIC8vIEV4cGxpY2l0IHNhdHVyYXRpbmcgbWl4LiBBcyBmb3IgaW5kZXhpbmcsIGZyYW1lIG11c3QgYmUgYmVsb3cgMzIuCiAgICB2b2lkIGFkZCh1bnNpZ25lZCBmcmFtZSwgc3RkOjppbnQxNl90IHNpZ25hbCkgbm9leGNlcHQgewogICAgICAgIGNvbnN0IGF1dG8gc3VtID0gc3RkOjppbnQzMl90KHNhbXBsZVtmcmFtZV0pICsgc2lnbmFsOwogICAgICAgIHNhbXBsZVtmcmFtZV0gPSBzdW0gPiAzMjc2NyA/IDMyNzY3IDogc3VtIDwgLTMyNzY4ID8gLTMyNzY4IDogc3VtOwogICAgfQp9OwpzdGF0aWNfYXNzZXJ0KHNpemVvZihQY20pID09IDY0KTsKCnVzaW5nIEJsb2NrID0gc3RkOjp1aW50NjRfdDsgLy8gYWJzb2x1dGUgZnJhbWUgLyAzMiB3aXRoaW4gb25lIHBlcmZvcm1hbmNlCmNvbnN0ZXhwciBCbG9jayBsYXN0X2Jsb2NrID0gVUlOVDY0X01BWCA+PiA1OwoKLy8gT25lIG93bmVyIGNhbGxzIGFsbCBtZXRob2RzLiBFeHRlcm5hbCBhZ2VudHMgcmVjZWl2ZSBvbmx5IGRhdGEgYW5kCi8vIGVjaG8gYSB0aWNrZXQuIExvY2FsIHZpZXdzIGV4cGlyZSBiZWZvcmUgYWR2YW5jZSBvciB0cmFuc2ZlciBzdWJtaXNzaW9uLgovLyBXaW5kb3d7fSBtdXN0IHJlcHJlc2VudCBhIHNpbGVudC9lbXB0eSBpbnRlcnZhbC4KdGVtcGxhdGU8Y2xhc3MgV2luZG93LCBzdGQ6OnNpemVfdCBTbG90cywgc3RkOjpzaXplX3QgRnV0dXJlPgpjbGFzcyBUcmFjayB7CiAgICBzdGF0aWNfYXNzZXJ0KFNsb3RzICYmICEoU2xvdHMgJiAoU2xvdHMtMSkpICYmIEZ1dHVyZSA8IFNsb3RzKTsKICAgIHN0YXRpY19hc3NlcnQoU2xvdHMgPD0gSU5UMzJfTUFYICYmIHNpemVvZihXaW5kb3cpJTY0ID09IDApOwogICAgc3RhdGljX2Fzc2VydChzdGQ6OmlzX3RyaXZpYWxfdjxXaW5kb3c+ICYmIHN0ZDo6aXNfY29weV9hc3NpZ25hYmxlX3Y8V2luZG93Pik7CiAgICBCbG9jayBub3cgPSAwOwogICAgQmxvY2sgc2VyaWFsID0gMDsKICAgIFdpbmRvdyogYmFzZSA9IG51bGxwdHI7CiAgICBXaW5kb3cqIGJ1c3kgPSBudWxscHRyOwogICAgYm9vbCByZWNlaXZpbmcgPSBmYWxzZTsKCiAgICBXaW5kb3cqIGNlbGwoQmxvY2sgYikgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gYmFzZSArIChiICYgKFNsb3RzLTEpKTsgfQogICAgV2luZG93KiBsb2NhdGUoc3RkOjppbnQ2NF90IGRlbHRhKSBjb25zdCBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFiYXNlIHx8IGRlbHRhIDwgLWhpc3RvcnkgfHwgZGVsdGEgPiBzdGQ6OmludDY0X3QoRnV0dXJlKSkgcmV0dXJuIG51bGxwdHI7CiAgICAgICAgcmV0dXJuIGNlbGwobm93ICsgQmxvY2soZGVsdGEpKTsKICAgIH0KcHVibGljOgogICAgc3RhdGljIGNvbnN0ZXhwciBzdGQ6OnNpemVfdCBzbG90cyA9IFNsb3RzLCBmdXR1cmUgPSBGdXR1cmU7CiAgICBzdGF0aWMgY29uc3RleHByIHN0ZDo6aW50NjRfdCBoaXN0b3J5ID0gU2xvdHMtMS1GdXR1cmU7CiAgICBUcmFjaygpID0gZGVmYXVsdDsKICAgIFRyYWNrKGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CiAgICBUcmFjayYgb3BlcmF0b3I9KGNvbnN0IFRyYWNrJikgPSBkZWxldGU7CgogICAgLy8gU2V0dXAgb25jZSB3aXRoIGV4Y2x1c2l2ZWx5IHJlc2VydmVkIGxpdmUgc3RvcmFnZS4gQmVmb3JlIGVwb2NoLAogICAgLy8gbmVnYXRpdmUgaGlzdG9yeSBpcyBzaWxlbnQgcGFkZGluZywgYWxzbyBhdmFpbGFibGUgZm9yIHByZS1yb2xsLgogICAgW1tub2Rpc2NhcmRdXSBib29sIHByZXBhcmUoV2luZG93ICgmc3RvcmFnZSlbU2xvdHNdLCBCbG9jayBzdGFydCA9IDApIG5vZXhjZXB0IHsKICAgICAgICBpZiAoYmFzZSB8fCBzdGFydCA+IGxhc3RfYmxvY2stRnV0dXJlKSByZXR1cm4gZmFsc2U7CiAgICAgICAgZm9yIChhdXRvJiB3IDogc3RvcmFnZSkgdyA9IFdpbmRvd3t9OwogICAgICAgIGJhc2UgPSBzdG9yYWdlOwogICAgICAgIG5vdyA9IHN0YXJ0OwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQogICAgQmxvY2sgY3VycmVudCgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIG5vdzsgfQogICAgLy8gUmVzb2x2ZSBvbmNlIHBlciBqb2IgcGVyIHBvcnQuIE51bGwgbWVhbnMgdW5hdmFpbGFibGUuCiAgICBjb25zdCBXaW5kb3cqIHJlYWQoc3RkOjppbnQ2NF90IGRlbHRhID0gMCkgY29uc3Qgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGxvY2F0ZShkZWx0YSk7CiAgICAgICAgcmV0dXJuIHJlY2VpdmluZyAmJiBwID09IGJ1c3kgPyBudWxscHRyIDogcDsKICAgIH0KICAgIFdpbmRvdyogZWRpdChzdGQ6OmludDY0X3QgZGVsdGEgPSAwKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICByZXR1cm4gcCA9PSBidXN5ID8gbnVsbHB0ciA6IHA7CiAgICB9CiAgICAvLyBSZWNvbmNpbGUgdG8gYSBjbG9jayBzbmFwc2hvdC4gRmFpbHVyZSBsZWF2ZXMgYWxsIHNsb3RzIGludGFjdC4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBhZHZhbmNlKEJsb2NrIHRhcmdldCkgbm9leGNlcHQgewogICAgICAgIGlmICghYmFzZSB8fCB0YXJnZXQgPCBub3cgfHwgdGFyZ2V0ID4gbGFzdF9ibG9jay1GdXR1cmUpIHJldHVybiBmYWxzZTsKICAgICAgICBjb25zdCBCbG9jayBlbGFwc2VkID0gdGFyZ2V0LW5vdzsKICAgICAgICBjb25zdCBCbG9jayBjb3VudCA9IGVsYXBzZWQgPCBTbG90cyA/IGVsYXBzZWQgOiBTbG90czsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICBjb25zdCBhdXRvIGZpcnN0ID0gKG5vdytGdXR1cmUrMSkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGNvbnN0IGF1dG8gZGlzdGFuY2UgPSAoc3RkOjpzaXplX3QoYnVzeS1iYXNlKS1maXJzdCkgJiAoU2xvdHMtMSk7CiAgICAgICAgICAgIGlmIChkaXN0YW5jZSA8IGNvdW50KSByZXR1cm4gZmFsc2U7CiAgICAgICAgfQogICAgICAgIGZvciAoQmxvY2sgaT0wOyBpPGNvdW50OyArK2kpICpjZWxsKG5vdytGdXR1cmUrMStpKSA9IFdpbmRvd3t9OwogICAgICAgIG5vdyA9IHRhcmdldDsKICAgICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KCiAgICBzdHJ1Y3QgVGlja2V0IHsgY29uc3QgVHJhY2sqIG93bmVyOyBCbG9jayBpZDsgfTsKICAgIHRlbXBsYXRlPGNsYXNzIFQ+IHN0cnVjdCBUcmFuc2ZlciB7IFQqIGRhdGE7IFRpY2tldCB0aWNrZXQ7IH07CiAgICAvLyBBdCBtb3N0IG9uZSB0cmFuc2ZlciBwZXIgdHJhY2ssIGV2ZW4gZm9yIGRpc2pvaW50IHNsb3RzLiBOdWxsIGRhdGEKICAgIC8vIG1lYW5zIG5vIHN1Ym1pc3Npb24uIEJvcnJvdyBwZXJtaXRzIGNvbmN1cnJlbnQgcmVhZHMgb25seS4KICAgIC8vIFBsYW4gcmV0aXJlbWVudCAoaW5jbHVkaW5nIHNlcnZpY2UgYW5kIHJldHVybiBwdWJsaWNhdGlvbikgYmVmb3JlCiAgICAvLyB0aGUgbmV4dCBzdWJtaXNzaW9uLCBjb25mbGljdGluZyBhY2Nlc3Mgb3IgYWR2YW5jZSB0byBib3Jyb3dlZAogICAgLy8gYmxvY2sgKyBoaXN0b3J5ICsgMS4gT24gYSBtaXNzIHNraXAgYWZmZWN0ZWQgd29yayBhbmQgY2F0Y2ggdXAgbGF0ZXIuCiAgICAvLyBTeW5jaHJvbml6ZSBwdWJsaWNhdGlvbiBpbiBib3RoIGRpcmVjdGlvbnMuIEVjaG8gdGlja2V0cyB1bmNoYW5nZWQuCiAgICAvLyBEcmFpbiBldmVyeSBjYWxsYmFjayBpbmNsdWRpbmcgZHVwbGljYXRlcyBiZWZvcmUgdHJhY2sgYWRkcmVzcyByZXVzZS4KICAgIFRyYW5zZmVyPGNvbnN0IFdpbmRvdz4gYm9ycm93KHN0ZDo6aW50NjRfdCBkZWx0YSkgbm9leGNlcHQgewogICAgICAgIGF1dG8gcCA9IGJlZ2luKGRlbHRhLGZhbHNlKTsKICAgICAgICByZXR1cm4ge3Ase3RoaXMscCA/IHNlcmlhbCA6IDB9fTsKICAgIH0KICAgIC8vIEV4Y2x1c2l2ZSByZXBsYWNlbWVudC4gUmV0aXJlIGJlZm9yZSBmaXJzdCByZWFkLiBTdWNjZXNzIHJlcXVpcmVzCiAgICAvLyBldmVyeSBsb2dpY2FsIGZpZWxkIHZhbGlkIChwYWQgc2hvcnQgUENNIHdpdGggc2lsZW5jZSwgc2V0IGV2ZW50CiAgICAvLyBjb3VudHMpIG9yIHJlcG9ydCBmYWlsdXJlLiBObyBpbml0aWFsIGNsZWFyLiBVc2UgZWRpdCBmb3Igb3ZlcmxheXMuCiAgICBUcmFuc2ZlcjxXaW5kb3c+IHJlY2VpdmUoc3RkOjppbnQ2NF90IGRlbHRhKSBub2V4Y2VwdCB7CiAgICAgICAgYXV0byBwID0gYmVnaW4oZGVsdGEsdHJ1ZSk7CiAgICAgICAgcmV0dXJuIHtwLHt0aGlzLHAgPyBzZXJpYWwgOiAwfX07CiAgICB9CiAgICAvLyBPbmx5IGFmdGVyIGNvbmZpcm1lZCBxdWllc2NlbmNlLCBldmVuIG9uIGNhbmNlbGxhdGlvbi4gUmV0dXJucwogICAgLy8gdGlja2V0IGFjY2VwdGFuY2UgcmVnYXJkbGVzcyBvZiBzdWNjZXNzLiBGYWlsZWQgaW5wdXQgYmVjb21lcyBlbXB0eS4KICAgIFtbbm9kaXNjYXJkXV0gYm9vbCBjb21wbGV0ZShUaWNrZXQgdCwgYm9vbCBzdWNjZXNzKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFidXN5IHx8IHQub3duZXIgIT0gdGhpcyB8fCB0LmlkICE9IHNlcmlhbCkgcmV0dXJuIGZhbHNlOwogICAgICAgIGlmIChyZWNlaXZpbmcgJiYgIXN1Y2Nlc3MpICpidXN5ID0gV2luZG93e307CiAgICAgICAgYnVzeSA9IG51bGxwdHI7CiAgICAgICAgcmVjZWl2aW5nID0gZmFsc2U7CiAgICAgICAgcmV0dXJuIHRydWU7CiAgICB9CnByaXZhdGU6CiAgICBXaW5kb3cqIGJlZ2luKHN0ZDo6aW50NjRfdCBkZWx0YSwgYm9vbCBpbnB1dCkgbm9leGNlcHQgewogICAgICAgIGlmIChidXN5IHx8IHNlcmlhbCA9PSBVSU5UNjRfTUFYKSByZXR1cm4gbnVsbHB0cjsKICAgICAgICBidXN5ID0gbG9jYXRlKGRlbHRhKTsKICAgICAgICBpZiAoYnVzeSkgewogICAgICAgICAgICArK3NlcmlhbDsKICAgICAgICAgICAgcmVjZWl2aW5nID0gaW5wdXQ7CiAgICAgICAgfQogICAgICAgIHJldHVybiBidXN5OwogICAgfQp9Owp9IC8vIG5hbWVzcGFjZSBtaW5pbWlkaQo=">D01 dependency</a><a download="D02.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlICIuLi8uLi9EMDEvZmluYWwvY29udHJhY3QuaHBwIgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKdXNpbmcgQnl0ZSA9IHN0ZDo6dWludDhfdDsKCi8vIENvbXBpbGUtdGltZSBNSURJIHBvc2l0aW9ucywgQzQgPSA2MC4gTm8gdHVuaW5nIG9yIG9zY2lsbGF0b3IgcG9saWN5LgplbnVtIGNsYXNzIFBpdGNoIDogQnl0ZSB7IEMsIENzLCBELCBEcywgRSwgRiwgRnMsIEcsIEdzLCBBLCBBcywgQiB9Owp0ZW1wbGF0ZTxQaXRjaCBQLCBpbnQgT2N0YXZlPgpjb25zdGV4cHIgQnl0ZSBub3RlKCkgbm9leGNlcHQgewogICAgc3RhdGljX2Fzc2VydChPY3RhdmUgPj0gLTEgJiYgT2N0YXZlIDw9IDkgJiYgQnl0ZShQKSA8IDEyKTsKICAgIGNvbnN0ZXhwciBpbnQga2V5ID0gKE9jdGF2ZSsxKSoxMiArIEJ5dGUoUCk7CiAgICBzdGF0aWNfYXNzZXJ0KGtleSA8PSAxMjcpOwogICAgcmV0dXJuIEJ5dGUoa2V5KTsKfQoKLy8gU2V0dXAgb25seS4gVmFsaWRhdGUgdGhlIG9yaWdpbmFsIGluZGV4IGJlZm9yZSBwYXNzaW5nIGEgQnl0ZSB0byBhcHBlbmQsCi8vIHNlbGVjdCBvciBzY2hlZHVsZS4gQXNzaWduIGF0IG1vc3QgMjU2IGRpc3RpbmN0IGxpdmUgYmluZGluZ3MgcGVyIGdyYXBoLgpbW25vZGlzY2FyZF1dIGNvbnN0ZXhwciBib29sIHByZXBhcmVQb3J0KHN0ZDo6dWludDY0X3QgaW5kZXgsIEJ5dGUmIHBvcnQpIG5vZXhjZXB0IHsKICAgIGlmIChpbmRleCA+IDI1NSkgcmV0dXJuIGZhbHNlOwogICAgcG9ydCA9IEJ5dGUoaW5kZXgpOwogICAgcmV0dXJuIHRydWU7Cn0KCi8vIENvbXBsZXRlIE1JREkgMS4wIHNob3J0IG1lc3NhZ2UuIE9taXR0ZWQgYnl0ZXMgYXJlIHplcm8sIG5ldmVyIHJ1bm5pbmcgc3RhdHVzLgpzdHJ1Y3QgTWVzc2FnZSB7CiAgICBCeXRlIHN0YXR1cywgYSwgYjsKICAgIGNvbnN0ZXhwciB1bnNpZ25lZCBsZW5ndGgoKSBjb25zdCBub2V4Y2VwdCB7CiAgICAgICAgaWYgKHN0YXR1cyA8IDB4ODApIHJldHVybiAwOwogICAgICAgIGlmIChzdGF0dXMgPCAweGYwKSByZXR1cm4gc3RhdHVzID49IDB4YzAgJiYgc3RhdHVzIDwgMHhlMCA/IDIgOiAzOwogICAgICAgIHN3aXRjaCAoc3RhdHVzKSB7CiAgICAgICAgICAgIGNhc2UgMHhmMjogcmV0dXJuIDM7CiAgICAgICAgICAgIGNhc2UgMHhmMTogY2FzZSAweGYzOiByZXR1cm4gMjsKICAgICAgICAgICAgY2FzZSAweGY2OiBjYXNlIDB4Zjg6IGNhc2UgMHhmYTogY2FzZSAweGZiOiBjYXNlIDB4ZmM6CiAgICAgICAgICAgIGNhc2UgMHhmZTogY2FzZSAweGZmOiByZXR1cm4gMTsKICAgICAgICAgICAgZGVmYXVsdDogcmV0dXJuIDA7IC8vIHJlc2VydmVkIG9yIFN5c0V4IGZyYW1pbmcKICAgICAgICB9CiAgICB9CiAgICBjb25zdGV4cHIgYm9vbCB2YWxpZCgpIGNvbnN0IG5vZXhjZXB0IHsKICAgICAgICBjb25zdCBhdXRvIG4gPSBsZW5ndGgoKTsKICAgICAgICByZXR1cm4gbiAmJiBhIDwgMTI4ICYmIGIgPCAxMjggJiYgKG4gPj0gMiB8fCAhYSkgJiYgKG4gPT0gMyB8fCAhYik7CiAgICB9CiAgICAvLyBOb3RlIHJlbGVhc2VzIG9ubHkuIEFsc28gYnVkZ2V0IHBlZGFsLXVwIGFuZCBvdGhlciBjb250cm9sbGVyIGNoYW5nZXMuCiAgICBjb25zdGV4cHIgYm9vbCByZWxlYXNlKCkgY29uc3Qgbm9leGNlcHQgewogICAgICAgIHJldHVybiAoc3RhdHVzID4+IDQpID09IDggfHwgKChzdGF0dXMgPj4gNCkgPT0gOSAmJiBiID09IDApOwogICAgfQp9OwoKLy8gUG9ydCBpbmRleGVzIGEgcHJlcGFyZWQgcm91dGUuIEEgSEFMIGJhdGNoIG5lZWRzIG5vIGNsb2NrIGFyZ3VtZW50LgovLyBMb2NhbGx5IHNjaGVkdWxlZCBldmVudHMgdXNlIG9mZnNldHMgMC4uMzEgZnJvbSB0aGUgYmxvY2sgc3RhcnQuCnN0cnVjdCBFdmVudCB7IE1lc3NhZ2UgbWVzc2FnZTsgQnl0ZSBwb3J0LCBvZmZzZXQ7IH07CmVudW0gY2xhc3MgRGVsaXZlcnkgeyBvaywgaW52YWxpZCwgdW5vcmRlcmVkLCBmdWxsLCB1bmF2YWlsYWJsZSB9OwoKLy8gVmFsdWUtaW5pdGlhbGl6ZSB3aXRoIHt9LiBPd25lciB3cml0ZXMsIHRoZW4gc2hhcmVzIGNvbnN0IHJlZmVyZW5jZXMuCi8vIE9uZSB3aW5kb3cgcGVyIGJsb2NrLiBBIHJlamVjdGlvbiBsZWF2ZXMgdGhlIGRlc3RpbmF0aW9uIHVuY2hhbmdlZC4KY2xhc3MgTWlkaVdpbmRvdyB7CnB1YmxpYzoKICAgIHN0YXRpYyBjb25zdGV4cHIgdW5zaWduZWQgY2FwYWNpdHkgPSA1MTsKICAgIC8vIE9mZmxpbmUgd29yc3QgY2FzZXMgaW5jbHVkZSBwZW5kaW5nIHJlbGVhc2VzLCByZXBlYXRzIGFuZCBzdXN0YWluLgogICAgLy8gUmVqZWN0IG92ZXJsb2FkIGJlZm9yZSBhY2NlcHRpbmcgYXR0YWNrcyBhdCBhIHNoYXJlZCBvcmRlcmVkIHNpbmsuCiAgICBzdGF0aWMgY29uc3RleHByIGJvb2wgZml0cyh1bnNpZ25lZCBsZWZ0LCB1bnNpZ25lZCByaWdodCkgbm9leGNlcHQgewogICAgICAgIHJldHVybiBsZWZ0IDw9IGNhcGFjaXR5ICYmIHJpZ2h0IDw9IGNhcGFjaXR5LWxlZnQ7CiAgICB9CiAgICB1bnNpZ25lZCBzaXplKCkgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gdXNlZDsgfQogICAgdW5zaWduZWQgcm9vbSgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIGNhcGFjaXR5IC0gdXNlZDsgfQogICAgY29uc3QgRXZlbnQmIG9wZXJhdG9yW10odW5zaWduZWQgaSkgY29uc3Qgbm9leGNlcHQgeyByZXR1cm4gZXZlbnRzW2ldOyB9IC8vIGkgPCBzaXplKCkKICAgIHZvaWQgY2xlYXIoKSBub2V4Y2VwdCB7IHVzZWQgPSAwOyB9CgogICAgW1tub2Rpc2NhcmRdXSBEZWxpdmVyeSBhcHBlbmQoQnl0ZSBwb3J0LCBNZXNzYWdlIG0sIHVuc2lnbmVkIG9mZnNldCA9IDApIG5vZXhjZXB0IHsKICAgICAgICBpZiAoIW0udmFsaWQoKSB8fCBvZmZzZXQgPj0gMzIpIHJldHVybiBEZWxpdmVyeTo6aW52YWxpZDsKICAgICAgICBpZiAodXNlZCAmJiBldmVudHNbdXNlZC0xXS5vZmZzZXQgPiBvZmZzZXQpIHJldHVybiBEZWxpdmVyeTo6dW5vcmRlcmVkOwogICAgICAgIGlmICghcm9vbSgpKSByZXR1cm4gRGVsaXZlcnk6OmZ1bGw7CiAgICAgICAgZXZlbnRzW3VzZWQrK10gPSB7bSxwb3J0LEJ5dGUob2Zmc2V0KX07CiAgICAgICAgcmV0dXJuIERlbGl2ZXJ5OjpvazsKICAgIH0KCiAgICAvLyBPbiBvdmVyZmxvdyBwcmVzZXJ2ZSBhbGwgdGhyZWUgd2luZG93cy4gRG8gbm90IHB1Ymxpc2ggc3RhbGUgb3V0cHV0CiAgICAvLyBvciBjb25jYXRlbmF0ZSBpbnB1dHMgYXMgYSBmYWxsYmFjayBmb3IgYSBzaW5nbGUgb3JkZXJlZCBzaW5rLgogICAgLy8gUmVwbGFjZSBhIHNlcGFyYXRlIG91dHB1dC4gRm9yIGVxdWFsIG9mZnNldHMgdGhlIGxlZnQgaW5wdXQgZ29lcyBmaXJzdC4KICAgIFtbbm9kaXNjYXJkXV0gRGVsaXZlcnkgbWVyZ2UoY29uc3QgTWlkaVdpbmRvdyYgbGVmdCwgY29uc3QgTWlkaVdpbmRvdyYgcmlnaHQpIG5vZXhjZXB0IHsKICAgICAgICBpZiAodGhpcyA9PSAmbGVmdCB8fCB0aGlzID09ICZyaWdodCkgcmV0dXJuIERlbGl2ZXJ5OjppbnZhbGlkOwogICAgICAgIGlmIChsZWZ0LnNpemUoKSArIHJpZ2h0LnNpemUoKSA+IGNhcGFjaXR5KSByZXR1cm4gRGVsaXZlcnk6OmZ1bGw7CiAgICAgICAgc3RkOjp1aW50MTZfdCBpPTAsIGo9MDsKICAgICAgICB3aGlsZSAoaSA8IGxlZnQuc2l6ZSgpIHx8IGogPCByaWdodC5zaXplKCkpIHsKICAgICAgICAgICAgY29uc3QgYm9vbCB0YWtlTGVmdCA9IGogPT0gcmlnaHQuc2l6ZSgpIHx8CiAgICAgICAgICAgICAgICAoaSA8IGxlZnQuc2l6ZSgpICYmIGxlZnRbaV0ub2Zmc2V0IDw9IHJpZ2h0W2pdLm9mZnNldCk7CiAgICAgICAgICAgIGNvcHkoZXZlbnRzW2kral0sIHRha2VMZWZ0ID8gbGVmdFtpXSA6IHJpZ2h0W2pdKTsKICAgICAgICAgICAgaWYgKHRha2VMZWZ0KSArK2k7CiAgICAgICAgICAgIGVsc2UgKytqOwogICAgICAgIH0KICAgICAgICB1c2VkID0gQnl0ZShpK2opOwogICAgICAgIHJldHVybiBEZWxpdmVyeTo6b2s7CiAgICB9CgogICAgLy8gUmVwbGFjZSBhIHNlcGFyYXRlIHJvdXRlZCBvdXRwdXQuIEZhbm91dCB3aXRob3V0IGZpbHRlcmluZyBqdXN0IHNoYXJlcyBhIGNvbnN0IHZpZXcuCiAgICBbW25vZGlzY2FyZF1dIERlbGl2ZXJ5IHNlbGVjdChjb25zdCBNaWRpV2luZG93JiBzb3VyY2UsIEJ5dGUgcG9ydCkgbm9leGNlcHQgewogICAgICAgIGlmICgmc291cmNlID09IHRoaXMpIHJldHVybiBEZWxpdmVyeTo6aW52YWxpZDsKICAgICAgICBjbGVhcigpOwogICAgICAgIGZvciAoc3RkOjp1aW50MTZfdCBpPTA7IGk8c291cmNlLnNpemUoKTsgKytpKQogICAgICAgICAgICBpZiAoc291cmNlW2ldLnBvcnQgPT0gcG9ydCkgY29weShldmVudHNbdXNlZCsrXSxzb3VyY2VbaV0pOwogICAgICAgIHJldHVybiBEZWxpdmVyeTo6b2s7CiAgICB9CnByaXZhdGU6CiAgICAvLyBBdm9pZCBhIHBlci1ldmVudCBtZW1jcHkgY2FsbCBmb3IgdW5hbGlnbmVkIGZpdmUtYnl0ZSByZWNvcmRzIG9uIE0wKy4KICAgIHN0YXRpYyB2b2lkIGNvcHkoRXZlbnQmIGRzdCwgY29uc3QgRXZlbnQmIHNyYykgbm9leGNlcHQgewogICAgICAgIGRzdC5tZXNzYWdlLnN0YXR1cyA9IHNyYy5tZXNzYWdlLnN0YXR1czsKICAgICAgICBkc3QubWVzc2FnZS5hID0gc3JjLm1lc3NhZ2UuYTsKICAgICAgICBkc3QubWVzc2FnZS5iID0gc3JjLm1lc3NhZ2UuYjsKICAgICAgICBkc3QucG9ydCA9IHNyYy5wb3J0OwogICAgICAgIGRzdC5vZmZzZXQgPSBzcmMub2Zmc2V0OwogICAgfQogICAgQnl0ZSB1c2VkOwogICAgRXZlbnQgZXZlbnRzW2NhcGFjaXR5XTsKfTsKc3RhdGljX2Fzc2VydChzaXplb2YoRXZlbnQpPT01ICYmIHNpemVvZihNaWRpV2luZG93KT09MjU2KTsKc3RhdGljX2Fzc2VydChzdGQ6OmlzX3RyaXZpYWxfdjxNaWRpV2luZG93Pik7CgovLyBBcHBlbmQgaW4gcHJlcGFyZWQgZnJhbWUgb3JkZXIsIG5ldmVyIGZvbGQgYW4gZXhwaXJlZCBjdWUgaW50byBhbm90aGVyIHR1cm4uCnRlbXBsYXRlPHN0ZDo6c2l6ZV90IE4sIHN0ZDo6c2l6ZV90IEY+Cltbbm9kaXNjYXJkXV0gRGVsaXZlcnkgc2NoZWR1bGUoVHJhY2s8TWlkaVdpbmRvdyxOLEY+JiB0cmFjaywgc3RkOjp1aW50NjRfdCBmcmFtZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBCeXRlIHBvcnQsIE1lc3NhZ2UgbSkgbm9leGNlcHQgewogICAgY29uc3QgQmxvY2sgYmxvY2sgPSBmcmFtZSA+PiA1OwogICAgaWYgKGJsb2NrIDwgdHJhY2suY3VycmVudCgpIHx8IGJsb2NrLXRyYWNrLmN1cnJlbnQoKSA+IEYpIHJldHVybiBEZWxpdmVyeTo6dW5hdmFpbGFibGU7CiAgICBhdXRvKiBvdXQgPSB0cmFjay5lZGl0KGJsb2NrLXRyYWNrLmN1cnJlbnQoKSk7CiAgICByZXR1cm4gb3V0ID8gb3V0LT5hcHBlbmQocG9ydCxtLGZyYW1lICYgMzEpIDogRGVsaXZlcnk6OnVuYXZhaWxhYmxlOwp9CgovLyBTaW5nbGUgb3duZXIuIFJhdyBieXRlcywgaW5jbHVkaW5nIE5VTC4gRXhhY3Qgd3JpdGVzIGFuZCByZWFkcywgbm8gcGFydGlhbCBjb25zdW1wdGlvbi4KLy8gQ2FsbGVyIHN1cHBsaWVzIGRpc2pvaW50IGFycmF5cyBvZiBhdCBsZWFzdCBjb3VudCBieXRlcy4KY2xhc3MgQnl0ZVN0cmVhbSB7CiAgICBCeXRlIGRhdGFbNjRde307CiAgICBCeXRlIGhlYWQgPSAwLCBjb3VudCA9IDA7CnB1YmxpYzoKICAgIHVuc2lnbmVkIHNpemUoKSBjb25zdCBub2V4Y2VwdCB7IHJldHVybiBjb3VudDsgfQogICAgdW5zaWduZWQgcm9vbSgpIGNvbnN0IG5vZXhjZXB0IHsgcmV0dXJuIDY0LWNvdW50OyB9CiAgICBbW25vZGlzY2FyZF1dIGJvb2wgd3JpdGUoY29uc3QgQnl0ZSogc3JjLCB1bnNpZ25lZCBuKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFzcmMgfHwgbiA+IHJvb20oKSkgcmV0dXJuIGZhbHNlOwogICAgICAgIGZvciAoc3RkOjp1aW50MTZfdCBpPTA7IGk8bjsgKytpKSBkYXRhWyhoZWFkK2NvdW50K2kpJjYzXSA9IHNyY1tpXTsKICAgICAgICBjb3VudCArPSBuOwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQogICAgW1tub2Rpc2NhcmRdXSBib29sIHJlYWQoQnl0ZSogZHN0LCB1bnNpZ25lZCBuKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFkc3QgfHwgbiA+IGNvdW50KSByZXR1cm4gZmFsc2U7CiAgICAgICAgZm9yIChzdGQ6OnVpbnQxNl90IGk9MDsgaTxuOyArK2kpIGRzdFtpXSA9IGRhdGFbKGhlYWQraSkmNjNdOwogICAgICAgIGhlYWQgPSAoaGVhZCtuKSY2MzsKICAgICAgICBjb3VudCAtPSBuOwogICAgICAgIHJldHVybiB0cnVlOwogICAgfQp9OwoKc3RydWN0IFNlc3Npb24geyBzdGQ6OnVpbnQzMl90IGlkLCBnZW5lcmF0aW9uOyB9OwoKLy8gU3RhYmxlIG5vbnplcm8gcmVnaXN0cnkgSUQgcGVyIGRldGFjaGFibGUgZnVuY3Rpb24uIFVzZSBNaWRpV2luZG93IG9yIEJ5dGVTdHJlYW0uCi8vIEFsbCBjYWxscyBhbmQgdmlld3Mgc2VyaWFsaXplZCBieSB0aGUgb3duZXIuIEVuZCB2aWV3cyBhbmQgcXVpZXNjZSBhZGFwdGVycwovLyBiZWZvcmUgZGV0YWNoLiBOZXZlciByZWN5Y2xlIGFuIElEL2dlbmVyYXRpb24gd2hpbGUgc3RhbGUgd29yayBjYW4gZXhpc3QuCnRlbXBsYXRlPGNsYXNzIFN0cmVhbT4KY2xhc3MgRW5kcG9pbnQgewpwdWJsaWM6CiAgICAvLyBFbmdpbmUgcmVhZHMgUlggYW5kIHdyaXRlcyBUWC4gUHVibGlzaCBlYWNoIE1JREkgZGlyZWN0aW9uIGV4YWN0bHkKICAgIC8vIG9uY2UgcGVyIGJsb2NrIChldmVuIGVtcHR5KSwgdGhlbiBjbGVhciBhZnRlciBpdHMgbGFzdCByZWFkZXIuCiAgICAvLyBCeXRlIHF1ZXVlcyBwZXJzaXN0IGFjcm9zcyBibG9ja3MgdW50aWwgY29uc3VtZWQgb3IgZGV0YWNoZWQuCiAgICBzdHJ1Y3QgUGFpciB7IFN0cmVhbSByeCwgdHg7IH07CiAgICBleHBsaWNpdCBFbmRwb2ludChzdGQ6OnVpbnQzMl90IGlkKSBub2V4Y2VwdCA6IGlkXyhpZCkge30KICAgIEVuZHBvaW50KGNvbnN0IEVuZHBvaW50JikgPSBkZWxldGU7CiAgICBFbmRwb2ludCYgb3BlcmF0b3I9KGNvbnN0IEVuZHBvaW50JikgPSBkZWxldGU7CgogICAgW1tub2Rpc2NhcmRdXSBTZXNzaW9uIGF0dGFjaCgpIG5vZXhjZXB0IHsKICAgICAgICBpZiAoIWlkXyB8fCBsaXZlIHx8IGdlbmVyYXRpb24gPT0gVUlOVDMyX01BWCkgcmV0dXJuIHt9OwogICAgICAgIGxpdmUgPSB0cnVlOwogICAgICAgIHJldHVybiB7aWRfLCsrZ2VuZXJhdGlvbn07CiAgICB9CiAgICAvLyBOb24tY29uc3VtaW5nLiBTZXNzaW9uIGNoZWNrcyBjYW5ub3QgcmV2b2tlIHJldHVybmVkIHBvaW50ZXJzLgogICAgUGFpciogYWNjZXNzKFNlc3Npb24gcykgbm9leGNlcHQgewogICAgICAgIHJldHVybiBsaXZlICYmIHMuaWQgPT0gaWRfICYmIHMuZ2VuZXJhdGlvbiA9PSBnZW5lcmF0aW9uID8gJnBhaXIgOiBudWxscHRyOwogICAgfQogICAgLy8gQmVmb3JlIGRldGFjaCBmaW5pc2ggdmlld3MgYW5kIHF1aWVzY2UgZGV2aWNlcyBpbmNsdWRpbmcgRDAxIGJvcnJvd3MuCiAgICAvLyBCZWZvcmUgcG9ydCByZXVzZSByZXRpcmUgb3IgaW52YWxpZGF0ZSBzdGFnZWQvZnV0dXJlIGV2ZW50cyBhbmQgcmVsZWFzZQogICAgLy8gdGhlIG9sZCBvd25lcidzIG5vdGVzLiBEZXRhY2ggYWxvbmUgb25seSBkaXNjYXJkcyB0aGlzIHBhaXIuCiAgICBbW25vZGlzY2FyZF1dIGJvb2wgZGV0YWNoKFNlc3Npb24gcykgbm9leGNlcHQgewogICAgICAgIGlmICghYWNjZXNzKHMpKSByZXR1cm4gZmFsc2U7CiAgICAgICAgbGl2ZSA9IGZhbHNlOwogICAgICAgIHBhaXIgPSB7fTsKICAgICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KcHJpdmF0ZToKICAgIFBhaXIgcGFpcnt9OwogICAgY29uc3Qgc3RkOjp1aW50MzJfdCBpZF87CiAgICBzdGQ6OnVpbnQzMl90IGdlbmVyYXRpb24gPSAwOwogICAgYm9vbCBsaXZlID0gZmFsc2U7Cn07Cn0gLy8gbmFtZXNwYWNlIG1pbmltaWRpCg==">D02 dependency</a><a download="D03R.hpp" href="data:application/octet-stream;base64,I3ByYWdtYSBvbmNlCiNpbmNsdWRlICIuLi8uLi9EMDIvZmluYWwvY29udHJhY3QuaHBwIgoKbmFtZXNwYWNlIG1pbmltaWRpIHsKbmFtZXNwYWNlIHByb2Nlc3Npbmcgewp1c2luZyBTYW1wbGUgPSBzdGQ6OmludDE2X3Q7CnVzaW5nIENvdW50ID0gc3RkOjp1aW50MTZfdDsKZW51bSBjbGFzcyBSZXN1bHQgOiBzdGQ6OnVpbnQzMl90IHsgb2s9MCwgaWRsZT0xLCBpbnZhbGlkPTIsIHN0b3BwZWQ9MywgZmF1bHQ9NCB9OwoKLy8gT3duZXIgcmVjb3ZlcnkgZm9yIGVhY2ggZXhjbHVzaXZlIGZhaWxlZCBQQiBkZXN0aW5hdGlvbiwgYmVmb3JlIGFueQovLyByZWFkZXIsIHRyYW5zZmVyIG9yIGNsb2NrIGFkdmFuY2UuIERvZXMgbm90IGRpc2NoYXJnZSBub3RlIG9ibGlnYXRpb25zLgppbmxpbmUgdm9pZCBkaXNjYXJkKFBjbSYgb3V0cHV0KSBub2V4Y2VwdCB7IG91dHB1dD1QY217fTsgfQppbmxpbmUgdm9pZCBkaXNjYXJkKE1pZGlXaW5kb3cmIG91dHB1dCkgbm9leGNlcHQgeyBvdXRwdXQuY2xlYXIoKTsgfQoKLy8gT2ZmbGluZSBkaW1lbnNpb25zIHBlciBqb2IuIE9uZSBNSURJIHBvcnQgaGVyZSBtZWFucyBvbmUgRDAyIHdpbmRvdywKLy8gcG90ZW50aWFsbHkgY2FycnlpbmcgbWFueSBsb2NhbCByb3V0ZSBJRHMuIENvdW50IGV2ZXJ5IHNlbGVjdGVkIGpvYi4KZW51bSBjbGFzcyBFbnRyaWVzIDogQnl0ZSB7IHBiLCByciwgYm90aCB9OwpzdHJ1Y3QgV29yayB7CiAgICBzdGF0aWMgY29uc3RleHByIHVuc2lnbmVkIGZyYW1lcz0zMjsKICAgIENvdW50IHZvaWNlcywgYXVkaW9JbiwgYXVkaW9PdXQsIG1pZGlJbiwgbWlkaU91dDsKICAgIEVudHJpZXMgZW50cmllczsKICAgIHVuc2lnbmVkIHJhdGU9NDgwMDA7IC8vIHNlbGVjdGVkIGJ1aWxkIHByb2ZpbGUsIGZyYW1lcyBwZXIgc2Vjb25kCiAgICBjb25zdGV4cHIgdW5zaWduZWQgbWF4RXZlbnRzKCkgY29uc3QgeyByZXR1cm4gbWlkaUluICogTWlkaVdpbmRvdzo6Y2FwYWNpdHk7IH0KfTsKCm5hbWVzcGFjZSBkZXRhaWwgewp0ZW1wbGF0ZTxjbGFzcyBQLCBFbnRyaWVzID0gUDo6d29yay5lbnRyaWVzPgpzdHJ1Y3QgUG9ydFR5cGUgeyB1c2luZyB0eXBlID0gdHlwZW5hbWUgUDo6UG9ydHM7IH07CnRlbXBsYXRlPGNsYXNzIFA+CnN0cnVjdCBQb3J0VHlwZTxQLEVudHJpZXM6OnJyPiB7IHN0cnVjdCB0eXBlIHt9OyB9Owp9CgovLyBQcm92aWRlciBjb250cmFjdCBmb3IgdHlwZWQgYW5kIG5hdGl2ZSBjYWxscy4gU2VyaWFsaXplIFBCLCBSUiBhbmQgbGlmZWN5Y2xlLgovLyBTZXR1cCBpcyB2YWx1ZS1pbml0aWFsaXphYmxlIGFuZCBjb3B5LWFzc2lnbmFibGUuIEtlZXAgaXQgc21hbGwuIFByb2Nlc3NvcgovLyBpcyB2YWx1ZS1pbml0aWFsaXphYmxlIGFuZCBhc3NpZ25hYmxlIGZyb20gYSBmcmVzaCB2YWx1ZS4gcHJlcGFyZSBjaGVja3MKLy8gc3RhdGljIHZhbGlkKGNvbmZpZyksIGNvcGllcyBTZXR1cCBhbmQgcmVzZXRzIHN0YXRlIHdoaWxlIHN0b3BwZWQuIFBpbgovLyByZWZlcmVuY2VkIGFzc2V0cyB0aHJvdWdoIHN0b3AuIE5ldmVyIHRvdWNoIHJldGlyZWQgYXNzZXRzIGZyb20gb2xkIHN0YXRlLgovLyBTdXBwbHkgY29uc3RleHByIFdvcmsgd29yaywgcHJvY2VzcyhzZXR1cCxibG9jayxwb3J0cykgZm9yIFBCIGFuZAovLyBzdGVwKHNldHVwKSBmb3IgUlIuIE5vIHRocm93cy4gUEIgcmV0dXJucyBvayAoaW5jbHVkaW5nIHNpbGVuY2UpLCBpbnZhbGlkIGJlZm9yZQovLyBhbnkgbXV0YXRpb24sIG9yIGZhdWx0IGFmdGVyIGEgcG9zc2libGUgcGFydGlhbCB1cGRhdGUuIFJSIG1heSBhbHNvIHJldHVybgovLyBpZGxlIGZvciBubyBwcm9ncmVzcy4gSm9iIHJldHVybnMgc3RvcHBlZCB3aGVuIGluYWN0aXZlLgp0ZW1wbGF0ZTxjbGFzcyBQcm9jZXNzb3I+CmNsYXNzIEpvYiB7CnB1YmxpYzoKICAgIHVzaW5nIFNldHVwID0gdHlwZW5hbWUgUHJvY2Vzc29yOjpTZXR1cDsKICAgIHVzaW5nIFBvcnRzID0gdHlwZW5hbWUgZGV0YWlsOjpQb3J0VHlwZTxQcm9jZXNzb3I+Ojp0eXBlOwogICAgc3RhdGljIGNvbnN0ZXhwciBXb3JrIHdvcmsgPSBQcm9jZXNzb3I6Ondvcms7CiAgICBzdGF0aWNfYXNzZXJ0KHdvcmsucmF0ZSAmJiAod29yay5lbnRyaWVzPT1FbnRyaWVzOjpwYiB8fCB3b3JrLmVudHJpZXM9PUVudHJpZXM6OmJvdGggfHwKICAgICAgICAod29yay5lbnRyaWVzPT1FbnRyaWVzOjpyciAmJiAhd29yay5hdWRpb0luICYmICF3b3JrLmF1ZGlvT3V0ICYmCiAgICAgICAgICF3b3JrLm1pZGlJbiAmJiAhd29yay5taWRpT3V0KSksICJpbnZhbGlkIHJhdGUgb3IgZW50cnkgZGltZW5zaW9ucyIpOwogICAgSm9iKCkgPSBkZWZhdWx0OwogICAgSm9iKGNvbnN0IEpvYiYpID0gZGVsZXRlOwogICAgSm9iJiBvcGVyYXRvcj0oY29uc3QgSm9iJikgPSBkZWxldGU7CgogICAgW1tub2Rpc2NhcmRdXSBSZXN1bHQgcHJlcGFyZShjb25zdCBTZXR1cCYgY29uZmlnKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKGFjdGl2ZSB8fCAhUHJvY2Vzc29yOjp2YWxpZChjb25maWcpKSByZXR1cm4gUmVzdWx0OjppbnZhbGlkOwogICAgICAgIHNldHVwPWNvbmZpZzsKICAgICAgICBzdGF0ZT1Qcm9jZXNzb3J7fTsKICAgICAgICBhY3RpdmU9dHJ1ZTsKICAgICAgICByZXR1cm4gUmVzdWx0OjpvazsKICAgIH0KICAgIC8vIE93bmVyIHN1cHBsaWVzIG9uZSBjb2hlcmVudCBibG9jayBpbiBvcmRlci4gUG9ydHMgZXhwaXJlIG9uIHJldHVybi4KICAgIC8vIE5vIHJvbGxiYWNrOiBvbiBhbnkgbm9uLW9rIFBCIHJlc3VsdCBkaXNjYXJkIGVhY2ggZXhjbHVzaXZlbHkgb3duZWQKICAgIC8vIG91dHB1dCBiZWZvcmUgZnVydGhlciB1c2UsIGluY2x1ZGluZyBkZWxheWVkIHRhcHMsIG9yIHN1cHByZXNzIGV2ZXJ5CiAgICAvLyB1c2UgdGhyb3VnaCByZXRpcmVtZW50LiBOZXZlciByZXBsYXkgYSBmYXVsdGVkIGJsb2NrLiBDbGVhbiB1cCBub3RlCiAgICAvLyBvd25lcnNoaXAgYW5kIHByZXBhcmUgYWZyZXNoLiBVc2Ugc2VwYXJhdGUgc3RvcmFnZSBpZiBvcmlnaW5hbHMgbXVzdAogICAgLy8gc3Vydml2ZS4gSW4tcGxhY2UgcmVxdWlyZXMgdGhlIGxhc3QgdXNlIG9mIHRoZSBvcmlnaW5hbCBpbnB1dC4KICAgIFtbbm9kaXNjYXJkXV0gUmVzdWx0IHBiKEJsb2NrIGJsb2NrLCBjb25zdCBQb3J0cyYgcG9ydHMpIG5vZXhjZXB0IHsKICAgICAgICBpZiAoIWFjdGl2ZSkgcmV0dXJuIFJlc3VsdDo6c3RvcHBlZDsKICAgICAgICBzdGF0aWNfYXNzZXJ0KHdvcmsuZW50cmllcyE9RW50cmllczo6cnIsICJubyBQQiBlbnRyeSIpOwogICAgICAgIGlmIChibG9jaz5sYXN0X2Jsb2NrKSByZXR1cm4gUmVzdWx0OjppbnZhbGlkOwogICAgICAgIGNvbnN0IGF1dG8gcmVzdWx0PXN0YXRlLnByb2Nlc3Moc3RhdGljX2Nhc3Q8Y29uc3QgU2V0dXAmPihzZXR1cCksYmxvY2sscG9ydHMpOwogICAgICAgIGlmIChyZXN1bHQ9PVJlc3VsdDo6ZmF1bHQpIGFjdGl2ZT1mYWxzZTsKICAgICAgICByZXR1cm4gcmVzdWx0OwogICAgfQogICAgW1tub2Rpc2NhcmRdXSBSZXN1bHQgcnIoKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKCFhY3RpdmUpIHJldHVybiBSZXN1bHQ6OnN0b3BwZWQ7CiAgICAgICAgc3RhdGljX2Fzc2VydCh3b3JrLmVudHJpZXMhPUVudHJpZXM6OnBiLCAibm8gUlIgZW50cnkiKTsKICAgICAgICBjb25zdCBhdXRvIHJlc3VsdD1zdGF0ZS5zdGVwKHN0YXRpY19jYXN0PGNvbnN0IFNldHVwJj4oc2V0dXApKTsKICAgICAgICBpZiAocmVzdWx0PT1SZXN1bHQ6OmZhdWx0KSBhY3RpdmU9ZmFsc2U7CiAgICAgICAgcmV0dXJuIHJlc3VsdDsKICAgIH0KICAgIC8vIFF1aWVzY2UgZmlyc3QuIENsZWFycyBTZXR1cCwgcmV0YWlucyBzdGF0ZSBzdG9yYWdlIHVudGlsIHJlc2V0LgogICAgLy8gUmVzb3VyY2VzIG1heSByZXRpcmUgYWZ0ZXIgc3RvcC4gTm8gcmVzZXQvZGVzdHJ1Y3RvciBtYXkgYWNjZXNzIHRoZW0uCiAgICB2b2lkIHN0b3AoKSBub2V4Y2VwdCB7IGFjdGl2ZT1mYWxzZTsgc2V0dXA9e307IH0KcHJpdmF0ZToKICAgIFNldHVwIHNldHVwe307CiAgICBQcm9jZXNzb3Igc3RhdGV7fTsKICAgIGJvb2wgYWN0aXZlPWZhbHNlOwp9OwoKLy8gTmF0aXZlIHYxLiBUaGUgbG9hZGVyIHN1cHBsaWVzIGFuIGFsaWduZWQgbGl2ZSBKb2IgYW5kIG1hdGNoaW5nIHNjaGVtYXMuCi8vIE5vbi1udWxsIHBvaW50ZXJzIG9mIHRoZSB3cm9uZyB0eXBlIGFyZSBvdXRzaWRlIHRoaXMgdHJ1c3RlZCBBQkkuCmV4dGVybiAiQyIgewogICAgdHlwZWRlZiBzdGQ6OnVpbnQzMl90IFByZXBhcmUodm9pZCosY29uc3Qgdm9pZCopOwogICAgdHlwZWRlZiBzdGQ6OnVpbnQzMl90IFByb2Nlc3Modm9pZCosc3RkOjp1aW50NjRfdCxjb25zdCB2b2lkKik7CiAgICB0eXBlZGVmIHN0ZDo6dWludDMyX3QgU2VydmljZSh2b2lkKik7CiAgICB0eXBlZGVmIHZvaWQgU3RvcCh2b2lkKik7Cn0KCi8vIEVtaXQgb25jZSBpbiBhIHByb3ZpZGVyIHRyYW5zbGF0aW9uIHVuaXQsIHBhc3NpbmcgYSBjb25jcmV0ZSBKb2IgYWxpYXMuCi8vIE1vZGUgaXMgdGhlIGxvd2VyY2FzZSB0b2tlbiBwYiwgcnIgb3IgYm90aC4gQW4gcnItb25seSBwcm92aWRlciBuZWVkcwovLyBuZWl0aGVyIFBvcnRzIG5vciBwcm9jZXNzLiBUaGUgc2VsZWN0ZWQgZW50cnkgc2V0IG11c3QgbWF0Y2ggV29yay4KLy8gU2VwYXJhdGUgc3ltYm9scyBhdm9pZCBhIHNlbGVjdG9yIG9yIGV4dHJhIGRpc3BhdGNoIG9uIHRoZSBQQiBwYXRoLgojZGVmaW5lIE1JTklNSURJX0pPQl9WMShuYW1lLCBUeXBlLCBtb2RlKSBcCnN0YXRpY19hc3NlcnQoVHlwZTo6d29yay5lbnRyaWVzPT1taW5pbWlkaTo6cHJvY2Vzc2luZzo6RW50cmllczo6bW9kZSwgImVudHJ5IG1pc21hdGNoIik7IFwKZXh0ZXJuICJDIiBzdGQ6OnVpbnQzMl90IG5hbWUjI19wcmVwYXJlKHZvaWQqIGosY29uc3Qgdm9pZCogcykgeyBcCiAgICBpZiAoIWogfHwgIXMpIHJldHVybiBzdGQ6OnVpbnQzMl90KG1pbmltaWRpOjpwcm9jZXNzaW5nOjpSZXN1bHQ6OmludmFsaWQpOyBcCiAgICByZXR1cm4gc3RkOjp1aW50MzJfdChzdGF0aWNfY2FzdDxUeXBlKj4oaiktPnByZXBhcmUoKnN0YXRpY19jYXN0PGNvbnN0IFR5cGU6OlNldHVwKj4ocykpKTsgXAp9IFwKZXh0ZXJuICJDIiB2b2lkIG5hbWUjI19zdG9wKHZvaWQqIGopIHsgaWYgKGopIHN0YXRpY19jYXN0PFR5cGUqPihqKS0+c3RvcCgpOyB9IFwKTUlOSU1JRElfREVUQUlMXyMjbW9kZShuYW1lLCBUeXBlKQoKI2RlZmluZSBNSU5JTUlESV9ERVRBSUxfcGIobmFtZSwgVHlwZSkgXApleHRlcm4gIkMiIHN0ZDo6dWludDMyX3QgbmFtZSMjX3BiKHZvaWQqIGosc3RkOjp1aW50NjRfdCBiLGNvbnN0IHZvaWQqIHApIHsgXAogICAgaWYgKCFqIHx8ICFwKSByZXR1cm4gc3RkOjp1aW50MzJfdChtaW5pbWlkaTo6cHJvY2Vzc2luZzo6UmVzdWx0OjppbnZhbGlkKTsgXAogICAgcmV0dXJuIHN0ZDo6dWludDMyX3Qoc3RhdGljX2Nhc3Q8VHlwZSo+KGopLT5wYihiLCpzdGF0aWNfY2FzdDxjb25zdCBUeXBlOjpQb3J0cyo+KHApKSk7IFwKfQoKI2RlZmluZSBNSU5JTUlESV9ERVRBSUxfcnIobmFtZSwgVHlwZSkgXApleHRlcm4gIkMiIHN0ZDo6dWludDMyX3QgbmFtZSMjX3JyKHZvaWQqIGopIHsgXAogICAgaWYgKCFqKSByZXR1cm4gc3RkOjp1aW50MzJfdChtaW5pbWlkaTo6cHJvY2Vzc2luZzo6UmVzdWx0OjppbnZhbGlkKTsgXAogICAgcmV0dXJuIHN0ZDo6dWludDMyX3Qoc3RhdGljX2Nhc3Q8VHlwZSo+KGopLT5ycigpKTsgXAp9CgojZGVmaW5lIE1JTklNSURJX0RFVEFJTF9ib3RoKG5hbWUsIFR5cGUpIFwKTUlOSU1JRElfREVUQUlMX3BiKG5hbWUsIFR5cGUpIFwKTUlOSU1JRElfREVUQUlMX3JyKG5hbWUsIFR5cGUpCgovLyBPcHRpb25hbCBzdGFibGUgc2xvdHMuIEtlZXAga2VybmVscyBhbmQgbm90ZSBvd25lcnNoaXAgb3V0c2lkZSB0aGlzIGluZGV4LgovLyBSYW5rcyBhcmUgZGVuc2UgZnJvbSAxIChvbGRlc3QpIHRvIHVzZWQuIFplcm8gbWVhbnMgdmFjYW50LiBObyBhZ2Ugd3JhcC4KdGVtcGxhdGU8Q291bnQgTj4KY2xhc3MgVm9pY2VzIHsKICAgIHN0YXRpY19hc3NlcnQoTj4wLCAiZW1wdHkgdm9pY2UgYmFuayIpOwogICAgQ291bnQgb3JkZXJbTl17fTsKICAgIENvdW50IHVzZWQ9MDsKcHVibGljOgogICAgc3RhdGljIGNvbnN0ZXhwciBDb3VudCBub25lPU47CiAgICBjb25zdGV4cHIgQ291bnQgcmFuayhDb3VudCBpKSBjb25zdCBub2V4Y2VwdCB7IHJldHVybiBpPE4gPyBvcmRlcltpXSA6IDA7IH0KCiAgICAvLyBVc2UgdmFjYW5jeSBmaXJzdCB1bmxlc3MgdGhlIGNhbGxlciBkaXJlY3RzIGEgcGFydGljdWxhciBzbG90LgogICAgY29uc3RleHByIENvdW50IHZhY2FudCgpIGNvbnN0IG5vZXhjZXB0IHsKICAgICAgICBmb3IgKENvdW50IGk9MDtpPE47KytpKSBpZiAoIW9yZGVyW2ldKSByZXR1cm4gaTsKICAgICAgICByZXR1cm4gbm9uZTsKICAgIH0KICAgIC8vIEEgbm9uLW11dGF0aW5nIHByZWRpY2F0ZSBzZWxlY3RzIGVsaWdpYmxlIHZpY3RpbXMsIGUuZy4gdGFpbHMuCiAgICB0ZW1wbGF0ZTxjbGFzcyBFbGlnaWJsZT4KICAgIGNvbnN0ZXhwciBDb3VudCBvbGRlc3QoRWxpZ2libGUgZWxpZ2libGUpIGNvbnN0IG5vZXhjZXB0IHsKICAgICAgICBDb3VudCBiZXN0PW5vbmU7CiAgICAgICAgZm9yIChDb3VudCBpPTA7aTxOOysraSkKICAgICAgICAgICAgaWYgKG9yZGVyW2ldICYmIChiZXN0PT1ub25lIHx8IG9yZGVyW2ldPG9yZGVyW2Jlc3RdKSAmJiBlbGlnaWJsZShpKSkKICAgICAgICAgICAgICAgIGJlc3Q9aTsKICAgICAgICByZXR1cm4gYmVzdDsKICAgIH0KICAgIFtbbm9kaXNjYXJkXV0gY29uc3RleHByIGJvb2wgZmluaXNoKENvdW50IGkpIG5vZXhjZXB0IHsKICAgICAgICBjb25zdCBDb3VudCBvbGQ9cmFuayhpKTsKICAgICAgICBpZiAoIW9sZCkgcmV0dXJuIGZhbHNlOwogICAgICAgIGZvciAoYXV0byYgcjpvcmRlcikgaWYgKHI+b2xkKSAtLXI7CiAgICAgICAgb3JkZXJbaV09MDsKICAgICAgICAtLXVzZWQ7CiAgICAgICAgcmV0dXJuIHRydWU7CiAgICB9CiAgICAvLyBTdGFydCwgZXhwbGljaXRseSByZXBsYWNlLCBvciByZWZyZXNoIGFnZSBvbiBhIHRyYW5zaXRpb24uCiAgICAvLyBDYWxsZXIgcmVzb2x2ZXMgb3duZXJzaGlwIGJlZm9yZSByZXBsYWNlbWVudC4gTmV2ZXIgbW92ZXMgRFNQIHN0YXRlLgogICAgW1tub2Rpc2NhcmRdXSBjb25zdGV4cHIgYm9vbCBzdGFydChDb3VudCBpKSBub2V4Y2VwdCB7CiAgICAgICAgaWYgKGk+PU4pIHJldHVybiBmYWxzZTsKICAgICAgICBpZiAob3JkZXJbaV0pICh2b2lkKWZpbmlzaChpKTsKICAgICAgICBvcmRlcltpXT0rK3VzZWQ7CiAgICAgICAgcmV0dXJuIHRydWU7CiAgICB9Cn07Cn0gLy8gbmFtZXNwYWNlIHByb2Nlc3NpbmcKfSAvLyBuYW1lc3BhY2UgbWluaW1pZGkK">D03R dependency</a></div><p>Save each dependency as contract.hpp in its own final folder. See <a href="#build">build instructions</a>.</p><details><summary>contract.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &lt;cstddef&gt;
+#include &quot;../../D03R/final/contract.hpp&quot;
+
+namespace minimidi::native {
+using Word = std::uint32_t;
+using Byte = unsigned char;
+
+// Offline catalogue. IDs are nonzero and interned across the selected plan.
+struct Target {
+    Word machine, convention, abi;
+    constexpr bool matches(Target b) const noexcept {
+        return machine &amp;&amp; convention &amp;&amp; abi &amp;&amp; machine==b.machine &amp;&amp;
+               convention==b.convention &amp;&amp; abi==b.abi;
+    }
+};
+enum class Binding : Byte { direct, context };
+struct Symbol { Word name, schema; };
+struct Import { Symbol symbol; bool neededAtInit=false; };
+template&lt;class T&gt; struct Rows {
+    const T* data=nullptr;
+    Word count=0;
+    constexpr Rows() = default;
+    constexpr Rows(const T* p, Word n) : data(p),count(n) {}
+    template&lt;std::size_t N&gt; constexpr Rows(const T (&amp;a)[N]) : data(a),count(N) {}
+    constexpr const T&amp; operator[](Word n) const { return data[n]; }
+    constexpr bool valid() const { return !count || data; }
+};
+struct Module {
+    Target target;
+    Binding binding;
+    Rows&lt;Symbol&gt; exports;
+    Rows&lt;Import&gt; imports;
+};
+enum class Error { ok, target, malformed, duplicate, missing, schema, order, space, busy, init, connect };
+
+// Selected modules in proposed init order. Link-only edges may point either way.
+constexpr Error check(Target host, Rows&lt;Module&gt; list) noexcept {
+    if (!list.valid() || !list.count) return Error::malformed;
+    for (Word i=0;i&lt;list.count;++i) {
+        const auto&amp; m=list[i];
+        if (!host.matches(m.target)) return Error::target;
+        if ((m.binding!=Binding::direct &amp;&amp; m.binding!=Binding::context) ||
+            !m.exports.valid() || !m.imports.valid()) return Error::malformed;
+        for (Word j=0;j&lt;m.exports.count;++j) {
+            auto s=m.exports[j];
+            if (!s.name || !s.schema) return Error::malformed;
+            for (Word k=0;k&lt;=i;++k)
+                for (Word l=0;l&lt;(k==i ? j : list[k].exports.count);++l)
+                    if (list[k].exports[l].name==s.name) return Error::duplicate;
+        }
+    }
+    for (Word i=0;i&lt;list.count;++i)
+        for (Word j=0;j&lt;list[i].imports.count;++j) {
+            auto r=list[i].imports[j];
+            if (!r.symbol.name || !r.symbol.schema) return Error::malformed;
+            bool found=false;
+            for (Word k=0;k&lt;list.count;++k) {
+                auto out=list[k].exports;
+                for (Word l=0;l&lt;out.count;++l) {
+                    if (out[l].name!=r.symbol.name) continue;
+                    if (out[l].schema!=r.symbol.schema) return Error::schema;
+                    if (r.neededAtInit &amp;&amp; k&gt;=i) return Error::order;
+                    found=true;
+                }
+            }
+            if (!found) return Error::missing;
+        }
+    return Error::ok;
+}
+
+constexpr Word units(Word bytes) noexcept { return bytes/2048 + (bytes%2048!=0); }
+constexpr Word cells(Word bytes) noexcept { return bytes/64 + (bytes%64!=0); }
+
+// One fully linked contiguous residence. All offsets are resolved offline.
+// plan identifies the entire verified placement including binding models.
+struct Image {
+    Target target;
+    Word plan, base, resident;
+    Rows&lt;Byte&gt; payload; // initialized prefix followed in RAM by zero fill
+};
+struct Pool {
+    Target host;
+    Word plan, base, bytes;
+    Byte* ram;
+    constexpr Error fits(const Image&amp; x) const noexcept {
+        if (!host.matches(x.target) || !plan || plan!=x.plan || base!=x.base)
+            return Error::target;
+        if (!ram || base%64 || !x.payload.valid() || !x.resident ||
+            x.payload.count&gt;x.resident) return Error::malformed;
+        if (!bytes || bytes-1&gt;UINT32_MAX-base || units(x.resident)&gt;bytes/2048)
+            return Error::space;
+        return Error::ok;
+    }
+};
+
+// Local setup follows D03R. Optional connect runs after all local setups.
+// Providers unwind partial prepare failures themselves. Stop also handles a
+// successful setup that never connected. All hooks are stopped, nonthrowing.
+struct Instance {
+    void* state;
+    const void* setup;
+    processing::Prepare* prepare;
+    processing::Stop* stop;
+    processing::Service* connect=nullptr;
+};
+
+// Exclusive owner of one reservation. Serialize, never reenter. Construct
+// actual C++ objects separately. No instruction execution from byte arrays.
+class Slot {
+    enum class Phase : Byte { empty, staged, active };
+    Phase phase=Phase::empty;
+    Rows&lt;Instance&gt; live{};
+    void release(Word n) noexcept {
+        while (n) {
+            const auto&amp; x=live[--n];
+            x.stop(x.state);
+        }
+        live={};
+        phase=Phase::empty;
+    }
+public:
+    Slot()=default;
+    Slot(const Slot&amp;)=delete;
+    Slot&amp; operator=(const Slot&amp;)=delete;
+    bool active() const noexcept { return phase==Phase::active; }
+
+    // Verified input, descriptors and output are disjoint. Pool maps base.
+    [[nodiscard]] Error stage(Pool pool,const Image&amp; x) noexcept {
+        if (phase!=Phase::empty) return Error::busy;
+        auto e=pool.fits(x);
+        if (e!=Error::ok) return e;
+        Word i=0;
+        for (;i&lt;x.payload.count;++i) pool.ram[i]=x.payload[i];
+        for (;i&lt;x.resident;++i) pool.ram[i]=0;
+        phase=Phase::staged;
+        return Error::ok;
+    }
+    // A pure library can have zero instances. Keep rows pinned until stop.
+    [[nodiscard]] Error activate(Rows&lt;Instance&gt; rows) noexcept {
+        if (phase!=Phase::staged) return Error::order;
+        if (!rows.valid()) return Error::malformed;
+        for (Word i=0;i&lt;rows.count;++i) {
+            const auto&amp; x=rows[i];
+            if (!x.state || !x.prepare || !x.stop) return Error::malformed;
+        }
+        live=rows;
+        for (Word i=0;i&lt;rows.count;++i) {
+            const auto&amp; x=rows[i];
+            if (x.prepare(x.state,x.setup)!=0) { release(i); return Error::init; }
+        }
+        for (Word i=0;i&lt;rows.count;++i) {
+            const auto&amp; x=rows[i];
+            if (x.connect &amp;&amp; x.connect(x.state)!=0) { release(rows.count); return Error::connect; }
+        }
+        phase=Phase::active;
+        return Error::ok;
+    }
+    // Retire all users before stop, including callbacks, transfers and peers.
+    void stop() noexcept { release(live.count); }
+};
+}
+</code></pre></details><details><summary>examples.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+#include &lt;cassert&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+using namespace bench;
+using namespace minimidi::native;
+extern &quot;C&quot; {
+Prepare voice_prepare __attribute__((section(&quot;.voice&quot;)));
+Stop voice_stop __attribute__((section(&quot;.voice&quot;)));
+Process voice_pb __attribute__((noinline, section(&quot;.voice&quot;)));
+Prepare cross_prepare __attribute__((section(&quot;.meter&quot;)));
+Stop cross_stop __attribute__((section(&quot;.meter&quot;)));
+Process cross_pb __attribute__((noinline, section(&quot;.meter&quot;)));
+}
+MINIMIDI_JOB_V1(voice, Synth, pb)
+MINIMIDI_JOB_V1(cross, Meter, pb)
+
+// Host catalogue projection. IDs are local to this fixture.
+constexpr Target host{1, 1, 1};
+constexpr Symbol helper[] = {{1, 10}};
+constexpr Symbol voiceApi[] = {{2, 20}, {3, 21}, {4, 22}};
+constexpr Symbol meterApi[] = {{5, 30}, {6, 31}, {7, 32}};
+constexpr Import needs[] = {{{1, 10}, false}};
+constexpr Module synth[] = {{host, Binding::direct, helper, {}},
+                            {host, Binding::direct, voiceApi, needs}};
+constexpr Module meter[] = {{host, Binding::context, meterApi, {}}};
+static_assert(check(host, {synth + 1, 1}) == Error::missing);
+static_assert(check({2, 1, 1}, synth) == Error::target);
+
+Word readPrefix(const char *name, unsigned char (&amp;dest)[2048]) {
+  auto file = std::fopen(name, &quot;rb&quot;);
+  assert(file);
+  auto size = std::fread(dest, 1, sizeof dest, file);
+  assert(size &amp;&amp; size &lt; sizeof dest &amp;&amp; std::feof(file));
+  std::fclose(file);
+  return Word(size);
+}
+int main() {
+  // The two host links supply different helper addresses. Model a private
+  // writable residence using copies of their extracted code sections.
+  constexpr Word base = HELPER_BASE;
+  assert(reinterpret_cast&lt;std::uintptr_t&gt;(&amp;pulse) == base);
+  alignas(64) unsigned char memory[2048]{};
+  unsigned char prefix[2048]{};
+  auto bytes = readPrefix(&quot;pulse.bin&quot;, prefix);
+  unsigned char analysis[2048]{};
+  auto length = readPrefix(&quot;meter.bin&quot;, analysis);
+  Pool first{host, base + 1, base, sizeof memory, memory};
+  Image a{host, base + 1, base, 2048, {prefix, bytes}};
+  Pool second{host, base + 2, base + 4096, sizeof memory, memory};
+  Image b{host, base + 2, base + 4096, 2048, {analysis, length}};
+  assert((admit&lt;Synth, 3&gt;(synth, first, a, 3) == Error::ok));
+  assert((admit&lt;Synth, 3&gt;(synth, first, a, 2) == Error::space));
+  assert((admit&lt;Meter, 1&gt;(meter, second, b, 1) == Error::ok));
+  Slot slot;
+  memory[0] = 77;
+  assert(slot.stage(first, b) == Error::target &amp;&amp; memory[0] == 77);
+  assert(slot.stage(first, a) == Error::ok);
+  assert(!std::memcmp(memory, prefix, bytes));
+  struct alignas(64) Cell {
+    Synth job;
+  };
+  Cell jobs[3];
+  Voice::Setup configs[] = {{3, 128}, {4, 128}, {5, 128}};
+  Instance rows[3]{};
+  for (unsigned i = 0; i &lt; 3; ++i)
+    rows[i] = {&amp;jobs[i].job, &amp;configs[i], voice_prepare, voice_stop};
+  assert(slot.activate(rows) == Error::ok &amp;&amp; slot.active());
+  assert(slot.stage(second, b) == Error::busy);
+  Pcm buses[3]{};
+  unsigned hash = 0;
+  for (unsigned block = 0; block &lt; 2; ++block) {
+    for (unsigned i = 0; i &lt; 3; ++i) {
+      auto &amp;destination = buses[(block + i) % 3];
+      Voice::Ports view{destination};
+      assert(voice_pb(&amp;jobs[i].job, block, &amp;view) == 0);
+      for (unsigned f = 0; f &lt; 32; ++f) {
+        int expected =
+            (((block * 32 + f) * (3 + i)) % 256 &lt; 128) ? 4096 : -4096;
+        assert(destination.sample[f] == expected);
+        hash = hash * 31 + unsigned(destination.sample[f]);
+      }
+    }
+  }
+  assert(!std::memcmp(memory, prefix, bytes));
+  slot.stop();
+  Voice::Ports old{buses[0]};
+  assert(voice_pb(&amp;jobs[0].job, 2, &amp;old) == Word(Result::stopped));
+  discard(buses[0]);
+
+  unsigned count = 0;
+  alignas(64) Meter analyzer;
+  Crossings::Setup invalid{}, valid{&amp;count};
+  Instance row[] = {{&amp;analyzer, &amp;invalid, cross_prepare, cross_stop}};
+  assert(slot.stage(second, b) == Error::ok &amp;&amp;
+         slot.activate(row) == Error::init &amp;&amp; !slot.active());
+  row[0].setup = &amp;valid;
+  assert(slot.stage(second, b) == Error::ok &amp;&amp; slot.activate(row) == Error::ok);
+  assert(!std::memcmp(memory, analysis, length) &amp;&amp; !memory[length]);
+  Pcm window{};
+  window.sample[31] = 1;
+  Crossings::Ports in{window};
+  assert(cross_pb(&amp;analyzer, 0, &amp;in) == 0 &amp;&amp; count == 0);
+  window = {};
+  window.sample[3] = -1;
+  window.sample[8] = 1;
+  assert(cross_pb(&amp;analyzer, 1, &amp;in) == 0 &amp;&amp; count == 2);
+  slot.stop();
+  std::printf(&quot;ok hash=%u crossings=%u job=%zu meter=%zu slot=%zu\n&quot;, hash,
+              count, sizeof(Synth), sizeof(Meter), sizeof(Slot));
+}
+</code></pre></details><details><summary>support.hpp</summary><pre tabindex="0"><code>#pragma once
+#include &quot;contract.hpp&quot;
+namespace bench {
+using namespace minimidi;
+using namespace minimidi::processing;
+namespace pkg = minimidi::native;
+
+extern &quot;C&quot; Sample pulse(unsigned phase, unsigned width) noexcept;
+struct Voice {
+  static constexpr Work work{1, 0, 1, 0, 0, Entries::pb};
+  struct Setup {
+    unsigned step, width;
+  };
+  struct Ports {
+    Pcm &amp;out;
+  };
+  unsigned phase = 0;
+  static bool valid(Setup s) noexcept {
+    return s.step &amp;&amp; s.step &lt;= 128 &amp;&amp; s.width &amp;&amp; s.width &lt; 256;
+  }
+  Result process(Setup s, Block, const Ports &amp;ports) noexcept {
+    for (auto &amp;x : ports.out.sample) {
+      x = pulse(phase, s.width);
+      phase = (phase + s.step) &amp; 255;
+    }
+    return Result::ok;
+  }
+};
+
+// Count transitions through zero, ignoring runs of exact silence.
+struct Crossings {
+  static constexpr Work work{0, 1, 0, 0, 0, Entries::pb};
+  struct Setup {
+    unsigned *count;
+  };
+  struct Ports {
+    const Pcm &amp;input;
+  };
+  int sign = 0;
+  static bool valid(Setup s) noexcept { return s.count; }
+  Result process(Setup s, Block, const Ports &amp;ports) noexcept {
+    unsigned changes = 0;
+    for (auto x : ports.input.sample)
+      if (x) {
+        int current = x &gt; 0 ? 1 : -1;
+        if (sign &amp;&amp; current != sign)
+          ++changes;
+        sign = current;
+      }
+    *s.count = changes;
+    return Result::ok;
+  }
+};
+using Synth = Job&lt;Voice&gt;;
+using Meter = Job&lt;Crossings&gt;;
+
+// Offline selection. Caller separately audits linked bytes and actual arenas.
+template &lt;class JobType, unsigned N&gt;
+constexpr pkg::Error admit(pkg::Rows&lt;pkg::Module&gt; modules,
+                           const pkg::Pool &amp;pool, const pkg::Image &amp;image,
+                           unsigned availableCells) {
+  auto e = pkg::check(pool.host, modules);
+  if (e != pkg::Error::ok)
+    return e;
+  if (pkg::cells(sizeof(JobType)) &gt; availableCells / N)
+    return pkg::Error::space;
+  return pool.fits(image);
+}
+} // namespace bench
+</code></pre></details><details><summary>helper.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+namespace bench {
+extern &quot;C&quot; __attribute__((section(&quot;.pulse&quot;), noinline)) Sample
+pulse(unsigned phase, unsigned width) noexcept {
+  return phase &lt; width ? 4096 : -4096;
+}
+} // namespace bench
+</code></pre></details><details><summary>listen.cpp</summary><pre tabindex="0"><code>#include &quot;support.hpp&quot;
+using namespace bench;
+using namespace minimidi::native;
+
+MINIMIDI_JOB_V1(preview, Synth, pb)
+
+namespace {
+float audio[96000];
+unsigned trace[4];
+struct alignas(64) Context {
+  Synth job;
+};
+
+// The executable is statically linked. Stage only the read-only setup bytes.
+#ifdef __EMSCRIPTEN__
+constexpr Target target{2, 2, 1};
+#else
+constexpr Target target{1, 1, 1};
+#endif
+constexpr Symbol helper[] = {{1, 10}};
+constexpr Symbol entries[] = {{2, 20}, {3, 21}, {4, 22}};
+constexpr Import needs[] = {{{1, 10}, false}};
+constexpr Module modules[] = {{target, Binding::direct, helper, {}},
+                              {target, Binding::direct, entries, needs}};
+} // namespace
+
+extern &quot;C&quot; unsigned maskAt(unsigned beat) { return beat &lt; 4 ? trace[beat] : 0; }
+extern &quot;C&quot; float *render(unsigned mode) {
+  if (mode &gt; 2)
+    return nullptr;
+  // Frequencies at 48 kHz are 187.5, 375 and 562.5 Hz.
+  constexpr unsigned char steps[] = {1, 2, 3};
+  alignas(64) unsigned char memory[2048];
+  constexpr Word plan = 100 + target.machine;
+  Pool pool{target, plan, 0x10000, sizeof memory, memory};
+  Image bank{target, plan, pool.base, 64, steps};
+  Slot slot;
+  if (admit&lt;Synth, 3&gt;(modules, pool, bank, 3) != Error::ok ||
+      slot.stage(pool, bank) != Error::ok)
+    return nullptr;
+  Context voices[3];
+  Voice::Setup setup[3]{};
+  Instance rows[3]{};
+  for (unsigned i = 0; i &lt; 3; ++i) {
+    setup[i] = {memory[i], 128};
+    rows[i] = {&amp;voices[i].job, &amp;setup[i], preview_prepare, preview_stop};
+  }
+  if (slot.activate(rows) != Error::ok)
+    return nullptr;
+  constexpr unsigned routes[][4] = {{1, 2, 4, 2}, {1, 1, 1, 1}, {1, 3, 7, 3}};
+  for (unsigned b = 0; b &lt; 3000; ++b) {
+    unsigned beat = b / 750;
+    unsigned mask = routes[mode][beat];
+    trace[beat] = mask;
+    Pcm buses[3]{}, silent{};
+    for (unsigned i = 0; i &lt; 3; ++i) {
+      Voice::Ports ports{(mask &amp; (1u &lt;&lt; i)) ? buses[i] : silent};
+      if (preview_pb(&amp;voices[i].job, b, &amp;ports) != 0) {
+        discard(ports.out);
+        slot.stop();
+        return nullptr;
+      }
+    }
+    for (unsigned i = 0; i &lt; 32; ++i) {
+      unsigned f = (b % 750) * 32 + i;
+      float attack = f &lt; 192 ? f / 192.f : 1.f;
+      float fade = (23999 - f) / 24000.f;
+      int mix = buses[0].sample[i] + buses[1].sample[i] + buses[2].sample[i];
+      audio[32 * b + i] = mix * (attack * fade * fade / 32768.f);
+    }
+  }
+  slot.stop();
+  return audio;
+}
+</code></pre></details><details><summary>player.html</summary><pre tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Shared synth voices · miniMIDI&lt;/title&gt;
+&lt;style&gt;
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} #credit{min-height:1.5em;color:#75edcd;font-variant-numeric:tabular-nums} output{display:block;color:#ffd793}
+&lt;/style&gt;
+&lt;a href=&quot;/minimidi&quot; target=&quot;_top&quot; aria-label=&quot;miniMIDI Labs index&quot;&gt;◈ miniMIDI&lt;/a&gt;
+&lt;h1&gt;One synth, three voices&lt;/h1&gt;
+&lt;p&gt;Three oscillators share the same code. Each keeps its own pitch and phase, even when you can’t hear it.&lt;/p&gt;
+&lt;label&gt;Mix &lt;select id=&quot;slots&quot;&gt;&lt;option value=&quot;0&quot;&gt;Pass the melody&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;Bass alone&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;Build a chord&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;progress aria-label=&quot;Loop position&quot; max=&quot;2&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+&lt;button id=&quot;play&quot;&gt;Play&lt;/button&gt;
+&lt;button id=&quot;stop&quot; disabled&gt;Stop&lt;/button&gt;
+&lt;button id=&quot;mute&quot; aria-pressed=&quot;false&quot;&gt;Mute&lt;/button&gt;
+&lt;output&gt;Stopped&lt;/output&gt;
+&lt;div id=&quot;credit&quot;&gt;&lt;/div&gt;&lt;p&gt;Listen to beat three. Each voice writes to the mix or a spare buffer. Changing that destination needs no relink. C++ renders four beats and Web Audio loops them at 48 kHz.&lt;/p&gt;
+&lt;script&gt;
+const bytes=Uint8Array.from(atob(&#x27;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&#x27;), c=&gt;c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=&gt;document.querySelector(s)
+const play=get(&#x27;#play&#x27;), halt=get(&#x27;#stop&#x27;), mute=get(&#x27;#mute&#x27;), slots=get(&#x27;select&#x27;)
+const bar=get(&#x27;progress&#x27;), statusText=get(&#x27;output&#x27;)
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ const beat=1+Math.floor(t*2)
+ const mask=wasm.maskAt(beat-1)
+ const detail=[&#x27;Low&#x27;,&#x27;Middle&#x27;,&#x27;High&#x27;].filter((_,i)=&gt;mask&amp;(1&lt;&lt;i)).join(&#x27; + &#x27;)
+ get(&#x27;#credit&#x27;).textContent=[1,2,3].filter(i=&gt;mask&amp;(1&lt;&lt;(i-1))).map(i=&gt;187.5*i+&#x27; Hz&#x27;).join(&#x27; · &#x27;)
+ statusText.value=(muted?&#x27;Muted · &#x27;:&#x27;&#x27;)+beat+&#x27; / 4 · &#x27;+detail
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ get(&#x27;#credit&#x27;).textContent=&#x27;&#x27;
+ statusText.value=&#x27;Stopped&#x27;
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value=&#x27;Render failed&#x27;;return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=&gt;{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value=&#x27;Audio unavailable&#x27;}
+}
+halt.onclick=stopLoop
+mute.onclick=()=&gt;{
+ muted=!muted
+ mute.setAttribute(&#x27;aria-pressed&#x27;,String(muted))
+ mute.textContent=muted?&#x27;Unmute&#x27;:&#x27;Mute&#x27;
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=&gt;{if(source) run()}
+&lt;/script&gt;&lt;/html&gt;
+</code></pre></details><details><summary>verify.py</summary><pre tabindex="0"><code>&quot;&quot;&quot;Run beside player.html. Check the embedded module against the fresh build.&quot;&quot;&quot;
+from pathlib import Path
+import base64
+import re
+import sys
+import ctypes
+import hashlib
+from playwright.sync_api import sync_playwright
+
+html = Path(&quot;player.html&quot;).read_text()
+payload = base64.b64encode(Path(&quot;loop.wasm&quot;).read_bytes()).decode()
+assert re.search(r&quot;atob\(&#x27;([^&#x27;]+)&#x27;&quot;, html)[1] == payload
+native = ctypes.CDLL(str(Path(&quot;listen.so&quot;).resolve()))
+native.render.restype = ctypes.c_void_p
+assert not native.render(3)
+digests = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={&quot;width&quot;: 320, &quot;height&quot;: 600})
+    page.goto(sys.argv[1])
+    page.context.set_offline(True)
+    assert page.locator(&quot;a&quot;).get_attribute(&quot;href&quot;) == &quot;/minimidi&quot;
+    assert page.evaluate(&quot;document.documentElement.scrollWidth &lt;= innerWidth&quot;)
+    page.click(&quot;#play&quot;)
+    page.wait_for_function(&quot;source &amp;&amp; bar.value &gt; 0&quot;)
+    page.evaluate(&quot;&quot;&quot;() =&gt; {
+        window.monitor = ctx.createAnalyser()
+        gain.connect(monitor)
+        window.peak = () =&gt; {
+            const data = new Float32Array(monitor.fftSize)
+            monitor.getFloatTimeDomainData(data)
+            return Math.max(...data.map(Math.abs))
+        }
+    }&quot;&quot;&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    for mode, label in enumerate((&quot;High&quot;, &quot;Low&quot;, &quot;Low + Middle + High&quot;)):
+        page.select_option(&quot;select&quot;,str(mode))
+        page.wait_for_function(&quot;bar.value &gt; 0 &amp;&amp; bar.value &lt; 0.5&quot;)
+        assert &quot;Low&quot; in page.locator(&quot;output&quot;).inner_text()
+        page.wait_for_function(&quot;bar.value &gt;= 1 &amp;&amp; bar.value &lt; 1.5&quot;)
+        assert page.locator(&quot;output&quot;).inner_text() == &quot;3 / 4 · &quot; + label
+        audible = page.evaluate(&quot;&quot;&quot;() =&gt; {
+            const pcm = source.buffer.getChannelData(0)
+            return [0,1,2,3].map(i =&gt; pcm.slice(i*24000,(i+1)*24000).some(x =&gt; x !== 0))
+        }&quot;&quot;&quot;)
+        assert all(audible)
+        ptr = native.render(mode)
+        assert ptr
+        expected = [[1,2,4,2],[1,1,1,1],[1,3,7,3]][mode]
+        assert [native.maskAt(i) for i in range(4)] == expected
+        assert page.evaluate(&quot;[0,1,2,3].map(i=&gt;wasm.maskAt(i))&quot;) == expected
+        pcm = ctypes.string_at(ptr, 96000*4)
+        digest = page.evaluate(&quot;&quot;&quot;async () =&gt; {
+            const bytes = source.buffer.getChannelData(0).buffer
+            return Array.from(new Uint8Array(await crypto.subtle.digest(&#x27;SHA-256&#x27;,bytes)))
+        }&quot;&quot;&quot;)
+        assert bytes(digest) == hashlib.sha256(pcm).digest()
+        digests.append(pcm)
+    melody, bass, chord = digests
+    assert melody[:96000] == bass[:96000] == chord[:96000]
+    assert len({data[192000:288000] for data in digests}) == 3
+    for data, changes in zip(digests, [187,62,187]):
+        third = memoryview(data).cast(&#x27;f&#x27;)[48000:56000]
+        if data != chord:
+            assert sum((x&gt;0)!=(y&gt;0) for x,y in zip(third,third[1:])) in (changes,changes+1)
+        else:
+            assert max(third)&gt;0.3
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;bar.value &lt; 0.3 &amp;&amp; peak() === 0 &amp;&amp; muted &amp;&amp; source !== null&quot;)
+    page.click(&quot;#mute&quot;)
+    page.wait_for_function(&quot;peak() &gt; 0.01&quot;)
+    page.click(&quot;#stop&quot;)
+    page.wait_for_function(&quot;peak() === 0 &amp;&amp; !source &amp;&amp; bar.value === 0&quot;)
+    print(&quot;offline ok: native PCM match, melody, bass, chord, signal, mute, resume, stop&quot;)
+    browser.close()
+</code></pre></details></section><section id="decisions"><h2>Five acceptance decisions</h2><p>The planner, runtime and independent consumer approved the same revision. Header SHA-256 <code>7e75faf66215df19b7eb6b5ff17d7c1f00615dedba691e76add433a2d6c1aa06</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Immutable revision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header and acceptance</td>
+<td>a7d9919d4dbffd84d6c0d59e0f9a08221f76b871</td>
+</tr>
+<tr>
+<td>Planner</td>
+<td>a12fd28493bef408cb159b129daf8d77c1e41780</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>e6c453c0634694b061b901355550e9ba65a6618b</td>
+</tr>
+<tr>
+<td>Consumer and playback</td>
+<td>f8e14ed3d24f34785d636ac1e90977ebba07d2ef</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>Independent extension.</strong> A counter remembers the last nonzero sign across silence and block boundaries. After stopped replacement it rejects an invalid setup, recovers on restaging and reports two crossings. The voice and counter use the same activation path.</li>
+<li><strong>Remove examples.</strong> The include-only build needs D03R, D02 and D01. Section placement, oscillator, counter, application schemas and audio preview remain in consumer files.</li>
+<li><strong>Coverage.</strong> Two x86-64 links place the helper at distinct addresses. Three private jobs share code and switch output views. The browser and native builds render matching PCM. Earlier Arm object comparisons establish placement evidence only. No execution from scratch bytes, general ELF parser, automated dependency inference, cache maintenance or physical timing qualification.</li>
+<li><strong>Uniform planning.</strong> Verify every group before overwrite. Earlier providers prepare before consumers. Mutual connection peers prepare in one group. Link cycles alone add no ordering constraint. The second planner probe retired rows 3 and 2 after connection failure, then the owner retired provider 1. Successful retirement followed the same order. Group proof adds no playback scan.</li>
+<li><strong>Unused cost.</strong> Fixed resident builds omit Slot. On x86-64 two slots and three rows cost 168 bytes before state, payload and stacks. The host voice prefix occupied 310 bytes including spacing and the counter 214. Charge whole 2048-byte residence units and separate aligned 64-byte state cells. The preview adds a 96,000-float buffer and a Web Audio copy. A fixed smaller mix could omit unused jobs. Charge all three in this player.</li>
+</ol>
+<p>The <a href="acceptance.md">five-test record</a> preserves repository-relative references to D10/v1/analysis.md at b350d55a2446a46ff994912aef7ccf63e755eaa6. Its coverage follows.</p>
+<h2>Inventory crosswalk</h2>
+<p>The 57 unit rows below were joined against all 90 primary capability assignments in firmware/inventory/03 and 07. Each capability occurs once. These are inspection decisions, not 57 executions. Direct means D10 packaging applies. Compose means other contracts or owners provide the listed behavior. Separate means the tool or resident bootstrap remains outside the loaded closure.</p>
+<table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Capabilities</th>
+<th>Entry shape</th>
+<th>D10 boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P01 · MIDI transforms and event routing</td>
+<td>M14, M15, M16, M17, M18</td>
+<td>PB</td>
+<td>Direct · D02 ordered windows, D03R job, clock and edit ownership external</td>
+</tr>
+<tr>
+<td>P02 · Timed MIDI generators</td>
+<td>M19, M35, M36</td>
+<td>PB</td>
+<td>Direct · D02 ordered windows, D03R job, clock and edit ownership external</td>
+</tr>
+<tr>
+<td>P03 · Audio mixer and conditioning</td>
+<td>M20, M22, M23</td>
+<td>PB</td>
+<td>Direct · shared kernel, separate history and D01 views, include helper closure</td>
+</tr>
+<tr>
+<td>P04 · Modulation processors</td>
+<td>M24, M25, M26</td>
+<td>PB</td>
+<td>Direct · shared kernel, separate history and D01 views, include helper closure</td>
+</tr>
+<tr>
+<td>P05 · Musical transport and sync</td>
+<td>M28, M29</td>
+<td>PB</td>
+<td>Direct · D02 ordered windows, D03R job, clock and edit ownership external</td>
+</tr>
+<tr>
+<td>P06 · Sequencer and automation player</td>
+<td>M30, M34, M37</td>
+<td>PB</td>
+<td>Direct · D02 ordered windows, D03R job, clock and edit ownership external</td>
+</tr>
+<tr>
+<td>P07 · MIDI history and record tap</td>
+<td>M33</td>
+<td>PB</td>
+<td>Direct · D02 ordered windows, D03R job, clock and edit ownership external</td>
+</tr>
+<tr>
+<td>P08 · Reference synth and voice primitives</td>
+<td>M50, M53, M54, M55</td>
+<td>PB</td>
+<td>Direct · shared immutable tables and D03R private voices, D07 pins assets</td>
+</tr>
+<tr>
+<td>P09 · FM and phase-modulation synth</td>
+<td>M51</td>
+<td>PB</td>
+<td>Direct · shared immutable tables and D03R private voices, D07 pins assets</td>
+</tr>
+<tr>
+<td>P10 · Additive, harmonic and formant synth</td>
+<td>M52</td>
+<td>PB</td>
+<td>Direct · shared immutable tables and D03R private voices, D07 pins assets</td>
+</tr>
+<tr>
+<td>P11 · Sample and GM playback</td>
+<td>M56, M58</td>
+<td>PB</td>
+<td>Direct · shared immutable tables and D03R private voices, D07 pins assets</td>
+</tr>
+<tr>
+<td>P12 · Drum instrument and kits</td>
+<td>M57</td>
+<td>PB</td>
+<td>Direct · shared immutable tables and D03R private voices, D07 pins assets</td>
+</tr>
+<tr>
+<td>P13 · Instrument rack and layered voice engine</td>
+<td>M49, M59</td>
+<td>PB</td>
+<td>Direct · shared immutable tables and D03R private voices, D07 pins assets</td>
+</tr>
+<tr>
+<td>P14 · Delay and modulated delay effects</td>
+<td>M60, M62</td>
+<td>PB</td>
+<td>Direct · shared kernel, separate history and D01 views, include helper closure</td>
+</tr>
+<tr>
+<td>P15 · Reverb and spatial return</td>
+<td>M61</td>
+<td>PB</td>
+<td>Direct · shared kernel, separate history and D01 views, include helper closure</td>
+</tr>
+<tr>
+<td>P16 · Amplitude, nonlinear and dynamics effects</td>
+<td>M63, M64</td>
+<td>PB</td>
+<td>Direct · shared kernel, separate history and D01 views, include helper closure</td>
+</tr>
+<tr>
+<td>P17 · Resample and PCM conversion</td>
+<td>M65</td>
+<td>PB / Callable</td>
+<td>Direct · shared kernel, separate history and D01 views, include helper closure</td>
+</tr>
+<tr>
+<td>P18 · Audio analysis and test signals</td>
+<td>M66</td>
+<td>PB / RR</td>
+<td>Direct · shared kernel, separate history and D01 views, include helper closure</td>
+</tr>
+<tr>
+<td>P19 · Legacy DSP-VM and interpreted MSP</td>
+<td>M68, M69</td>
+<td>PB if qualified</td>
+<td>Direct · declare mixed schemas and imports, bound interpreter separately</td>
+</tr>
+<tr>
+<td>P20 · Mixed-I/O native reference and extension SDK</td>
+<td>M70</td>
+<td>PB / RR / Callable</td>
+<td>Direct · declare mixed schemas and imports, bound interpreter separately</td>
+</tr>
+<tr>
+<td>P21 · Audio capture and tape runtime</td>
+<td>M78, M79</td>
+<td>PB</td>
+<td>Compose · D05 transfers, D07 storage or D12 delivery progress independently</td>
+</tr>
+<tr>
+<td>P22 · MIDI–CV/Gate mapping</td>
+<td>M84</td>
+<td>PB</td>
+<td>Compose · D05 transfers, D07 storage or D12 delivery progress independently</td>
+</tr>
+<tr>
+<td>P23 · Network and MIDI Room coordinator</td>
+<td>M90</td>
+<td>RR</td>
+<td>Compose · D05 transfers, D07 storage or D12 delivery progress independently</td>
+</tr>
+<tr>
+<td>P24 · Stream and prefetch manager</td>
+<td>M77</td>
+<td>RR / mandatory service</td>
+<td>Compose · D05 transfers, D07 storage or D12 delivery progress independently</td>
+</tr>
+<tr>
+<td>I01 · APC Key 25 surface</td>
+<td>M39</td>
+<td>RR / PB if required</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I02 · P85 Wrap and generic piano surface</td>
+<td>M40</td>
+<td>RR / PB if required</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I03 · Local panel and gesture surface</td>
+<td>M41</td>
+<td>RR</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I04 · Key Lights and pixel/LED feedback</td>
+<td>M42, M47</td>
+<td>RR</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I05 · HID/XY modulation surface</td>
+<td>M43</td>
+<td>RR / PB as required</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I06 · Web/desktop/mobile session surface</td>
+<td>M44</td>
+<td>RR</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I07 · LCD HAT surface</td>
+<td>M45</td>
+<td>RR</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I08 · OLED and text/status renderer</td>
+<td>M46</td>
+<td>RR</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I09 · Control Learn and gesture macros</td>
+<td>M48</td>
+<td>RR / Callable</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I10 · Library browser and mMedia surface</td>
+<td>M83</td>
+<td>RR</td>
+<td>Compose · typed service or PB entry, D08 applied state, separate device ownership</td>
+</tr>
+<tr>
+<td>I11 · Lua runtime and programmable console</td>
+<td>M72</td>
+<td>RR / Callable</td>
+<td>Compose · D09 offline until expiry proof</td>
+</tr>
+<tr>
+<td>L01 · Patchbay and graph-control library</td>
+<td>M13, M21</td>
+<td>Callable</td>
+<td>Direct · versioned callable exports, D08 owns visibility</td>
+</tr>
+<tr>
+<td>L02 · Shared values and parameter library</td>
+<td>M27</td>
+<td>Callable</td>
+<td>Direct · versioned callable exports, D08 owns visibility</td>
+</tr>
+<tr>
+<td>L03 · Session and applied-state library</td>
+<td>M38</td>
+<td>Callable</td>
+<td>Direct · versioned callable exports, D08 owns visibility</td>
+</tr>
+<tr>
+<td>L04 · Sequencer manager and MIDI editing library</td>
+<td>M31, M32</td>
+<td>Callable</td>
+<td>Direct · versioned callable exports, D08 owns visibility</td>
+</tr>
+<tr>
+<td>L05 · Asset, program and instrument library</td>
+<td>M71, M74</td>
+<td>Callable</td>
+<td>Direct · pin shared providers, keep codecs and storage waits outside PB</td>
+</tr>
+<tr>
+<td>L06 · VFS and object-store library</td>
+<td>M73</td>
+<td>Callable</td>
+<td>Direct · pin shared providers, keep codecs and storage waits outside PB</td>
+</tr>
+<tr>
+<td>L07 · Media import and file codecs</td>
+<td>M75, M76</td>
+<td>Callable / offline</td>
+<td>Direct · pin shared providers, keep codecs and storage waits outside PB</td>
+</tr>
+<tr>
+<td>L08 · Project persistence, take management and recall</td>
+<td>M80, M82</td>
+<td>Callable</td>
+<td>Direct · pin shared providers, keep codecs and storage waits outside PB</td>
+</tr>
+<tr>
+<td>E01 · Bootstrap and recovery</td>
+<td>M01</td>
+<td>Startup</td>
+<td>Separate · independent resident boot and recovery closure</td>
+</tr>
+<tr>
+<td>E02 · Core runtime / kernel</td>
+<td>M02, M03, M04, M05, M06</td>
+<td>PB / Callable / startup</td>
+<td>Compose · resident staging and ordered activation, D06 owns start and dispatch</td>
+</tr>
+<tr>
+<td>E03 · Early UI / BIOS</td>
+<td>M07</td>
+<td>Startup</td>
+<td>Separate · independent resident boot and recovery closure</td>
+</tr>
+<tr>
+<td>E04 · Device and stack registry</td>
+<td>M09</td>
+<td>RR / Callable</td>
+<td>Compose · declare HAL, communication and diagnostic dependencies and deadlines</td>
+</tr>
+<tr>
+<td>E05 · Stack and compute deployment</td>
+<td>M10</td>
+<td>Callable / maintenance</td>
+<td>Compose · declare HAL, communication and diagnostic dependencies and deadlines</td>
+</tr>
+<tr>
+<td>E06 · TDM and remote buffer exchange</td>
+<td>M11</td>
+<td>Mandatory service / PB / Callable</td>
+<td>Compose · declare HAL, communication and diagnostic dependencies and deadlines</td>
+</tr>
+<tr>
+<td>E07 · Diagnostics and minimal console</td>
+<td>M12</td>
+<td>Callable / RR</td>
+<td>Compose · declare HAL, communication and diagnostic dependencies and deadlines</td>
+</tr>
+<tr>
+<td>E08 · Numerical and native primitives</td>
+<td>M67</td>
+<td>Callable</td>
+<td>Direct · audit every helper and its SRAM placement</td>
+</tr>
+<tr>
+<td>E09 · Performance and prepared-image manager</td>
+<td>M08, M81</td>
+<td>Callable / maintenance</td>
+<td>Compose · resident staging and ordered activation, D06 owns start and dispatch</td>
+</tr>
+<tr>
+<td>T01 · Configuration compiler and authoring</td>
+<td>M85</td>
+<td>Offline</td>
+<td>Separate · author manifest, link and validate allocation and timing offline</td>
+</tr>
+<tr>
+<td>T02 · Native compiler, packer and offline linker</td>
+<td>M86</td>
+<td>Offline</td>
+<td>Separate · author manifest, link and validate allocation and timing offline</td>
+</tr>
+<tr>
+<td>T03 · Resource and timing planner / deployment builder</td>
+<td>M87</td>
+<td>Offline</td>
+<td>Separate · author manifest, link and validate allocation and timing offline</td>
+</tr>
+<tr>
+<td>T04 · Workbench, editor and simulator</td>
+<td>M88</td>
+<td>Offline</td>
+<td>Separate · inspect map and compare independent builds and traces</td>
+</tr>
+<tr>
+<td>T05 · Test, probe and conformance tools</td>
+<td>M89</td>
+<td>Offline</td>
+<td>Separate · inspect map and compare independent builds and traces</td>
+</tr>
+</tbody>
+</table>
+<h2>Circuit and target limits</h2>
+<p>R187–203 first-pattern projections and byte preservation are partial evidence. Tracks polyphony and sustained releases and Rhythm flips and choke use the same package mechanism. Keep frame 31 to 0 order, retriggers, automation, seeded probability and scene cuts in prepared work. Preserve original bytes, assets and unknown fields outside executable images. D11 validates profile limits and reports unsupported, approximated and discarded features before explicit consent to export a separate copy. Never restrict the unrestricted project or dispatch on a format tag. V08 still needs both profiles. Repeat placement, omission, recovery and playback on respective MCU, Pi, PC, browser and mobile builds before claiming parity.</p></section><section id="build"><h2>Build and verification</h2><p>Intended URL https://ai.dweomyr.it/minimidi/contracts/D10/ . Local publication verified separately from hosted deployment.</p>
+<h2>Build from downloads</h2>
+<p>Save the seven source and player downloads in D10/final. Save each dependency as contract.hpp under D01/final, D02/final and D03R/final alongside D10. Use a disposable build directory with this layout. From D10/final go directly to Compile and run. The standalone player also runs without a rebuild.</p>
+<h2>Reproduce from Git</h2>
+<p>Run from D10/final with assertions enabled, Emscripten 3.1.64 and Python Playwright with Chromium. On the lab host source <code>/opt/emsdk/emsdk_env.sh</code> and prepend <code>/opt/browser-venv/bin</code> to PATH.</p>
+<pre><code class="language-sh">set -eu
+tmp=$(mktemp -d)
+root=labs/contract-design/contracts
+out=&quot;$tmp/D10/final&quot;
+mkdir -p &quot;$out&quot;
+git show a7d9919d4dbffd84d6c0d59e0f9a08221f76b871:$root/D10/v2/contract.hpp &gt; &quot;$out/contract.hpp&quot;
+stage_header(){
+  mkdir -p &quot;$tmp/$1/final&quot;
+  git show &quot;$2:$root/$1/final/contract.hpp&quot; &gt; &quot;$tmp/$1/final/contract.hpp&quot;
+}
+stage_header D01 1849d20afadfa6b5a44754b4488567036c44d024
+stage_header D02 29dfd601b3bfb0fe36403539b1da50f6165921b1
+stage_header D03R cdcf44caa919773c02e4480f445d1b9b5e8014ed
+cp player.html listen.cpp verify.py support.hpp examples.cpp helper.cpp &quot;$out/&quot;
+cd &quot;$out&quot;
+</code></pre>
+<h2>Compile and run</h2>
+<p>Use GCC 12.2, Emscripten 3.1.64 and Python Playwright with Chromium on x86-64 Linux.</p>
+<pre><code class="language-sh">set -eu
+out=$PWD
+flags=&quot;-std=c++17 -O2 -Wall -Wextra -Werror -fno-pie&quot;
+echo '#include &quot;contract.hpp&quot;' | g++ $flags -I&quot;$out&quot; -x c++ -fsyntax-only -
+g++ $flags -c helper.cpp
+for addr in 0x600000 0x700000; do
+  g++ $flags -DHELPER_BASE=$addr -no-pie -Wl,--section-start=.pulse=$addr,--section-start=.voice=$(printf &quot;0x%x&quot; $((addr+64))),--section-start=.meter=$(printf &quot;0x%x&quot; $((addr+4096))) examples.cpp helper.o -o check
+  objcopy -O binary --only-section=.pulse --only-section=.voice check pulse.bin
+  objcopy -O binary --only-section=.meter check meter.bin
+  wc -c pulse.bin meter.bin
+  objdump -d check | grep 'call.*&lt;pulse&gt;'
+  ./check
+done
+flags='-std=c++17 -O2 -Wall -Wextra -Werror'
+em++ $flags -Oz --no-entry -sSTANDALONE_WASM -sEXPORTED_FUNCTIONS=_render,_maskAt listen.cpp helper.cpp -o loop.wasm
+g++ $flags -fPIC -shared listen.cpp helper.cpp -o listen.so
+python3 - &lt;&lt;'PY'
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from threading import Thread
+from urllib.request import urlopen
+with HTTPServer(('127.0.0.1', 0), SimpleHTTPRequestHandler) as server:
+    thread = Thread(target=server.serve_forever)
+    thread.start()
+    try:
+        for name in ('contract.hpp', 'support.hpp', 'examples.cpp', 'helper.cpp', 'listen.cpp', 'player.html', 'verify.py'):
+            with urlopen(f'http://127.0.0.1:{server.server_port}/{name}') as response:
+                assert response.read() == Path(name).read_bytes()
+        print('7 exact downloads')
+        import subprocess, sys
+        subprocess.run([sys.executable, 'verify.py', f'http://127.0.0.1:{server.server_port}/player.html'], check=True)
+    finally:
+        server.shutdown()
+        thread.join()
+PY
+</code></pre>
+<p>Expected and observed with GCC 12.2, exit 0. Both links produced 310 bytes for pulse.bin and 214 for meter.bin. The direct calls were 0x600107 to 0x600000 and 0x700107 to 0x700000. Both printed the same line.</p>
+<pre><code>ok hash=2608062464 crossings=2 job=16 meter=16 slot=24
+</code></pre>
+<p>Expected and observed seven HTTP 200 downloads matching the local files and <code>offline ok: native PCM match, melody, bass, chord, signal, mute, resume, stop</code>.</p>
+<p>The test checks the fresh WASM build against the embedded bytes, loads the page over loopback HTTP at 320 CSS pixels and disables networking. It checks the Labs link target, horizontal fit, audio-clock labels, route masks and every rendered buffer against native C++ using SHA-256. It also checks beat-three sign changes for the single tones and peak level for the chord. A post-gain analyser measured peak above 0.01 during playback and after unmute, zero on mute and after Stop. Stop detaches the source and resets progress.</p>
+<h2>Second reviews and assembled page</h2>
+<p>Run in D10/final from Git. Only the planner include path changes.</p>
+<pre><code class="language-sh">set -e
+t=$(mktemp -d)
+base=labs/contract-design/contracts/D10/reviews
+git show a12fd28493bef408cb159b129daf8d77c1e41780:$base/planner-2/client.cpp | sed 's|D10/v2/contract.hpp|contract.hpp|' &gt; &quot;$t/planner.cpp&quot;
+git show e6c453c0634694b061b901355550e9ba65a6618b:$base/runtime-2/client.cpp &gt; &quot;$t/runtime.cpp&quot;
+for unit in planner runtime; do
+  c++ -std=c++17 -I. -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=undefined &quot;$t/$unit.cpp&quot; -o &quot;$t/test&quot;
+  &quot;$t/test&quot;
+done
+</code></pre>
+<p>Expected and observed under GCC 12.2 with UBSan</p>
+<pre><code class="language-text">rollback=321 retire=321 slots=48 rows=120
+stops=221 provider=0 reader=0
+</code></pre>
+<p>Serve the folder over loopback. Compare each download to its source, expand all code panels and repeat verify.py's audio checks in the embedded frame over HTTP and from disk with networking disabled. Expected and observed 14 exact downloads, source text matching the files, no viewport overflow at 320, 390 and 1280 CSS pixels, no autoplay, matching PCM and route masks, signal after Play and unmute, silence after Mute and Stop and reset on Stop. Chromium measurements use digital audio with physical output muted. No hardware run.</p></section></main><footer><a href="#listen">Back to the player ↑</a></footer></body></html>

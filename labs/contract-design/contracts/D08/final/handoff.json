@@ -1,0 +1,9 @@
+{
+  "stage": "D08-final",
+  "outcome": "approved",
+  "inputs": {
+    "D08-planner-2": "3ccb9a68a85f2af056f140973e319b728744493a",
+    "D08-runtime-2": "d29dc77e2fea7814735e2a59befe358e73361bdc",
+    "D08-consumer-2": "c439bd2dce9858e3eb1a3f06e7fce3bac9247f57"
+  }
+}
