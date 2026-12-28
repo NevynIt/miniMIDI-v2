@@ -5670,6 +5670,8 @@ Resources offline
 
 Edit review/introduction.md for comprehension before examples. Cross-check all review findings, highlight contradictions and distinguish open choices. Write review/discussion.md with short evidence-linked options in ordinary language and two staged decision conversations. Preserve semantics.
 
+Required revisions to B01 before approval. Open with the general purpose of fixed-memory timeline storage for audio and events, then name and relate the constructs and boundaries. Remove the pluck and echo narrative from the introduction. Put examples after the overview. Correct the misleading remaining-slots sentence. History equals Slots minus one current slot minus Future. Verify eight slots with two ahead leaves five behind. Supersede B01 reading order in B05 and check against the actual header.
+
 ## R541 | coordinator | L | CPP-B06 — Grill with Docs decision checkpoint
 
 Requires R540
