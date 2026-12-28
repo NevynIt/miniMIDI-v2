@@ -12,4 +12,6 @@ The module EEPROM describes the board type. There is no per-board serial number 
 
 At startup, inventory the available external audio and MIDI connections, including local boards, the USB device connection to a computer and peripherals attached to the USB host. Assign compact logical numbers in an order the user can predict from the connected system, independent of discovery timing. The mapping can change when the connected hardware changes.
 
-Illustrative audio output map only: local DAC outputs 0–3, computer outputs 4–5 and USB audio interface outputs 6–7. This does not fix category priority, codec capacity or channel counts. Handling devices that appear after startup remains open.
+Illustrative audio output map only: local DAC outputs 0–3, computer outputs 4–5 and USB audio interface outputs 6–7. This does not fix category priority, codec capacity or channel counts.
+
+Freeze the audio channel map after startup. A new USB audio interface connected later contributes no channels until the next startup. Disconnecting an interface makes its channels unavailable without releasing their numbers or changing other routes. Reconnecting that interface restores its original channels. Rebuild the compact map at the next startup. The matching rule for reconnection and the policy for USB MIDI remain open.
