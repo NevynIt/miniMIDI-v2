@@ -294,11 +294,17 @@ Return the supplied ticket unchanged. Never construct one from a slot number. If
 
 ### Separate the recording result from the ticket check
 
-This program simulates the writer on the same thread as the owner. The first take fills the block with silence before adding a peak of 4000. The call to `receive` leaves old data in place, so a real writer must fill every logical field, padding short audio with silence, before reporting success.
+A recorder can fail even when the track accepts its ticket. The owner passes the recording outcome to `complete`. The return value tells the owner whether the track accepted the report.
 
-The second writer stops without supplying valid audio. In `complete(second.ticket, false)`, the owner passes `false` to report that failure. The call returns true because the owner supplied the matching ticket. The track clears the whole block, so the first sample falls from 4000 to zero. A failed outgoing borrow leaves the sound intact.
+If `complete` returns false, the track rejected the ticket and changed nothing. Check the owner’s record of outstanding requests. The same late report from the first take can arrive at two different times.
 
-With a separate worker, synchronize the handoff and return outside Track. Only the owner calls complete, after confirming the worker has stopped touching the block even on cancellation. A cancellation request alone cannot prove that the worker has stopped. Until access has ended and the track accepts the matching ticket, leave the slot reserved. If completion fails, check the active request and await its matching report.
+If the track is idle, discard the duplicate. The owner has already completed the first take and has no request pending. There is nothing to wait for.
+
+If a second take is pending, discard the old report and keep the slot reserved. Wait for the second writer’s own ticket and outcome. In the example, `read(1)` still returns null because the second writer has exclusive access.
+
+Now follow the accepted report. The program plays both roles on one thread. The first writer starts with silence and adds a peak of 4000. The second writer stops without supplying valid audio. In `complete(second.ticket, false)` the owner reports that failure. The call returns true because the ticket matches. The track clears the whole block and releases the slot, so the first sample falls from 4000 to zero. A failed outgoing borrow leaves the sound intact.
+
+With a separate worker, synchronize both handoffs outside Track. A writer must fill every logical field before reporting success because `receive` leaves old data in place. Pad short audio with silence. Only the owner calls `complete`, after confirming that the worker has finished accessing the block. Even after cancellation, keep the slot reserved until access has ended and the track accepts the matching ticket.
 
 Reusing the track address takes one more step. Keep the track and storage alive until all notifications, including duplicates, have arrived. A new track at that address could issue the same numbers again.
 

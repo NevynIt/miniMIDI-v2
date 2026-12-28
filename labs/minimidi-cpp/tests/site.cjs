@@ -69,6 +69,40 @@ async function test(browser, mobile) {
       for (const field of await member.locator('[data-api]').all()) assert(await field.isVisible())
     }
   }
+  // Check the passage reached below the introduction, independently of the example above it.
+  const outcome = 'class-Track::Ticket-separate-the-recording-result-from-the-ticket-check'
+  await page.goto(base+'#'+encodeURIComponent(outcome))
+  const passage = await page.locator('[id="'+outcome+'"]').evaluate(heading => {
+    const paragraphs = []
+    for (let p = heading.nextElementSibling; p && p.matches('p'); p = p.nextElementSibling)
+      paragraphs.push(p.innerText)
+    return paragraphs.join(' ')
+  })
+  assert.match(passage, /idle.*nothing to wait for/)
+  assert.match(passage, /second take is pending.*keep the slot reserved/)
+  assert.match(passage, /complete\(second.ticket, false\).*returns true.*clears the whole block/)
+  for (const [name, meaning] of [['slots','total capacity'],['future','blocks reserved ahead']]) {
+    const qualified = 'minimidi::Track::'+name
+    const entry = page.locator('article[data-qualified="'+qualified+'"]')
+    const member = page.locator('#class-Track .member').filter({has:page.getByRole('link',{name:name+' · '+meaning,exact:true})})
+    await page.goto(base+'#class-Track')
+    const signature = await member.locator('pre').textContent()
+    assert.equal(signature, await entry.locator('pre').textContent())
+    assert.match(signature, /^static constexpr std::size_t slots = Slots/)
+    assert.equal(signature.includes('future = Future'),name==='future')
+    assert.match(await member.innerText(), /declaration/)
+    await member.locator('h3 a').click()
+    await entry.waitFor({state:'visible'})
+    assert(await entry.evaluate(e=>e.matches(':target')))
+    await entry.getByText('Track guide',{exact:true}).first().click()
+    await page.fill('input[type=search]',qualified)
+    const result = page.locator('#results a').first()
+    assert.equal(await result.innerText(),qualified+' · '+meaning+' · Reference')
+    await result.click()
+    await entry.waitFor({state:'visible'})
+    assert(await entry.evaluate(e=>e.matches(':target')))
+    assert.match(await entry.innerText(), /declaration/)
+  }
   for (const [step,type] of [['Borrow','Transfer'],['Replace','Ticket']]) {
     const name = 'class-Track::'+type
     await page.goto(base+'#step-'+step)
