@@ -5,3 +5,5 @@ The configurator can assign a fixed module or a dynamic selector to a slot. A dy
 A possible general-purpose profile has 16 dynamic synth slots and prewired effects on inputs and outputs. A player can replace an echo with reverb or overdrive without changing the routing. This example sets neither a universal slot count nor a guarantee that all modules can run simultaneously. Resource admission remains open.
 
 A dedicated instrument is an equally important use case. It can start with all modules and routing fixed and be ready to play without any selection. Dynamic slots are optional.
+
+The configurator verifies that the complete startup selection fits the target resources, including initial choices for dynamic slots. Later replacements require a resource check at load time. Jill raised the cost of checks during playback. How much work the device performs and when remains open.
