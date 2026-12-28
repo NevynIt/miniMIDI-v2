@@ -1,6 +1,6 @@
 # C++ library pilot
 
-Read [the approved plan](PLAN.md) and your exact ledger brief. Only L01–L13 are authorized. Primary repository /workspace/miniMIDI-v2. Keep the approved contract snapshots unchanged. Work offline from hardware, no push, no deployment, no permanent servers. One assigned owner per round, Astra low, four active owners maximum. The coordinator checks the weekly meter and pauses dispatch at 9% remaining or when unavailable.
+Read [the approved plan](PLAN.md) and your exact ledger brief. Only L01–L13 including [pilot recovery P01–P08](RECOVERY.md) are authorized. R525 supersedes R516 for publication. Primary repository /workspace/miniMIDI-v2. Keep the approved contract snapshots unchanged. Work offline from hardware, no push, no deployment, no permanent servers. One assigned owner per round, Astra low, four active owners maximum. The coordinator checks the weekly meter and pauses dispatch at 9% remaining or when unavailable.
 
 Work in the assigned linked checkout. Before starting, the coordinator fast-forwards or merges the accepted primary baseline into your clean checkout. Work only under labs/minimidi-cpp. Keep commits scoped, build outputs private unless needed by the static site. Record an evidence file evidence/Lxx.md including revision inputs, changed paths, reproducible tests, results and limitations. Commit locally and hand off through the primary rounds.py done command with full SHA first. Report a material blocker with hold. Never claim a second round.
 

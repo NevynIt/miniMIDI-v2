@@ -112,8 +112,76 @@
     "owner": "coordinator",
     "title": "Local pilot publication and acceptance checkpoint",
     "needs": [
-      "R516"
+      "R525"
     ],
     "brief": "Verify owner signoff, publish accepted pilot locally and link from Labs. Record results and stop for Jill."
+  },
+  "R518": {
+    "id": "P01",
+    "owner": "cpp-docs",
+    "needs": [],
+    "title": "Declaration ownership",
+    "brief": "Repair the generator first. Scope returns and parameters to the owning declaration, including nested types and overloads. Deleted operations have no result. Audit the entire rendered inventory. Add failing-before regression fixtures and rendered assertions for Track and unrelated declarations. Regenerate the site. Own extraction, renderer and tests. Teach future maintainers the failure in documentation/API.md."
+  },
+  "R519": {
+    "id": "P02",
+    "owner": "cpp-author",
+    "needs": [],
+    "title": "Independent narrative",
+    "brief": "Independent human guide author. Write original publication-ready narrative for the whole pilot, especially Track, Pcm, Ticket, setup, tutorial, class introductions and advanced transfers. No generator prose as a substitute. Start with a musician and a concrete task. Use checked snippets. Own documentation/guides/ only. Supply reusable author training with before/after examples, a page map, integration instructions and evidence."
+  },
+  "R520": {
+    "id": "P03",
+    "owner": "cpp-consumer",
+    "needs": [],
+    "title": "Musical instructions",
+    "brief": "Rewrite every consumer-facing instruction and status in the interactive demo and example guides. Explain what to listen for, how to manipulate blocks, and how the melody differs from the inspector. Preserve behavior. Update consumer tests and record a reusable demo-writing checklist. Own examples/ only. Build to temporary directory."
+  },
+  "R521": {
+    "id": "P04",
+    "owner": "cpp-editor",
+    "needs": [],
+    "title": "Glossary and editorial training",
+    "brief": "Rework the entire glossary and preview language for first-time readers. Audit existing editorial failures, replace the sentence-only checklist with a worked guide to developmental editing, structure, terms in context and cold reading. Own STYLE.md and documentation/glossary/ only. Preserve citations and semantics and test glossary."
+  },
+  "R522": {
+    "id": "P05",
+    "owner": "cpp-docs",
+    "needs": [
+      "R518",
+      "R519",
+      "R520",
+      "R521"
+    ],
+    "title": "Rendered guide integration",
+    "brief": "Assemble full rewrite with the independent guide as the default class experience and generated reference clearly separate. Rework remaining published content including navigation, API explanations, home, downloads, credits introductions and inline comments. No hidden or combined method returns. Preserve credits, precise restrictions and actual compiled behavior. Regenerate downloads and demo. Test visible pages, technical parity and browser behavior."
+  },
+  "R523": {
+    "id": "P06",
+    "owner": "cpp-editor",
+    "needs": [
+      "R522"
+    ],
+    "title": "Developmental editing",
+    "brief": "Independent developmental and line edit on the complete rendered candidate. Apply revised STYLE to all prose including the new author work, audit terms and reading order, record before/after examples and semantic checks. Regenerate and test the complete site, no executable changes."
+  },
+  "R524": {
+    "id": "P07",
+    "owner": "cpp-reader",
+    "needs": [
+      "R523"
+    ],
+    "title": "Unassisted reader",
+    "brief": "Fresh reader test using only rendered material. Coordinator captures unassisted answers and evidence."
+  },
+  "R525": {
+    "id": "P08",
+    "owner": "cpp-auditor",
+    "needs": [
+      "R523",
+      "R524"
+    ],
+    "title": "Independent release audit",
+    "brief": "Fresh independent technical and comprehension audit. Grade unassisted reader answers against source and compile reader snippets. Require usable instructions with evidence for every essential task. Check page-by-page clarity, per-member returns, downloads, glossary, attribution, accessibility, prior regressions, semantic equivalence and exact revision. Record reusable reviewer training and tests. Report any material gap as a hold. No rewriting the candidate."
   }
 }
