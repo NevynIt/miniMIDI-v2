@@ -212,6 +212,10 @@ for h,v in headers.items():
         body += f'<article id="{esc(key)}" data-qualified="{name}" data-title="{esc(label_for(r))}"><small>{access} {kind_label(r["kind"])} · {Path(h).name} line {loc["line"]}</small><h2>{name}</h2>'
         body += link(key,'Permanent link',' class="permalink"')
         body += '<pre>'+esc(r['signature'])+'</pre>'
+        if h != windows.HEADER:
+            body += '<p>Declaration inventory only. Missing details give no guarantee about how to use this operation or type.</p>'
+        elif r['name'] in ('borrow','receive','advance'):
+            body += '<p>'+link('history','See when block 8 needs slot 0')+'</p>'
         body += fields(r)
         if h == windows.HEADER:
             body += '<p>'+link('step-'+windows.lesson(r),'Checked example')

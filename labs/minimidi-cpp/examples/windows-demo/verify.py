@@ -56,6 +56,14 @@ with sync_playwright() as pw:
         page.click('#play')
         page.wait_for_function("document.querySelector('#play').textContent === 'Pause'")
         page.evaluate('window.melody = voice')
+        # Starting one block late changes which sample the reader sees.
+        for _ in range(4):
+            page.click('#advance')
+        page.click('#read')
+        assert 'sample is 0.' in page.inner_text('#result')
+        page.click('#clear')
+        assert page.input_value('#offset') == '-1'
+        assert page.locator('#trace li').count() == 1
         for index in (7, 6, 5, 4):
             if index != 7:
                 page.click('#advance')
@@ -68,7 +76,7 @@ with sync_playwright() as pw:
         for n in ('3','-6'):
             page.fill('#offset',n)
             page.click('#write')
-            assert 'Nothing changed' in page.inner_text('#result')
+            assert 'No sample changed' in page.inner_text('#result')
             assert page.locator('#cells b').nth(4).inner_text() == '-6000'
         page.fill('#offset','-1')
         page.click('#read')

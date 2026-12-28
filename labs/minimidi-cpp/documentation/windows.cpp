@@ -1,3 +1,7 @@
+// Build this lesson without -DNDEBUG.
+// Disabling assertions removes setup calls inside assert.
+// Later writes could then use a null pointer.
+// In an application call prepare separately and stop on failure.
 #include <minimidi/windows.hpp>
 #include <cassert>
 #include <type_traits>

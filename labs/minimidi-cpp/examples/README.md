@@ -28,7 +28,7 @@ The final 1 means both out-of-range requests failed as expected. Eight
 storage slots give this track five past blocks, one current block and
 two future blocks. An offset of −6 or +3 reaches outside that span.
 
-If your download includes `examples/windows-demo/README.md`, open it to
+The demo ZIP contains source. Extract it in an empty folder. If your download includes `examples/windows-demo/README.md`, open it to
 build the audible player. Its separate silent inspector lets you try
 the same edit on sample 0. The smaller source package includes the
 melody code and command-line checks without the browser controls.

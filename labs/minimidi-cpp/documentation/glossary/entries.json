@@ -566,9 +566,9 @@
     "context": "scheduling",
     "aliases": [],
     "preview": "Advancing a track makes the requested block current and clears any storage needed for newly available blocks.",
-    "explanation": "Prepare the track first. You can stay at the current block or move forward as far as last_block minus Future. If a transfer still uses a slot you need to reuse, the move fails. A failed advance leaves all slots intact.",
+    "explanation": "Prepare the track first. You can stay at the current block or move forward as far as last_block minus Future. If a transfer still uses a slot you need to reuse, the move fails. A refused move leaves the position and every slot unchanged.",
     "examples": [
-      "At block 5 with five blocks of history, moving to block 6 would reuse the space holding block 0. If a reader still has it on loan, skip the affected work. After the reader stops and you complete the transfer, catch up to the clock."
+      "At block 5 with five blocks of history, moving to block 6 would reuse the space holding block 0. If a reader still has it on loan, skip the affected work. After the reader stops and the owner completes the transfer, catch up to the clock."
     ],
     "related": [
       "memory-slot",
@@ -594,7 +594,7 @@
       "owner"
     ],
     "preview": "Ownership tells you who can control a resource and who must keep it available.",
-    "explanation": "One owner calls all the methods on a track. The caller supplies the array and must keep it alive and reserved for that track while the track or its transfers still use it.",
+    "explanation": "One owner calls all the methods on a track. A worker only uses the supplied data and reports the outcome and original ticket to that owner. The caller supplies the array and must keep it alive and reserved for that track while the track or its transfers still use it.",
     "examples": [
       "Call prepare with a fresh track and a valid starting block. The track clears the array. Call prepare again and it returns false, leaving your data alone."
     ],
@@ -626,7 +626,7 @@
     "aliases": [
       "view"
     ],
-    "preview": "A local view lets you read or change a block where it sits in memory, until you advance or start a transfer.",
+    "preview": "A local view points to one block. Use read for read-only access or edit for writing. Stop using it before advancing or starting a transfer.",
     "explanation": "Call read to inspect a block or edit to change it. The result is a pointer to the data. If it is null, skip that access. A writer replacing the block prevents both calls. A reader borrowing it still allows reads.",
     "examples": [
       "Call read(0) and check the pointer. If available, copy the first sample. Finish using the pointer before you advance or submit a transfer. You can keep the copied number."
@@ -696,7 +696,7 @@
     "context": "memory",
     "aliases": [],
     "preview": "A transfer gives another reader or writer temporary access to one block of a track.",
-    "explanation": "Use borrow for reading or receive for replacement. Check the returned data pointer. If it is null, send no work. Synchronize both sides so the other party sees the request and you know when access has ended. Return the original ticket to complete the transfer.",
+    "explanation": "Use borrow for reading or receive for replacement. Check the returned data pointer. If it is null, send no work. Synchronize both sides so the other party sees the request and you know when access has ended. After its last access the worker sends the original ticket and outcome to the owner. Only the owner calls complete.",
     "examples": [
       "Lend block 5 to a reader. A second request for block 6 gets a null data pointer because the track allows only one active transfer at a time."
     ],
@@ -728,7 +728,7 @@
     "context": "memory",
     "aliases": [],
     "preview": "A borrow lets someone else read a block while you keep reading it too.",
-    "explanation": "The block cannot be changed during the loan. After the reader stops, complete the transfer before submitting another request, changing the block or letting the track reuse its storage.",
+    "explanation": "The block cannot be changed during the loan. After the reader stops and reports back, the owner must complete the transfer before submitting another request, changing the block or letting the track reuse its storage.",
     "examples": [
       "Lend block 10 on a track with five blocks of history. At block 15 the track still keeps block 10. Complete the loan before advancing to 16."
     ],
@@ -754,7 +754,7 @@
     "context": "memory",
     "aliases": [],
     "preview": "A receive gives one writer exclusive access to replace a whole block.",
-    "explanation": "The track leaves the old contents in place. The writer must fill every logical field or report failure. Wait for the writer to stop and complete the transfer before reading. To mix with existing audio instead, use edit.",
+    "explanation": "The track leaves the old contents in place. The writer must fill every logical field or report failure. After the writer stops and reports back, the owner must complete the transfer before reading. To mix with existing audio instead, use edit.",
     "examples": [
       "If 20 samples arrive for a 32-sample audio block, fill the remaining 12 with silence before reporting success. Otherwise old sound could remain."
     ],
@@ -780,7 +780,7 @@
     "context": "memory",
     "aliases": [],
     "preview": "A ticket lets a track recognize which transfer has finished.",
-    "explanation": "The ticket identifies the track and the request. Return it unchanged after confirming the reader or writer has stopped, even if you cancelled the work. Wait for every callback, including duplicates, before reusing the track address.",
+    "explanation": "The ticket identifies the track and the request. The worker returns it unchanged with the outcome. Even after cancellation the owner must confirm that access has ended before calling complete. Wait for every callback, including duplicates, before reusing the track address.",
     "examples": [
       "If a writer fails, first confirm it has stopped. Then call complete with its active ticket and false. A true return means the track accepted the ticket. The failed write leaves the block empty."
     ],
