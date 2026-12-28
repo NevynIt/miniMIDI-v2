@@ -14,4 +14,8 @@ At startup, inventory the available external audio and MIDI connections, includi
 
 Illustrative audio output map only: local DAC outputs 0–3, computer outputs 4–5 and USB audio interface outputs 6–7. This does not fix category priority, codec capacity or channel counts.
 
-Freeze the audio channel map after startup. A new USB audio interface connected later contributes no channels until the next startup. Disconnecting an interface makes its channels unavailable without releasing their numbers or changing other routes. Reconnecting that interface restores its original channels. Rebuild the compact map at the next startup. The matching rule for reconnection and the policy for USB MIDI remain open.
+## Discovery and user mappings
+
+Keep the audio and MIDI maps stable between startup and explicit user commands. New USB devices wait for the next startup or hardware rescan. Disconnection reserves the missing channels without changing other routes. Reconnecting the same device restores those channels.
+
+Provide separate commands to rescan all hardware and to reassign logical channels, including swapping two assignments. The player can save and recall a custom mapping with device identification information, particularly for USB. With unchanged hardware, a computer-facing USB audio output assigned to logical channel 1 must return to channel 1 when that mapping is recalled. Explicitly saved mappings are distinct from the default compact discovery order. Automatic recall and ambiguous device matches remain open.
