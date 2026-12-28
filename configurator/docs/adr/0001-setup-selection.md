@@ -6,4 +6,4 @@ Jill chose three steps for standalone setup selection. This resolves the open qu
 2. Open the selected entry to inspect its characteristics, requirements and potential problems. Neither browsing nor inspection prepares or loads a setup or interrupts the current performance.
 3. Confirm explicitly to begin loading.
 
-Whether replacing application flash requires a separate confirmation remains open.
+If the setup requires rewriting application flash, disclose this in the details and ask for separate confirmation before writing. The ordinary load confirmation alone does not authorize a flash rewrite.
