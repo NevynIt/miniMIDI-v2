@@ -1,0 +1,12 @@
+kind: hardware-design
+version: 1
+name: Console
+primary: base
+components:
+  - {id: base, profile: pico2, revision: 1}
+  - {id: status, profile: oled, revision: 1}
+buses: []
+connections: []
+locks: []
+groups: []
+assembly: []
