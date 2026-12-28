@@ -516,11 +516,17 @@ export function makeGraph(
           .map(([, pin]) => pin.replace(/^GP/, ''))
           .join('/')
         const left =
-          allI2C && via
-            ? 'Channel ' + via.channel
-            : pins && connected.every(([, p]) => /^GP/.test(p))
-              ? 'GP' + pins
-              : pins || 'Pending'
+          via &&
+          !allI2C &&
+          protocol === 'i2c' &&
+          d.stack &&
+          /^bay\d$/.test(c.bus)
+            ? 'Bay ' + c.bus.slice(3) + ' SDA/SCL'
+            : allI2C && via
+              ? 'Channel ' + via.channel
+              : pins && connected.every(([, p]) => /^GP/.test(p))
+                ? 'GP' + pins
+                : pins || 'Pending'
         const right = prefix + (addr || c.port)
         const label =
           protocol === 'i2c' && via
@@ -612,7 +618,13 @@ export function makeGraph(
               ? 'CH' + via.channel + ' ' + name
               : via && protocol === 'i2c' && d.stack && /^bay\d$/.test(c.bus)
                 ? 'Bay ' + c.bus.slice(3) + ' ' + name
-                : pin + '  ' + name
+                : pin +
+                  '  ' +
+                  (owner === 'codec' && s === 'din'
+                    ? 'OUT'
+                    : owner === 'codec' && s === 'dout'
+                      ? 'IN'
+                      : name)
           const to = (
             (protocol === 'i2c' ? prefix + addr + '  ' : '') + remote
           ).trim()

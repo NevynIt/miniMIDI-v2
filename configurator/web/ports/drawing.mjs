@@ -188,8 +188,9 @@ export function draw(canvas, graph, opts, positions, actions) {
   const overview = opts.mode === 'overview',
     local = opts.layer === 'local'
   const wires = svg('g'),
+    junctions = svg('g', { 'pointer-events': 'none' }),
     blocks = svg('g')
-  canvas.replaceChildren(wires, blocks)
+  canvas.replaceChildren(wires, junctions, blocks)
   let box, original, gesture, selected
   const paint = () => canvas.setAttribute('viewBox', box.join(' '))
   function frame(items = nodes.values(), fit = true) {
@@ -228,19 +229,23 @@ export function draw(canvas, graph, opts, positions, actions) {
       }
       l.el.classList.toggle('pd-dim', !!e && !on)
       l.el.classList.toggle('pd-lit', !!on)
+      l.dot?.classList.toggle('pd-dim', !!e && !on)
     }
     for (const n of nodes.values())
       n.el.classList.toggle('pd-dim', !!e && !participants.has(n.id))
     actions.trace(e, siblings)
     if (focus && e) {
-      const a = {
-        x: e.l.x + e.l.w - 153,
-        y: e.l.y + e.lp.y - 65,
-        w: 153,
-        h: 130,
-      }
-      const b = { x: e.r.x, y: e.r.y + e.rp.y - 65, w: 153, h: 130 }
-      frame([a, b])
+      frame(
+        siblings.flatMap((wire) => [
+          {
+            x: wire.l.x + wire.l.w - 153,
+            y: wire.l.y + wire.lp.y - 65,
+            w: 153,
+            h: 130,
+          },
+          { x: wire.r.x, y: wire.r.y + wire.rp.y - 65, w: 153, h: 130 },
+        ]),
+      )
     }
   }
   function bindTrace(el, e) {
@@ -410,7 +415,7 @@ export function draw(canvas, graph, opts, positions, actions) {
         stroke: 'white',
         'stroke-width': 1,
       })
-      group.append(e.dot)
+      junctions.append(e.dot)
     }
     wires.append(group)
     e.el = group
