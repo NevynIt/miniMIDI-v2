@@ -198,5 +198,43 @@
     ],
     "title": "Catalogue integration and release",
     "brief": "Verify integrated evidence, fix regressions, replay local Labs route and hand off to Jill."
+  },
+  "R564": {
+    "id": "H18",
+    "owner": "cfg-platform",
+    "needs": [
+      "R563"
+    ],
+    "title": "Flexible PIO and shared TDM",
+    "brief": "Validate GPIO groups, separate clock and data, keep fixed board constraints and test sharing."
+  },
+  "R565": {
+    "id": "H19",
+    "owner": "cfg-storage",
+    "needs": [
+      "R563"
+    ],
+    "title": "Board catalogue",
+    "brief": "Describe board internals, component inventory and connector nets from checked-in board sources."
+  },
+  "R566": {
+    "id": "H20",
+    "owner": "cfg-designer",
+    "needs": [
+      "R563"
+    ],
+    "title": "Stack composer",
+    "brief": "Build editable miniMIDI v2 setups from Base and expansion choices with deterministic connection plans."
+  },
+  "R567": {
+    "id": "H21",
+    "owner": "coordinator",
+    "needs": [
+      "R564",
+      "R565",
+      "R566"
+    ],
+    "title": "Integration and replay",
+    "brief": "Connect composer and catalogue, test assembly and flexible routing, verify local delivery."
   }
 }
