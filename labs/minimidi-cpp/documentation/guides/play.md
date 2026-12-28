@@ -34,7 +34,9 @@ If CMake cannot find miniMIDI, set `prefix` again from the directory above miniM
 
 Freeze the mix at the instant the kick strikes. The number that describes the signal on one channel at that instant is a sample. Take all channels at that instant together and you have a frame. Stereo gives you two samples per frame. Our example uses one channel.
 
-Group 32 consecutive frames into a block. At 48000 frames per second, each block lasts about 0.67 milliseconds. One block back is useful for inspecting a peak. For a distinct repeat a tenth of a second later at that rate, you'd need 150 blocks of history. A tenth of 48000 frames is 4800 frames. Divide by 32 to get 150.
+Group 32 consecutive frames into a block. At 48,000 frames per second, each block lasts about 0.67 milliseconds. Looking back one block lets you inspect a recent peak.
+
+For an echo a tenth of a second later, keep 4,800 frames of earlier sound. Divide 4,800 by 32 and you get 150 blocks of history. The eight slots in the next example illustrate storage on a smaller scale.
 
 The samples for one block form a window. A slot is the place in memory where you put that window. In an array of eight slots, block 0 and block 8 take turns using slot 0. The address stays the same even when the sound changes.
 
@@ -101,7 +103,7 @@ int main() {
 }
 ```
 
-The program prints 8000. Both calls use 1, but they count from different places. The offset in `edit(1)` means one block ahead of now. The destination in `advance(1)` means block 1 counted from the beginning. Repeat `advance(1)` and you stay there. Use `advance(2)` to take the next step.
+Why does the next hit become current? Both `edit` and `advance` use 1 here, but they count from different places. The offset in `edit(1)` means one block ahead of now. The destination in `advance(1)` means block 1 counted from the beginning. Repeat `advance(1)` and you stay there. Use `advance(2)` to take the next step.
 
 ### Use a pointer for one piece of work
 
@@ -109,7 +111,7 @@ One owner makes all calls on this track. The owner needs one successful call to 
 
 Follow `next` in the program. The pointer from `edit(1)` leads straight to the block where you want the hit. If the pointer is null, the program exits before writing. Otherwise the call to `add` writes 8000 into the first sample of that silent block.
 
-In the program above, the brace just after `next->add(0, 8000)` ends your use of `next` before `advance`. After the move, `read()` gives you a fresh pointer to inspect the sound. A valid block full of zeros is silence. A null pointer means you cannot access the block.
+The closing brace just after the write of 8000 ends the scope of `next`. Finish using that pointer before calling `advance`. After the move, `read()` gives you a fresh pointer to inspect the sound. A valid block full of zeros is silence. A null pointer means you cannot access the block.
 
 For each processing job, get one local pointer per input or output. Finish using those pointers before advancing or starting a transfer. Ask again on the next pass because the same address may now hold a different block. If access fails, skip the work that needs it and check preparation, the offset and any outstanding transfer.
 
@@ -137,9 +139,9 @@ When you advance, the track clears the slots entering the new range. A jump of e
 
 Start with a loud hit and a softer one. Follow the loud hit as it moves into the past. Then see why the mixer sometimes has to wait for a recorder before reusing the space.
 
-This program runs silently. Keep assertions enabled. Each `assert` checks a prediction and stops the program on failure. Some checks also perform the operation, so disabling them skips steps. In an application, call each operation separately and handle its result as the starter does.
+This program runs silently. Keep assertions enabled. Each `assert` checks a prediction. If the prediction is wrong, the program stops. Some checks also perform the operation, so disabling them skips steps. In an application, call each operation separately and handle its result as the starter does.
 
-Reuse the miniMIDI directory from Getting started or extract miniMIDI.tar.gz in an empty folder to protect earlier edits. Save the complete program below as windows.cpp beside the miniMIDI directory. Run these commands there with a C++17 compiler. Omit `-DNDEBUG` so the setup calls inside assertions actually run.
+Reuse the miniMIDI directory from Getting started or extract miniMIDI.tar.gz in an empty folder to protect earlier edits. Save the complete program below as windows.cpp beside the miniMIDI directory. Run this command from the folder containing both `windows.cpp` and `miniMIDI/` with a C++17 compiler. Omit `-DNDEBUG` so the setup calls inside assertions actually run.
 
 ```sh
 c++ -std=c++17 -IminiMIDI/include windows.cpp -o lesson && ./lesson
@@ -153,7 +155,9 @@ Run `echo $?` immediately afterward. Zero means the silent program passed. If co
 
 Ring is a short name for this particular Track. It needs eight places in memory called slots. Each holds one Pcm block of 32 frames for one channel. Two slots let you prepare sound ahead. Keep one for now and you have five left for earlier sound.
 
-The compiler checks those counts and verifies that you can't copy the track. One owner controls the array and any work still using it. Keep storage alive and reserved for that owner through the final transfer. Build without `-DNDEBUG`. Otherwise the compiler removes `assert(track.prepare(storage))` and later code can try to write without an array. In an application call `prepare` outside the assertion and stop setup if it returns false.
+The compiler checks those counts and verifies that you cannot copy the track. One owner calls the track methods. Keep the array alive and reserved for this track until the track and all transfers have finished.
+
+Build without `-DNDEBUG`. Otherwise the compiler removes `assert(track.prepare(storage))` and later code can try to write without an array. In an application, call `prepare` outside the assertion and stop setup if it returns false.
 
 Before `prepare`, the track has no array to read from. Preparation clears the array to silence and starts at block zero. Calling it again fails. Count five positions behind, one current and two ahead. The offsets run from −5 through +2, so the requests at −6 and +3 return null.
 
@@ -161,11 +165,15 @@ Before `prepare`, the track has no array to read from. Preparation clears the ar
 
 ### Put a softer hit one block ahead
 
-The pointer from `track.edit()` gives you the address of the current writable block. A null pointer gives you no block at all. Even a silent block has an address. The lesson uses `assert(block)` to stop if the pointer is null.
+Call `track.edit()` to get a pointer to the current block. A null pointer means you have no writable address. A silent block still has an address. Each sample in it is zero.
 
-In your mixer, branch before writing, as in the Track program. A test such as `if (!block) return 1;` exits before writing. In a running mixer, skip the affected write if the pointer is null. Check whether preparation succeeded, whether the offset fits and whether a transfer holds the slot. Ask for a fresh pointer once the block is available.
+The lesson expects the write to be possible. If `block` is null, `assert(block)` stops the program before the first call to `add`.
 
-With a valid pointer, add both hits at frame zero. The sum exceeds the largest signed 16-bit sample, so you keep 32767.
+In a small program you can exit on failure, as the Track example does. With the variable name used here, `if (!block) return 1;` exits before the write.
+
+In a running mixer, skip the affected write if the pointer is null. Check whether preparation succeeded, whether the offset fits and whether a transfer holds the slot. Ask for a fresh pointer once the block is available.
+
+With a valid pointer, add 24000 and 12000 at frame zero. Their sum exceeds the largest signed 16-bit value, so the mixer stores 32767.
 
 Change the destination with edit(1). The 1 selects the next block. The 0 in add still selects its first frame. Write 8000 there. Finish using both pointers at the closing brace, before moving the track or sharing any block.
 
@@ -181,17 +189,19 @@ Both `advance(0)` and `advance(minimidi::last_block)` return false. The first wo
 
 ### Give a recorder time to finish
 
-Imagine a recorder copying the peak at block 0. The program stands in for that recorder by reading through output.data. The owner can still read the block. Editing it could change the recording halfway through, so edit returns null. Even a transfer on a different slot has to wait.
+Imagine a recorder copying the peak at block 0. The track is at block 1, so `borrow(-1)` requests block 0. If `output.data` is null, send no work to the recorder. Here the assertion checks that the loan succeeded and reads the peak through `output.data`. The owner can still read the block. Editing it could change the recording halfway through, so edit returns null. Even a transfer on a different slot has to wait.
 
-The program tries to jump from 1 straight to 6. A move to 5 would still leave block 0 in history. At 6, the range would run from 1 to 8. Both 0 and 8 use slot 0, so that jump would erase the sound on loan. The entire move fails and `assert(!track.advance(6))` passes.
+The program tries to jump from block 1 straight to block 6. A move to 5 would still leave block 0 in history. At 6, the range would run from 1 to 8. Both 0 and 8 use slot 0, so that jump would erase the sound on loan. The entire move fails and `assert(!track.advance(6))` passes.
 
-Once the reader stops, the owner passes the original ticket to `complete`. The last call deliberately repeats the same ticket. The track rejects the duplicate. The failed advance left us at block 1, so we can now try writing into block 2. In a live mixer, skip conflicting work until completion succeeds, then retry with a fresh clock reading.
+Once the reader stops, the owner passes the original ticket to `complete`. The last call deliberately repeats the same ticket. The track rejects the duplicate. The failed advance left us at block 1, so we can now try writing into block 2. In a live mixer, skip conflicting work until the owner confirms the track accepted the ticket. Then check the clock again before retrying the move.
 
 ## step-Replace
 
 ### Bring in a new hit
 
-This program plays both roles. The owner calls `receive(1)` for block 2. A null data pointer means no transfer started, so skip the write. Here the assertion checks that the writer has a block and local reads cannot reach it. Old samples may remain. The writer clears all 32 frames and adds 4000 at frame zero. Once the writer has stopped, the owner calls `complete` and checks that the track accepted the ticket.
+The program acts as both owner and writer. The track is at block 1, so the owner calls `receive(1)` to replace block 2. If `input.data` is null, no transfer started. Skip the write. Here the assertion checks that the writer has a block and local reads cannot reach it.
+
+The old samples may still be there. The writer clears all 32 frames and adds 4000 at frame zero. Once the writer has stopped, the owner calls `complete` and checks that the track accepted the ticket.
 
 The second writer stops without supplying valid audio. The owner reports failure with `false`. A rejected ticket would leave the active request unchanged. Here the track accepts the ticket and clears the whole block. You now read zero where 4000 used to be. The final advance succeeds because nobody holds slot 0.
 
@@ -230,19 +240,19 @@ Use `borrow` when the recorder needs to read. The recorder can read through `tak
 
 ### Decide whether to send work
 
-Check data first. Null means send nothing. Check preparation and the offset, then check whether another transfer is active. Only one can run per track, even for different slots. For the lifetime limit on ticket numbers, see the borrow reference.
+Check `take.data` before handing work to the recorder. If it is null, send nothing. Check preparation and the offset, then check whether another transfer is active. Only one can run per track, even for different slots. For the limit on ticket numbers, search for `Track::borrow` and choose Reference.
 
 ### Allow time for the return trip
 
-The owner is the one caller of Track methods. The worker is the recorder or other process using the supplied data. Sending the pointer shares access to the original audio. Only the assignment to `recorded` above copies the samples.
+Only the owner calls Track methods. The worker, here a recorder, reads the original audio through `take.data`. Giving the recorder that address shares access. The line that creates `recorded` makes the copy.
 
 Before the worker starts, your application must make the prepared data and ticket visible to it. After its last access, the worker sends the unchanged ticket and outcome back to the owner. Make any writes visible to the owner before the owner calls `complete`. Track provides no synchronization. The single-threaded example shows only the order.
 
-Lend block 0 on a track with five blocks of history. At block 5 you still need block 0. At block 6 the track would reuse its slot. Finish the loan before that move.
+Lend block 0 on a track with five blocks of history. At block 5, history still includes block 0. At block 6 the track would reuse its slot. Complete the loan before moving to block 6 or jumping past it.
 
-Allow time to send the request, do the work, return the ticket and complete the transfer. Finish before the earliest of three events — another submission, conflicting access or an advance to the held block number plus history plus one.
+Allow time to send the request, do the work, return the ticket and complete the transfer. Complete the transfer before submitting another request, allowing conflicting access or reusing the slot, whichever comes first. The first position that would reuse the slot is the held block number plus the history length plus one.
 
-If time runs out, skip conflicting work and keep the storage alive. A deadline or cancellation request cannot prove the worker has finished. Wait for confirmation that it will make no more accesses. If `complete` returns false, check which report is outstanding. Only after the track accepts the matching ticket can you reuse that slot and retry with a fresh clock reading. Before placing another track at this address, wait for every callback, including duplicates. A new track can issue the same ticket numbers.
+If time runs out, skip conflicting work and keep the storage alive. A deadline or cancellation request cannot prove the worker has finished. Wait for confirmation that it will make no more accesses. If `complete` returns false and a transfer is still active, keep its slot reserved and wait for the matching report. Only after the track accepts the matching ticket can you reuse that slot and retry with a fresh clock reading. Before placing another track at this address, wait for every callback, including duplicates. A new track can issue the same ticket numbers.
 
 ## class-Track::Ticket
 
@@ -286,7 +296,7 @@ Return the supplied ticket unchanged. Never construct one from a slot number. If
 
 This program simulates the writer on the same thread as the owner. The first take fills the block with silence before adding a peak of 4000. The call to `receive` leaves old data in place, so a real writer must fill every logical field, padding short audio with silence, before reporting success.
 
-The second writer fails. In `complete(second.ticket, false)` the argument says the recording failed. The return value is true because the owner returned the right ticket. The track clears the whole block, so the first sample falls from 4000 to zero. A failed outgoing borrow leaves the sound intact.
+The second writer stops without supplying valid audio. In `complete(second.ticket, false)`, the owner passes `false` to report that failure. The call returns true because the owner supplied the matching ticket. The track clears the whole block, so the first sample falls from 4000 to zero. A failed outgoing borrow leaves the sound intact.
 
 With a separate worker, synchronize the handoff and return outside Track. Only the owner calls complete, after confirming the worker has stopped touching the block even on cancellation. A cancellation request alone cannot prove that the worker has stopped. Until access has ended and the track accepts the matching ticket, leave the slot reserved. If completion fails, check the active request and await its matching report.
 

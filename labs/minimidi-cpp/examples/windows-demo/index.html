@@ -47,8 +47,9 @@
 <div id="cells"></div>
 <p id="now"></p>
 <div class="row"><button class="primary" id="advance">Advance one block</button><button id="clear">Restart track</button></div>
-<p>The offset counts blocks from Now. At block 3, set Offset to −1. Press Read sample to see 12000. Press Write −6000, then read again. You changed the stored click. Anything already copied keeps its original value.</p>
-<p>Use 0 for Now. You can read or write from −5 through +2. Set Offset to +3 and press Write −6000. The write fails because the track holds only two blocks ahead. Return to −1 and press Read sample to check the click. If you advanced too far or already changed the click, press Restart track and repeat the three advances. Restart restores the click at +2, returns to block 0, sets Offset to −1 and starts a fresh action log. The melody keeps its settings.</p>
+<p>The offset counts blocks from Now. At block 3, set Offset to −1. Press Read sample to see 12000. Press Write −6000, then read again. The first sample now reads −6000. Any copy you made earlier still holds 12000.</p>
+<p>Use 0 for Now. You can read or write from −5 through +2. Set Offset to +3 and press Write −6000. The write fails because the track holds only two blocks ahead. Return to −1 and press Read sample. The value is still −6000.</p>
+<p>To repeat the experiment after an extra advance or an edit, press Restart track. Check for block 0, a click of 12000 at +2, Offset set to −1 and a fresh action log. Advance three times to get back to the original click at −1. The melody keeps its settings.</p>
 <div class="row"><label>Offset <input type="number" id="offset" value="-1" min="-6" max="3"></label>
 <button id="write">Write −6000</button><button id="read">Read sample</button></div>
 <p id="result" role="status"></p>

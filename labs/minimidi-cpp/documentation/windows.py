@@ -97,15 +97,13 @@ Five blocks lie behind the current block and two lie ahead. Compare the same slo
 and after moving forward from block 5 to block 6.</p>
 {comparison()}</div>
 <h2>When can the mixer reuse a slot?</h2>
-<p>The owner calls <code>borrow</code>. If the data pointer is null, send nothing. Otherwise the owner sends the recorder the read-only pointer and ticket. After its
-last read, the recorder sends the original ticket back. Synchronize both
-handoffs. Only the owner calls <code>complete</code>.</p>
+<p>The owner calls <code>borrow</code>. If the data pointer is null, send nothing. Otherwise the owner sends the recorder the read-only pointer and ticket. After its last read, the recorder returns the original ticket and the outcome. The application must make the data visible before the recorder reads it and the report visible before the owner calls <code>complete</code>.</p>
 <p>If the recorder is late, skip work that would conflict with it. Wait until
 the recorder confirms it has finished using the slot. Check that the owner’s call to complete succeeds, then check
 the clock again before retrying. <a href="#step-Borrow">Follow the recorder example</a>.</p>
 <p><a href="./demo/#history">Try the silent inspector</a> to follow one click
 from +2 to now. Press Restart track first. Press Advance one block twice. Restart track puts the click
-back at +2. The inspector shows time order and runs without a recorder.</p>
+back at +2. The boxes show time relative to now. The table above keeps each storage position in one row. The inspector runs without a recorder.</p>
 <h2>Which headers to include</h2>
 <p>To use the audio types, include <code>&lt;minimidi/windows.hpp&gt;</code>. Each arrow points from a file to the headers it includes.</p>
 <p>{', '.join(consumers)} → {header(HEADER)}</p>
@@ -120,16 +118,16 @@ def classes(page, rows, link, guide, fields):
         step = next((s for s,n in PAIRS.items() if n==name), lesson(row))
         checks = '' if name == 'Track' else (
             ' Omit <code>-DNDEBUG</code> so assertions run. A failed assertion stops at the reported check.')
-        result = ('Expect 8000.' if name == 'Track' else 'A successful run prints nothing.')
+        result = ('The program itself prints <code>8000</code>.' if name == 'Track' else 'A successful run prints nothing.')
         if name != 'Pcm':
-            result += ' A silent exit with status 1 means an error branch stopped the program.'
+            result += ' If the build succeeded but the program returned 1 without printing anything, check which <code>return 1</code> branch ran.'
         instructions = ('<p>Get miniMIDI.tar.gz from '+link('downloads','Downloads')+
-                        '. In an empty folder run <code>tar xzf miniMIDI.tar.gz</code> to create the miniMIDI directory. '
+                        '. Put the archive in an empty folder and run <code>tar xzf miniMIDI.tar.gz</code> there. '
                         'Or reuse an existing extraction. Rename any earlier hit.cpp before saving this program as '
                         '<code>hit.cpp</code> beside the miniMIDI directory.</p>'
-                        '<p>In that folder use a POSIX shell and a C++17 compiler.'+checks+'</p>'
+                        '<p>Open a POSIX shell in the folder containing both <code>hit.cpp</code> and <code>miniMIDI/</code>. Use a C++17 compiler.'+checks+'</p>'
                         '<pre>c++ -std=c++17 -IminiMIDI/include hit.cpp -o hit &amp;&amp; ./hit</pre>'
-                        '<p>Immediately run <code>echo $?</code> to check the exit status. Zero means success. '
+                        '<p>Immediately run <code>echo $?</code>. The shell prints <code>0</code> if both the build and the run succeeded. '
                         'If compilation failed, fix the first diagnostic and retry. '+result+'</p>')
         body = guide('class-'+name).replace('</pre>', '</pre>'+instructions, 1)
         if name == 'Track':
