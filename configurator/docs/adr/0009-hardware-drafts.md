@@ -15,3 +15,5 @@ For a custom design, the user identifies the board, connected components and act
 Show each connection as planned, physically connected, verified or verification failed. Users can assemble and verify one component at a time. Marking a wire as connected records the user’s declaration, independently of any test result.
 
 Before the final firmware has been defined, the configurator can prepare small diagnostic programs for supported boards and run them temporarily in RAM without writing flash. Each diagnostic follows the same declared-wiring restrictions.
+
+If a component fails verification, the user may continue firmware design with that component temporarily disabled. Keep the failed result visible and preserve the declared wiring.
