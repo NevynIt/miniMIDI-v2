@@ -1,6 +1,6 @@
 // Device commands come from the diagnostic firmware, never from project YAML.
 import {
-  endpoint,
+  evidenceRoute,
   recordVerification,
   updateProgress,
   wireState,
@@ -72,15 +72,16 @@ export function diagnosticPlan(d, check) {
   }
   for (const t of tests) {
     t.ready = connected(d, t.links)
-    t.problem =
+    t.blocked =
       check.issues.some((i) => i.code !== 'unconnected') ||
       check.warnings.some(
         (w) => w.component === t.component || w.component === d.primary,
       )
-        ? 'Resolve the wiring or profile warnings in Design & components before testing.'
-        : !t.ready
-          ? 'Confirm the physical wiring before testing.'
-          : ''
+    t.problem = t.blocked
+      ? 'Resolve the wiring or profile warnings in Design & components before testing.'
+      : !t.ready
+        ? 'Confirm the physical wiring before testing.'
+        : ''
   }
   return tests
 }
@@ -92,38 +93,6 @@ export function confirmLeads(d, test) {
   return next
 }
 
-function scope(d, check, component) {
-  const profile = check.resolved.get(component)
-  if (!profile) return null
-  const board = d.components.find((c) => c.id === component)
-  const buses = new Set(
-    d.buses.filter((b) => b.controller === component).map((b) => b.id),
-  )
-  const links = d.connections.filter(
-    (c) => c.component === component || buses.has(c.bus),
-  )
-  return JSON.stringify([
-    component,
-    profile.id,
-    profile.revision,
-    board.usb,
-    board.usbMode,
-    d.primary,
-    check.resolved.get(d.primary)?.revision,
-    ...links.map((c) => [
-      c.id,
-      c.bus,
-      c.port,
-      c.clock,
-      c.address,
-      c.peerPins,
-      Object.keys(c.pins)
-        .sort()
-        .map((s) => endpoint(d, c.id, s)),
-    ]),
-  ])
-}
-
 export function observations(d, check) {
   const data = d.extensions?.verification
   if (data?.version !== 1 || !Array.isArray(data.records)) return []
@@ -133,10 +102,13 @@ export function observations(d, check) {
       !row ||
       !['manual', 'oled', 'tdm'].includes(row.test) ||
       !['passed', 'failed', 'acknowledged'].includes(row.result) ||
+      !check.resolved.has(row.component) ||
+      !['operator', 'serial', 'report'].includes(row.source) ||
       typeof row.at !== 'string' ||
+      !Number.isFinite(Date.parse(row.at)) ||
       typeof row.detail !== 'string' ||
       !row.route ||
-      row.route !== scope(d, check, row.component)
+      row.route !== evidenceRoute(d, row.component, check.resolved)
     )
       return false
     return (
@@ -175,7 +147,10 @@ function store(d, check, entry) {
     (r) => r.component !== entry.component || r.test !== entry.test,
   )
   if (entry.result)
-    records.push({ ...entry, route: scope(d, check, entry.component) })
+    records.push({
+      ...entry,
+      route: evidenceRoute(d, entry.component, check.resolved),
+    })
   d.extensions = { ...d.extensions, verification: { version: 1, records } }
   return d
 }
@@ -251,6 +226,23 @@ export function applyMeasurement(d, check, measurement, source = 'serial') {
       '. Charlie received ' +
       counts(charlie) +
       '.'
+  }
+  if (source === 'report') {
+    const saved = observations(d, check).find(
+      (r) => r.test === test && r.component === step.component,
+    )
+    if (
+      saved &&
+      (Date.parse(at) < Date.parse(saved.at) ||
+        (Date.parse(at) === Date.parse(saved.at) &&
+          (result !== saved.result || detail !== saved.detail)))
+    ) {
+      throw Error(
+        'This report is older than or conflicts with the saved ' +
+          test.toUpperCase() +
+          ' result. No changes were made.',
+      )
+    }
   }
   for (const [id, s] of wires(step.links))
     recordVerification(next, id, s, result === 'failed' ? 'failed' : 'verified')

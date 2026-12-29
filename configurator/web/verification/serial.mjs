@@ -1,6 +1,8 @@
 import { validateReply } from './model.mjs'
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+// Match the exact pair accepted by diagnostics/main.c before driving either board.
+const wiredR9 = { A: 'A1257247063E2178', C: '50447350C057631C' }
 const labels = { A: 'Alpha', C: 'Charlie' }
 
 // The browser owns the selected ports only for the duration of a check. No
@@ -58,7 +60,7 @@ async function session(port, role, run) {
       !identity.ok ||
       identity.board !== role ||
       identity.build !== 'H28' ||
-      !/^[0-9a-f]{16}$/i.test(identity.uid)
+      identity.uid !== wiredR9[role]
     )
       throw Error('This port is not running the ' + name + ' diagnostic.')
     return await run(ask, identity)

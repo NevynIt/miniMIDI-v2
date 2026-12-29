@@ -19,7 +19,7 @@ Object.defineProperty(navigator,'serial',{value:{
           const cmd = new TextDecoder().decode(bytes).trim()
           window.sent.push([role,cmd])
           const answer = {ok:true,cmd}
-          if (cmd === 'id') Object.assign(answer,{board:role,uid:'1234567890ABCDEF',build:'H28'})
+          if (cmd === 'id') Object.assign(answer,{board:role,uid:role==='A'?'A1257247063E2178':'50447350C057631C',build:'H28'})
           if (cmd === 'tdm') Object.assign(answer,{frames:128,errors:0})
           const chunk = new TextEncoder().encode(JSON.stringify(answer)+'\\r\\n')
           reply.enqueue(chunk.slice(0,5))
@@ -94,6 +94,7 @@ def run(browser, url, touch, folder):
     expect(page.locator('#handoff')).to_contain_text('3 recorded · 1 failed')
     hit(page.locator('.wire-card input[type=checkbox]').first)
     expect(verify).not_to_contain_text('I²C writes accepted')
+    expect(verify).not_to_contain_text('Display remained dark.')
     expect(verify).to_contain_text('128/128 frames')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.goto(url+'?example=wired&view=results',wait_until='networkidle')

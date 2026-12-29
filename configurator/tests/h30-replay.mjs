@@ -26,9 +26,11 @@ assert.throws(() => replay(unplugged, report))
 const results = firmwareInput(unplugged).verification
 assert.ok(results.some(r => r.test === 'tdm' && r.result === 'passed'))
 assert.ok(!results.some(r => r.test === 'oled'))
-console.log('Screen observations after unplugging SDA:', results.filter(r => r.component === 'screen').map(r => r.result))
-try {
-  console.log('Review after older report:', firmwareInput(replay(failed, report)).requiresReview)
-} catch (error) {
-  console.log('Older report rejected:', error.message)
-}
+assert.ok(!results.some(r => r.component === 'screen'))
+const reconnected = edit(unplugged, {
+  type: 'progress', connection: 'displayLink', signal: 'sda', value: { connected: true },
+})
+assert.ok(!firmwareInput(reconnected).verification.some(r => r.component === 'screen'))
+assert.throws(() => replay(failed, report), /older/)
+assert.ok(firmwareInput(failed).requiresReview)
+console.log('Stale observations retired on disconnect. Older reports rejected.')

@@ -120,7 +120,10 @@ test('a failed paired transfer stays connected and is flagged to the firmware re
   )
   assert.ok(wireState(failed, 'alphaToCharlie', 'data').connected)
   assert.ok(handoff(failed).requiresReview)
-  assert.ok(!handoff(apply(failed)).requiresReview)
+  assert.throws(() => apply(failed), /conflicts/)
+  const newer = structuredClone(report)
+  newer.measurements[1].at = '2026-12-29T04:21:00Z'
+  assert.ok(!handoff(apply(failed, newer)).requiresReview)
 })
 
 test('a manual observation records a function independently from a bus reply', () => {
@@ -165,7 +168,11 @@ test('wrong report, duplicate check, missing reply and fabricated success cannot
   assert.ok(!ready.extensions)
 })
 
-function port(board, log, uid = '0011223344556677') {
+function port(
+  board,
+  log,
+  uid = board === 'A' ? 'A1257247063E2178' : '50447350C057631C',
+) {
   return {
     async open() {
       let controller
@@ -222,4 +229,13 @@ test('re-identify both ports, arm the receiver before the clock, close on a chan
     identify({ requestPort: () => port('C', log) }, 'A'),
     /not running/,
   )
+})
+
+test('correct role, unknown board identity cannot enable any pin tests', async () => {
+  const log = []
+  await assert.rejects(
+    identify({ requestPort: () => port('A', log, '1234567890ABCDEF') }, 'A'),
+    /not running/,
+  )
+  assert.deepEqual(log, [['A', 'id']])
 })

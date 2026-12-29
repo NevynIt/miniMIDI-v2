@@ -507,7 +507,7 @@ function checklist(ctx, wires) {
     for (const w of wires.filter((w) => w.factory)) {
       const trace = button('Trace ' + w.signal.toUpperCase(), () => view.trace(w.c, w.signal))
       trace.setAttribute('aria-label', 'Trace ' + w.c.id + ' ' + w.signal.toUpperCase())
-      details.append(row(trace, el('span', w.from + ' → ' + w.to + ' · ' + w.verification)))
+      details.append(row(trace, el('span', w.from + ' → ' + (w.path ? w.path + ' → ' : '') + w.to + ' · ' + w.verification)))
     }
     root.append(details)
   }

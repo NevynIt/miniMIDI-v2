@@ -8,6 +8,8 @@ import time
 
 import serial
 
+WIRED_R9 = {"A": "A1257247063E2178", "C": "50447350C057631C"}
+
 
 def ask(port, command):
     port.write((command + "\n").encode())
@@ -36,7 +38,8 @@ def identify(stack, name, role):
     port.reset_input_buffer()
     data = ask(port, "id")
     # H28 returns ok only after matching the physical board UID compiled into it.
-    if not data["ok"] or data.get("build") != "H28" or data.get("board") != role:
+    if (not data["ok"] or data.get("build") != "H28" or
+            data.get("board") != role or data.get("uid") != WIRED_R9[role]):
         raise ValueError(f"{name} did not identify itself as Wired R9 {role}")
     print(f"{role} identified on {name}", file=sys.stderr)
     return port

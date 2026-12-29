@@ -176,6 +176,38 @@ export function wireState(d,id,signal) {
     verification:current ? row.verification : 'unverified'}
 }
 
+export function evidenceRoute(d, component, resolved) {
+  const board = d.components.find((c) => c.id === component)
+  if (!board) return null
+  const profile = resolved?.get(component)
+  const buses = new Set(
+    d.buses.filter((b) => b.controller === component).map((b) => b.id),
+  )
+  const links = d.connections.filter(
+    (c) => c.component === component || buses.has(c.bus),
+  )
+  return JSON.stringify([
+    component,
+    profile?.id ?? board.profile,
+    profile?.revision ?? board.revision,
+    board.usb,
+    board.usbMode,
+    d.primary,
+    resolved?.get(d.primary)?.revision ?? d.components.find(c => c.id === d.primary)?.revision,
+    ...links.map((c) => [
+      c.id,
+      c.bus,
+      c.port,
+      c.clock,
+      c.address,
+      c.peerPins,
+      Object.keys(c.pins)
+        .sort()
+        .map(s => wireState(d,c.id,s).connected ? endpoint(d,c.id,s) : ['pending',endpoint(d,c.id,s)]),
+    ]),
+  ])
+}
+
 // Only normalize the assembly ledger. Never overwrite edits with the recipe.
 export function normalizeAssembly(d) {
   const rows = []
@@ -185,6 +217,20 @@ export function normalizeAssembly(d) {
       rows.push({connection:c.id,signal,endpoint:endpoint(d,c.id,signal),...state})
   }
   d.assembly = rows
+  // Drop observations on the first edit, even if a later edit restores the wiring.
+  const data = d.extensions?.verification
+  if (data?.version === 1 && Array.isArray(data.records)) {
+    const records = data.records.filter(r => {
+      if (r?.route && r.route === evidenceRoute(d,r.component)) return true
+      if (r && r.test !== 'manual') {
+        const links = new Set(d.connections.filter(c => c.component === r.component).map(c => c.id))
+        for (const w of rows) if (links.has(w.connection)) w.verification = 'unverified'
+      }
+      return false
+    })
+    if (records.length !== data.records.length)
+      d.extensions = {...d.extensions,verification:{version:1,records}}
+  }
   return d
 }
 

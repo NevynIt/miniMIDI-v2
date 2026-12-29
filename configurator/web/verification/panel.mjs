@@ -14,7 +14,7 @@ const element = (tag, text, cls) => {
   if (cls) item.className = cls
   return item
 }
-const labels = { oled: 'OLED · I²C', tdm: 'Two-way TDM', manual: 'Observation' }
+const labels = { oled: 'OLED', tdm: 'Two-way TDM', manual: 'Observation' }
 const outcomes = {
   acknowledged: 'I²C writes accepted',
   passed: 'Passed',
@@ -211,16 +211,24 @@ export function mountVerification(root) {
             'p',
             oled
               ? 'Alpha drives SDA on GP36 and SCL on GP37 at address 0x3C. Look for a bright half and an outlined half for ten seconds.'
-              : 'Alpha supplies GP8 and GP9. GP4 sends to Charlie and GP5 returns to Alpha. The test exchanges 128 frames each way at low speed.',
+              : 'Alpha sends the clock on GP8 and frame sync on GP9. GP4 carries data to Charlie and GP5 carries it back. The test exchanges 128 frames each way at low speed.',
           ),
         )
         if (!t.ready)
           card.append(
             button('I checked these wires', () => save(confirmLeads(d, t))),
           )
-        if (t.problem && (t.ready || !t.problem.startsWith('Confirm')))
-          card.append(element('p', t.problem))
+        if (t.blocked) card.append(element('p', t.problem))
         if (navigator.serial) {
+          if (t.ready && !t.problem && (!ports.A || (!oled && !ports.C)))
+            card.append(
+              element(
+                'p',
+                oled
+                  ? 'Identify Alpha to enable this test.'
+                  : 'Identify both boards to enable this test.',
+              ),
+            )
           const btn = button(
             oled ? 'Show OLED pattern' : 'Test TDM link',
             async () => {
