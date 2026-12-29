@@ -2,6 +2,7 @@
 
 | Context | Start here |
 |---|---|
+| [Configurator](configurator/GLOSSARY.md) | Hardware designs, firmware profiles, racks, songs and the different meanings of a slot |
 | [Performance](labs/orchestration/GLOSSARY.md) | Playing, routing, recording, and controlling a live rig |
 | [Patchbay](labs/patchbay/GLOSSARY.md) | MIDI and audio ports, routes and inserts |
 | [DSP-VM](labs/dsp-vm/GLOSSARY.md) | Instruments, patches, voices, buffers, audio tracks and [MIDI Signal Processing](labs/dsp-vm/GLOSSARY.md#midi-signal-processing) |

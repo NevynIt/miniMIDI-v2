@@ -97,7 +97,7 @@ Open **Checklist** to filter wires by component, signal or colour. A checkmark r
 
 ## From parts to music
 
-This milestone covers the first step of the planned workflow.
+The Hardware Designer covers the first step. The [Firmware Designer discussion brief](evidence/F06.md) collects the decisions, examples and open questions for the next step. See the [glossary](GLOSSARY.md) for the distinction between profiles, racks and songs.
 
 1. Describe the boards, devices and connections, including fixed wiring. Ask for suggestions where the wiring is open. Save a reusable hardware design even without the device.
 2. Choose a firmware profile for that hardware. Decide how processors, shared buffers, arithmetic, clocks and communication links will work. The engine advances time for the tracks together. Musical position is a separate concern.
