@@ -38,6 +38,8 @@ For example, a small board may have room for the piano or the kit alone. Keep bo
 
 Distinguish a measured capacity limit from a missing peripheral, denied permission, unsupported transport or unfinished implementation. Keep the saved work intact in all cases. Document any conversion or migration. Never silently substitute a different sound or discard an unsupported part on save.
 
+For a [general-purpose firmware profile](../configurator/docs/adr/0021-expansion-capabilities.md), replay the same rack with an additional supported board. An Audio board should add external channels that the player can map like USB channels. A second Compute board should offer the same instrument and effect choices as the first, with more capacity and unchanged bank positions. Compare the displayed options across the hardware controls and browser. Record the measured limits for the selected build.
+
 ## Platform differences
 
 All nine targets share the requirements above. These checks cover what differs. Record each build separately, including siblings that use the same source.

@@ -15,6 +15,17 @@ Open **Reference designs** or use **Designs** in the navigation bar. Expand a bo
 - **Raspberry Pi Pico** includes a single OLED, two displays behind an I²C switch, SPI or four-bit SD storage, and a playback design with an I²S DAC.
 - **Raspberry Pi Pico 2** includes display, storage and USB projects. The combined audio setup connects an OLED, an SDIO card reader, an I²S DAC and two USB ports.
 - **miniMIDI** includes complete stacks with Audio, UI, Processing, LED or Compute boards. The dual Compute design has eight processors on two Compute boards in addition to the Base processor.
+- **Wired R9** connects a WeAct RP2350B, an I²C display and a YD-RP2040. It covers the two boards and display used for the first physical checks.
+
+### Check the assembled device
+
+Open **Checklist** to see what you need to connect. On a standard miniMIDI stack, the PCB and stack connectors already carry the signals. Expand **Built-in paths** to follow a trace through its switches. Only added or changed wiring needs manual confirmation. A connected socket can still be empty.
+
+Open **Verify** to record what works. Choose a component, describe what you observed and mark the check as passed or failed. You can leave a failed component out of firmware planning and continue editing. The design keeps its wiring and the failed result.
+
+For the first automatic checks, [open Wired R9](https://ai.dweomyr.it/minimidi/configurator/?example=wired). The [bench guide](diagnostics/README.md) explains how to identify the two boards, check the OLED and test TDM in both directions. On a phone you can [open the recorded run](https://ai.dweomyr.it/minimidi/configurator/?example=wired&view=results) without a serial connection. Check the timestamps to see when each result was recorded.
+
+**Save design** includes the results. Moving a tested wire or marking it disconnected retires the affected checks. An imported report cannot overwrite a more recent result. The separate display observation matters because an OLED can respond at its I²C address while its screen stays dark.
 
 ### Edit and save
 
@@ -78,7 +89,7 @@ The miniMIDI Base provides the common TDM clock pair. In **Handoff**, compare th
 
 Tap any section heading to fold or reopen it. The top links reopen their destination. You can hide Wiring while editing a profile and return to the same expanded buses.
 
-The library includes 24 profiles and 19 editable projects. The following projects exercise different wiring choices.
+The library includes 26 profiles and 20 editable projects. The following projects exercise different wiring choices.
 
 - **Pico • Alternate I²C** starts on GP8 and GP9. In Wiring, choose an SDA and SCL pair and press **Apply pair**. Pico and Pico 2 each offer 42 native pairs per controller. Check the wiring for conflicts with the other components.
 - **Pico • Twin displays** uses two displays with address 0x3C. Each has its own switch branch. Move them onto the same branch to see the address conflict. The design assumes only one branch is active at a time.
@@ -93,7 +104,7 @@ Download the [display and card design](web/examples/conflict.yaml) and choose **
 
 Open the [nested panel design](web/model/panel.yaml). Expand the Panel block to see its parts. In **Groups**, export the Panel and import it into another project. Only the exposed bus is available outside the collapsed group. A second display at the same address still conflicts with the hidden display.
 
-Open **Checklist** to filter wires by component, signal or colour. A checkmark records a wire you fitted. A lock keeps suggestions from moving it. The original project remembers both. A new copy retains the colours and locks and starts with its wires pending. The **Handoff** view lists the wiring, reservations and choices left for firmware design. Physical verification requires a separate test.
+Open **Checklist** to filter wires by component, signal or colour. A checkmark records a wire you fitted. A lock keeps suggestions from moving it. The original project remembers both. A new copy retains the colours, locks and factory paths. It needs fresh jumper confirmations and physical tests. The **Handoff** view lists the wiring, reservations and choices left for firmware design. Physical verification requires a separate test.
 
 ## From parts to music
 
@@ -115,7 +126,7 @@ python3 -m http.server 8115 --bind 127.0.0.1 --directory configurator/web
 
 ## Scope and verification
 
-The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. This application currently covers offline hardware design. Keep physical diagnostics, installation and live device control separate. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). See the [diagram and firmware handoff checks](evidence/H22.md), [USB routing checks](evidence/H23.md), [Compute and bus checks](evidence/H24.md) and [workspace and debug path checks](evidence/H25.md) for reproduction steps and limits.
+The [decision records](docs/adr/) cover the larger workflow, including firmware, racks and songs. The editor works offline. The optional [diagnostics](evidence/H29.md) use the local USB serial ports of the Wired R9 pair. Automatic discovery on other assemblies and firmware installation remain separate work. The [rounds](rounds.json) follow the [primary ledger](../labs/orchestration/rounds/PLAN.md). See the [diagram and firmware handoff checks](evidence/H22.md), [USB routing checks](evidence/H23.md), [Compute and bus checks](evidence/H24.md) and [workspace and debug path checks](evidence/H25.md) for reproduction steps and limits.
 
 ## Starting evidence
 

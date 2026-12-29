@@ -16,4 +16,4 @@ The [verification workflow](0009-hardware-drafts.md#verify-declared-wiring) shou
 - Add an external OLED to a bare Pico as in the [Pico design](../../web/designs/pico-display.yaml). Both SDA and SCL still need manual wiring. Mark one and reopen to check that only the second remains.
 - Add custom wiring alongside a standard board. A change to a physical endpoint must invalidate any check on the old path. A missing peripheral should appear in the verification results, separate from the wiring checklist.
 
-These are acceptance criteria for a future change. The current [checklist](../../web/assembly.mjs) still counts standard signals as manual work and the browser has no live diagnostic connection.
+The [checklist](../../web/assembly.mjs) now separates factory paths from jumpers. The [first live diagnostic](../../evidence/H29.md) is limited to the Wired R9 pair and its declared display. Other assemblies support manual observations. Generic Base enumeration and individual expansion tests remain future work.

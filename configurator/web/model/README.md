@@ -37,7 +37,7 @@ See [USB ports and firmware planning](usb.md) for controller choices, joint swit
 
 **Save design** writes a hardware-design v1 document. Its top-level components, connections, buses, locks, assembly evidence and groups carry the editable project. The optional stack recipe records how a project began. Rebuilding it would lose later edits. **Save raw YAML** preserves only the current editor text, including an incomplete draft.
 
-Two extension fields travel with the project. Each has its own version.
+These extensions travel with the project. Each has its own version.
 
 | Field | What the next tool can use |
 | --- | --- |
@@ -48,6 +48,7 @@ Two extension fields travel with the project. Each has its own version.
 | `headers` | Each pair of mating connectors and the two local net names at every numbered contact. The two sides can have different names. |
 | `paths`, `clocks`, `services` | Resolved bus owner, address, switch chain, possible route, shared clocks, card sockets, gates and other fixed services. Follow the design's bus and connection IDs to recover each switch selection programmatically. |
 | `reservations`, `review`, `deferred`, `evidence` | Fixed uses, differences from the stack recipe, incomplete choices and questions for the firmware designer. |
+| `extensions.verification.records` | Optional version 1 observations with component, test, source, UTC timestamp, route, outcome and detail. A failed manual check can flag the component as disabled for firmware planning. |
 | `extensions.portLayout.maps` | Optional drawing coordinates for each mode, layer, filter and set of folded groups. Firmware can ignore this entire version 1 extension. |
 
 A board's parts map uses the reference as the key. Each value contains the component value, footprint, do-not-populate flag and pad/net pairs in the order given by `partColumns`. Blank pad numbers occur on mechanical features. Board-local nets stay separate until a recorded connection joins them. For a custom board without a PCB inventory, the pin list comes from its profile and the assignments in the design. List all exposed and reserved pins in the profile to review the whole board.
@@ -73,5 +74,7 @@ node firmware-input.mjs design.yaml > hardware.json
 ```
 
 The reader accepts portable v4 for designs with Compute boards and v3 for other designs. Open an earlier download in Hardware Designer and save it again to include the current wiring. The editable design remains version 1. The reader loads the embedded profiles and PCB data without fetching a catalogue. It validates the graph and compares the derived snapshot with the editable wiring. It drops the drawing positions from the output. Exit code 0 means the model reported no outstanding differences. Code 2 returns usable JSON with issues to review. Code 1 reports malformed, unsupported or stale input. Reopen an edited project in Hardware Designer and use **Save design** to refresh the snapshot.
+
+When the file contains current observations the reader exposes them as `verification`. A failed observation sets `requiresReview` and returns exit code 2. Read `disabled` as a request to omit that component from planning. The original component, its wiring and the failed result remain available for review. The PCB tables still describe the design. Stored checks describe a particular assembly at a particular time. Recheck the device before relying on an old report.
 
 The check establishes internal consistency. Confirm fitted components, power and usable memory on the device before relying on them. The firmware designer must still choose task placement, drivers, memory budgets, PIO resources, DMA and TDM transmit schedules.
