@@ -32,7 +32,21 @@ The **rack** selected for the next boot. It defaults to the choice in the **firm
 
 Musical work saved with a reference to the **rack slot** used when the song was prepared. Opening it leaves the current **rack** active.
 
-## Three meanings of slot
+## Selecting a sound
+
+**Sound bank**
+
+An ordered set of instruments or effects that a player can choose from.
+
+**Bank position**
+
+The place of a sound in a **sound bank**. A player can choose the piano at A1 and load it into **module slot** 3.
+
+**Voice**
+
+One sounding instance of an instrument. A chord can use several voices in one **module slot**.
+
+## Board positions and slots
 
 **Board position**
 
