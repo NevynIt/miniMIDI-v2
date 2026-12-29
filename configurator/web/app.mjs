@@ -1,3 +1,5 @@
+import { mountVerification } from './verification/panel.mjs'
+import { reconcileChecks } from './verification/model.mjs'
 import { portExplorer } from './ports/panel.mjs'
 import {
   hardware,
@@ -31,6 +33,7 @@ function button(text, action, cls) {
   item.onclick = action
   return item
 }
+const verification = mountVerification($('verify'))
 let design = {
   kind: 'hardware-design',
   version: 1,
@@ -150,8 +153,9 @@ const pcbs = {}
 let savedBoards = {}
 let syncStack
 function render(editing = false) {
-  syncStack?.(design)
   const check = inspect(design, profiles)
+  design = reconcileChecks(design, check)
+  syncStack?.(design)
   const view = assemblyView(design, () => render())
   const target =
     selectedProfileMissing() ||
@@ -354,6 +358,12 @@ function render(editing = false) {
     download,
     notice,
     disabled: !!broken(PROJECT),
+    commit: (next) => changeDesign(next, selected),
+  })
+  verification.render({
+    d: design,
+    check,
+    disabled: [...drafts.values()].some(draft => !!draft.error),
     commit: (next) => changeDesign(next, selected),
   })
   if (h.review.length && !check.incomplete) {
@@ -609,6 +619,7 @@ function replaceDesign(input) {
   savedBoards = snapshot.boards
   drafts.delete(PROJECT)
   active = PROJECT
+  verification.reset()
   resetAssembly()
   explorer.reset()
   for (const section of document.querySelectorAll('details[open]'))
@@ -814,6 +825,7 @@ const linked = new Map([
       ? 'pico-oled-sdio.yaml'
       : 'pico-oled-spi.yaml',
   ],
+  ['wired', 'wired-r9.yaml'],
   ['compute', 'compute.yaml'],
   ['stack', 'twin-stack.yaml'],
   ['usb', 'usb.yaml'],
@@ -821,8 +833,13 @@ const linked = new Map([
 const example = params.get('example')
 if (linked.has(example))
   await attempt(async () => {
-    if (!(await openReference(linked.get(example)))) return
-    if (example === 'compute') explorer.compute()
+    if (example === 'wired' && params.get('view') === 'results') {
+      const response = await fetch(new URL('./verification/wired-r9-recorded.yaml', import.meta.url))
+      if (!response.ok) throw Error('Could not open the saved bench report.')
+      if (!replaceDesign(await files.readDesign(await response.blob()))) return
+    } else if (!(await openReference(linked.get(example)))) return
+    if (example === 'wired') visitSection('#verify')
+    else if (example === 'compute') explorer.compute()
     else if (example === 'usb' || params.get('view') === 'usb') explorer.usb()
     else if (example === 'stack' && params.get('view') === 'codec')
       explorer.bus('bay2h1Local')

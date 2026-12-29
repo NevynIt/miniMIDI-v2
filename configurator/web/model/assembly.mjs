@@ -76,6 +76,9 @@ export function extractGroup(design,id) {
   d.buses = d.buses.filter(b => retained.has(b.id))
   const links = byId(d.connections)
   for (const field of ['locks','assembly']) d[field] = d[field].filter(w => links.has(w.connection))
+  // The receiving assembly has its own devices and needs a fresh test.
+  if (d.extensions?.verification) delete d.extensions.verification
+  for (const w of d.assembly) w.verification = 'unverified'
   return checked(d)
 }
 

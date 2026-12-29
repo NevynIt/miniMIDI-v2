@@ -43,7 +43,7 @@ def run(browser, url, touch, folder):
     titles = [item['name'] for item in json.loads(Path('web/designs/index.json').read_text())]
     expect(loc('#design-list button strong')).to_have_text(titles)
     expect(loc('.design-family[open]')).to_have_count(0)
-    expect(loc('.design-family')).to_have_count(3)
+    expect(loc('.design-family')).to_have_count(4)
     for name in ['pico-display', 'pico-display-spi', 'pico-playback', 'compute-pair']:
         if not loc('#references').evaluate('n=>n.open'):
             hit('#references > summary')

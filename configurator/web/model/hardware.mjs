@@ -1,4 +1,5 @@
 // Physical evidence, indexed separately from editable routing. No allocation happens here.
+import { observations, reconcileChecks } from '../verification/model.mjs'
 import { computeWiring } from '../inventory/compute-links.mjs'
 import { computePlan } from './compute.mjs'
 import { usbPCB } from './usb-pcb.mjs'
@@ -524,7 +525,7 @@ export function hardware(d, check, inventories) {
 // Detach shared references and omit undefined properties before entering the YAML schema.
 export function portableDesign(design, profiles, inventory) {
   const check = inspect(design, profiles)
-  const d = structuredClone(design)
+  const d = structuredClone(reconcileChecks(design, check))
   for (const c of d.components)
     c.revision = check.resolved.get(c.id)?.revision ?? c.revision
   const portable = hardware(d, check, inventory)
@@ -607,5 +608,11 @@ export function firmwareInput(design) {
     throw Error(
       'Stale hardware snapshot. Reopen and save the design in Hardware Designer.',
     )
-  return { design: d, hardware: data, requiresReview: data.review.length > 0 }
+  const current = reconcileChecks(d, report)
+  const checks = observations(current, report)
+  return {
+    design: current, hardware: data,
+    ...(checks.length && {verification: checks}),
+    requiresReview: data.review.length > 0 || checks.some(r => r.result === 'failed'),
+  }
 }

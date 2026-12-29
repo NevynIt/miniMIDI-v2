@@ -9,7 +9,7 @@ Redirect `/minimidi/configurator` to `/minimidi/configurator/` and strip the pre
 ## Check the result
 
 1. Open the authenticated URL in a fresh browser session. The page title is **Hardware Designer · miniMIDI**. Confirm that the workspace opens with every section closed and the scripts load as JavaScript.
-2. Open **Designs**, expand **Raspberry Pi Pico** and select **Pico · OLED**. Check that the panels close. Use **Blocks** to select the display and **YAML** to inspect its profile. Download the original ZIP and check it contains 24 YAML files.
+2. Open **Designs**, expand **Raspberry Pi Pico** and select **Pico · OLED**. Check that the panels close. Use **Blocks** to select the display and **YAML** to inspect its profile. Download the original ZIP and check it contains 26 YAML files.
 3. Open the page directly and activate the top-left miniMIDI link with Enter. It should return to `/minimidi`.
 4. Confirm the normal Labs authentication policy still applies. Report the working URL or the specific failed check.
 

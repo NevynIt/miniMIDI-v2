@@ -639,7 +639,8 @@ function handoff({ d, check }, all) {
       d.name +
         ' · ' +
         (check.incomplete ? 'Incomplete design' : 'Design checks clear') +
-        '. Based on local profiles. No hardware tested here.',
+        '. Based on local profiles. ' + (d.extensions?.verification?.records?.length
+          ? 'Review recorded checks before allocating resources.' : 'No hardware tested here.'),
     ),
   )
   list(
