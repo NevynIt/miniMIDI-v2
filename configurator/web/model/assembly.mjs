@@ -1,3 +1,4 @@
+import {factoryPath, sources} from './factory.mjs'
 import {designV1, requireThat} from './schema.mjs'
 
 const byId = items => new Map(items.map(item => [item.id,item]))
@@ -96,6 +97,7 @@ export function instantiate(target,source,id,root) {
     }
     return names
   }
+  const origins = sources(part)
   const groups = rename(part.groups.filter(g => g.id !== id))
   part.groups.find(g => g.id === id).id = root
   const components = rename(part.components), buses = rename(part.buses), links = rename(part.connections)
@@ -119,19 +121,31 @@ export function instantiate(target,source,id,root) {
   for (const field of fields) d[field].push(...part[field])
   if (d.primary === null && part.primary) d.primary = components.get(part.primary)
   for (const lock of part.locks) d.locks.push({...lock,connection:links.get(lock.connection)})
+  // Carry the recipe and the ID translation, never a trusted "connected" bit.
+  for (const source of origins) {
+    const translate = (field,map) => Object.fromEntries(
+      (source[field] ? Object.entries(source[field]) : [...map.keys()].map(id => [id,id]))
+        .filter(([,id]) => map.has(id)).map(([old,id]) => [old,map.get(id)]))
+    const instance = {...source,components:translate('components',components),
+      buses:translate('buses',buses),connections:translate('connections',links)}
+    if (Object.keys(instance.connections).length) (d.factoryCopies ??= []).push(instance)
+  }
   for (const w of part.assembly)
-    updateProgress(d,links.get(w.connection),w.signal,{colour:w.colour})
+    if (w.colour) updateProgress(d,links.get(w.connection),w.signal,{colour:w.colour})
+  normalizeAssembly(d)
   return checked(d)
 }
 
 // Bind physical evidence to both endpoints, including controller and peer pins.
-function endpoint(d,id,signal) {
+export function endpoint(d,id,signal,lock = false) {
   const c = d.connections.find(c => c.id === id)
   if (!c || !Object.hasOwn(c.pins,signal)) return null
   const b = d.buses.find(b => b.id === c.bus)
   const profile = key => d.components.find(item => item.id === key)?.profile
-  // Preserve old evidence keys on unbranched buses.
+  // Preserve simple I²C keys. Locks bind wiring independently of protocol settings.
   const path = []
+  if (!lock && (b?.type !== 'i2c' || c.address !== undefined || c.clock !== undefined))
+    path.push([b?.type,c.address,c.clock])
   const seen = new Set()
   let bus = b
   while (bus?.via && !seen.has(bus.id)) {
@@ -139,6 +153,8 @@ function endpoint(d,id,signal) {
     const mux = d.connections.find(link => link.id === bus.via.connection)
     path.push([bus.via.connection,bus.via.channel,mux?.component,mux?.port,mux?.pins[signal]])
     bus = d.buses.find(item => item.id === mux?.bus)
+    if (!lock) path.push([profile(mux?.component),mux?.address,mux?.peerPins?.[signal],
+      mux?.bus,bus?.type,bus?.controller,profile(bus?.controller)])
   }
   return JSON.stringify([c.bus,b?.controller,profile(b?.controller),c.pins[signal],
     c.component,profile(c.component),c.port,c.peerPins?.[signal],signal,...path])
@@ -146,9 +162,33 @@ function endpoint(d,id,signal) {
 
 export function wireState(d,id,signal) {
   const row = d.assembly.find(w => w.connection === id && w.signal === signal)
-  const current = row && row.endpoint === endpoint(d,id,signal)
-  return {colour:row?.colour ?? '',connected:current ? row.connected : false,
+  const key = endpoint(d,id,signal)
+  const current = row && row.endpoint === key
+  // Older manual marks described physical pins only. Preserve that assembly
+  // progress on import, but do not migrate tests lacking route details.
+  const legacyMark = row && !current && row.endpoint === endpoint(d,id,signal,true)
+  const factory = factoryPath(d,id,signal,key,endpoint)
+  return {colour:row?.colour ?? '',...(factory && {factory:true}),
+    connected:factory || !!((current || legacyMark) && !row.factory && row.connected),
     verification:current ? row.verification : 'unverified'}
+}
+
+// Only normalize the assembly ledger. Never overwrite edits with the recipe.
+export function normalizeAssembly(d) {
+  const rows = []
+  for (const c of d.connections) for (const signal of Object.keys(c.pins)) {
+    const state = wireState(d,c.id,signal)
+    if (state.factory || d.assembly.some(w => w.connection === c.id && w.signal === signal))
+      rows.push({connection:c.id,signal,endpoint:endpoint(d,c.id,signal),...state})
+  }
+  d.assembly = rows
+  return d
+}
+
+export function recordVerification(d,connection,signal,verification) {
+  requireThat(['failed','verified','unverified'].includes(verification),connection,'verification result')
+  updateProgress(d,connection,signal,{})
+  d.assembly.at(-1).verification = verification
 }
 
 export function updateProgress(d,connection,signal,value) {
@@ -157,22 +197,16 @@ export function updateProgress(d,connection,signal,value) {
     connection,'assigned signal and manual fields only')
   const state = wireState(d,connection,signal)
   d.assembly = d.assembly.filter(w => w.connection !== connection || w.signal !== signal)
-  d.assembly.push({connection,signal,endpoint:key,...state,...value})
+  d.assembly.push({connection,signal,endpoint:key,...state,...value,...(state.factory && {connected:true})})
 }
 
 export function reconcile(previous,next) {
   const d = copy(next)
   for (const l of previous.locks) {
-    const old = endpoint(previous,l.connection,l.signal)
-    requireThat(!old || old === endpoint(d,l.connection,l.signal),l.connection,'unlock before rewiring')
+    const old = endpoint(previous,l.connection,l.signal,true)
+    requireThat(!old || old === endpoint(d,l.connection,l.signal,true),l.connection,'unlock before rewiring')
   }
-  d.assembly = d.assembly.filter(w => {
-    const key = endpoint(d,w.connection,w.signal)
-    if (!key) return false
-    if (key !== w.endpoint)
-      Object.assign(w,{endpoint:key,connected:false,verification:'unverified'})
-    return true
-  })
+  normalizeAssembly(d)
   return checked(d)
 }
 

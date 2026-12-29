@@ -265,7 +265,7 @@ function groups(ctx) {
     panel.append(
       el(
         'p',
-        'New copies keep locks and colours. Fit and check the new wires separately. Import matching profiles via Library.',
+        'Copies keep built-in paths, locks and colours. Fit any extra wires and check the new hardware separately. Import matching profiles via Library.',
       ),
       row(choice, name),
       row(
@@ -486,19 +486,35 @@ function wires(d) {
     })
   })
 }
-function checklist(ctx, all) {
+function checklist(ctx, wires) {
+  const all = wires.filter((w) => !w.factory)
+  const builtIn = wires.length - all.length
   const { d, disabled, view, run } = ctx
   const root = $('checklist')
   const complete = all.filter((w) => w.connected).length
   root.replaceChildren(
     el(
       'p',
-      complete +
-        ' of ' +
-        all.length +
-        ' marked connected. A manual mark records assembly only. Verification needs separate evidence.',
+      (builtIn ? builtIn + ' built-in signals connected through PCBs and stack connectors. ' : '') +
+        (all.length ? complete + ' of ' + all.length + ' manual wires marked connected. ' : '') +
+        (wires.length ? (all.length - complete) + (all.length - complete === 1 ? ' jumper wire to fit. ' : ' jumper wires to fit. ') : '') +
+        'Verification needs separate evidence.',
     ),
   )
+  if (builtIn) {
+    const details = el('details', '', 'kit')
+    details.append(el('summary', 'Built-in paths · ' + builtIn))
+    for (const w of wires.filter((w) => w.factory)) {
+      const trace = button('Trace ' + w.signal.toUpperCase(), () => view.trace(w.c, w.signal))
+      trace.setAttribute('aria-label', 'Trace ' + w.c.id + ' ' + w.signal.toUpperCase())
+      details.append(row(trace, el('span', w.from + ' → ' + w.to + ' · ' + w.verification)))
+    }
+    root.append(details)
+  }
+  if (!all.length && builtIn) {
+    filters = {}
+    return
+  }
   if (!all.length)
     return root.append(
       el('small', 'Assign pins under Wiring to list individual wires.'),
@@ -729,7 +745,7 @@ function handoff({ d, check }, all) {
         ' · ' +
         (w.colour || 'Uncoloured') +
         ' · ' +
-        (w.connected ? 'Marked connected' : 'Pending') +
+        (w.factory ? 'Built-in · Connected' : w.connected ? 'Marked connected' : 'Pending') +
         ' · ' +
         w.verification,
     ),
