@@ -1,0 +1,34 @@
+kind: hardware-design
+version: 1
+name: Wired R9 · Alpha, OLED and Charlie
+primary: alpha
+components:
+  - {id: alpha, profile: weactR9, revision: 1}
+  - {id: screen, profile: oled, revision: 1}
+  - {id: charlie, profile: ydR9, revision: 1}
+buses:
+  - {id: displayBus, type: i2c, controller: alpha}
+  - {id: tdmBus, type: tdm, controller: alpha}
+connections:
+  - id: displayLink
+    bus: displayBus
+    component: screen
+    port: display
+    pins: {sda: GP36, scl: GP37}
+  - id: alphaToCharlie
+    bus: tdmBus
+    component: charlie
+    port: receive
+    clock: follower
+    pins: {bclk: GP8, fs: GP9, data: GP4}
+    peerPins: {bclk: GP8, fs: GP9, data: GP4}
+  - id: charlieToAlpha
+    bus: tdmBus
+    component: charlie
+    port: send
+    clock: follower
+    pins: {bclk: GP8, fs: GP9, data: GP5}
+    peerPins: {bclk: GP8, fs: GP9, data: GP5}
+groups: []
+assembly: []
+locks: []

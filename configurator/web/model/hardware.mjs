@@ -37,6 +37,13 @@ const families = {
     availableMemory: 'measure after reserving system services',
   },
 }
+families.RP2350B = families.RP2350A
+const boardPlatforms = new Map([
+  ['pico', 'RP2040'],
+  ['pico2', 'RP2350A'],
+  ['weactR9', 'RP2350B'],
+  ['ydR9', 'RP2040'],
+])
 const refs = new Map(
   Object.entries({
     mux: ['U100'],
@@ -371,11 +378,7 @@ export function hardware(d, check, inventories) {
       addCPU(
         c.id,
         c.id,
-        c.profile === 'pico'
-          ? 'RP2040'
-          : c.profile === 'pico2'
-            ? 'RP2350A'
-            : 'unspecified',
+        boardPlatforms.get(c.profile) ?? 'unspecified',
       )
   }
   const joins = headers(positions, boardsUsed, differences)
