@@ -112,5 +112,11 @@
     "family": "miniMIDI",
     "name": "Four-slot Base • Discovery and MCU lanes",
     "description": "Connect Processing, LED, Wireless Processing and TRS MIDI through the stack switches."
+  },
+  {
+    "file": "wired-r9.yaml",
+    "family": "Wired R9",
+    "name": "Wired R9 · Alpha, OLED and Charlie",
+    "description": "Check Alpha’s local OLED and two TDM data lanes with Charlie. Confirm the jumpers manually."
   }
 ]
