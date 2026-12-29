@@ -129,6 +129,10 @@ export const profileV1 = record({
 })
 export const designV1 = record({
   kind: one('hardware-design'), version: one(1), name: text, stack:optional(stack), extensions,
+  factoryCopies: optional(list(record({
+    stack:optional(stack), base:optional(one('base','baseTwo','compact')), discovery:optional(one(true)),
+    components:signals, buses:signals, connections:signals
+  }))),
   primary: (v, path) => { if (v !== null) id(v, path) },
   components: list(record({id, profile: id, revision,
     usbMode:optional(one('detect','low','high')),
@@ -141,5 +145,5 @@ export const designV1 = record({
     address: optional(address), peerPins: optional(signals), clock: optional(one('driver', 'follower'))})),
   groups: list(record({id, name:text, components:list(id), groups:list(id), ports:list(record({id,bus:id}))})),
   assembly: list(record({connection:id, signal:id, endpoint:text, colour:check(v => typeof v === "string","colour string"),
-    connected:one(true,false), verification:one("unverified","verified","failed")})), locks: list(record({connection: id, signal: id}))
+    factory:optional(one(true)), connected:one(true,false), verification:one("unverified","verified","failed")})), locks: list(record({connection: id, signal: id}))
 })

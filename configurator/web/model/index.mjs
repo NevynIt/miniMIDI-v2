@@ -1,5 +1,5 @@
 import {flexibleGroups, physicalRoutes} from './pio.mjs'
-import {checkAssembly, updateProgress, reconcile, wireState} from './assembly.mjs'
+import {normalizeAssembly, checkAssembly, updateProgress, reconcile, wireState} from './assembly.mjs'
 export {addGroup, extractGroup, instantiate, wireState, reconcile, removeConnection} from './assembly.mjs'
 import {choices, checkWiring} from './wiring.mjs'
 import {load, dump, CORE_SCHEMA} from '../vendor/js-yaml.mjs'
@@ -16,11 +16,13 @@ export function validate(value, kind = value?.kind) {
 
 export function read(text, kind) {
   requireThat(typeof text === 'string', '$', 'YAML text')
-  return validate(load(text, {schema: CORE_SCHEMA}), kind)
+  const value = validate(load(text, {schema: CORE_SCHEMA}), kind)
+  return value.kind === 'hardware-design' ? normalizeAssembly(value) : value
 }
 
 export function write(value) {
-  return dump(validate(value), {schema: CORE_SCHEMA, noRefs: true, lineWidth: -1})
+  validate(value)
+  return dump(value.kind === 'hardware-design' ? normalizeAssembly({...value}) : value, {schema: CORE_SCHEMA, noRefs: true, lineWidth: -1})
 }
 
 // No mutation. Resolve against only the supplied active library.
