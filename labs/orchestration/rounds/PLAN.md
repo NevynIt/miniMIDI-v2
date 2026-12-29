@@ -5962,6 +5962,54 @@ Resources offline
 
 Verify and integrate F01 through F05. Record evidence, settled terms, open decisions with alternatives and dependencies, and a voice agenda for Jill. Stop the watchdog and pause before Grill with Docs. Leave implementation, deployment and architecture decisions for later. Write [evidence/F06.md](../../../configurator/evidence/F06.md) in English. See [shared behaviour](../../../docs/one-minimidi.md). Offline preparation only. No product code, hardware, publication or push.
 
+## R578 | cfg-designer | L | CFG-H26 — Recognize installed PCB and stack paths
+
+Requires R577
+
+Resources offline
+
+Count factory routes as connected across diagrams, checklist, YAML and firmware handoff. Replay the stock pair, a custom extension, a changed endpoint and a manual Pico. Never infer a successful test. Record the tested revision, affected targets, replay and limits in [evidence/H26.md](../../../configurator/evidence/H26.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push.
+
+## R579 | cfg-platform | L | CFG-H27 — Declare the Wired R9 verification design
+
+Requires R577
+
+Resources offline
+
+Build a reusable browser reference for the WeAct primary, its display and Charlie with declared TDM wiring. Check the real endpoints, pin inventory and save/reopen. Keep user-built jumpers manual. Record the tested revision, affected targets, replay and limits in [evidence/H27.md](../../../configurator/evidence/H27.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push.
+
+## R580 | cfg-engine | L | CFG-H28 — Bounded diagnostic for the wired pair
+
+Requires R577
+
+Resources offline
+
+Build a temporary target diagnostic for declared OLED and two-board TDM tests on Alpha and Charlie. Limit the probe to declared routes, silent data and bounded checks. Compile for both targets offline. Record the tested revision, affected targets, replay and limits in [evidence/H28.md](../../../configurator/evidence/H28.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push.
+
+## R581 | coordinator | L | CFG-H29 — Check the connected bench and implement hardware verification
+
+Requires R577
+
+Resources bench rp2350
+
+Reserve Wired R9 exclusively. Rediscover assigned targets, check the declared OLED and A/C TDM where accessible and hand back silently. Implement project-bound verification in the browser, including local serial and offline evidence. Distinguish observation, function and user confirmation. Record the tested revision, affected targets, replay and limits in [evidence/H29.md](../../../configurator/evidence/H29.md). See [shared behaviour](../../../docs/one-minimidi.md). No push. Preserve Probe Hub and Delta.
+
+## R582 | cfg-review | L | CFG-H30 — Independently replay hardware checks
+
+Requires R578 R579 R580 R581
+
+Resources offline
+
+Check integrated desktop and mobile wiring, declared checks, rejection of stale evidence and limits of physical evidence. Replay a negative case independently. Record the tested revision, affected targets, replay and limits in [evidence/H30.md](../../../configurator/evidence/H30.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push.
+
+## R583 | coordinator | L | CFG-H31 — Release Hardware Designer verification
+
+Requires R582
+
+Resources offline
+
+Integrate and replay the checks, verify the hosted origin, carry forward expansion policies for the later Firmware Designer discussion and stop before the interview. Record the tested revision, affected targets, replay and limits in [evidence/H31.md](../../../configurator/evidence/H31.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185

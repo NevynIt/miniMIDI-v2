@@ -329,5 +329,62 @@
     ],
     "title": "Firmware Designer discussion checkpoint",
     "brief": "Verify and integrate F01 through F05. Record evidence, settled terms, open decisions with alternatives and dependencies, and a voice agenda for Jill. Stop the watchdog and pause before Grill with Docs. Leave implementation, deployment and architecture decisions for later. Write [evidence/F06.md](../../../configurator/evidence/F06.md) in English. See [shared behaviour](../../../docs/one-minimidi.md). Offline preparation only. No product code, hardware, publication or push."
+  },
+  "R578": {
+    "id": "H26",
+    "owner": "cfg-designer",
+    "needs": [
+      "R577"
+    ],
+    "title": "Recognize installed PCB and stack paths",
+    "brief": "Count factory routes as connected across diagrams, checklist, YAML and firmware handoff. Replay the stock pair, a custom extension, a changed endpoint and a manual Pico. Never infer a successful test. Record the tested revision, affected targets, replay and limits in [evidence/H26.md](../../../configurator/evidence/H26.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push."
+  },
+  "R579": {
+    "id": "H27",
+    "owner": "cfg-platform",
+    "needs": [
+      "R577"
+    ],
+    "title": "Declare the Wired R9 verification design",
+    "brief": "Build a reusable browser reference for the WeAct primary, its display and Charlie with declared TDM wiring. Check the real endpoints, pin inventory and save/reopen. Keep user-built jumpers manual. Record the tested revision, affected targets, replay and limits in [evidence/H27.md](../../../configurator/evidence/H27.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push."
+  },
+  "R580": {
+    "id": "H28",
+    "owner": "cfg-engine",
+    "needs": [
+      "R577"
+    ],
+    "title": "Bounded diagnostic for the wired pair",
+    "brief": "Build a temporary target diagnostic for declared OLED and two-board TDM tests on Alpha and Charlie. Limit the probe to declared routes, silent data and bounded checks. Compile for both targets offline. Record the tested revision, affected targets, replay and limits in [evidence/H28.md](../../../configurator/evidence/H28.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push."
+  },
+  "R581": {
+    "id": "H29",
+    "owner": "coordinator",
+    "needs": [
+      "R577"
+    ],
+    "title": "Check the connected bench and implement hardware verification",
+    "brief": "Reserve Wired R9 exclusively. Rediscover assigned targets, check the declared OLED and A/C TDM where accessible and hand back silently. Implement project-bound verification in the browser, including local serial and offline evidence. Distinguish observation, function and user confirmation. Record the tested revision, affected targets, replay and limits in [evidence/H29.md](../../../configurator/evidence/H29.md). See [shared behaviour](../../../docs/one-minimidi.md). No push. Preserve Probe Hub and Delta."
+  },
+  "R582": {
+    "id": "H30",
+    "owner": "cfg-review",
+    "needs": [
+      "R578",
+      "R579",
+      "R580",
+      "R581"
+    ],
+    "title": "Independently replay hardware checks",
+    "brief": "Check integrated desktop and mobile wiring, declared checks, rejection of stale evidence and limits of physical evidence. Replay a negative case independently. Record the tested revision, affected targets, replay and limits in [evidence/H30.md](../../../configurator/evidence/H30.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push."
+  },
+  "R583": {
+    "id": "H31",
+    "owner": "coordinator",
+    "needs": [
+      "R582"
+    ],
+    "title": "Release Hardware Designer verification",
+    "brief": "Integrate and replay the checks, verify the hosted origin, carry forward expansion policies for the later Firmware Designer discussion and stop before the interview. Record the tested revision, affected targets, replay and limits in [evidence/H31.md](../../../configurator/evidence/H31.md). See [shared behaviour](../../../docs/one-minimidi.md). Offline only. No hardware or push."
   }
 }
