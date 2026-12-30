@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI Labs · Page directory</title>
+<style>
+:root{color-scheme:dark;--bg:#0b2223;--panel:#153334;--line:#436561;--text:#f6f5ea;--muted:#bad2ca;--green:#cafa7b}
+*{box-sizing:border-box}
+body{max-width:1180px;margin:auto;padding:0 clamp(16px,4vw,48px) 36px;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+header,nav,.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding:16px 0}
+header>a{display:inline-flex;align-items:center;gap:9px;font-weight:750;text-decoration:none}
+header svg{color:var(--green)}
+a{color:inherit;text-underline-offset:4px}
+a:hover,a:focus-visible,summary:hover{color:var(--green)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+h1,h2,h3{line-height:1.13}
+h1{font-size:clamp(35px,6vw,67px);letter-spacing:-.05em;margin:28px 0 6px}
+h2{font-size:clamp(23px,3vw,31px);letter-spacing:-.025em;margin:0 0 12px}
+h3{margin:0;font-size:19px}
+p,small,.count,label{color:var(--muted)}
+p{margin:0 0 20px}
+.featured,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px}
+.featured{margin:0 0 24px}
+.featured a,article{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px;overflow-wrap:anywhere}
+.featured a{text-decoration:none}
+.featured a:hover{border-color:var(--green)}
+.featured strong{display:block;color:var(--green);margin-bottom:4px}
+.featured a>span{display:block;color:var(--muted);font-size:.92em}
+nav{margin:14px 0 22px;gap:8px}
+nav a,.language a{border:1px solid var(--line);border-radius:7px;padding:5px 9px;text-decoration:none}
+.language{display:flex;gap:5px}
+.language [aria-current]{background:var(--green);color:var(--bg)}
+.tools{flex-wrap:wrap;gap:6px 12px;margin:12px 0 0}
+.tools label{flex:1 0 100%;font-weight:650}
+input{width:min(100%,32rem);font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text)}
+section{margin:0 0 25px;scroll-margin-top:12px}
+.grid{align-items:start}
+details{margin-top:7px}
+summary{cursor:pointer;width:fit-content}
+details ul{margin:8px 0 0;padding-inline-start:19px}
+li{margin:7px 0}
+li small{display:block;font-size:.73em}
+html[lang=en] span[lang=it],html[lang=it] span[lang=en],[hidden]{display:none}
+footer{padding-top:12px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+ <a href="$brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI Labs</a>
+ <div class="language" hidden><a href="?lang=en" lang="en">English</a><a href="?lang=it" lang="it">Italiano</a></div>
+</header>
+<main>
+ <h1><span lang="en">Page directory</span><span lang="it">Indice delle pagine</span></h1>
+ <p><span lang="en">$total published pages. Browse by topic or search for a demo, workbench or round number.</span><span lang="it">$total pagine pubblicate. Sfoglia per argomento o cerca una demo, un laboratorio o un numero di round.</span></p>
+ <div class="featured">$featured</div>
+ <div class="tools" hidden>
+  <label for="search"><span lang="en">Search pages</span><span lang="it">Cerca pagine</span></label>
+  <input id="search" type="search" autocomplete="off">
+  <span id="results" role="status"></span>
+ </div>
+ <nav aria-label="Topics">$nav</nav>
+ <div id="groups">$groups</div>
+</main>
+<footer><a href="$other">$other_label</a></footer>
+<script>
+const requested = new URLSearchParams(location.search).get('lang');
+const preference = 'miniMIDI.gallery.language';
+let language = navigator.language.startsWith('it') ? 'it' : 'en';
+try { language = localStorage.getItem(preference) || language; } catch {}
+if (requested === 'it' || requested === 'en') {
+  language = requested;
+  try { localStorage.setItem(preference, language); } catch {}
+}
+document.documentElement.lang = language === 'it' ? 'it' : 'en';
+if (language === 'it') document.title = 'miniMIDI Labs · Indice delle pagine';
+document.querySelector('.language').hidden = false;
+document.querySelector('.language [lang="' + document.documentElement.lang + '"]').setAttribute('aria-current', 'true');
+document.querySelector('.tools').hidden = false;
+const search = document.querySelector('#search');
+const sections = [...document.querySelectorAll('#groups section')];
+search.addEventListener('input', () => {
+  const tokens = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matches = text => tokens.every(token => text.toLowerCase().includes(token));
+  let count = 0;
+  for (const section of sections) {
+    for (const module of section.querySelectorAll('article')) {
+      const title = module.querySelector('h3');
+      const group = section.querySelector('h2').textContent + ' ' + title.textContent;
+      const details = module.querySelector('details');
+      let shown = 0;
+      for (const entry of module.querySelectorAll('li')) {
+        entry.hidden = !matches(group + ' ' + entry.textContent);
+        if (!entry.hidden) shown++;
+      }
+      const root = !!title.querySelector('a') && matches(group);
+      if (details) {
+        if (tokens.length) details.open = shown > 0;
+        else if (details.dataset.searching) details.open = false;
+        details.dataset.searching = tokens.length ? 'yes' : '';
+        details.hidden = shown === 0;
+      }
+      module.hidden = !root && shown === 0;
+      count += shown + Number(root);
+    }
+    section.hidden = !section.querySelector('article:not([hidden])');
+    document.querySelector('nav a[href="#' + section.id + '"]').hidden = section.hidden;
+  }
+  document.querySelector('.featured').hidden = tokens.length > 0;
+  document.querySelector('#results').textContent = tokens.length
+    ? count + (language === 'it' ? ' risultati' : ' results') : '';
+});
+</script>
+</body>
+</html>

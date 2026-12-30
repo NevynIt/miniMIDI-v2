@@ -6,6 +6,8 @@
 
 [![Open Studio to play First Light, Glass Tide, Night Train, Night Ferry, Tide and Afterglow](docs/showcase/sets.png)](https://nevynit.github.io/miniMIDI-v2/studio/)
 
+[Browse the public demo directory](https://nevynit.github.io/miniMIDI-v2/directory.html)
+
 In **Studio**, turn your volume down, choose **Enable sound** and press **Simulate Pico**. Afterglow starts playing. Inspect the Lua setup or change the beat while the sequencer runs. Pick another cover to change the set. No install or board required.
 
 ## miniMIDI Labs

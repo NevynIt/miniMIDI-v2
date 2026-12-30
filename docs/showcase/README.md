@@ -101,3 +101,21 @@ printf 'Static GitLab project in %s\n' "$dest"
 ```
 
 Keep the hidden configuration files and `SHA256SUMS` alongside `public/`. Preview with `python3 -m http.server 8080 --bind 127.0.0.1 --directory "$dest/public"` and run the same gallery checks. Hosted demo links resolve relative to the project root. A downloaded APC player opens the public miniMIDI gallery from its logo.
+
+## Page directory
+
+The public build generates `directory.html` from the HTML files it packages. The
+gallery header and the repository README link to it. The authenticated Labs
+homepage uses the same layout, generated separately from live HTML. It starts
+at the workbenches in `directory.py` and follows same-origin page links. Add a
+seed to `LABS_PAGES` for routes exposed only through JavaScript or for a useful
+direct entry into an app. Downloads and APIs remain available through their
+workbenches.
+
+During a Labs sync, run `python3 docs/showcase/directory.py --labs-origin
+http://127.0.0.1:3000/minimidi/ /tmp/labs-index.html` from the host, passing the
+local authenticated-origin request headers as JSON on standard input. For a new
+migration use `--previous` with the old homepage to preserve links to detached
+pages. Check the generated links before installing the page under the
+authenticated Caddy index. Keep this generated private index out of the public
+build.

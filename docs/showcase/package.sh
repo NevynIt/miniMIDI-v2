@@ -21,10 +21,10 @@ for asset in core.js APC-Live.html; do
     test -s "labs/apc-emulator/web/live/$asset" || { echo "Run make -C labs/apc-emulator live first" >&2; exit 1; }
 done
 cp -R labs/virtual-rig/web "$out/virtual-rig"
-# The dependency explorer and dispatch information stay on authenticated Labs.
+# The dependency explorer and the live Standard hardware workbench stay in Labs.
 mkdir "$out/apc-emulator"
-tar --exclude='./firmware' --exclude='./contracts' -C labs/apc-emulator/web -cf - . | tar -C "$out/apc-emulator" -xf -
-sed -i '/href="\.\/firmware\//d' "$out/apc-emulator/index.html"
+tar --exclude='./firmware' --exclude='./contracts' --exclude='./standard' -C labs/apc-emulator/web -cf - . | tar -C "$out/apc-emulator" -xf -
+sed -i -e '/href="\.\/firmware\//d' -e '/href="\.\/standard\//d' "$out/apc-emulator/index.html"
 cp labs/apc-emulator/GRIDPICO-LICENSE "$out/apc-emulator/GRIDPICO-LICENSE.txt"
 cp labs/virtual-rig/docs/GRIDPICO-LICENSE "$out/virtual-rig/GRIDPICO-LICENSE.txt"
 
@@ -112,4 +112,5 @@ python3 docs/showcase/extras.py "$out"
 python3 docs/showcase/standalone.py "$out"
 python3 docs/showcase/navigation.py "$out"
 python3 docs/showcase/landings.py --public "$out"
+python3 docs/showcase/directory.py --public "$out" "$out/directory.html"
 python3 -B -c 'from docs.showcase.extras import check_public; from pathlib import Path; check_public(Path("build/site"))'
