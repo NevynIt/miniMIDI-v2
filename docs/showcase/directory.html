@@ -37,6 +37,8 @@ nav a,.language a{border:1px solid var(--line);border-radius:7px;padding:5px 9px
 input{width:min(100%,32rem);font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text)}
 section{margin:0 0 25px;scroll-margin-top:12px}
 .grid{align-items:start}
+#topics article p{margin:4px 0 0;font-size:.9rem}
+#topics article li+li{margin-top:11px}
 details{margin-top:7px}
 summary{cursor:pointer;width:fit-content}
 details ul{margin:8px 0 0;padding-inline-start:19px}
@@ -126,7 +128,8 @@ function refresh() {
         entry.hidden = !matches(group + ' ' + entry.textContent);
         if (!entry.hidden) shown++;
       }
-      const root = !!title.querySelector('a') && matches(group);
+      const description = module.querySelector('.workbench-description');
+      const root = !!title.querySelector('a') && matches(group + ' ' + (description?.textContent || ''));
       if (details) {
         if (tokens.length) details.open = shown > 0;
         else if (details.dataset.searching) details.open = false;

@@ -254,9 +254,20 @@ def anchor(path, title):
     return f'<a href="{escape(path, quote=True)}">{escape(title)}</a>'
 
 
-def render_timeline(entries, pages, revision, private):
+def entry_description(route, title, page, featured):
+    if route in featured:
+        return text_pair(*featured[route])
+    if route in DESCRIPTIONS:
+        return escape(DESCRIPTIONS[route])
+    if page and (en := sentence(page.description) or page.intro):
+        it = sentence(page.description_it)
+        return text_pair(en, it) if it else escape(en)
+    return text_pair(f"Open {title.rstrip('.')} in the browser.",
+                     f"Apri {title.rstrip('.')} nel browser.")
+
+
+def render_timeline(entries, descriptions, revision, private):
     dates = commit_times(entries, revision, private)
-    featured = {path: (en, it) for path, _, _, en, it in (*LABS_FEATURED, *PUBLIC_FEATURED)}
     ordered = sorted(entries, key=lambda route: (
         -dates[route].timestamp() if route in dates else float("inf"),
         entries[route].casefold(), route,
@@ -264,24 +275,13 @@ def render_timeline(entries, pages, revision, private):
     rows = []
     for route in ordered:
         title = entries[route] or route
-        page = pages.get(route)
-        if route in featured:
-            description = text_pair(*featured[route])
-        elif route in DESCRIPTIONS:
-            description = escape(DESCRIPTIONS[route])
-        elif page and (en := sentence(page.description) or page.intro):
-            it = sentence(page.description_it)
-            description = text_pair(en, it) if it else escape(en)
-        else:
-            description = text_pair(f"Open {title.rstrip('.')} in the browser.",
-                                    f"Apri {title.rstrip('.')} nel browser.")
         if route in dates:
             stamp = dates[route]
             date = f'<time datetime="{stamp.isoformat()}">{stamp:%Y-%m-%d · %H:%M} UTC</time>'
         else:
             date = text_pair("Commit date unavailable", "Data del commit non disponibile")
         rows.append(f'<li><div class="date">{date}</div><div><h3>{anchor(route, title)}</h3>'
-                    f'<p>{description}</p><small>{escape(route)}</small></div></li>')
+                    f'<p>{descriptions[route]}</p><small>{escape(route)}</small></div></li>')
     return "".join(rows)
 
 
@@ -296,6 +296,11 @@ def render(pages, private=False, revision="HEAD"):
             entries[route] = title
     if not private:
         entries["./#firmware"] = "Pico and Pico 2 UF2 downloads"
+    featured_descriptions = {path: (en, it) for path, _, _, en, it in (*LABS_FEATURED, *PUBLIC_FEATURED)}
+    descriptions = {
+        route: entry_description(route, title or route, pages.get(route), featured_descriptions)
+        for route, title in entries.items()
+    }
     by_module = defaultdict(dict)
     for route, title in entries.items():
         module = "firmware" if route == "./#firmware" else route.split("/")[0]
@@ -311,16 +316,18 @@ def render(pages, private=False, revision="HEAD"):
                 continue
             root = module if module in items else module + "/"
             title = anchor(root, name) if root in items else escape(name)
+            summary = f'<p class="workbench-description">{descriptions[root]}</p>' if root in items else ""
             children = [(path, label) for path, label in items.items() if path != root]
             details = ""
             if children:
                 rows = "".join(
-                    f'<li>{anchor(path, label or path)}<small>{escape(path)}</small></li>'
+                    f'<li>{anchor(path, label or path)}<p>{descriptions[path]}</p>'
+                    f'<small>{escape(path)}</small></li>'
                     for path, label in sorted(children, key=lambda row: ((row[1] or row[0]).casefold(), row[0]))
                 )
                 details = (f'<details><summary>{text_pair("Subpages", "Sottopagine")} '
                           f'<span class="count">{len(children)}</span></summary><ul>{rows}</ul></details>')
-            blocks.append(f'<article><h3>{title}</h3>{details}</article>')
+            blocks.append(f'<article><h3>{title}</h3>{summary}{details}</article>')
         if blocks:
             identifier = f"group-{len(groups) + 1}"
             label = text_pair(en, it)
@@ -338,7 +345,7 @@ def render(pages, private=False, revision="HEAD"):
     template = Template(Path(__file__).with_name("directory.html").read_text())
     return template.substitute(
         featured=featured, nav="".join(navigation), groups="".join(groups), total=len(pages),
-        timeline=render_timeline(entries, pages, revision, private),
+        timeline=render_timeline(entries, descriptions, revision, private),
         brand="/minimidi/" if private else "./",
         other="https://nevynit.github.io/miniMIDI-v2/" if private else "./",
         other_label=text_pair("Public gallery" if private else "Gallery", "Galleria pubblica" if private else "Galleria"),
