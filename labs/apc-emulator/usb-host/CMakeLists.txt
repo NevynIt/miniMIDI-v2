@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.19)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(apc_host C CXX ASM)
+set(CMAKE_CXX_STANDARD 20)
+pico_sdk_init()
+if(NOT EXISTS "${PICO_TINYUSB_PATH}/src/class/midi/midi_host.h")
+  message(FATAL_ERROR "Use the MIDI-host TinyUSB revision from Probe Hub")
+endif()
+set(bay ../../patchbay)
+set(seq ../../sequencer)
+add_executable(apc_host main.cpp ${bay}/src/engine.cpp
+    ${seq}/src/editor.cpp ${seq}/src/player.cpp ${seq}/src/transport.cpp ${seq}/src/record.cpp)
+target_include_directories(apc_host PRIVATE . ../web/standard/usb ../web/standard/native
+    ${PROJECT_HEADERS} ${bay}/include ${seq}/include)
+target_compile_definitions(apc_host PRIVATE MM_FORMAT=1 PATCHBAY_FIXED16=1
+    PICO_STACK_SIZE=0x3000 PICO_USE_STACK_GUARDS=1)
+target_link_libraries(apc_host PRIVATE pico_stdlib hardware_watchdog tinyusb_host)
+pico_enable_stdio_usb(apc_host 0)
+pico_enable_stdio_uart(apc_host 0)
+pico_add_extra_outputs(apc_host)

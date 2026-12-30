@@ -115,6 +115,10 @@ const { execFileSync } = require("node:child_process");
         await shift(34);
         assert.equal(await txt("#view"), "Scenes");
         await page("Steps");
+        // R157 follows the applied playhead. Manual beat selection takes effect when stopped.
+        const firstBeat = await txt("#title");
+        await p.waitForFunction(prev => document.querySelector("#title").textContent !== prev, firstBeat);
+        await click("#stop");
         await pad(35).click();
         assert.match(await txt("#title"), /Beat 4/);
         await click('[data-note="86"]');

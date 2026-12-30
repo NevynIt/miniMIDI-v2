@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101317">
+  <title>APC Live · Standard instrument · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="live.css">
+  <script defer src="../../apc-key-25.js"></script>
+  <script defer src="../model.js"></script>
+  <script defer src="../captions.js"></script>
+  <script type="module" src="live.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI
+  </a>
+  <a href="../">Instrument</a><a href="../planner.html?plan=build">Firmware Designer</a>
+</div></header>
+<main class="wrap">
+  <div class="bar"><h1>APC Live</h1><span class="chip" id="engine">Loading C++…</span>
+    <div class="actions"><button id="midi">Connect APC</button><button id="usb">Connect Pico</button><button id="sound" class="primary">Enable sound</button></div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <details id="setup">
+    <summary>USB setup &amp; firmware</summary>
+    <div class="setup">
+      <section><h2>Play in the browser</h2>
+      <p>Enable sound and play the controller below. Its keys, pads and LEDs use the same C++ instrument as the Pico. Try holding a chord and switching registers.</p>
+      <p>For a physical APC Key 25 mk2, plug it into the computer. Choose <b>Connect APC</b> and check both MIDI inputs and the panel output.</p></section>
+      <section><h2>Run on a Pico</h2>
+      <p>Choose your board below. Hold BOOTSEL while plugging the Pico into the computer. Copy the UF2 to the mounted drive. This replaces the installed firmware.</p>
+      <p class="links"><a download href="apc-live-pico.uf2">Pico · RP2040 ↓</a> <a download href="apc-live-pico2.uf2">Pico 2 · RP2350 ↓</a></p>
+      <p>Choose <b>Connect Pico</b> and select miniMIDI Module Lab. The Pico generates the sound and LED data. The computer connects both devices and plays the stream through browser audio. Use a desktop browser with Web Serial and Web MIDI.</p></section>
+    </div>
+    <details><summary>Connect an APC directly to the Pico · USB Host</summary>
+      <p>These separate builds use the native USB connector for the APC Key 25 mk2. They require a powered USB host setup. The browser connection is unavailable in this mode. Hold Shift and press Stop All to switch between Standard and <a href="../../live/">Classic pages</a>.</p>
+      <p>The APC has no speaker. Use the browser firmware above to hear the internal synths. In Host mode, register 15 sends notes to an external USB MIDI instrument on channel 1 through a hub. Host builds have passed software tests. A physical controller test is pending.</p>
+      <p class="links"><a download href="apc-host-pico.uf2">Host · Pico ↓</a> <a download href="apc-host-pico2.uf2">Host · Pico 2 ↓</a></p>
+    </details>
+  </details>
+  <section id="ports" hidden><div class="ports">
+    <label>Keys · port 1<select id="keys"></select></label>
+    <label>Pads &amp; knobs · port 2<select id="panel"></select></label>
+    <label>APC LEDs · port 2<select id="lights"></select></label>
+    <label>MIDI out · channels 1–8<select id="notes"></select></label>
+  </div><p id="midiStatus" role="status"></p></section>
+  <nav id="nav" aria-label="Instrument pages"></nav>
+  <div class="line"><strong id="part">Slot 01</strong><span id="layers"></span><span id="bpm"></span>
+    <button id="hold" aria-pressed="false">Hold chord</button><button id="panic">Panic</button>
+  </div>
+  <p id="hint" role="status"></p>
+  <apc-key-25 id="apc"></apc-key-25>
+  <div class="foot">
+    <label><input id="labels" type="checkbox" checked> Show labels</label>
+    <span id="meter" aria-label="Audio peak"><i></i></span>
+    <output id="stats"></output>
+  </div>
+  <details id="info"><summary>Controls &amp; routing</summary>
+    <p>Press Shift to select a page. Scene 4 swaps A and B on Play. The last two track buttons select slots 1–8 or 9–16. Encoders adjust their levels. Steps uses the last encoder for tempo. Press Steps again for the eight-slot overview. Each column shows four steps of one slot. The last row chooses a beat while stopped.</p>
+    <p>Each slot has 16 independent registers and eight inserts. Select a register in Assign and choose a program or an external MIDI channel. MIDI uses keyboard channel 1 as APC and channels 2–8 as additional sources. Turn off Follow to patch the keyboard manually.</p>
+    <p>Audio uses eight internal mono buses. System selects the bus you hear. A return reads the previous block at half level. Echo and room use shared returns. TDM assignments in B connect slots inside this instrument. No external pins are driven.</p>
+    <p>Files holds eight rack and eight song memories in RAM. Choose a location and Apply. Switching banks changes the assignment palette immediately. Reconnecting, unplugging or reloading clears session memory. The two extra palettes are built in. No SD card is required.</p>
+  </details>
+  <footer><a href="../../live/">Classic pages</a><a href="../native/?instrument=apc">Edit instrument C++</a><a href="project.json" download>C++ project ↓</a><a href="miniMIDI-APC.zip" download>Simulator &amp; firmware sources ↓</a><a href="../inventory.html#catalogue?view=measured">Module measurements</a></footer>
+</main></body></html>

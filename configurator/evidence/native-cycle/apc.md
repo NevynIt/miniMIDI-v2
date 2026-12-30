@@ -1,0 +1,84 @@
+# APC Live and the rack catalogue
+
+[Play in the browser](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/) · [Edit C++](https://ai.dweomyr.it/minimidi/apc-emulator/standard/native/?instrument=apc) · [Firmware Designer](https://ai.dweomyr.it/minimidi/apc-emulator/standard/planner.html?plan=build) · [Module measurements](https://ai.dweomyr.it/minimidi/apc-emulator/standard/inventory.html#catalogue?view=measured)
+
+R590 · 30 December 2026 · primary main at `a88575ccc8bf703d697ac8d6fb3fd49226d900fa` plus the R590 changes. This handoff supersedes the [R589 device handback](designer.md). The [R588 study](catalogue.md) remains a historical record.
+
+## What to try
+
+Start with **Enable sound → Hold chord** on Play A. Turn off Felt. FM bell continues from its current phase. Turn off FM bell and the chord goes silent. Turn either register back on while the keys are held. One note consumes one place in the slot's polyphony before fan-out to the enabled registers. There are 16 slots, 16 registers per slot, four MIDI and four audio inserts per slot, and a shared pool of 48 synthesis voices. Reaching the voice limit raises a notice. A slot with no enabled registers is silent.
+
+Switch to **Play B** with scene 4. The bottom row selects MIDI input, MIDI output, MIDI inserts, audio input, audio output, audio inserts, voices or TDM. **Assign** maps the 64 built-in synthesis programs and eight external MIDI destinations to registers. The programs use four synthesis algorithms. The sample importers and Circuit tools remain separate [Firmware Designer inputs](designer.md). The TDM page enforces one writer per channel and routes inside this instrument. External clocks and wire transfers require the physical transport.
+
+**Steps** edits 32 steps, five patterns per slot, four notes with velocity per step. Press Steps again to see eight slots by four steps. The bottom row selects a beat while stopped. Playback follows the applied step. The held target stays fixed during a change of beat. Encoder 8 controls tempo. **MIDI** provides a source matrix and direct routes. **Audio** provides eight mono buses, returns and inserts. **System** chooses a monitor bus, tempo, mutes and Follow. **Files** provides preset sets, three built-in assignment palettes and explicit session save and recall for eight racks and eight songs. Each saved song holds 128 note events. A larger save fails before replacing the old one. Unplugging or restarting clears the session. This USB-only instrument does not mount a card.
+
+Open **Firmware Designer → Open APC instrument** and build either target. **Play build on APC** sends the compiled Q15 WebAssembly to a fresh simulator tab over a short-lived same-origin channel. The native C++ editor offers the same action after building. One browser test changed the starting registers from Felt and FM bell to Felt alone and verified that the new tab ran the edited binary. Compiling the stock project through the hosted UI produced both downloadable UF2s byte for byte.
+
+## Two USB roles
+
+See the [source archive guide](../../../labs/apc-emulator/usb-host/README.md) for BOOTSEL, both USB connection options and isolated builds. Installing a UF2 replaces the previous firmware. Both images start quietly.
+
+- **Device** uses the existing MM2 loader. The full instrument is a replaceable C++ module. The simulator and the physical boards receive the same input packets. A desktop browser mediates the two USB cables, sends changes to the mk2 LEDs and plays the mono digital stream. The browser Web MIDI driver uses separate key and panel ports. No GPIO audio hardware is needed.
+- **Host** runs Standard A and B plus the earlier [Classic panel](../../../labs/apc-emulator/performance/README.md). Hold Shift and press Stop All to change panels. The native port is occupied by the controller or hub. The host can route MIDI registers to another USB MIDI instrument. No audio is sent to the APC. Host variants build for both stock boards. The actual USB host connection was unavailable for this run.
+
+### Interface
+
+`web/standard/usb/player.cpp` exports an MM2 entry and accepts a panel identification command. The device accepts `panel` on an idle installed APC image. Each `tick` has zero to sixty four-byte events (port, status, note or CC, value). The reply contains `APC1`, a 32-bit little-endian peak processing time in µs, three 128-byte planes for lights, destinations and velocities, then 512 signed PCM16 samples. Sixteen 32-frame calls at 48 kHz make one 1,416-byte reply. `quiet`, disconnect or two seconds of inactivity stops the session. The hardware transport is serial over USB. Browser playback determines the listening latency. No USB Audio class driver is needed for this stream.
+
+## Bench and browser evidence
+
+The [120 modules](https://ai.dweomyr.it/minimidi/apc-emulator/standard/designer/miniMIDI-120.zip) comprise 64 programs, 34 processing kernels, 14 adapters and eight endpoint windows. The endpoint windows deliberately hand off data to platform drivers. The six previously reduced implementations now cover velocity sequencing, note priority and restoration, a two-input mixer, threshold and spectral analysis, interpolated echo and a damped reverb network. Drive and OLED rendering were also extended. Different state lengths contribute to the linked rack and its replaceable alternatives. Independent processors can load independent copies.
+
+| R590 observation | Charlie · YD-RP2040 | Alpha · WeAct RP2350B |
+|---|---:|---:|
+| Isolated entries, 750 blocks each | 120 | 120 |
+| Linked test racks, 750 blocks each | 120 | 120 |
+| Highest observed isolated block, µs | 313 | 83 |
+| Highest observed linked block, µs | 285 | 170 |
+| Late blocks across the catalogue runs | 0 / 180,000 | 0 / 180,000 |
+| APC linked group, bytes | 55,452 | 54,608 |
+| APC group allocation, 2 KiB slots | 28 | 27 |
+| APC preview, CRC32 over 750 blocks | `6a7794f7` | `6a7794f7` |
+| APC 247-packet replay peak, µs per block | 402 | 204 |
+| Sustained chord, ms for 1,578.7 ms of PCM including transport | 733.9 | 443.9 |
+| Hosted simulator packets compared live | 170 | 167 |
+| Hosted simulator highest block, µs | 327 | 173 |
+| Stock USB Device UF2, bytes | 166,400 | 163,840 |
+| Separate USB Host build BSS, bytes | 226,772 | 226,384 |
+
+The fixed trace covers all 64 programs, all eight B functions, MIDI through, held notes, sustain, bus toggles, TDM writer conflict, recording, knob control and slot selection. For the live test, Playwright drove the existing APC Key 25 simulator at 1,280 and 390 pixels. A private pipe supplied the serial adapter with real replies from the assigned boards. The runner checked every PCM sample, LED, status byte, destination and velocity against the in-page WebAssembly. Device discovery, the browser serial permission picker and Web MIDI ports were simulated. The deployed player opens the user-selected ports with the browser APIs. No hardware controls were served over HTTP. Timing includes measured DSP observations only where stated. These are finite workloads, with no bound on arbitrary racks or host latency.
+
+The 480 packaged UF2 variants also passed relocation, boot and 750-block checks under Arm emulation. The physical catalogue runs loaded the corresponding movable groups in RAM. The physical **installed** images for the APC tests were built for `r9_weact` and `pico`. Both stock host UF2s rebuilt byte-identically from the downloaded archive. A native sanitizer test exercised the host panel switch, classic pages, MIDI register routing, LED packet generation, held step editing, velocity retention, 4 → 5, 8 → 9 and loop wrap, session recall and disconnect.
+
+The hosted tests covered 320, 390 and 1,280 pixels, the CPU planner, editor, source and binary downloads, error cases, lab return, simulated MIDI disconnect, the older Standard instrument and both the hosted and offline Classic pages. The authenticated origin on port 8103 served matching files over the container network. The public route returned the expected Cloudflare Access redirect. The simulated audio stream was checked digitally. No physical APC, external TDM, analogue output, OLED, SD, acoustic capture or mobile device USB test was performed. The earlier real-media study was not repeated for this update.
+
+## Reproduce
+
+Use the primary checkout with Node 22, Playwright Chromium, native C++20, the Pico SDK, Arm GCC, CMake, Ninja, Python, Unicorn and XlsxWriter. The full repository includes the catalogue and browser compiler. The [APC archive](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/miniMIDI-APC.zip) also works independently for simulator playback and USB Host builds.
+
+```sh
+export FW_RESULTS="$(mktemp -d)"
+configurator/native-loader/build-designer.sh "$FW_RESULTS/fw"
+cmake -S configurator/native-loader -G Ninja -B "$FW_RESULTS/fw/r9_weact" \
+  -DPICO_BOARD=r9_weact -DMM_RAM=OFF -DMM_DESIGNER=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build "$FW_RESULTS/fw/r9_weact"
+cd labs/apc-emulator
+node tests/standard-kernels.mjs --guide --write-sizes
+node tests/native-catalogue.mjs
+node tests/usb-effects.mjs
+node tests/usb-build.mjs
+node tests/designer-images.mjs APC
+node tests/usb-replay.mjs
+node tests/usb-browser.cjs
+node tests/usb-designer.cjs
+node tests/standard-module-report.cjs
+python3 tests/usb-workbook.py
+```
+
+For host builds set `PICO_TINYUSB_PATH` to the MIDI host revision in the source guide and run `bash usb-host/build.sh` then `python3 tests/usb-sources.py`. Keep the Pico SDK bundled TinyUSB for the Device build.
+
+Only an assigned operator may repeat the [bench procedure](../../../labs/environment/BENCH.md) under a fresh active ledger claim. Follow the [catalogue replay order](designer.md). Prepare `checked.jsonl` and `linked.jsonl` in the private results directory, run `node tests/usb-report.mjs` then `REPLAY_MODULES_ONLY=1 python3 tests/designer-report.py` and regenerate the kit. For the installed instrument use `node tests/usb-replay.mjs ROUND CLAIM` followed by `node tests/usb-browser.cjs ROUND CLAIM` on the loopback workbench. Keep all private captures outside the site and repository.
+
+## Handoff
+
+Alpha and Charlie were left in the installed APC Device player, silent and idle. Both replied to `id` with installed 1 and live 0. Use the existing serial `bootsel` update or BOOTSEL. Probe Hub reported slot 0, no queued or pending work, disabled bridges and zero output-enable and pull masks. Probe firmware, Bravo, Delta, Delta's P3 updater and the external host and audio pins were untouched. The next physical validation needs a powered APC Key 25 mk2 to check real key and panel enumeration, LED brightness and reconnect in the two USB roles.
