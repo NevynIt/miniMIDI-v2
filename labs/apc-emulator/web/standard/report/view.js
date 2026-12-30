@@ -4,6 +4,60 @@ $('#back').onclick = () => {
   window.scrollTo(0, 0);
   $('header a').focus({ preventScroll: true });
 };
+// Only send an ID. The editor owns compilation, undo and the unsaved rack.
+const channel = window.BroadcastChannel && globalThis.crypto?.randomUUID
+  ? new BroadcastChannel('miniMIDI.rack.v1') : null;
+const target = new URLSearchParams(location.search).get('rack');
+if(channel) page.addEventListener('click', event => {
+  const button = event.target.closest('[data-add-rack]');
+  if(!button || button.disabled) return;
+  event.preventDefault();
+  const request = crypto.randomUUID(), racks = new Map();
+  const status = button.closest('.moduleEntry').querySelector('output');
+  button.disabled = true;
+  const finish = text => {
+    channel.removeEventListener('message', receive);
+    clearTimeout(timeout);
+    button.disabled = false;
+    status.textContent = text;
+  };
+  const send = id => {
+    status.textContent = 'Adding…';
+    channel.postMessage({action:'add', request, target:id, module:button.dataset.addRack});
+  };
+  function receive({data}) {
+    if(data?.request !== request) return;
+    if(data.action === 'rack') racks.set(data.id,data.name);
+    if(data.action === 'failed') finish(data.error);
+    if(data.action === 'added') {
+      finish('Added to '+data.name);
+      if(target) window.close();
+    }
+  }
+  channel.addEventListener('message', receive);
+  let timeout = setTimeout(()=>finish('No reply. Check the rack tab before retrying.'),4000);
+  if(target) return send(target);
+  status.textContent = 'Looking for open racks…';
+  channel.postMessage({action:'list',request});
+  setTimeout(()=>{
+    if(!racks.size) return finish('Open a rack in this browser or choose + New rack.');
+    if(racks.size===1) return send(racks.keys().next().value);
+    finish('');
+    status.textContent = 'Choose a rack ';
+    for(const [id,name] of racks){
+      const choice = document.createElement('button');
+      choice.textContent = name+' · '+id.slice(0,4);
+      choice.onclick = e=>{
+        e.preventDefault();
+        button.disabled=true;
+        channel.addEventListener('message',receive);
+        timeout=setTimeout(()=>finish('No reply. Check the rack tab.'),4000);
+        send(id);
+      };
+      status.append(choice);
+    }
+  },300);
+});
 const response = await fetch(new URL('./catalogue.json', import.meta.url)).catch(() => null);
 const data = response?.ok ? await response.json().catch(() => null) : null;
 const measured = await fetch(new URL('../designer/measurements.json',import.meta.url)).then(r=>r.json()).catch(()=>null);
@@ -205,7 +259,7 @@ function start(data) {
                         label('WASM', t.browser.median.toFixed(3) + ' µs')
                       : label('RP2040', metric(a)) + label('RP2350', metric(b));
                   return (
-                    '<details class="module" data-id="' +
+                    '<div class="moduleEntry"><details class="module" data-id="' +
                     t.id +
                     '"><summary class="entry"><span class="name">' +
                     esc(t.name) +
@@ -215,7 +269,10 @@ function start(data) {
                     t.status +
                     '</span>' +
                     nums +
-                    '</summary></details>'
+                    '</summary></details><span class="quickLinks"><a href="native/?module='+encodeURIComponent(t.id)+'">C++</a>'+
+                    '<a href="planner.html?plan=build&amp;module='+encodeURIComponent(t.id)+'">Designer</a>'+
+                    (channel?'<button data-add-rack="'+esc(t.id)+'">+ Add to rack</button>':'')+
+                    '<a href="./?studio=empty&amp;add='+encodeURIComponent(t.id)+'">+ New rack</a></span><output role="status"></output></div>'
                   );
                 })
                 .join('') +

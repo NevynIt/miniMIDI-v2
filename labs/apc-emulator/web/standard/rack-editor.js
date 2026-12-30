@@ -6,6 +6,19 @@ function initRackEditor(){
   const sections=['Design','Live','Pages','Firmware','Files'];
   const past=[],future=[];
   const library=RackLibrary.browser();
+  const rackId=globalThis.crypto?.randomUUID?.();
+  const channel=rackId&&window.BroadcastChannel?new BroadcastChannel('miniMIDI.rack.v1'):null;
+  if(channel) channel.onmessage=({data})=>{
+    if(!active||!data||data.target&&data.target!==rackId)return;
+    const reply=fields=>channel.postMessage({request:data.request,id:rackId,name:doc.name,...fields});
+    if(data.action==='list')reply({action:'rack'});
+    if(data.action==='add'&&data.target===rackId&&Object.hasOwn(T,data.module)){
+      try{
+        use('addType:'+data.module);
+        reply({action:'added'});
+      }catch(error){reply({action:'failed',error:error.message})}
+    }
+  };
   let graphInPlanner=false;
   let active=false,doc,compiled,selected='',tab='Design',pageIndex=0,fit=false,learning='',linkStart=null,trace=false;
   let mapping=0,targetId='',addMode=false,chosenType='sound.piano',ccPreview=64,lastCC='';
@@ -32,6 +45,27 @@ function initRackEditor(){
   function message(text='',warning=false){
     const status=$('rackNotice');
     status.textContent=text;status.classList.toggle('error',warning);status.hidden=!text;
+  }
+  function socket(id,side,pin){
+    const output=side==='out';
+    const start=linkStart;
+    const complete=start&&(output?start.to:start.from);
+    if(complete){
+      const from=output?id:start.from,out=output?pin:start.out;
+      const to=output?start.to:id,input=output?start.input:pin;
+      if(compiled.nodes.get(from).outputs[out]!==compiled.nodes.get(to).inputs[input])
+        return message('Choose a matching signal type.',true);
+      return revise(r=>{
+        const cable=M.wire(r,from,out,to,input);
+        M.compile(r);
+        selected=cable.id;linkStart=null;
+      });
+    }
+    const same=start&&(output?start.from===id&&start.out===pin:start.to===id&&start.input===pin);
+    if(same)linkStart=null;
+    else if(output)link(id,pin);
+    else link('','',id,pin);
+    refresh();
   }
   function selectItem(id){
     if(tab==='Pages'){targetId=id;mapping=0}
@@ -124,7 +158,7 @@ function initRackEditor(){
     setGraphVisibility();
     const mode=tab==='Design';
     const tools=$('rackTools');
-    if(!keepFields) tools.innerHTML=mode?button('add','+ Module',addMode)+button('connect','Connect',!!linkStart)+
+    if(!keepFields) tools.innerHTML=mode?button('add','+ Module',addMode)+(channel?button('library','Library'):'')+button('connect','Connect',!!linkStart)+
       button('undo','Undo')+button('redo','Redo'):'';
     if(mode){
       tools.querySelector('[data-rack=undo]').disabled=!past.length;
@@ -142,6 +176,7 @@ function initRackEditor(){
         field.min=p.min;field.max=p.max;
       }
     }else editor.innerHTML=tab==='Pages'?pagesUI():tab==='Firmware'?planner.render(compiled,doc):tab==='Files'?filesUI():designUI();
+    if(addMode&&$("findModule")) $("findModule").oninput=e=>{editor.querySelector(".moduleGrid").innerHTML=cards(e.target.value)};
     draw();
     if(keepFields) updateReadings();
   }
@@ -231,14 +266,27 @@ function initRackEditor(){
       row('<label>Test CC <input id="ccPreview" type="range" min="0" max="127" value="'+ccPreview+'"></label><output id="ccReadout">'+
       esc(lastCC||'Move the slider or send a CC.')+'</output>');
   }
+  function cards(query){
+    const words=query.toLowerCase().trim().split(/\s+/);
+    return Object.values(T).filter(t=>words.every(w=>
+      [t.name,t.group,t.key,...Object.values(t.inputs),...Object.values(t.outputs)].join(' ').toLowerCase().includes(w)
+    )).map(t=>'<div class="moduleTile"><button data-rack="addType:'+esc(t.key)+'"><strong>+ '+esc(t.name)+'</strong><small>'+
+      esc([...new Set(Object.values(t.inputs))].join(' / ')||'Source')+' → '+
+      esc([...new Set(Object.values(t.outputs))].join(' / ')||'Output')+'</small></button>'+
+      codeLink(t.key)+'</div>').join('')||muted('No matching modules');
+  }
+  function codeLink(id){
+    return '<a class="sourceLink" target="_blank" rel="noopener" href="native/?module='+encodeURIComponent(id)+'">C++</a>';
+  }
   function addUI(){
     const groups=[...new Set(Object.values(T).map(t=>t.group))];
     const t=T[chosenType];
     const selectType='<label>Module<select data-field="newModule">'+groups.map(group=>'<optgroup label="'+group+'">'+
       Object.values(T).filter(k=>k.group===group).map(v=>opt(v.key,v.name,chosenType)).join('')+'</optgroup>').join('')+'</select></label>';
     const desc=pins=>Object.entries(pins).map(([k,v])=>k+' ('+v+')').join(', ')||'—';
-    return row(select('family','Family',groups.map(g=>[g,g]),t.group)+selectType+button('create','Add module',false,'hot')+button('browse','Browse inventory')+button('cancel','Cancel'))+
-      muted('Inputs · '+desc(t.inputs)+'   →   Outputs · '+desc(t.outputs));
+    return row('<input type="search" id="findModule" placeholder="Find a module or signal" aria-label="Find a module or signal">'+button('cancel','Close'))+
+      '<div class="moduleGrid">'+cards('')+'</div><details><summary>Browse by family</summary>'+row(select('family','Family',groups.map(g=>[g,g]),t.group)+selectType+button('create','Add module',false,'hot')+button('browse','Browse inventory')+button('cancel','Cancel'))+
+      muted('Inputs · '+desc(t.inputs)+'   →   Outputs · '+desc(t.outputs))+'</details>';
   }
   function connectUI(){
     const {from,out,to,input}=linkStart;
@@ -301,7 +349,7 @@ function initRackEditor(){
     const x=get(selected),n=compiled.nodes.get(selected),edit=tab==='Design';
     if(!x) return muted('Choose + Module to add a source or instrument.');
     const selector=select('pick',n?'Module':'Cable',pickerList(),selected);
-    const header=row(selector+policy(x));
+    const header=row(selector+(n&&edit?codeLink(n.module):'')+policy(x));
     if(!n){
       const edge=compiled.edges.find(e=>e.id===selected);
       const opts=Object.values(T).filter(t=>Object.values(t.inputs).includes(edge.type)&&Object.values(t.outputs).includes(edge.type));
@@ -448,6 +496,7 @@ function initRackEditor(){
   function field(key){return editor.querySelector('[data-field="'+key+'"]')?.value}
   function use(action,values){
     const [key,arg]=action.split(':');
+    if(key==='socket')return socket(...action.split(':').slice(1));
     if(key==='leave') return leave();
     if(key==='graph'){
       graphInPlanner=!graphInPlanner;
@@ -479,6 +528,7 @@ function initRackEditor(){
     if(key==='panels'){load(M.panels());switchTab('Live');return}
     if(key==='export') return download(doc);
     if(key==='manifest') return download(projection(),'-requirements');
+    if(key==='library')return window.open('inventory.html?rack='+rackId+'#catalogue','_blank','noopener');
     if(key==='browse') return browse();
     if(key==='catalogue'){library.mode(arg);renderRack();return}
     if(key==='addType'){
@@ -486,12 +536,19 @@ function initRackEditor(){
       revise(r=>{
         const n=M.add(r,arg);
         for(const pin of Object.keys(n.values)) if(Object.hasOwn(values||{},pin))n.values[pin]=values[pin];
-        M.compile(r);selected=n.id;fit=true;
+        M.compile(r);selected=n.id;fit=false;
         tab='Design';addMode=false;linkStart=null;learning='';
       });
-      bar.scrollIntoView({block:'start'});return;
+      document.querySelector('[data-node="'+selected+'"]')?.scrollIntoView({block:'nearest',inline:'center'});return;
     }
-    if(key==='add'){linkStart=null;addMode=!addMode;refresh();return}
+    if(key==='add'){
+      linkStart=null;addMode=!addMode;refresh();
+      if(addMode){
+        const search=$('findModule');
+        search.focus({preventScroll:true});editor.scrollIntoView({block:'start'});
+      }
+      return;
+    }
     if(key==='cancel'){linkStart=null;addMode=false;refresh();return}
     if(key==='connect'||key==='outgoing'||key==='incoming'){
       const m=compiled.nodes.get(selected);
@@ -563,7 +620,7 @@ function initRackEditor(){
     if(key==='mapping'){mapping=value;refresh();return}
     if(key==='newModule'||key==='family'){
       chosenType=key==='family'?Object.values(T).find(t=>t.group===value).key:value;
-      refresh();return;
+      refresh();editor.querySelector('.moduleGrid + details').open=true;return;
     }
     if(key==='outlet'||key==='inlet'){
       const [id,pin]=value.split(':');
@@ -723,7 +780,7 @@ function initRackEditor(){
       updateReadings();
     }
   });
-  return {open,browse,pick:selectItem,subtitle,layout,turn,turnPage,toolbox,inspect,meter,receive,projection,panel:player.panel,
+  return {get wiring(){return active&&tab==='Design'},get socketStart(){return linkStart},open,browse,pick:selectItem,subtitle,layout,turn,turnPage,toolbox,inspect,meter,receive,projection,panel:player.panel,
     showLive:()=>switchTab('Live'),
     showPlan:(key,withGraph=false)=>{graphInPlanner=withGraph;planner.show(key);switchTab('Firmware')},get placement(){return planner.model},
     get active(){return active},get name(){return doc.name},get plan(){return compiled},

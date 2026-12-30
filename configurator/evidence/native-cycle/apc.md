@@ -138,3 +138,9 @@ Only an assigned operator may repeat the [bench procedure](../../../labs/environ
 ## Handoff
 
 Alpha and Charlie were left in the installed APC Device player, silent and idle. Both replied to `id` with installed 1 and live 0. Use the existing serial `bootsel` update or BOOTSEL. Probe Hub reported slot 0, no queued or pending work, disabled bridges and zero output-enable and pull masks. Probe firmware, Bravo, Delta, Delta's P3 updater and the external host and audio pins were untouched. The next physical validation needs a powered APC Key 25 mk2 to check real key and panel enumeration, LED brightness and reconnect in the two USB roles.
+
+## R595 · Rack editing and source access
+
+Browser only, tested on primary main f077e953 plus R595. In Design, Library opens the catalogue for this editor. Add to rack sends a module ID to the open editor in the same browser and origin. A separately opened catalogue asks which editor to use when several respond. The editor compiles the change and keeps undo history. New rack starts separately. Select a node and use C++ in the inspector to open its source in another tab.
+
+Use + Module to search by name or signal. Select two ports in either order. Highlighting indicates signal type, with graph constraints checked on commit. Replay with node tests/rack-graph.cjs, node tests/standard-editor.cjs and node tests/standard-module-report.cjs from labs/apc-emulator. Chromium covered 390 and 1280 px editing and catalogue layout down to 320 px. Replayed rack-graph against the deployed APC service on 8103. No physical phone, Pico or firmware changes.

@@ -686,3 +686,11 @@ footer #back {
     padding: 7px 4px;
   }
 }
+.quickLinks{flex-wrap:wrap;grid-column:1/-1;display:flex;gap:8px}
+.quickLinks a{font-size:13px;color:var(--teal);font-weight:700;padding:6px 8px;border:1px solid currentColor;border-radius:7px;text-decoration:none}
+.entry:after{grid-row:1;grid-column:-2}
+.quickLinks button,.moduleEntry output button{background:var(--teal);color:var(--card);border:none;border-radius:7px;padding:6px 8px;font:700 13px system-ui;cursor:pointer}
+.moduleEntry output{grid-column:1/-1}
+.moduleEntry output:empty{display:none}
+.moduleEntry+.moduleEntry{border-top:1px solid var(--line)}
+.moduleEntry output,.quickLinks{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}

@@ -826,6 +826,11 @@ if(opening.get('page')==='examples'){page=5;library=true}
 draw();
 const planView=opening.get('plan')||(location.pathname.endsWith('/planner.html')?'budgets':'');
 const startRack=opening.get('studio')||(planView?'split':'');
+if(startRack==='empty'){
+  const rack=RackModel.blank(),id=opening.get('add');
+  if(Object.hasOwn(RackModel.types,id)) RackModel.add(rack,id);
+  studio.open('',rack,false);
+}
 if(startRack==='split') studio.open('',RackModel.example());
 if(startRack==='current') studio.open('');
 if(startRack==='tdm') studio.open('',BlockPlan.distributed());
