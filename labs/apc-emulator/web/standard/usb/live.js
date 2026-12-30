@@ -19,10 +19,33 @@ const captions=initCaptions(apc,$('labels'),{
 const midi=ports($,send,report);
 function send(cable,bytes){
  if(paused)return;
- if(queue.length>=3840){
-   queue=[1,144,81,127];report('Input queue full. Notes stopped.');return;
+ if(queue.length>=960){
+   queue=[{cable:1,bytes:[144,81,127]}];report('Input queue full. Notes stopped.');return;
  }
- queue.push(cable,...bytes);
+ queue.push({cable,bytes,at:performance.now()});
+ if(queue.length===1&&!muted)queueMicrotask(pump);
+}
+function batch(){
+ const events=[];
+ let at,pressed;
+ for(const event of queue){
+   if(events.length===240)break;
+   const {cable,bytes}=event;
+   const [status,n,v]=bytes,kind=status&240;
+   if(cable!==1&&(kind===144||kind===128)){
+     const key=(cable<<8)|n;
+     if(kind===144&&v){
+       at??=event.at;
+       (pressed??=new Set()).add(key);
+     }else if(pressed?.has(key)){
+       // Give a short tap at least one audible block before its release.
+       break;
+     }
+   }
+   events.push(cable,...bytes);
+ }
+ queue.splice(0,events.length/4);
+ return {events,at};
 }
 function tap(n){send(1,[144,n,127]);send(1,[128,n,0])}
 const tabs=views.map((title,i)=>{
@@ -38,7 +61,8 @@ const tabs=views.map((title,i)=>{
  $('nav').append(b);return b;
 });
 function paint(m,force=false){
- if(!force&&last&&last.every((v,i)=>v===m[i]))return;
+ // Byte 63 is the number of held keys. A key alone changes no pad labels.
+ if(!force&&last&&last.every((v,i)=>i===63||v===m[i])){last=m;return}
  model=describe(m);
  for(const n of lamps)if(force||last?.[n]!==m[n])apc.receive(1,lamp(n,m[n]));
  last=m;
@@ -54,11 +78,13 @@ function paint(m,force=false){
 async function audio(){
  if(!context){
    context=new AudioContext({latencyHint:'interactive'});
+   context.onstatechange=pump;
    gain=context.createGain();gain.gain.value=0;gain.connect(context.destination);
  }
  await context.resume();
  gain.gain.setTargetAtTime(muted?0:.6,context.currentTime,.004);
  $('sound').textContent=muted?'Enable sound':'Mute sound';
+ pump();
 }
 $('sound').onclick=()=>{muted=!muted;audio().catch(e=>report(e.message))};
 function panic(){
@@ -73,18 +99,24 @@ $('hold').onclick=()=>{
 $('panic').onclick=panic;
 apc.addEventListener('midioutput',e=>send(e.detail.cable,e.detail.bytes));
 window.addEventListener('keydown',e=>{if(e.key==='Escape')panic()});
-const now=()=>context?.state==='running'?context.currentTime:performance.now()/1000;
-function playPacket(bytes){
- const t=now();
- const m=bytes.slice(8,136);
- midi.feedback(m,bytes.subarray(136,264),bytes.subarray(264,392));
- paint(m);
+let audioClock=false;
+function now(){
+ // A newly enabled or resumed AudioContext has a different time origin.
+ // Discard the old deadline before computing how long to wait.
+ const running=context?.state==='running';
+ if(running!==audioClock){audioClock=running;next=0}
+ return running?context.currentTime:performance.now()/1000;
+}
+function showTiming(at,started){
+ const end=performance.now();
+ const queued=Math.max(0,next-context.currentTime)*1000;
+ const row=$(last?.[63]?'addedKey':'firstKey');
+ const values=[started-at,end-started,queued,end-at+queued];
+ values.forEach((v,i)=>{row.cells[i+1].textContent=v.toFixed(1)});
+}
+function playPacket(bytes,at,started){
  const pcm=new Int16Array(bytes.buffer,bytes.byteOffset+392,frames);
  cost=Math.max(cost,new DataView(bytes.buffer,bytes.byteOffset).getUint32(4,true));
- if(next<t||next>t+.1){
-   if(next&&next<t&&context?.state==='running'&&!muted)drops++;
-   next=t+.018;
- }
  const canPlay=context?.state==='running'&&!muted;
  const buffer=canPlay?context.createBuffer(1,frames,rate):null;
  const channel=buffer?.getChannelData(0);
@@ -92,11 +124,23 @@ function playPacket(bytes){
    peak=Math.max(peak,Math.abs(pcm[i]));
    if(channel)channel[i]=pcm[i]/32768;
  }
+ const t=now();
+ if(!next||next<t||next>t+.1){
+   if(next&&next<t&&canPlay)drops++;
+   next=t+(remote ? .018 : .012);
+ }
  if(buffer){
    const src=context.createBufferSource();
+   // Touch browsers can defer JS timers on the first finger down. Refill
+   // from completed audio blocks too, even when those blocks were silent.
+   src.onended=pump;
    src.buffer=buffer;src.connect(gain);src.start(next);
+   if(at!=null)showTiming(at,started);
  }
  next+=frames/rate;
+ const m=bytes.slice(8,136);
+ midi.feedback(m,bytes.subarray(136,264),bytes.subarray(264,392));
+ paint(m);
  if(performance.now()-stamp>120){
    stamp=performance.now();
    $('meter').firstElementChild.style.width=Math.min(100,peak*100/32767)+'%';
@@ -104,19 +148,36 @@ function playPacket(bytes){
    cost=peak=0;
  }
 }
+async function refill(until){
+ // Up to two local packets cover the 19 ms window. Keep USB requests serial.
+ for(let i=0;i<2;++i){
+   const {events,at}=batch();
+   const started=performance.now();
+   const bytes=await player.tick(events);
+   if(paused)return;
+   playPacket(bytes,at,started);
+   if(remote||next>=until)return;
+ }
+}
 function pump(){
- if(paused)return;
- const delay=(next-now()-.027)*1000;
- if(delay>1){timer=setTimeout(pump,delay);return}
- inFlight=(async()=>{
-   try{playPacket(await player.tick(queue.splice(0,240)))}
-   catch(e){
-     paused=true;report(e.message);
-     if(remote)setTimeout(()=>switchPlayer(null),0);
-     return;
-   }
+ if(paused||inFlight)return;
+ clearTimeout(timer);
+ // Keep a short local queue. The serial player also needs round-trip time.
+ const until=now()+(remote ? .027 : .019);
+ const delay=(next-until)*1000;
+ // A first key can use the next block immediately, even while the output
+ // clock is warming up. Never let a burst of input build an unbounded queue.
+ const input=queue[0];
+ const firstKey=input&&input.cable!==1&&(input.bytes[0]&240)===144&&input.bytes[2]&&!last?.[63];
+ const wake=firstKey&&!remote&&audioClock&&!muted;
+ if(delay>(wake ? 1000*frames/rate : 1)){timer=setTimeout(pump,delay);return}
+ inFlight=refill(until).catch(e=>{
+   paused=true;report(e.message);
+   if(remote)setTimeout(()=>switchPlayer(null),0);
+ }).finally(()=>{
+   inFlight=null;
    if(!paused)timer=setTimeout(pump,0);
- })();
+ });
 }
 const build=/^#build=([0-9a-f-]+)$/.exec(location.hash);
 function compiled(key){
@@ -148,6 +209,8 @@ async function switchPlayer(port){
    $('engine').textContent=build&&!remote?'Local build · WASM':player.name;
    $('usb').textContent=remote?'Disconnect Pico':'Connect Pico';
    $('usb').disabled=false;
+   $('renderLabel').textContent=remote?'USB':'Render';
+   for(const cell of document.querySelectorAll('.timing td'))cell.textContent='—';
    queue=[];last=null;next=drops=0;held=false;$('hold').setAttribute('aria-pressed','false');
    paused=false;pump();
  }
@@ -161,7 +224,7 @@ if(!webOnly)$('usb').onclick=async()=>{
 };
 window.addEventListener('pagehide',()=>{
  panic();paused=true;clearTimeout(timer);midi.clear();
- inFlight?.finally(()=>player?.close().catch(()=>{}));
+ Promise.resolve(inFlight).finally(()=>player?.close().catch(()=>{}));
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)panic()});

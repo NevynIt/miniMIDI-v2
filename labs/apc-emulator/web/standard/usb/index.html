@@ -65,7 +65,17 @@
     <span id="meter" aria-label="Audio peak"><i></i></span>
     <output id="stats"></output>
   </div>
-  <details id="info"><summary>Controls &amp; routing</summary>
+  <details id="info"><summary>Controls, routing &amp; timing</summary>
+    <table class="timing">
+      <caption>Key timing · ms</caption>
+      <thead><tr><th>Note</th><th>Wait</th><th id="renderLabel">Render</th><th>Queue</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr id="firstKey"><th scope="row">First key</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr id="addedKey"><th scope="row">Added key</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <p>Hold one key and add another. Each row shows the latest time from MIDI input to the scheduled audio block, including the wait for processing, rendering and queued audio. Speaker and Bluetooth delay are separate.</p>
+    <h3>Controls</h3>
     <p>Press Shift to select a page. Scene 4 swaps A and B on Play. The last two track buttons select slots 1–8 or 9–16. Encoders adjust their levels. Steps uses the last encoder for tempo. Press Steps again for the eight-slot overview. Each column shows four steps of one slot. The last row chooses a beat while stopped.</p>
     <p>Each slot has 16 independent registers and eight inserts. Select a register in Assign and choose a program or an external MIDI channel. MIDI uses keyboard channel 1 as APC and channels 2–8 as additional sources. Turn off Follow to patch the keyboard manually.</p>
     <p>Audio uses eight internal mono buses. System selects the bus you hear. A return reads the previous block at half level. Echo and room use shared returns. TDM assignments in B connect slots inside this instrument. No external pins are driven.</p>

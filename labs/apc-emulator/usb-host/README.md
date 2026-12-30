@@ -16,6 +16,10 @@ python3 -m http.server 8103 --bind 127.0.0.1 --directory labs/apc-emulator/web
 
 Choose **Enable sound → Hold chord** and turn off one register in row 2. Try Play B and select a function on the last row. Press Steps twice for the eight-column overview. Scene buttons A–E select patterns in the 32-step view. Files saves up to eight racks and eight songs in volatile memory. Each song memory holds up to 128 events. Reloading the page or reconnecting clears them.
 
+For touch timing, play a key, hold it and add another. Open **Controls, routing & timing → Key timing**. The first and added key rows report the latest MIDI input wait, rendering time and queue ahead of the scheduled Web Audio block in milliseconds. In USB Device mode the middle column includes the serial round trip. Actual speaker, headphone or Bluetooth playback can add latency. In the browser player the WebAssembly instrument loads once per session and stays in memory between notes.
+
+With the local server running, use Node 22 with Playwright and its Chromium browser to run `node labs/apc-emulator/tests/usb-touch.cjs` from the archive root. The test drives real browser touch events against a virtual audio output. It covers late sound enable, idle and overlapping notes, a 450 ms timer delay, a short tap and audio context resume.
+
 The firmware files sit in `labs/apc-emulator/web/standard/usb`. Choose `pico` for RP2040 or `pico2` for RP2350. Installation replaces the current firmware. Hold BOOTSEL while connecting a stock board to the computer and copy one UF2 to its mounted drive. Repeat with another UF2 to change the USB role.
 
 - **apc-live** uses USB Device. Connect the Pico to the computer. Choose **Connect Pico** in a desktop browser with Web Serial. When the display confirms the chip, every block and light comes from the Pico. The browser plays the mono stream and handles the simulated controller or a real APC through Web MIDI. With a physical APC Key 25 mk2 connected to the same computer, choose **Connect APC**. Select the key input on port 1 and both panel directions on port 2.

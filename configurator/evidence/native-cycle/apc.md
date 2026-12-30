@@ -4,6 +4,20 @@
 
 R590 · 30 December 2026 · primary main at `a88575ccc8bf703d697ac8d6fb3fd49226d900fa` plus the R590 changes. This handoff supersedes the [R589 device handback](designer.md). The [R588 study](catalogue.md) remains a historical record.
 
+## First key timing in APC Live · R593
+
+[Play on the web](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/?mode=web) · [Touch replay](../../../labs/apc-emulator/tests/usb-touch.cjs) · [Player guide](../../../labs/apc-emulator/usb-host/README.md#play-the-instrument)
+
+30 December 2026, primary main `1dbc7dd8` plus R593. The workbench on port 8103 and the downloadable source archive now share the updated browser scheduler. The C++ instrument, its 20,289-byte WebAssembly file and all board images are unchanged. The stock web player fetches and instantiates the instrument once. A key generates a MIDI event on pointer down. The resident instrument consumes the command, updates active voices and renders sixteen 32-frame blocks for a 512-frame packet at 48 kHz. A packet represents 10.67 ms of sound.
+
+Before the fix, the page compared a deadline based on page time with the new audio clock before checking its validity. One late Enable sound trace requested a 524 ms timer. A separate warm playback trace in mobile Chromium showed a first touch reaching MIDI in under 1 ms, then waiting about 102 ms for a timer and 18 ms for scheduled playback. Overlapping touches waited only a few milliseconds for processing. The first touch caused an 86–89 ms gap in the scheduled audio in the virtual output test. Holding two keys caused no extra fetch or WebAssembly initialization.
+
+The player discards deadlines on clock changes, starts work on input and refills on Web Audio block completion even during silence. It limits work per refill and serializes USB transactions. A short press and its release occupy separate packets. The held key count alone no longer triggers a redraw of all 40 pads. Open **Controls, routing & timing** to compare the latest first key with an added key. The meter starts at MIDI receipt and ends at the scheduled block boundary.
+
+Run `node tests/usb-touch.cjs`, `node tests/usb-browser.cjs` and `node tests/usb-replay.mjs` from `labs/apc-emulator`. In the hosted touch run, Chromium with a Pixel 5 viewport and a virtual audio output scheduled four initial notes in 29, 24, 24 and 23 ms and three overlapping notes in 19, 24 and 20 ms. The last pair included an injected 450 ms deferral of page timers. After audio context resume the first key took 24 ms. A separate trace at fourfold CPU throttling showed no gaps between scheduled blocks. The extracted archive passed the touch replay. Web MIDI, simulated USB, downloads, the A/B pages, brief taps and release passed. Browser checks covered 1280, 390 and 320 px, plus 247 reference packets and 149 captured packets.
+
+These values measure software scheduling. Audio output startup is separate. The lab's default headless audio backend sometimes held the audio clock at its first quantum for about two seconds. The timing test isolates that backend with Chromium's virtual output. No physical phone, Bluetooth path or speaker latency was measured. For field replay compare the two rows after a pause on the phone speaker and the chosen external output.
+
 ## Standalone Waveshare and independent browser player · R592
 
 [Download standalone USB Host firmware](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/apc-standalone-waveshare-rp2350-usb-c.uf2) · [Play using Web MIDI](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/?mode=web) · [Sources](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/miniMIDI-APC.zip) · [Wiring, indicators and replay](../../../labs/apc-emulator/usb-host/README.md#standalone-instrument)

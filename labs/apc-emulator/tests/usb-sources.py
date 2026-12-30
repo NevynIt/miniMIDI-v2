@@ -23,7 +23,7 @@ with ZipFile(dest.with_suffix(".part"), "w", ZIP_DEFLATED) as z:
     include(root / "configurator/native-loader", "boot.hpp receiver.cpp identity.c CMakeLists.txt build-designer.sh boards/waveshare_rp2350_usb_c.h")
     include(lab / "usb-host", "panel.hpp main.cpp CMakeLists.txt tusb_config.h test.cpp build.sh waveshare.cmake standalone.cpp standalone.hpp speaker.hpp status.hpp replay.py")
     include(lab.parent / "stack-boot/r163", "captures.inc")
-    include(lab / "tests", "usb-replay.mjs")
+    include(lab / "tests", "usb-replay.mjs usb-touch.cjs")
     include(lab, "r135/keys.hpp r66/files.hpp r68/drums.hpp")
     include(lab / "performance", "panel.hpp controls.hpp kit.hpp song.hpp music.hpp")
     include(lab.parent / "patchbay", "include/patchbay/engine.hpp src/engine.cpp")
