@@ -87,13 +87,16 @@ async function connect(page,role){
    await layout();
    await click('#setup > summary');
    await layout();
-   const ws=page.locator('a[download][href="apc-live-waveshare-rp2350-usb-c.uf2"]');
-   assert(await ws.isVisible());
-   if(!role&&width===1280){
-     const [download]=await Promise.all([page.waitForEvent('download'),ws.click()]);
-     const expected=await fs.readFile(require('node:path').join(__dirname,'../web/standard/usb',await ws.getAttribute('href')));
-     assert(expected.equals(await fs.readFile(await download.path())));
-     assert(expected.includes('miniMIDI APC WS34641'));
+   for(const roleName of ['standalone','live']){
+     const ws=page.locator('a[download][href="apc-'+roleName+'-waveshare-rp2350-usb-c.uf2"]');
+     assert(await ws.isVisible());
+     if(!role&&width===1280){
+       const [download]=await Promise.all([page.waitForEvent('download'),ws.click()]);
+       const expected=await fs.readFile(require('node:path').join(__dirname,'../web/standard/usb',await ws.getAttribute('href')));
+       assert(expected.equals(await fs.readFile(await download.path())));
+       assert(expected.includes('waveshare_rp2350_usb_c'));
+       assert.equal(expected.includes('miniMIDI APC WS34641'),roleName==='live');
+     }
    }
    await click('#setup > summary');
    await page.evaluate(()=>document.querySelector('apc-key-25').addEventListener('midioutput',e=>window.historyMidi.push([e.detail.cable,...e.detail.bytes])));
@@ -145,6 +148,25 @@ async function connect(page,role){
    assert.equal(await page.locator('#error').isVisible(),false);
    if(!role&&process.env.FW_RESULTS)await page.screenshot({path:process.env.FW_RESULTS+'/simulator-'+width+'.png',fullPage:true});
    const ticks=await page.evaluate(()=>window.ticks.length);
+   if(!role){
+     await page.goto(new URL('?mode=web',site).href);
+     await seen('#engine','WASM');
+     assert(await page.locator('#usb').isHidden());
+     assert(await page.locator('#webHelp').isVisible());
+     await click('#midi');await seen('#midiStatus','APC connected');
+     await click('#sound');
+     await page.evaluate(()=>devices.inputs.get('1').onmidimessage({data:[144,60,100]}));
+     await page.waitForFunction(()=>window.peak>.01&&sent.some(([id])=>id===2));
+     await page.evaluate(()=>{
+       devices.inputs.get('1').onmidimessage({data:[128,60,0]});
+       devices.inputs.get('2').onmidimessage({data:[144,85,127]});
+     });
+     await seen('#hint','MIDI out');
+     assert.equal(await page.evaluate(()=>ticks.length),0);
+     await layout();
+     assert.equal(await page.locator('#error').isVisible(),false);
+     if(process.env.FW_RESULTS)await page.screenshot({path:process.env.FW_RESULTS+'/web-'+width+'.png',fullPage:true});
+   }
    await page.locator('.brand').focus();await page.keyboard.press('Enter').catch(()=>{});
    await page.waitForURL(new URL('/minimidi',site).href);
    assert.deepEqual(errors.filter(x=>!x.endsWith('/minimidi')),[]);

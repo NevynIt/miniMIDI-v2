@@ -1,8 +1,12 @@
 # miniMIDI APC Live
 
+[Standalone Waveshare UF2](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/apc-standalone-waveshare-rp2350-usb-c.uf2) · [APC in the browser](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/?mode=web) · [Source archive](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/miniMIDI-APC.zip)
+
 [Online simulator](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/) · [Firmware Designer](https://ai.dweomyr.it/minimidi/apc-emulator/standard/planner.html?plan=build) · [C++ project editor](https://ai.dweomyr.it/minimidi/apc-emulator/standard/native/?instrument=apc)
 
 ## Play the instrument
+
+For the browser alone, connect the APC Key 25 mk2 to the computer and open [APC in the browser](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/?mode=web) in desktop Chrome or Edge. Choose **Connect APC**, allow MIDI access and choose **Enable sound**. Use port 1 for keys and port 2 for the panel and lights if prompted. The WebAssembly instrument runs locally and plays through the computer. The Waveshare can stay unplugged.
 
 For local playback, run this command from the extracted archive and open [APC Live](http://127.0.0.1:8103/standard/usb/). The archive includes the simulator. The editor, designer, Classic browser page and lab navigation use the full online site.
 
@@ -19,7 +23,22 @@ The firmware files sit in `labs/apc-emulator/web/standard/usb`. Choose `pico` fo
 
 ## Waveshare RP2350-USB-C
 
-[Download the Waveshare UF2](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/apc-live-waveshare-rp2350-usb-c.uf2) · [APC Live](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/) · [Waveshare port diagram](https://docs.waveshare.com/RP2350-USB-C#onboard-resources)
+### Standalone instrument
+
+[Download the standalone UF2](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/apc-standalone-waveshare-rp2350-usb-c.uf2) · [Board diagram](https://docs.waveshare.com/RP2350-USB-C#onboard-resources) · [Schematic](https://github.com/waveshareteam/RP2350-USB-C/blob/main/hardware/schematics/RP2350-USB-C.pdf)
+
+1. Disconnect the hub and all power. Hold BOOT and connect native USB-C (6, next to the buttons) to the computer. Release BOOT. Copy `apc-standalone-waveshare-rp2350-usb-c.uf2` to the mounted drive. This replaces the installed firmware. Disconnect the computer after the drive disappears.
+2. Connect the APC Key 25 mk2 and a compatible USB sound card to the red hub. Plug the hub into the native port. Connect headphones or speakers to the sound card. This setup relies on the red hub used with this board. A Type-C hub that requires host role negotiation may stay off.
+3. Power the board through the opposite USB-C connector (9). The connectors share the supply. Use one suitable source for the board and peripherals and avoid hubs that feed power back to the board. GP12 and GP13 stay unused.
+4. Play a chord. Turn off one of the two active registers and listen to the other. In Play, press scene 4 to switch A/B. Hold Shift and press Stop All for Classic. Files keeps saves in RAM until power off.
+
+The board runs the instrument and hosts the controller without a computer. The USB audio output accepts full-speed UAC1 stereo 16-bit PCM at 48 kHz with adaptive or synchronous playback and no feedback endpoint. Standard sends its mono mix to both channels. Without a compatible card you can still use the panel, lights and external USB MIDI. Register 15 initially sends to channel 1 on a second MIDI instrument.
+
+The onboard LED turns blue briefly on input and green when streaming. Two red pulses mean the controller is missing, three mean no supported audio output and four indicate a late frame or transfer problem. The release image was checked using a Cortex-M33 emulator with simulated USB peripherals. Physical playback on this setup remains to be checked.
+
+### Optional USB Device bridge
+
+[USB Device bridge UF2](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/apc-live-waveshare-rp2350-usb-c.uf2) · [APC Live](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/) · [Waveshare port diagram](https://docs.waveshare.com/RP2350-USB-C#onboard-resources)
 
 This USB Device image targets SKU 34641. Hold BOOT while connecting the native programming port (6 in the diagram) to the computer with a data cable. Release BOOT and copy the UF2 onto the boot drive. Installing it replaces the previous firmware. Leave PIO-USB (9) empty. Connect the APC Key 25 mk2 to the computer separately. In APC Live select **Connect Pico → miniMIDI APC WS34641**, then **Connect APC → Enable sound**. Check that the engine reads **USB · RP2350**. Set keys to port 1, pads and lights to port 2. Try Hold chord before testing the physical keys.
 
@@ -38,4 +57,13 @@ for board in pico pico2; do
 done
 ```
 
-In the full repository use `bash usb-host/build.sh` with `FW_RESULTS` set to an empty build directory. This reads the shipped project headers and runs controller tests with sanitizers. Run `node tests/usb-build.mjs` before rebuilding after any change to the editor sources or rack catalogue.
+To reproduce the standalone UF2 from the archive or repository, start in `labs/apc-emulator`. Use Pico SDK 2.1.1, the pinned TinyUSB above, Node 22, Python 3 with Unicorn 2, native g++ and Arm GCC. The script runs the controller tests with sanitizers and builds all three host images. The replay compares the linked Waveshare firmware against the C++ WebAssembly simulator using the captured mk2 and USB sound card descriptors.
+
+```sh
+export FW_RESULTS="$(mktemp -d)"
+SOURCE_DATE_EPOCH=1797811200 bash usb-host/build.sh
+APC_REFERENCE="$FW_RESULTS/trace.json" node tests/usb-replay.mjs
+python3 usb-host/replay.py "$FW_RESULTS/host-waveshare_rp2350_usb_c" "$FW_RESULTS/trace.json"
+```
+
+In the full repository, run `node tests/usb-build.mjs` before rebuilding after any change to the editor sources or rack catalogue.

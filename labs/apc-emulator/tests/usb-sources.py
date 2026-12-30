@@ -1,4 +1,4 @@
-"""Distribute just the stock APC player, simulator and dependencies."""
+"""Distribute the APC players, simulator and dependencies."""
 import json
 import os
 from pathlib import Path
@@ -21,7 +21,9 @@ with ZipFile(dest.with_suffix(".part"), "w", ZIP_DEFLATED) as z:
 
     include(root, "LICENSE")
     include(root / "configurator/native-loader", "boot.hpp receiver.cpp identity.c CMakeLists.txt build-designer.sh boards/waveshare_rp2350_usb_c.h")
-    include(lab / "usb-host", "panel.hpp main.cpp CMakeLists.txt tusb_config.h test.cpp build.sh")
+    include(lab / "usb-host", "panel.hpp main.cpp CMakeLists.txt tusb_config.h test.cpp build.sh waveshare.cmake standalone.cpp standalone.hpp speaker.hpp status.hpp replay.py")
+    include(lab.parent / "stack-boot/r163", "captures.inc")
+    include(lab / "tests", "usb-replay.mjs")
     include(lab, "r135/keys.hpp r66/files.hpp r68/drums.hpp")
     include(lab / "performance", "panel.hpp controls.hpp kit.hpp song.hpp music.hpp")
     include(lab.parent / "patchbay", "include/patchbay/engine.hpp src/engine.cpp")
@@ -30,7 +32,8 @@ with ZipFile(dest.with_suffix(".part"), "w", ZIP_DEFLATED) as z:
     include(web, "apc-key-25.js standard/captions.js standard/model.js")
     include(web / "standard/native", "abi.hpp module.hpp group.js protocol.js link-project.js")
     include(usb, """index.html live.css live.js io.js labels.js ports.js instrument.wasm project.json
-        apc-live-pico.uf2 apc-live-pico2.uf2 apc-live-waveshare-rp2350-usb-c.uf2 apc-host-pico.uf2 apc-host-pico2.uf2""")
+        apc-live-pico.uf2 apc-live-pico2.uf2 apc-live-waveshare-rp2350-usb-c.uf2 apc-standalone-waveshare-rp2350-usb-c.uf2
+        apc-host-pico.uf2 apc-host-pico2.uf2""")
     for filename, code in project["files"].items():
         assert Path(filename).name == filename
         if (usb / filename).is_file():

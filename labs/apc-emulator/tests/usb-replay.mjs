@@ -63,6 +63,8 @@ if(process.env.APC_GESTURES){
  for(const input of ticks)table.push({input,packet:replay.tick(input),label:'browser'});
  console.log(table.length,'packets from the actual browser simulator');
 }
+if(process.env.APC_REFERENCE)await writeFile(process.env.APC_REFERENCE,
+ JSON.stringify(table.map(t=>[t.label,t.input,Buffer.from(t.packet.subarray(8)).toString('hex')])));
 if(round&&claim)for(const role of ['A','C']){
  const path=fileURLToPath(new URL('../../../configurator/native-loader/bench.py',import.meta.url));
  const proc=spawn('python3',['-B',path,role,'panel',round,claim],{stdio:['pipe','pipe','inherit']});

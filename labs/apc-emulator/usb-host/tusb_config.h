@@ -1,7 +1,12 @@
 #pragma once
 #define CFG_TUH_ENABLED 1
 #define CFG_TUH_MAX_SPEED OPT_MODE_FULL_SPEED
+#ifdef APC_STANDALONE
+#define CFG_TUH_DEVICE_MAX 4
+#define CFG_TUH_API_EDPT_XFER 1
+#else
 #define CFG_TUH_DEVICE_MAX 2
+#endif
 #define CFG_TUH_HUB 1
 #define CFG_TUH_MIDI 2
 #define CFG_TUH_MIDI_RX_BUFSIZE 256

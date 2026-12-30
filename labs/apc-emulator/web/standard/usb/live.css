@@ -43,3 +43,7 @@ nav button{padding:.77rem .2rem}
 #meter i{display:block;width:0;height:100%;background:var(--green)}
 footer{gap:1rem;padding:0 0 1.65rem;font-size:.9rem}
 @media(max-width:710px){:root{font-size:14px}header .wrap{gap:.65rem}header a{font-size:.85rem}.actions{display:grid;width:100%;grid-template-columns:repeat(3,1fr);gap:.35rem}.actions button{font-size:.9rem;padding:.75rem .07rem}nav{grid-template-columns:repeat(4,1fr)}.line{gap:.42rem}.line button{padding:.64rem .52rem}#layers{order:6;width:100%;max-width:100%}#hint{min-height:2.9em}#bpm{font-size:.86rem}.brand{font-size:1.12rem}.foot{font-size:12px}}
+
+#webHelp[hidden]{display:none}
+#webHelp{font-size:.92rem;color:var(--muted)}
+.actions.webOnly{grid-template-columns:repeat(2,1fr)}

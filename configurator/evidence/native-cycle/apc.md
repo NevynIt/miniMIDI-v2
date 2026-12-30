@@ -4,6 +4,18 @@
 
 R590 · 30 December 2026 · primary main at `a88575ccc8bf703d697ac8d6fb3fd49226d900fa` plus the R590 changes. This handoff supersedes the [R589 device handback](designer.md). The [R588 study](catalogue.md) remains a historical record.
 
+## Standalone Waveshare and independent browser player · R592
+
+[Download standalone USB Host firmware](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/apc-standalone-waveshare-rp2350-usb-c.uf2) · [Play using Web MIDI](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/?mode=web) · [Sources](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/miniMIDI-APC.zip) · [Wiring, indicators and replay](../../../labs/apc-emulator/usb-host/README.md#standalone-instrument)
+
+30 December 2026, primary main `e825a6fd` plus R592. The standalone image boots from flash on the Waveshare RP2350-USB-C 34641. Core 0 hosts the APC Key 25 mk2 and full-speed UAC1 output through the red hub. Core 1 runs the instrument and sequencer. The native port is beside the buttons. The opposite connector supplies power only. Follow the [R184 setup](../../../labs/stack-boot/r184/README.md#set-up-and-play) for a single supply. The image uses the onboard status LED, the R177 board layout and the R163 captured descriptors for replay. It needs no PC, serial session, SD card or PSRAM. Session saves use RAM. The R591 bridge and the two stock Pico targets are unchanged.
+
+The release UF2 occupies 294,912 bytes with SHA-256 `2cce95a3b101b9bee7b8882d9f5f6260732d04a30281396084cf79caa9f39ad2`. Linked size is 147,020 bytes with 244,636 bytes of BSS including the 16 KiB music stack. All three USB Host targets rebuilt from the extracted archive and the Waveshare UF2 matched byte for byte. The host panel tests passed under address and undefined behavior sanitizers.
+
+The Cortex-M33 replay used the release UF2, simulated USB calls and inter-core queues. Both output channels matched the WebAssembly reference over 126,464 frames across 247 packets, all 64 programs and eight Play B functions. This produced 2,635 stereo transfers and 493 APC lamp messages. A second replay of 151 packets from the hosted simulator matched for 77,312 more frames. Checks cover card removal, controller feedback without a card, a busy endpoint, a stale transfer callback and silence after disconnecting the controller while holding a note.
+
+The workbench on port 8103 served matching downloads and assets. Chromium exercised both USB roles and the web-only page at 1280, 390 and 320 px. Simulated Web MIDI drove sound, panel events and lights with zero serial traffic in web mode. The external URLs redirect to Labs authentication. No physical hardware was used. Next check a cold boot on the red hub with the mk2 and the captured USB audio card, then hold a chord and remove one register. Listen for continuity under panel activity and check the LED for late packets. USB negotiation, real-time margins and acoustic output remain unmeasured.
+
 ## Waveshare RP2350-USB-C · R591
 
 [Waveshare UF2](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/apc-live-waveshare-rp2350-usb-c.uf2) · [APC Live](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/) · [Connections and rebuild](../../../labs/apc-emulator/usb-host/README.md#waveshare-rp2350-usb-c)

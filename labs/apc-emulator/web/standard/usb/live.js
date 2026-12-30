@@ -3,6 +3,12 @@ import {ports} from './ports.js';
 import {views,address,describe} from './labels.js';
 const $=id=>document.getElementById(id);
 const apc=$('apc');
+const webOnly=new URLSearchParams(location.search).get('mode')==='web';
+if(webOnly){
+ $('usb').hidden=$('setup').hidden=true;
+ $('webHelp').hidden=false;
+ document.querySelector('.actions').classList.add('webOnly');
+}
 let context,gain,muted=true,player,inFlight,paused=true,last,model,queue=[],next=0,timer;
 let peak=0,cost=0,drops=0,stamp=0,held=false,remote=false;
 const report=message=>{$('error').textContent=message;$('error').hidden=!message};
@@ -146,7 +152,7 @@ async function switchPlayer(port){
    paused=false;pump();
  }
 }
-$('usb').onclick=async()=>{
+if(!webOnly)$('usb').onclick=async()=>{
  report('');
  if(remote)return switchPlayer(null);
  if(!navigator.serial){$('setup').open=true;return report('Web Serial is unavailable. Use desktop Chromium to connect a Pico.')}

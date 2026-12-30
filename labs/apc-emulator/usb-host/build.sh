@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build-only alternative for the native USB host role on a stock, separately powered board.
+# Build-only alternative for the native USB host role on the Pico boards or Waveshare 34641.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${FW_RESULTS:?Set FW_RESULTS to a private build directory}"
@@ -22,12 +22,16 @@ g++ -std=c++20 -O1 -g -DMM_FORMAT=1 -DPATCHBAY_FIXED16=1 -fno-exceptions -fno-rt
   usb-host/test.cpp ../patchbay/src/engine.cpp ../sequencer/src/{editor,player,transport,record}.cpp \
   -o "$out/usb-host-test"
 "$out/usb-host-test"
-for board in pico pico2; do
+for board in pico pico2 waveshare_rp2350_usb_c; do
   dir="$out/host-$board"
   cmake -S usb-host -B "$dir" -G Ninja -DPICO_BOARD="$board" \
     -DPICO_TINYUSB_PATH="$PICO_TINYUSB_PATH" -DPROJECT_HEADERS="$out" -DCMAKE_BUILD_TYPE=Release
   cmake --build "$dir" -j4
   arm-none-eabi-size "$dir/apc_host.elf"
+  if [[ $board == waveshare_rp2350_usb_c ]]; then
+    install -m644 "$dir/apc_host.uf2" web/standard/usb/apc-standalone-waveshare-rp2350-usb-c.uf2
+    continue
+  fi
   install -m644 "$dir/apc_host.uf2" "web/standard/usb/apc-host-$board.uf2"
   install -m644 "$dir/apc_host.uf2" "artifacts/APC-Host-$board.uf2"
 done
