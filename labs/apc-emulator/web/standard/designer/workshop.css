@@ -1,0 +1,76 @@
+/* The workbench follows the existing planner theme. */
+#fwWorkshop {--edge:#303c48;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+#fwWorkshop h3,#fwWorkshop h4,.fw-dialog strong {color:#f2f6fa;font-weight:650;letter-spacing:-.02em;line-height:1.3}
+#fwWorkshop h3 {font-size:21px;margin:0 0 3px}
+#fwWorkshop h4 {font-size:16px;margin:0 0 6px}
+#fwWorkshop p,#fwWorkshop .fw-top span,.fw-media span {color:#b6c4d2}
+#fwWorkshop p {font-size:13px;margin:7px 0}
+#fwWorkshop .fw-warning {color:#eac48b}
+#fwWorkshop .fw-error {color:#ffacb4;white-space:pre-wrap;max-height:300px;overflow:auto}
+.fw-top,.fw-tools,.fw-chips,.fw-legend {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fw-top {justify-content:space-between;margin:9px 0}
+.fw-top>* {min-width:0}
+.fw-grid {display:grid;grid-template-columns:1.14fr 1fr;gap:12px;align-items:start;margin-top:12px}
+.fw-grid>* {min-width:0}
+.fw-card {border-radius:12px;background:#141c25;padding:16px;border:1px solid var(--edge)}
+.fw-card+.fw-card {margin-top:12px}
+.fw-tools {margin:9px 0 0}
+#rackEditor #fwWorkshop :is(.file-label,button,select,input) {display:inline-flex;align-items:center;justify-content:center;min-height:39px;font-size:13px}
+#rackEditor #fwWorkshop :is(select,input) {width:100%;margin-bottom:5px}
+#rackEditor #fwWorkshop .file-label {cursor:pointer;padding:7px 10px;color:#cad7e4;font-weight:600;background:#1f2935;white-space:nowrap}
+#rackEditor #fwWorkshop .file-label input {cursor:pointer}
+.fw-modes {display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-bottom:13px}
+#rackEditor .fw-modes button {color:#becad6;min-width:0;padding:6px 4px}
+#rackEditor .fw-modes button[aria-pressed=true],#rackEditor .planTabs>button[data-plan="view:Build"] {color:var(--mint);background:#173830;border-color:#45796c}
+#rackEditor .planTabs>button[data-plan="view:Build"][aria-pressed=true] {color:#09241c;background:var(--mint)}
+#rackEditor #fwWorkshop .fw-chips button {min-height:27px;font-size:12px;color:#ccd8e5;padding:3px 8px;white-space:normal;text-align:left}
+#fwWorkshop dl {margin:8px 0 12px}
+#fwWorkshop dl>div {display:flex;justify-content:space-between;gap:7px;border-bottom:1px solid var(--edge);padding:6px 0;font-size:13px}
+#fwWorkshop dt {color:#b6c4d2}
+#fwWorkshop dd {margin:0;text-align:right}
+.fw-card .fw-top {margin-top:0}
+#fwWorkshop p+h4,#fwWorkshop details+h4 {margin-top:16px}
+#fwWorkshop details {margin:9px 0}
+#fwWorkshop summary {cursor:pointer;color:var(--mint);padding:5px 0}
+.fw-slots {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.fw-slots span {display:grid;place-items:center;min-height:29px;font-size:12px;border:1px solid #405064;background:#233243;color:#bfccdb;border-radius:4px}
+.fw-slots .first {border-color:var(--mint);color:var(--mint)}
+.fw-slots .used,.fw-legend .c0,.fw-bar .c0 {background:#62e1c0;color:#09241c;border-color:transparent}
+.fw-slots .locked {background:#11151b;color:#8794a2;text-decoration:line-through}
+.fw-bar {display:flex;height:12px;border-radius:4px;overflow:hidden;margin:12px 0}
+.fw-legend {font-size:12px;justify-content:space-between;color:#c0ccdb}
+.fw-legend i {display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.fw-legend b {color:#fff;font-weight:500;white-space:nowrap}
+:is(.fw-bar,.fw-legend) .c1{background:#a78af2}
+:is(.fw-bar,.fw-legend) .c2{background:#73bff8}
+:is(.fw-bar,.fw-legend) .c3{background:#e8bc78}
+.fw-wave {width:100%;max-height:100px;color:#66e4be;border-radius:8px;background:#10171e;margin-top:8px}
+.fw-media {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:7px;padding:0;list-style:none}
+.fw-media li {display:flex;flex-direction:column;gap:3px;border:1px solid #344250;padding:10px;border-radius:8px}
+.fw-media b {font-weight:550;color:var(--mint);font-size:12px}
+.fw-dialog {border:1px solid #455362;color:#fff;background:#121921;border-radius:12px;padding:0;width:min(1140px,97vw);height:94dvh;max-height:96dvh;max-width:98vw;margin:auto}
+.fw-dialog::backdrop {background:#060a0edb}
+.fw-dialog>div {height:52px;padding:5px 14px;display:flex;align-items:center;justify-content:space-between}
+.fw-dialog iframe {border:0;width:100%;height:calc(100% - 54px);display:block}
+.libraryItem:has([data-fw]) {grid-template-columns:minmax(0,1fr) auto auto}
+@media(max-width:780px){
+ .fw-grid{grid-template-columns:1fr}
+ .fw-card{padding:11px}
+ #rackEditor #fwWorkshop .fw-tools>* {flex:auto}
+ #rackEditor #fwWorkshop :is(button,.file-label) {font-size:12px;padding-inline:7px}
+ #rackEditor #fwWorkshop .fw-tools>.file-label {font-size:12px;padding-inline:5px}
+ #fwWorkshop .fw-top h3 {font-size:17px}
+ .libraryItem:has([data-fw]) {grid-template-columns:minmax(0,1fr) auto}
+ .libraryItem:has([data-fw])>div {grid-row:span 2}
+ .fw-dialog strong{font-size:16px}
+}
+
+#rackEditor #fwWorkshop button.hot:not(:disabled) {background:var(--mint);color:#08241b;border-color:transparent}
+.fw-params,.fw-mutes {display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:7px;margin:12px 0}
+#rackEditor #fwWorkshop .fw-mutes label {display:flex;align-items:center;gap:6px;cursor:pointer}
+#rackEditor #fwWorkshop .fw-mutes input {width:17px;min-height:17px;margin:0;accent-color:var(--mint)}
+#fwWorkshop .fw-card,#fwWorkshop h4 {overflow-wrap:anywhere}
+#fwWorkshop .fw-mutes {grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+
+#fwWorkshop #fwEvents {display:block;width:100%;margin-top:5px;padding:8px;font:14px monospace}
+#rackEditor #fwWorkshop #fwLoopback {width:auto;min-height:0}

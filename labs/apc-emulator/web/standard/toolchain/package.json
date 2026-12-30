@@ -1,0 +1,52 @@
+{
+  "name": "microbit-clang-wasm",
+  "version": "21.11.0-alpha.1",
+  "description": "Clang, LLD and the LLVM binutils as WebAssembly, targeting the BBC micro:bit's Cortex-M4, with Arm Toolchain for Embedded's newlib-nano and libc++",
+  "author": "Carlos Pereira Atencio",
+  "contributors": [
+    "Catherine <whitequark@whitequark.org> (the YoWASP/clang packaging this is derived from)"
+  ],
+  "license": "SEE LICENSE IN LICENSES",
+  "homepage": "https://github.com/carlosperate/microbit-clang-wasm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carlosperate/microbit-clang-wasm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/carlosperate/microbit-clang-wasm/issues"
+  },
+  "type": "module",
+  "files": [
+    "lib/api.d.ts",
+    "gen/bundle.js",
+    "gen/*-resources.tar",
+    "gen/*.wasm",
+    "LICENSE.txt",
+    "LICENSES"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/api.d.ts",
+      "default": "./gen/bundle.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./lib/api.d.ts",
+  "devDependencies": {
+    "@bytecodealliance/jco": "1.15.1",
+    "@yowasp/runtime": "11.0.67",
+    "esbuild": "^0.25.11"
+  },
+  "scripts": {
+    "transpile": "jco new ../llvm-build/bin/llvm --wasi-command --output llvm.wasm && jco transpile llvm.wasm --instantiation async --no-typescript --no-namespaced-exports --map 'wasi:io/*=runtime#io' --map 'wasi:cli/*=runtime#cli' --map 'wasi:clocks/*=runtime#*' --map 'wasi:filesystem/*=runtime#fs' --map 'wasi:random/*=runtime#random' --out-dir gen/",
+    "pack": "yowasp-pack-resources gen/llvm-resources.js gen ../wasi-prefix/usr usr",
+    "build": "esbuild --bundle lib/api.js --outfile=gen/bundle.js --format=esm --platform=node --define:VERSION=\\\"21.11.0-alpha.1\\\"",
+    "all": "npm run transpile && npm run pack && npm run build"
+  },
+  "llvm": {
+    "version": "21.1.1",
+    "repository": "https://github.com/arm/arm-toolchain.git",
+    "release": "release-21.1.1-ATfE",
+    "commit": "0bac08d50952133963671eeeb8c3e67695a32f49"
+  }
+}

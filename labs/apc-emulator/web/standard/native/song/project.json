@@ -1,0 +1,12 @@
+{
+  "name": "Four notes",
+  "format": "q15",
+  "root": "player",
+  "units": [
+    {"id": "player", "sources": ["player.cpp"], "requires": ["reader", "sequencer", "sampler"]},
+    {"id": "reader", "sources": ["reader.cpp"], "requires": []},
+    {"id": "sequencer", "sources": ["sequencer.cpp"], "requires": []},
+    {"id": "sampler", "sources": ["sampler.cpp"], "requires": []}
+  ],
+  "files": ["player.cpp", "reader.cpp", "sequencer.cpp", "sampler.cpp", "song.hpp"]
+}
