@@ -14,6 +14,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urljoin, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
+if __package__:
+    from .timeline import DESCRIPTIONS, commit_times
+else:
+    from timeline import DESCRIPTIONS, commit_times
+
 GROUPS = (
     ("Play and perform", "Suona ed esegui", {
         "studio": "Studio", "crossing-1.5": "Crossing 1.5 Studio",
@@ -120,24 +125,51 @@ class Page(HTMLParser):
         self.links = []
         self.in_title = False
         self.listing = False
+        self.description = ""
+        self.description_it = ""
+        self.intro = ""
+        self.paragraph = None
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "meta" and attrs.get("name", "").lower() == "description":
+            self.description = attrs.get("content") or ""
+            self.description_it = attrs.get("data-it") or ""
+        if tag == "p" and not self.intro:
+            self.paragraph = []
         if tag == "title":
             self.in_title = True
         if tag == "a" and attrs.get("href") and "download" not in attrs:
             self.links.append(attrs["href"])
 
     def handle_data(self, data):
+        if self.paragraph is not None:
+            self.paragraph.append(data)
         if self.in_title:
             self.title += data
 
     def handle_endtag(self, tag):
+        if tag == "p" and self.paragraph is not None:
+            intro = sentence("".join(self.paragraph))
+            if len(intro) >= 32 and not re.search(
+                r"^(?:loading|enable sound|sound is (?:off|muted)|press (?:play|start)|choose a demo|all labs)\b",
+                intro, re.I,
+            ):
+                self.intro = intro
+            self.paragraph = None
         if tag == "title":
             self.in_title = False
             self.title = " ".join(self.title.split())
             self.listing = self.title.startswith("Directory listing for ")
+
+
+def sentence(value):
+    clean = " ".join(value.split())
+    first = re.split(r"(?<=[.!?]) (?=[A-ZÀ-Ü])", clean, maxsplit=1)[0]
+    if not first or len(first) > 230:
+        return ""
+    return first if first.endswith((".", "!", "?")) else first + "."
 
 
 def canonical(route):
@@ -152,7 +184,7 @@ def public_pages(root):
             continue
         with file.open(encoding="utf-8", errors="replace") as stream:
             page = Page(stream.read(64 * 1024))
-        pages[canonical(quote(path))] = page.title
+        pages[canonical(quote(path))] = page
     return pages
 
 
@@ -188,7 +220,7 @@ def labs_pages(origin, headers, legacy=None):
                 if result.headers.get_content_type() == "text/html":
                     page = Page(result.read(2 * 1024 * 1024).decode("utf-8", errors="replace"))
                     if not page.listing and page.title and not page.title.startswith("Error response"):
-                        return route, page.title, page.links
+                        return route, page, page.links
         except HTTPError as error:
             location = error.headers.get("Location", "")
             if location and error.code in {301, 302, 307, 308}:
@@ -205,9 +237,10 @@ def labs_pages(origin, headers, legacy=None):
         while pending:
             checked.update(pending)
             next_paths = set()
-            for route, title, links in pool.map(read, sorted(pending)):
-                if title:
-                    pages[route] = LABS_PAGES.get(route, title)
+            for route, page, links in pool.map(read, sorted(pending)):
+                if page:
+                    page.title = LABS_PAGES.get(route, page.title)
+                    pages[route] = page
                 next_paths.update(filter(None, (resolve(link, route) for link in links)))
             pending = next_paths - checked
     return pages
@@ -221,15 +254,52 @@ def anchor(path, title):
     return f'<a href="{escape(path, quote=True)}">{escape(title)}</a>'
 
 
-def render(pages, private=False):
-    by_module = defaultdict(dict)
-    for route, title in pages.items():
-        by_module[route.split("/")[0]][route] = title
+def render_timeline(entries, pages, revision, private):
+    dates = commit_times(entries, revision, private)
+    featured = {path: (en, it) for path, _, _, en, it in (*LABS_FEATURED, *PUBLIC_FEATURED)}
+    ordered = sorted(entries, key=lambda route: (
+        -dates[route].timestamp() if route in dates else float("inf"),
+        entries[route].casefold(), route,
+    ))
+    rows = []
+    for route in ordered:
+        title = entries[route] or route
+        page = pages.get(route)
+        if route in featured:
+            description = text_pair(*featured[route])
+        elif route in DESCRIPTIONS:
+            description = escape(DESCRIPTIONS[route])
+        elif page and (en := sentence(page.description) or page.intro):
+            it = sentence(page.description_it)
+            description = text_pair(en, it) if it else escape(en)
+        else:
+            description = text_pair(f"Open {title.rstrip('.')} in the browser.",
+                                    f"Apri {title.rstrip('.')} nel browser.")
+        if route in dates:
+            stamp = dates[route]
+            date = f'<time datetime="{stamp.isoformat()}">{stamp:%Y-%m-%d · %H:%M} UTC</time>'
+        else:
+            date = text_pair("Commit date unavailable", "Data del commit non disponibile")
+        rows.append(f'<li><div class="date">{date}</div><div><h3>{anchor(route, title)}</h3>'
+                    f'<p>{description}</p><small>{escape(route)}</small></div></li>')
+    return "".join(rows)
+
+
+def render(pages, private=False, revision="HEAD"):
+    entries = {route: page.title for route, page in pages.items()}
+    for module, name in MODULES.items():
+        if module + "/" in entries:
+            entries[module + "/"] = name
+
     for route, title in SECTIONS + (LABS_SECTIONS if private else ()):
         if re.split(r"[?#]", route, maxsplit=1)[0] in pages:
-            by_module[route.split("/")[0]][route] = title
+            entries[route] = title
     if not private:
-        by_module["firmware"]["./#firmware"] = "Pico and Pico 2 UF2 downloads"
+        entries["./#firmware"] = "Pico and Pico 2 UF2 downloads"
+    by_module = defaultdict(dict)
+    for route, title in entries.items():
+        module = "firmware" if route == "./#firmware" else route.split("/")[0]
+        by_module[module][route] = title
 
     groups, navigation = [], []
 
@@ -268,6 +338,7 @@ def render(pages, private=False):
     template = Template(Path(__file__).with_name("directory.html").read_text())
     return template.substitute(
         featured=featured, nav="".join(navigation), groups="".join(groups), total=len(pages),
+        timeline=render_timeline(entries, pages, revision, private),
         brand="/minimidi/" if private else "./",
         other="https://nevynit.github.io/miniMIDI-v2/" if private else "./",
         other_label=text_pair("Public gallery" if private else "Gallery", "Galleria pubblica" if private else "Galleria"),
@@ -280,10 +351,11 @@ if __name__ == "__main__":
     source.add_argument("--public", type=Path)
     source.add_argument("--labs-origin", help="Labs base URL including /minimidi/. Authentication headers are read as JSON from stdin.")
     parser.add_argument("--previous", type=Path, help="Discover legacy Labs links in a previous homepage")
+    parser.add_argument("--revision", default="HEAD", help="Git revision for page source commit times")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     pages = public_pages(args.public) if args.public else labs_pages(args.labs_origin, json.load(sys.stdin), args.previous)
     if not pages:
         parser.error("No published pages were found")
-    args.output.write_text(render(pages, private=bool(args.labs_origin)), encoding="utf-8")
+    args.output.write_text(render(pages, private=bool(args.labs_origin), revision=args.revision), encoding="utf-8")
     print(f"Indexed {len(pages)} pages")

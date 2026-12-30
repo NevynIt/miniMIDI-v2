@@ -119,3 +119,10 @@ migration use `--previous` with the old homepage to preserve links to detached
 pages. Check the generated links before installing the page under the
 authenticated Caddy index. Keep this generated private index out of the public
 build.
+
+The **By commit date** view lists the same destinations newest first, with a
+short description for each. Dates are Git committer times in UTC for the last
+commit touching the page's source or its tracked build input. Route aliases in
+`timeline.py` connect generated URLs to those inputs. A page without a known
+tracked source appears below the dated entries. Use `--revision` to select the
+history matching the deployment when generating the index outside that checkout.

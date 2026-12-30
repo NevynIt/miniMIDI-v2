@@ -43,6 +43,15 @@ details ul{margin:8px 0 0;padding-inline-start:19px}
 li{margin:7px 0}
 li small{display:block;font-size:.73em}
 html[lang=en] span[lang=it],html[lang=it] span[lang=en],[hidden]{display:none}
+.view-switch{margin:18px 0 12px}
+.view-switch [aria-current]{background:var(--green);color:var(--bg)}
+#timeline{list-style:none;padding:0}
+#timeline li{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:10px 18px;border-top:1px solid var(--line);padding:13px 0;margin:0}
+#timeline li[hidden]{display:none}
+#timeline .date{color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
+#timeline p{margin:5px 0 0}
+#timeline small{overflow-wrap:anywhere}
+@media(max-width:600px){#timeline li{grid-template-columns:1fr;gap:3px}}
 footer{padding-top:12px;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -60,8 +69,19 @@ footer{padding-top:12px;border-top:1px solid var(--line)}
   <input id="search" type="search" autocomplete="off">
   <span id="results" role="status"></span>
  </div>
- <nav aria-label="Topics">$nav</nav>
- <div id="groups">$groups</div>
+ <nav class="view-switch" aria-label="Index views">
+  <a id="topic-link" href="#topics"><span lang="en">By topic</span><span lang="it">Per argomento</span></a>
+  <a id="date-link" href="#chronology"><span lang="en">By commit date</span><span lang="it">Per data del commit</span></a>
+ </nav>
+ <div id="topics">
+  <nav aria-label="Topics">$nav</nav>
+  <div id="groups">$groups</div>
+ </div>
+ <section id="chronology">
+  <h2><span lang="en">Chronological directory</span><span lang="it">Indice cronologico</span></h2>
+  <p><span lang="en">Newest first, using the latest Git commit that changed each page’s source.</span><span lang="it">Prima le più recenti, secondo l’ultimo commit Git che ha modificato il sorgente della pagina.</span></p>
+  <ol id="timeline">$timeline</ol>
+ </section>
 </main>
 <footer><a href="$other">$other_label</a></footer>
 <script>
@@ -80,7 +100,19 @@ document.querySelector('.language [lang="' + document.documentElement.lang + '"]
 document.querySelector('.tools').hidden = false;
 const search = document.querySelector('#search');
 const sections = [...document.querySelectorAll('#groups section')];
-search.addEventListener('input', () => {
+const topics = document.querySelector('#topics');
+const chronology = document.querySelector('#chronology');
+const topicLink = document.querySelector('#topic-link');
+const dateLink = document.querySelector('#date-link');
+const timeline = [...document.querySelectorAll('#timeline li')];
+function refresh() {
+  const byDate = location.hash === '#chronology';
+  topics.hidden = byDate;
+  chronology.hidden = !byDate;
+  const current = byDate ? dateLink : topicLink;
+  const previous = byDate ? topicLink : dateLink;
+  current.setAttribute('aria-current', 'true');
+  previous.removeAttribute('aria-current');
   const tokens = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const matches = text => tokens.every(token => text.toLowerCase().includes(token));
   let count = 0;
@@ -105,12 +137,25 @@ search.addEventListener('input', () => {
       count += shown + Number(root);
     }
     section.hidden = !section.querySelector('article:not([hidden])');
-    document.querySelector('nav a[href="#' + section.id + '"]').hidden = section.hidden;
+    topics.querySelector('nav a[href="#' + section.id + '"]').hidden = section.hidden;
   }
-  document.querySelector('.featured').hidden = tokens.length > 0;
+  if (byDate) {
+    count = 0;
+    for (const entry of timeline) {
+      entry.hidden = !matches(entry.textContent);
+      if (!entry.hidden) count++;
+    }
+  }
+  document.querySelector('.featured').hidden = byDate || tokens.length > 0;
   document.querySelector('#results').textContent = tokens.length
     ? count + (language === 'it' ? ' risultati' : ' results') : '';
-});
+}
+search.addEventListener('input', refresh);
+window.addEventListener('hashchange', refresh);
+for (const link of document.querySelectorAll('.language a')) {
+  link.addEventListener('click', () => { link.hash = location.hash; });
+}
+refresh();
 </script>
 </body>
 </html>
