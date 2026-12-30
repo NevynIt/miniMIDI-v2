@@ -1,6 +1,6 @@
 import {simulator,pico,frames,rate,lamps,lamp} from './io.js';
 import {ports} from './ports.js';
-import {views,address,describe} from './labels.js';
+import {views,address,describe,kitKeys} from './labels.js';
 const $=id=>document.getElementById(id);
 const apc=$('apc');
 const webOnly=new URLSearchParams(location.search).get('mode')==='web';
@@ -16,6 +16,7 @@ const captions=initCaptions(apc,$('labels'),{
  address,controls:()=>model.controls,repaint:()=>{if(last)paint(last,true)},
  preference:()=>{try{return localStorage.getItem('minimidi.apc.live.labels')}catch{return null}}
 });
+const paintKit=kitKeys(apc);
 const midi=ports($,send,report);
 function send(cable,bytes){
  if(paused)return;
@@ -64,6 +65,7 @@ function paint(m,force=false){
  // Byte 63 is the number of held keys. A key alone changes no pad labels.
  if(!force&&last&&last.every((v,i)=>i===63||v===m[i])){last=m;return}
  model=describe(m);
+ paintKit(m);
  for(const n of lamps)if(force||last?.[n]!==m[n])apc.receive(1,lamp(n,m[n]));
  last=m;
  const {slot,poly,active,bpm,hint,labels,view}=model;

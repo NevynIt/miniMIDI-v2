@@ -20,6 +20,25 @@ For touch timing, play a key, hold it and add another. Open **Controls, routing 
 
 With the local server running, use Node 22 with Playwright and its Chromium browser to run `node labs/apc-emulator/tests/usb-touch.cjs` from the archive root. The test drives real browser touch events against a virtual audio output. It covers late sound enable, idle and overlapping notes, a 450 ms timer delay, a short tap and audio context resume.
 
+### Play drums on the keys
+
+Start on an empty slot such as **02**. On Play A, press pad 5 in row 3 (**Kit**). On Play B, select **Voices** in the bottom row, then the same pad. Other enabled registers will layer with the drums. To change the register to **Drums**, choose **Assign → Bank 2**, tap the register, then choose **Drums**. Return to Play.
+
+| Key from middle C | C | C♯ | D | D♯ | E | F | F♯ | G |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MIDI note | 60 | 61 | 62 | 63 | 64 | 65 | 66 | 67 |
+| Instrument | Kick | Snare | Hat | Rim | Tom | Bell | Wood | Crash |
+
+The layout follows the APC Classic kit. Each group of eight semitones changes tuning, with 64 different strikes across notes 36–99. The pattern wraps outside that range. Turn on **Show labels** for the current keys. The C++ instrument accounts for MIDI transposition and the virtual keyboard follows Octave −/+.
+
+Release a key to stop its voice. Hold **Sustain** (CC64) to let brief hits decay. Strike the same key again for a new attack. Releasing Sustain stops the released keys. Changing views keeps a ringing hit intact.
+
+[Kit](https://ai.dweomyr.it/minimidi/apc-emulator/standard/native/?module=sound.kit) and [Drums](https://ai.dweomyr.it/minimidi/apc-emulator/standard/native/?module=sound.drums) are separate, movable MM2 instruments. In [Firmware Designer](https://ai.dweomyr.it/minimidi/apc-emulator/standard/planner.html?plan=build&module=sound.kit) use **Add to rack** or **Open test rack**. Both accept notes and level and expose sound and MIDI through. The MIDI source supplies the note gates. Each instrument synthesizes its own tones and noise with a shared sine table in linked builds.
+
+The APC build uses the same catalogue classes and calls their voice methods directly, so the APC can distribute its existing voice pool across registers. The USB Device project loads APC as a group. The standalone USB Host firmware links these voices into its image, as it does for the other instruments. Selecting a different instrument on APC changes the active register. Replacing compiled code on the standalone board requires rebuilding the UF2.
+
+### Choose the USB role
+
 The firmware files sit in `labs/apc-emulator/web/standard/usb`. Choose `pico` for RP2040 or `pico2` for RP2350. Installation replaces the current firmware. Hold BOOTSEL while connecting a stock board to the computer and copy one UF2 to its mounted drive. Repeat with another UF2 to change the USB role.
 
 - **apc-live** uses USB Device. Connect the Pico to the computer. Choose **Connect Pico** in a desktop browser with Web Serial. When the display confirms the chip, every block and light comes from the Pico. The browser plays the mono stream and handles the simulated controller or a real APC through Web MIDI. With a physical APC Key 25 mk2 connected to the same computer, choose **Connect APC**. Select the key input on port 1 and both panel directions on port 2.

@@ -10,20 +10,38 @@ inline int bound(int n,int lo,int hi){return n<lo?lo:n>hi?hi:n;}
 inline short sat(int n){return short(bound(n,-32768,32767));}
 struct Program {
   unsigned short attack,fall,sustain,ratio,index,pulse,cutoff,sweep,noise,bend,tone;
-  u8 engine,partials;
+  u8 engine,partials,kit;
   unsigned short weight[8];
 };
 #include "patches.hpp"
+// Use the catalogue's C++ classes directly. Their normal rack entry points
+// remain independent, while the APC supplies its own shared voice pool.
+#define MINIMIDI_BENCHMARK
+#include "minimidi.hpp"
+namespace kit {
+#include "kit.hpp"
+}
+namespace drums {
+#include "drums.hpp"
+}
 
 struct Voice {
   u32 phase,mod;
   int low,res;
   unsigned short age;
   u8 slot,stop,key,program,velocity;
-  bool wanted;
+  bool wanted,strike;
+  int drum[5];
 
   void play(int* buf){
     const Program& p=patch[program];
+    if(p.kit){
+      bool alive=p.kit==1?kit::SoundKitModule::playVoice(buf,drum,key,velocity,strike,wave)
+                         :drums::SoundDrumsModule::playVoice(buf,drum,key,velocity,strike,wave);
+      if(!alive)velocity=0;
+      strike=false;
+      return;
+    }
     const int fade=bound(32767-(int(age)-int(p.attack))*p.fall,0,32767);
     const int env=age<p.attack?((age+1)*32767/p.attack):bound(fade,p.sustain,32767);
     if(age<8192)++age;
@@ -118,7 +136,7 @@ struct Song {
     for(int i=0;i<16;++i)track[0][0][2*i].hits[0]={u8(tune[(i+index)&15]+1),96};
   }
 };
-struct Key {u8 pitch,src,vel;bool up;};
+struct Key {u8 pitch,src,vel;bool up,fresh;};
 struct Sound {
   Voice voices[48];
   int low[16];

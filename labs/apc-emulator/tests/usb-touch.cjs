@@ -119,6 +119,27 @@ const site=new URL('standard/usb/?mode=web',process.env.APC_URL||'http://127.0.0
    });
    console.log('After resume',Math.round(resumed),'ms');
    assert(resumed>=0&&resumed<60,'Delayed first key after resume');
+   // With Sustain held, even a same-turn key tap must keep ringing after release.
+   for(const note of [33,20])await page.locator('apc-key-25 [data-note="'+note+'"]').tap();
+   await page.waitForFunction(()=>document.querySelector('#layers').textContent==='Kit');
+   const pedal=page.locator('apc-key-25 .sustain');
+   await pedal.scrollIntoViewIfNeeded();
+   const box=await pedal.boundingBox();
+   await input('touchStart',{id:31,x:box.x+box.width/2,y:box.y+box.height/2});
+   const crash=()=>page.evaluate(()=>{
+     const root=document.querySelector('#apc').shadowRoot;
+     root.querySelector('.key[data-drum="Crash"]').click();
+   });
+   await crash();await wait(140);
+   const ringing=()=>page.evaluate(()=>probe.starts.slice(-4).every(s=>s.onset!==null));
+   const stopped=()=>page.evaluate(()=>probe.starts.slice(-4).every(s=>s.onset===null));
+   assert(await ringing(),'short crash lost while Sustain was down');
+   await input('touchEnd');await wait(100);
+   assert(await stopped(),'crash continued after Sustain was released');
+   await crash();await wait(100);
+   assert(await stopped(),'short crash held without Sustain');
+   assert.equal(await page.evaluate(()=>probe.instances),1);
+   console.log('Touch Sustain holds a tapped crash until release with a single WASM instance');
    assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

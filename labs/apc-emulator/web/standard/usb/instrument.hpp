@@ -33,7 +33,7 @@ struct Instrument {
   Song song;Take takes[8];
   Sound sound;
   Key keys[32];int count;
-  bool pedal[8],playing,recording,dirty,alternate,picker,gate,sets;
+  bool pedal[8],playing,recording,dirty,alternate,picker,gate,sets,stepStrike;
   u8 page,slot,half,mode,bank,source,bus,focus,dir,monitor;
   int assign,pending,phase,beat,held,last,notice;
   // Resolve the target on press. The visible beat may move before release.
@@ -48,7 +48,7 @@ struct Instrument {
   void select(int s){slot=s;half=s/8;assign=-1;}
   void nav(int p){page=p;picker=false;assign=pending=held=-1;notice=0;}
   void panic(){
-    playing=gate=recording=false;phase=beat=count=0;
+    playing=gate=stepStrike=recording=false;phase=beat=count=0;
     for(auto& p:pedal)p=false;
     sound.clear();held=-1;dirty=true;
   }
@@ -57,7 +57,7 @@ struct Instrument {
     rack.preset(0);song.preset(0);nav(0);last=60;lastVelocity=96;mode=1;dirty=true;
   }
   void start(){
-    window=visibleBeat();playing=!playing;phase=beat=0;gate=playing;
+    window=visibleBeat();playing=!playing;phase=beat=0;stepStrike=gate=playing;
     if(!playing)recording=false;
   }
   static int index(int i){return (4-i/8)*8+i%8;}
@@ -98,7 +98,7 @@ struct Instrument {
     if(!v)return;
     last=n;lastVelocity=v;
     if(count==32)drop(0);
-    keys[count++]={u8(n),u8(src),u8(v),false};
+    keys[count++]={u8(n),u8(src),u8(v),false,true};
     if(held>=0){edited=true;record(editCell(),n,v);}
     else if(recording&&playing)record(step(beat),n,v);
   }
@@ -285,11 +285,11 @@ struct Instrument {
 
   // Reconcile on input changes. Retained registers keep phase and envelope.
   struct Notes {
-    int used;u8 pitch[8],velocity[8];
-    void add(int k,int v,int limit){
+    int used;u8 pitch[8],velocity[8];bool fresh[8];
+    void add(int k,int v,int limit,bool strike){
       if(used>=limit||k<0||k>127)return;
       for(int j=0;j<used;++j)if(pitch[j]==k)return;
-      pitch[used]=k;velocity[used++]=v;
+      fresh[used]=strike;pitch[used]=k;velocity[used++]=v;
     }
   };
   void sync(){
@@ -307,10 +307,10 @@ struct Instrument {
       for(int j=count-1;j>=0;--j){
         auto& k=keys[j];
         bool hit=!k.src&&rack.follow?i==slot:bool(t.ins&(1<<k.src));
-        if(hit)a.add(k.pitch,k.vel,t.poly);
+        if(hit)a.add(k.pitch,k.vel,t.poly,k.fresh);
       }
       if(playing&&gate&&!t.skip)
-        for(auto h:song.track[i][song.pattern[i]][beat].hits)if(h.note)a.add(h.note-1,h.velocity,t.poly);
+        for(auto h:song.track[i][song.pattern[i]][beat].hits)if(h.note)a.add(h.note-1,h.velocity,t.poly,stepStrike);
     }
     for(int i=0;i<16;++i){
       auto& t=rack.part[i];auto& a=selected[i];
@@ -319,7 +319,7 @@ struct Instrument {
         int src=writer(t.rx[0]);
         if(src>=0&&src!=i){
           const auto& b=selected[src];
-          for(int k=0;k<b.used;++k)a.add(b.pitch[k],b.velocity[k],t.poly);
+          for(int k=0;k<b.used;++k)a.add(b.pitch[k],b.velocity[k],t.poly,b.fresh[k]);
         }
       }
       for(int j=0;j<a.used;++j){
@@ -331,22 +331,26 @@ struct Instrument {
           if(program>=64){
             dest[n]|=1u<<(program-64);vel[n]=v;continue;
           }
-          Voice* next=nullptr;
+          Voice* next=nullptr;bool retained=false;
           for(auto& voice:sound.voices){
-            if(voice.velocity&&voice.slot==i&&voice.stop==p&&voice.key==n&&voice.program==program){next=&voice;break;}
+            if(voice.velocity&&voice.slot==i&&voice.stop==p&&voice.key==n&&voice.program==program){next=&voice;retained=true;break;}
             if(!voice.wanted&&(!next||(next->velocity&&!voice.velocity)))next=&voice;
           }
+          // A held or stolen key must not restart a drum when other controls change.
+          if(patch[program].kit&&!a.fresh[j]&&!retained)continue;
           if(!next){notice=6;continue;}
-          if(!next->velocity||next->slot!=i||next->stop!=p||next->key!=n||next->program!=program){
+          if(!retained){
             *next={};next->slot=i;next->stop=p;next->key=n;next->program=program;next->mod=n+1;
           }
+          next->strike=a.fresh[j];
           next->velocity=v;next->wanted=true;
         }
       }
     }
     sound.active=0;
     for(auto& v:sound.voices)if(!v.wanted)v.velocity=0;else sound.active|=1u<<v.slot;
-    dirty=false;
+    for(int i=0;i<count;++i)keys[i].fresh=false;
+    stepStrike=false;dirty=false;
   }
   // Bytes 0..39 and the button addresses are real cable-1 LEDs.
   // High bit marks a bright pad. Other positions are monitor metadata only.
@@ -436,6 +440,14 @@ struct Instrument {
     if(page<6)m[64+page]=1;
     m[70+half]=1;
     m[72]=overview;m[73]=visibleBeat();
+    // Expose the eight repeating key roles after the slot's MIDI transposition.
+    for(int p=0;p<16;++p)if((part().active&(1u<<p))&&part().layer[p]<64&&patch[part().layer[p]].kit){
+      for(int i=0;i<8;++i){
+        int v=96;
+        m[74+i]=1+(kit::SoundKitModule::drumIndex(part().midi(i,v))&7);
+      }
+      break;
+    }
     if(page==2)m[82+(overview?visibleBeat()%4:m[49])]=1;
     else if(!page)m[85]=alternate;
     m[91]=playing;m[93]=recording;
@@ -453,7 +465,7 @@ struct Instrument {
     sound.work(rack.part,out,monitor);
     if(playing){
       phase+=song.bpm;
-      if(phase>=22500){phase-=22500;beat=(beat+1)&31;gate=dirty=true;}
+      if(phase>=22500){phase-=22500;beat=(beat+1)&31;stepStrike=gate=dirty=true;}
       else if(gate&&phase>=17000){gate=false;dirty=true;}
     }
   }

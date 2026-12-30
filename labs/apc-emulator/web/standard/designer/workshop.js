@@ -68,8 +68,8 @@ function firmwareWorkshop(host) {
    const board=host.model().settings.board,trace=sizes.get(state.id),size=trace?.[board],raw=RackImageSizes[t.key]?.[host.model().settings.board]?.bytes;
    const rack=testRacks.get(t.key)?.[board],cap=scope.get(t.key);
    return `${cap?`<p><b>${esc(cap[0])}</b> · ${esc(cap[1])}</p>`:''}<p>${esc(t.inventory)} · ${size?bytes(size.bytes)+' linked':raw?bytes(raw)+' kernel':'Size after linking'} · ${esc(t.key)}</p>
-     ${size?`<p>Measured on ${board.toUpperCase()} · ${(size.total/trace.blocks).toFixed(1)} µs mean · ${size.peak} µs peak · ${size.late} late in ${trace.blocks} stock blocks.</p>`:''}
-     ${rack?`<p>With test routing · ${bytes(rack.bytes)} · ${rack.peak} µs peak. Open test rack to edit the same connections.</p>`:''}
+     ${size?.total!=null?`<p>Measured on ${board.toUpperCase()} · ${(size.total/trace.blocks).toFixed(1)} µs mean · ${size.peak} µs peak · ${size.late} late in ${trace.blocks} stock blocks.</p>`:size?'<p>Arm emulation matched the browser. Physical timing is pending.</p>':''}
+     ${rack?`<p>With test routing · ${bytes(rack.bytes)}${rack.peak==null?'':' · '+rack.peak+' µs peak'}. Open test rack to edit the same connections.</p>`:''}
      ${['apc','apcMk2'].includes(t.key)?'<p><a class="nativeLink" href="usb/">Play Standard A + B</a> · '+button('apc','Load live C++ project')+'</p>':''}
      <div class="fw-params">${Object.entries(t.parameters).map(([k,p])=>`<label>${esc(k)} ${esc(p.unit||'')}<input type="number" data-fw-param="${esc(k)}" min="${p.min}" max="${p.max}" step="${p.step||'any'}" value="${esc(state.overrides?.[t.key]?.[k]??p.value)}"></label>`).join('')}</div>
      <div class="fw-tools"><button data-rack="addType:${esc(t.key)}" data-initial="${esc(JSON.stringify(state.overrides?.[t.key]||{}))}">Add to rack</button>

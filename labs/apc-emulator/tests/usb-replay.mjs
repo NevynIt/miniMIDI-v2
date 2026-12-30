@@ -53,8 +53,49 @@ for(let i=0;i<64;i++){
  assert(v.peak>0,'silent '+i);
 }
 check('clear',tap(81));
+// Play A and B share the same held notes. Sustain holds the gate, not the envelope.
+const sustain=value=>[0,176,64,value];
+const audio=()=>table.at(-1).packet.slice(392);
+check('factory rack',tap(69),pad(35),pad(0),pad(39),tap(64),tap(70));
+assert.deepEqual([...check('Kit on slot 2',pad(1),pad(20)).led.slice(74,82)],[5,6,7,8,1,2,3,4]);
+assert(check('kick',key(60)).peak);
+const kick=audio();
+assert.equal(check('dry release',key(60,0)).peak,0);
+assert(check('short sustained kick',sustain(127),key(60),key(60,0)).peak);
+assert.deepEqual(audio(),kick);
+assert(check('tail into B',tap(85)).peak);
+assert.notDeepEqual(audio(),kick);
+assert(check('repeat sustained kick in B',key(60),key(60,0)).peak);
+assert.deepEqual(audio(),kick,'a repeated key must start a new strike even under CC64');
+assert.equal(check('lift sustain',sustain(0)).peak,0);
+const changes=()=>new Int16Array(audio().buffer).reduce((c,v,i,x)=>c+(i>0&&(v<0)!=(x[i-1]<0)),0);
+let bass,hat;
+for(let n=60;n<68;n++){
+  assert(check('Kit '+n,key(n)).peak);
+  if(n===60)bass=changes();
+  if(n===62)hat=changes();
+  assert.equal(check('release '+n,key(n,0)).peak,0);
+}
+assert(bass<12&&hat>160,'bass drum and closed hat must sound distinct');
+assert(check('snare and crash',sustain(127),key(61),key(67)).peak);
+assert(check('two tails',key(61,0),key(67,0)).peak);
+assert.equal(check('panic during sustain',tap(81)).peak,0);
+const strikes=new Set();
+for(const bank of [0,1]){
+ const select=check('choose kit',tap(65),pad(32+bank),pad(20),pad(28),tap(64));
+ assert.equal(select.led[108],28+bank*32);
+ for(let n=36;n<100;n++){
+   assert(check('kit '+bank+' key '+n,tap(81),key(n)).peak);
+   strikes.add(Buffer.from(audio()).toString('hex'));
+ }
+}
+assert.equal(strikes.size,128,'both kits need 64 distinct attacks');
+assert(check('hold crash',tap(81),sustain(127),key(67),key(67,0)).peak);
+for(let n=0;n<65;++n)check('natural decay');
+assert.equal(check('expired strike stays silent',tap(85)).peak,0);
+assert.equal(check('end',tap(81)).peak,0);
 if(process.env.FW_RESULTS)await writeFile(join(process.env.FW_RESULTS,'gesture.json'),JSON.stringify(table.map(t=>[t.label,t.input])));
-console.log(table.length,'C++ packets including 64 programs and eight B functions');
+console.log(table.length,'C++ packets including 64 programs, both 64-key kits and eight B functions');
 if(process.env.APC_GESTURES){
  const ticks=JSON.parse(await readFile(process.env.APC_GESTURES,'utf8'));
  assert(ticks.length&&ticks.some(e=>e.length));

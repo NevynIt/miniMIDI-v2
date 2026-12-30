@@ -42,11 +42,11 @@ def setup(s,rows,cols):
 def bar(s,col,n):
     s.conditional_format(4,col,n+3,col,{'type':'data_bar','bar_color':'#83D8C6','bar_solid':True})
 chips=['rp2040','rp2350']
-s=sheet('Overview','miniMIDI   /   Rack modules · 30 Dec 2026','R590 bench replay on two boards. Use Modules for sources, Timing for 480 individual runs, and Memory for movable group sizes.',['Section','Items','How to read the result'],[32,12,100])
+s=sheet('Overview','miniMIDI   /   Rack modules · 30 Dec 2026','R590 bench replay on two boards. Use Modules for sources, Timing for current measurements, and Memory for movable group sizes.',['Section','Items','How to read the result'],[32,12,100])
 for n,(k,v) in enumerate(data['status'].items(),4):row(s,n,[k,sum(t['status']==k for t in items),v],39)
 for n,record in enumerate([
 ['Software tests',120,'C++17, WebAssembly and two Arm instruction models. Q15, 32 frames at 48 kHz. A sample player and Circuit importers are separate workbench tools.'],
-['Physical timing',2,'Each board ran all 120 modules and 120 linked fixtures for 750 blocks each. The Pico sheet preserves the earlier Gain and Four notes experiment.'],
+['Physical timing',2,'Both boards ran the original R590 set. Kit and Drums were revised and checked in emulation. Their board timing cells are blank. The Pico sheet preserves the earlier Gain and Four notes experiment.'],
 ['Catalogue memory',120,'Each MM2 file includes one linked image, a placement table and a trailer. The module pool uses 2,048-byte slots. Allow separately for engine, state, files, stack and I/O.'],
 ['Host timings',120,'See the online report for earlier PC and browser measurements. Timing here uses physical board measurements.'],
 ['Arm estimates',120,'Model estimates use the earlier instruction replay. Changed kernels have measured times only.'],
@@ -72,7 +72,7 @@ for n,t in enumerate(items,4):
     a=[t['groupBuild'][c] for c in chips]
     url='https://ai.dweomyr.it/minimidi/apc-emulator/standard/native/?module='+t['id']
     params=', '.join(f"{k} {p['value']} [{p['min']}, {p['max']}] {p['unit']}" for k,p in t['params'].items())
-    line=[t['name'],t['group'],t['status'],t['detail'],'Pass','Both']+[b['mmg'] for b in a]+[b['slots'] for b in a]+[t['id'],url,', '.join(t['inputs']),', '.join(t['outputs']),params,', '.join(t['used']),t['inventory'],t['checks']]
+    line=[t['name'],t['group'],t['status'],t['detail'],'Pass','Pending' if probes[0][t['id']].get('evidence')=='emulated' else 'Both']+[b['mmg'] for b in a]+[b['slots'] for b in a]+[t['id'],url,', '.join(t['inputs']),', '.join(t['outputs']),params,', '.join(t['used']),t['inventory'],t['checks']]
     row(s,n,line,70);s.write_url(n,11,url,link,'Open source')
     flat.append(line)
 setup(s,items,cols);bar(s,6,120);bar(s,7,120)
@@ -96,7 +96,7 @@ def timing(t):
         assert r['blocks']==750
         for c in chips:
             a=r[c]
-            line.extend([round(a['total']/r['blocks'],3),a['peak'],a['late'],a['load'],a['bytes'],math.ceil(a['bytes']/2048)])
+            line.extend([None if a['total'] is None else round(a['total']/r['blocks'],3),a['peak'],a['late'],a['load'],a['bytes'],math.ceil(a['bytes']/2048)])
         line.append(r['crc'])
     return line
 cols=['Name','ID']

@@ -4,6 +4,28 @@
 
 R590 · 30 December 2026 · primary main at `a88575ccc8bf703d697ac8d6fb3fd49226d900fa` plus the R590 changes. This handoff supersedes the [R589 device handback](designer.md). The [R588 study](catalogue.md) remains a historical record.
 
+## Kit and Drums as rack instruments · R594
+
+[Play on APC](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/?mode=web) · [Firmware Designer](https://ai.dweomyr.it/minimidi/apc-emulator/standard/planner.html?plan=build&module=sound.kit) · [Kit source](https://ai.dweomyr.it/minimidi/apc-emulator/standard/native/?module=sound.kit) · [Drums source](https://ai.dweomyr.it/minimidi/apc-emulator/standard/native/?module=sound.drums) · [Waveshare standalone UF2](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/apc-standalone-waveshare-rp2350-usb-c.uf2) · [Controller guide](../../../labs/apc-emulator/usb-host/README.md#play-drums-on-the-keys)
+
+30 December 2026, primary main `55c44a71` plus R594. Each instrument is a separate editable C++ generator with the usual notes, level, audio and MIDI through ports. Each can be linked into a rack or loaded as a movable MM2 group. The [catalogue](../../../labs/apc-emulator/web/standard/rack-kernel.js) owns the synthesis code. The APC project builder imports the same classes and shares the Q15 sine table. The controller routes note events and CC64, maintains register polyphony and calls the voice methods directly. USB Device loads the APC group. Standalone USB Host links the instrument code at build time. It can select either register without a computer. Replacing the standalone code requires a new image.
+
+The [120-module archive](https://ai.dweomyr.it/minimidi/apc-emulator/standard/designer/miniMIDI-120.zip) includes the module and connected rack projects. Timing cells for the two revised instruments are blank until measured on physical boards. Each isolated group occupies two 2 KiB slots.
+
+| Instrument | RP2040 group | RP2350 group | Isolated output CRC | Connected output CRC |
+| --- | ---: | ---: | --- | --- |
+| `sound.kit` | 2,852 B | 2,370 B | `df7eb6ff` | `513a0e51` |
+| `sound.drums` | 2,868 B | 2,390 B | `26fc433c` | `89e6826a` |
+
+### Replaying the release
+
+Run these checks in `labs/apc-emulator`. The [standalone build instructions](../../../labs/apc-emulator/usb-host/README.md#sources) also work from the [downloadable APC archive](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/miniMIDI-APC.zip).
+
+- `node tests/usb-kit.mjs` compares the first 512 samples of every key from 36 to 99 for both instruments in isolation, in a connected graph and through Play A/B. The outputs matched exactly after slot gain (92/128). `node tests/native-catalogue.mjs --emulate sound.kit sound.drums` replayed the same groups on native C++, WebAssembly and two Arm instruction models after relocation. The archive check replayed all 480 module and rack UF2 images for 750 blocks each.
+- `node tests/usb-replay.mjs` exercises 472 packets, including sustain, retrigger, natural decay, Panic and switching views mid-hit. The stock RP2040, RP2350 and Waveshare bridge groups matched the WASM MIDI, LED and PCM bytes in emulation. The standalone M33 replay matched both channels over 241,664 frames at 48 kHz and 5,035 simulated USB transfers. A second hosted browser trace matched over 76,288 frames. Rebuilding the three USB Host images from the source ZIP reproduced all three downloads exactly.
+- `node tests/usb-browser.cjs`, `node tests/usb-touch.cjs`, `node tests/usb-designer.cjs` and `node tests/standard-module-report.cjs` covered the served pages. Chromium exercised 320, 390 and 1280 px layouts, virtual MIDI and key labels. Holding Sustain on the phone surface kept a brief crash audible after release. The compiled APC preview showed the kit and the Designer regenerated both stock Device images byte for byte.
+- The Waveshare RP2350-USB-C 34641 standalone UF2 is 300,544 bytes, SHA-256 `1eb9328a3e46eb5042d017ef5ffc0bfbd719a983df44f67d180e432dedd12cc6`. The workbench on 8103 served matching downloads. External URLs lead through Labs authentication. This was an offline round. The next physical check is to repeat the keyboard and CC64 gestures with the mk2 and a supported USB audio interface, and remeasure the two revised instruments.
+
 ## First key timing in APC Live · R593
 
 [Play on the web](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/?mode=web) · [Touch replay](../../../labs/apc-emulator/tests/usb-touch.cjs) · [Player guide](../../../labs/apc-emulator/usb-host/README.md#play-the-instrument)
