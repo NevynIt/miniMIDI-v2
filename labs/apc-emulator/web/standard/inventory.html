@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>miniMIDI · Module report</title>
+    <link rel="stylesheet" href="report/view.css" />
+    <script type="module" src="report/view.js?v=589"></script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/minimidi" aria-label="miniMIDI Labs"
+        ><svg
+          width="26"
+          height="26"
+          aria-hidden="true"
+          viewBox="0 0 26 26"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6" /></svg
+        >miniMIDI</a
+      ><span>R590 &nbsp; / &nbsp; 30 Dec 2026</span>
+    </header>
+
+    <main>
+      <h1>Module report</h1>
+      <p>120 rack entries across 13 categories. Explore C++ sources, memory use and timing.</p>
+      <nav aria-label="Report sections">
+        <a class="button" href="#overview">Overview</a>
+        <a class="button" href="#catalogue">Catalogue</a>
+        <a class="button" href="#pico">Pico tests</a>
+        <a class="button" href="#samples">Sample libraries</a>
+        <a class="button" href="#firmware">Firmware map</a>
+      </nav>
+      <div id="page" tabindex="-1"><p role="status">Loading module results…</p></div>
+      <noscript>Use the workbook or CSV to read this report without JavaScript.</noscript>
+      <footer>
+        <div class="actions">
+          <a class="button" href="./planner.html?plan=build">Firmware Designer</a>
+          <a class="button" href="usb/">APC Live · USB</a>
+          <a class="button" href="designer/miniMIDI-120.zip" download>120 racks, source and UF2 · 13 MB ↓</a>
+          <a class="button" href="report/boards.csv" download>Modules · board CSV ↓</a>
+          <a class="button" href="report/linked.csv" download>Test racks · board CSV ↓</a>
+          <a class="button" href="report/miniMIDI-120.xlsx" download>R590 workbook ↓</a>
+          <a class="button" href="report/miniMIDI-120.csv" download>R590 CSV ↓</a>
+          <a class="button" href="./native/">Native modules ↗</a>
+        </div>
+        <button id="back" type="button">Back to top ↑</button>
+      </footer>
+    </main>
+  </body>
+</html>

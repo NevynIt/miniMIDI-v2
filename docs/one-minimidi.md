@@ -73,6 +73,8 @@ Keep a small redistributable project, its assets and timestamped actions togethe
 
 Compare deterministic events exactly. For audio, state the sample rate, channel layout, comparison method and justified tolerance. Measure latency and sustained polyphony on real hardware before claiming them. A simulated endpoint can validate routing without proving its physical driver.
 
+For the [APC C++ player](../configurator/evidence/native-cycle/apc.md), hold a chord and remove one register. The others keep their phase. Switch A → B, change a route and return to A. In Steps check 4 → 5, 8 → 9 and wrap with an edit held across the boundary. Keep its original slot, step and velocity. Compare the same gestures in the browser simulator and on the Pico using PCM, destination notes and panel feedback. Record physical USB enumeration and visible LEDs separately from digital replay.
+
 ## Android 1.5 carryover
 
 Use [Crossing 1.5](../labs/orchestration/rounds/CROSSING-15.md) as the next release reference. Keep one musical implementation. Match the behaviour through the controls available on each target. Report any gaps against the following additions to the six checks.

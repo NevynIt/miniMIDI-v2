@@ -1,5 +1,13 @@
 # APC Key 25 mk2 for the browser
 
+[APC Live · C++ simulator and USB](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/) · [Pico RP2040 UF2](artifacts/APC-Standard-pico.uf2) · [Pico 2 RP2350 UF2](artifacts/APC-Standard-pico2.uf2) · [R590 results and builds](../../configurator/evidence/native-cycle/apc.md)
+
+Choose **Enable sound → Hold chord** and turn off one register in row 2. Try Play B and choose the function in the last row. Use **Connect APC** for a real Key 25 mk2. To run on a stock Pico, hold BOOTSEL while connecting it and copy the matching UF2 to the mounted drive. This replaces the existing firmware. Choose **Connect Pico** in the browser. The chip generates PCM and lights. The computer bridges the two USB devices and plays the stream.
+
+[Direct USB Host for Pico](artifacts/APC-Host-pico.uf2) · [Direct USB Host for Pico 2](artifacts/APC-Host-pico2.uf2) · [Connection guide and source archive](usb-host/README.md)
+
+These separate host builds run without a browser. Use powered host equipment for the APC. Shift + Stop All toggles Classic and Standard. The controller has no speaker. Use the Device builds above to hear the internal synths. USB Host passed builds and software tests. The physical board tests used the Device images and simulator events.
+
 **R157 · [Play APC Live duet](https://ai.dweomyr.it/minimidi/apc-emulator/shared/)** · [Portable controller and R164 handoff](r157/README.md). The four-row Steps page follows playback. Two independent pages share one performance. Switch scenes, edit a part and disconnect either controller while playing.
 
 **[Play APC Live](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/)** · [Play the four drum velocities](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#pads) · [Try octave and velocity brightness](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#brightness) · [Try note colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#notes) · [Try drum colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#kit) · [Offline web player](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/APC-Live.html) · [Controls and setup](performance/README.md)

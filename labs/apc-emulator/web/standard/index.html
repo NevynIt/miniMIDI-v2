@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151a">
+  <title>Standard instrument · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=catalogue-2">
+  <link rel="stylesheet" href="rack.css?v=catalogue-2">
+  <link rel="stylesheet" href="rack-plan.css?v=catalogue-2">
+  <script defer src="../apc-key-25.js?v=catalogue-2"></script>
+  <script defer src="model.js?v=catalogue-2"></script>
+  <script defer src="chains.js?v=catalogue-2"></script>
+  <script defer src="rack-voices.js?v=catalogue-2"></script>
+  <script defer src="engine.js?v=catalogue-2"></script>
+  <script defer src="examples.js?v=catalogue-2"></script>
+  <script defer src="steps.js?v=catalogue-2"></script>
+  <script defer src="captions.js?v=catalogue-2"></script>
+  <script defer src="midi.js?v=catalogue-2"></script>
+  <script defer src="interface-b.js?v=catalogue-2"></script>
+  <script defer src="graph.js?v=catalogue-2"></script>
+  <script defer src="rack-yaml.js?v=catalogue-2"></script>
+  <script defer src="rack-catalogue.js?v=catalogue-2"></script>
+  <script defer src="rack-model.js?v=catalogue-2"></script>
+  <script defer src="rack-library.js?v=designer-1"></script>
+  <script defer src="rack-player.js?v=catalogue-2"></script>
+  <script defer src="rack-sizes.js?v=catalogue-2"></script>
+  <script defer src="rack-memory.js?v=catalogue-2"></script>
+  <script defer src="rack-plan.js?v=catalogue-2"></script>
+  <script defer src="rack-sdk.js?v=catalogue-2"></script>
+  <script defer src="rack-kernel.js?v=catalogue-2"></script>
+  <script defer src="rack-guide.js?v=catalogue-2"></script>
+  <link rel="stylesheet" href="designer/workshop.css?v=1">
+  <script defer src="usb/launch.js"></script>
+  <script defer src="designer/workshop.js?v=3"></script>
+  <script defer src="rack-planner.js?v=designer-1"></script>
+  <script defer src="rack-editor.js?v=designer-2"></script>
+  <script defer src="app.js?v=catalogue-2"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI
+  </a>
+  <a class="back" href="../">APC emulator</a>
+  <div class="grow"></div>
+  <button id="guide" aria-label="How to play"><span>How to play</span></button>
+  <button id="connect" aria-controls="midiBar" aria-expanded="false"><span>Connect </span>MIDI</button>
+  <button id="sound" class="hot" aria-pressed="false">Enable sound</button>
+</div>
+<div class="wrap" id="midiBar" hidden>
+  <label id="midiDevice" hidden>Keyboard <select id="midiPort"></select></label>
+  <select id="midiChannel" aria-label="MIDI input channel" hidden><option value="-1">All channels</option></select>
+  <span id="midiStatus" role="status"></span>
+  <span id="midiEvent"></span>
+  <button id="closeMidi" aria-label="Close MIDI message" hidden>Close</button>
+</div>
+</header>
+<main class="wrap">
+  <div class="mast">
+    <div class="page-title"><h1>Standard instrument</h1><p class="over">APC Key 25 mk2 <b>·</b> <a href="usb/">APC Live · USB</a></p></div>
+    <button id="openPlanner" aria-controls="rackEditor">Firmware planner</button>
+    <div class="transport">
+      <label class="tempo"><input id="tempo" type="number" min="45" max="200" value="108" aria-label="Tempo"> BPM</label>
+      <button id="play" aria-pressed="false">▶ &nbsp;Play</button>
+      <button id="panic" title="Stop and release all notes (Esc)">Panic</button>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Instrument pages"></nav>
+  <div id="rackBar" hidden></div>
+  <section id="routing" hidden aria-label="Active routing"></section>
+  <div id="console">
+    <section class="deck">
+      <div id="toolbar"></div>
+      <div id="context"></div>
+      <div id="strip" aria-label="Instrument slots" hidden></div>
+      <div id="grid" role="group" aria-label="APC pads"></div>
+      <div id="actions"></div>
+      <apc-key-25 id="apc" guided></apc-key-25>
+      <div class="keyboard">
+        <span class="hint">Play <kbd>Q</kbd> <kbd>E</kbd> <kbd>T</kbd> together</span>
+        <div class="grow"></div>
+        <label class="label-switch"><input type="checkbox" id="captions" checked> Show labels</label>
+        <button id="chord" aria-pressed="false">Hold chord</button>
+        <button id="view" aria-pressed="false">APC view</button>
+      </div>
+    </section>
+    <aside><div id="inspector"></div><div id="feedback" aria-live="polite"></div></aside>
+  </div>
+  <section id="system" hidden>
+    <div class="diagram">
+      <div class="hd"><h2>Reference hardware</h2><span class="tag">Proposed</span></div>
+      <div class="wires">
+        <div class="peripherals">
+          <div class="device" style="--c:var(--mint)"><small>Native USB · Device</small><strong>Computer</strong>Serial control<br>4 MIDI ports in / out<br>2 stereo pairs in / out</div>
+          <div class="device" style="--c:var(--blue)"><small>PIO USB · Host</small><strong>APC + MIDI hub</strong>Keys, pads, controllers<br>External synths</div>
+          <div class="device" style="--c:var(--amber)"><small>SDIO</small><strong>SD card</strong>Samples, racks, songs<br>Additional banks</div>
+        </div>
+        <div class="cpu"><div class="chip"><small>Processor</small><strong>RP2350</strong><span>16 MB flash</span><span>8 MB PSRAM</span></div></div>
+        <div class="peripherals">
+          <div class="device" style="--c:var(--rose)"><small>I²S + I²C</small><strong>Stereo codec</strong>Line input and output<br>Audio and control</div>
+          <div class="device" style="--c:var(--violet)"><small>I²C</small><strong>OLED</strong>Slot, layer, bank<br>Optional feedback</div>
+          <div class="device" style="--c:var(--mint)"><small>TDM · 4 data lines</small><strong>Peer boards</strong>Shared clock and sync<br>One clock source</div>
+        </div>
+      </div>
+    </div>
+    <div class="diagram">
+      <h2>From one note to two destinations</h2>
+      <div class="flow">
+        <div>APC / USB / DIN*<small>MIDI input</small></div>
+        <div>MIDI patch<small>Route effects</small></div>
+        <div>Instrument slot<small>4 MIDI inserts</small></div>
+        <div class="fork">
+          <div><b>Local layers</b><small>Mix + 4 audio inserts</small></div>
+          <div><b>Audio patch</b><small>Route effects</small></div>
+          <div><b>Audio out</b><small>Codec / USB / TDM</small></div>
+          <div><b>MIDI layers</b><small>Processed notes</small></div>
+          <div><b>MIDI out</b><small>External instruments</small></div>
+        </div>
+      </div>
+      <p>Direct routes pass MIDI or audio through their own inserts. An external synth returns through an audio input if you patch it back in. *DIN requires an adapter.</p>
+    </div>
+    <div class="diagram footnote"><b>Design assumptions</b> Each USB audio direction carries four mono channels. At 48 kHz PCM16 that is 384 bytes per millisecond each way. Four TDM data lines share a clock. Actual pin, PIO, DMA, USB and DSP budgets need a combined build. Browser playback uses a local stereo monitor.</div>
+  </section>
+  <footer><a class="mobile-back" href="../">APC emulator</a><span>Browser audio · Simulated SD · <a href="usb/">APC Live · USB</a></span><span id="state"></span></footer>
+</main>
+<dialog id="help"><form method="dialog"><button class="close">Close</button></form>
+  <h2>Plan firmware</h2>
+  <p><a href="./planner.html?plan=build">Firmware Designer</a> links a local rack, one module, a Circuit scene or your C++ project. Select the target, try the result in WebAssembly and check placement before exporting. Use <b>Modules → Open test rack</b> to see a connected module. <b>Samples → Open sampler</b> accepts your own Packs. An exported test image stays silent until a digital replay is requested over USB.</p>
+  <p>Open <b>Firmware planner</b> from the instrument, or <b>Firmware</b> in the rack editor. In <b>Budgets</b>, select a module and choose <b>Count all modules</b>, <b>Simulate</b> or <b>Read serial</b>. Use <b>Show graph</b> to see the signal paths. Return with <b>Instrument</b> and reopen the planner to resume your work.</p>
+  <h2>Design a rack</h2>
+  <p>Choose <b>Graph → Edit rack</b> to work on a copy of the active signal paths. Select a module or cable. In Design, choose its allowed replacements and whether it can be switched. Choose an output and then an input to connect two modules. Select a cable to insert an effect. Use a delay line to close an audio or MIDI loop.</p>
+  <p>Use <b>Map to page</b> to put a switch, a particular module or a parameter on a pad or knob. <b>Live</b> offers the permitted choices. On the APC use scene buttons 2 and 3 to switch custom pages. Choose <b>Files</b> in the rack toolbar to save or open a rack YAML. <b>Instrument</b> returns to your original preset. Unsaved rack edits last until you reload this page.</p>
+  <h2>Play a layered slot</h2>
+  <p>Enable sound and press <b>Hold chord</b> or play the keys. On Play, choose a slot in the top row. The second and third rows switch layers on the same notes. Switch them all off for silence. MIDI layers send to the event monitor. Held notes follow the layer switches.</p>
+  <p>In <b>A</b>, row four sets how many notes the slot can hold. The bottom row switches MIDI effects before the split and audio effects after the local mix. Use <b>Assign</b> to change any of those twenty-four pads.</p>
+  <h3>Route the same rack in B</h3>
+  <p>Choose <b>B</b> on Play, or press scene 4 on the APC. Pick a slot at the top and a function at the bottom. The middle three rows change with it. In <b>MIDI FX</b> or <b>Audio FX</b>, toggle an insert on the left or focus it with Edit on the right. Pick a preset, move it in the chain or adjust pitch in semitones or cutoff in Hz. <b>Voices</b> returns to layers and note limits.</p>
+  <p>In <b>TDM</b>, select MIDI or audio and TX to send or RX to receive. Tap a channel to connect or disconnect it. The same number refers to the same signal in all slots. Only one source can write to a channel. Any number of slots can receive it.</p>
+  <p>Open <b>Graph</b> to see the active paths. Select a module to trace it, <b>Controls</b> to see commands and parameters or <b>Fit</b> for the full picture. In B, choose Audio out, Return and Link to feed a delayed signal back to its mix. Load <b>Files → Examples → Relay → Set A</b> and confirm to see slots 3 and 4 share TDM 05.</p>
+  <h3>Play a MIDI keyboard</h3>
+  <p>Choose <b>Enable sound</b> and <b>Connect MIDI</b>. Allow MIDI access and choose the keyboard input if more than one appears. On a two-port APC, select the keys port. Play on any channel or pick one. Notes, velocity and the sustain pedal follow the same routes as the virtual keys. In Steps you can enter notes and record them. The browser only listens to the selected input.</p>
+  <h3>Plan a rack</h3>
+  <p>In the rack editor, choose <b>Firmware</b>. Click a module above to assign its core and time budget in <b>Cycle</b>. Choose <b>Paths</b> to see a single input across blocks, or <b>Memory</b> to inspect rotating slots. Compare the local and TDM versions of Split keys in Files.</p>
+  <p><b>Risk</b> compares synchronized module timings against your target. Simulate a load sweep or import measurements. <b>C++</b> builds a study kernel for an Arm processor. <b>Build</b> prepares a browser preview and a USB test firmware from a local rack, one module or a sample. <b>Save plan</b> keeps the rack, resource choices and source edits together. Exporting just the rack keeps it portable.</p>
+  <h3>Steps</h3>
+  <p>In <b>Overview</b> each column plays a different slot. Time runs down the four upper rows. Choose the beat on the bottom row while stopped. In <b>32 steps</b> select the slot across the top and read all 32 positions from left to right. The lowest right button switches views.</p>
+  <p>Tap an empty step to write the last pitch, or a lit one to clear it. Hold a pad to inspect it. Play a key while holding a step, or hold the key first. On a kit, repeat a key to remove just that hit. Four hits fit together. Hold Shift and tap a step to listen without editing.</p>
+  <p>Hold a key to find matches. Other octaves pulse. In 32 steps, the two upper side buttons change brightness by octave or velocity. Record captures incoming keys while running. Shift + left or right changes the pattern. Copy a step, choose Paste and double-tap its destination. Clear also takes two taps.</p>
+  <p>In <b>MIDI</b> or <b>Audio</b> select a source, then a destination. Inspect an existing cable to edit it. Use the bottom row for its ordered effects. The APC follows the selected slot until you choose fixed routes. Try a simulated input with <b>Test input</b>.</p>
+  <p><b>Files</b> saves only when asked, in this browser. Tapping Flash or an SD bank changes the Assign catalogue immediately and stops playback when the bank changes. In Examples choose a complete set A or B, or load just its rack or song. Confirm to load. Your eight personal save locations stay separate. Rack recall restores assignments and routes. A song loads its steps and tempo into the current rack.</p>
+  <h3>APC view</h3>
+  <p><b>Show labels</b> draws names and values on the virtual controller. Uncheck it to play by light and printed legends. The choice is shared with APC Live.</p>
+  <p>Shift opens the page picker. Track buttons 1–6 also open the six pages. The last two track buttons select slots 1–8 or 9–16. Outside Steps, scene 1 switches slot groups and 2 and 3 move through items. Scene 4 switches A/B on Play, goes back or switches Follow. Scene 5 confirms a file action, clears a chosen assignment or toggles a cable. Turn K1–K8 for the levels of the visible slots. Stop All Clips releases all notes.</p>
+  <p>Click a key or press Q for middle C. Use [ and ] to change octave. Esc stops playback. Sound and MIDI output stay inside this page.</p>
+</dialog>
+</body></html>

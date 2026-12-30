@@ -1,0 +1,223 @@
+
+// Lower the active local routing to a single relocatable Q15 project. Preserve
+// the editable plan separately. Inside the group, one direct call per instance.
+import {header,share} from './tables.js';
+
+const q10=x=>Math.round(x*1024);
+const clamp=(arg,p)=>`bound(${arg},${q10(p.min)},${q10(p.max)})`;
+const output=(j,port)=>{
+ if(j.module==='gate'||j.module.startsWith('sound.'))return port==='thru'?'second':'out';
+ return ['high','b','action'].includes(port)?'second':'out';
+};
+function slot(t,shift=0){
+ return `ring+${t.offset}+((block()+${(shift+t.slots)%t.slots})&${t.slots-1})*${t.stride}`;
+}
+export function localProject(plan,model,name,api,binding=null,loopback=false){
+ const jobs=model.steps.filter(j=>j.run);
+ const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
+ ensure(jobs.length,'Add a module in Design or select a single module.');
+ ensure(!model.reasons.length,model.reasons.join(' '));
+ ensure(!jobs.some(j=>j.cpu!==0||j.bus&&!loopback),'A TDM link or a remote processor needs a distributed runtime. Save the plan or build a local group.');
+ ensure(!jobs.some(j=>j.deps.some(l=>l.feedback)),'Feedback requires a separate delay read phase. Open Design to break the loop for this build.');
+ // A tagged stream carries two independent velocity windows and their Q10 channel numbers.
+ const tagged=t=>t.writer.module==='channelMux';
+ const arena=model.arenas.find(p=>p.cpu===0);
+ ensure(arena?.format==='Q15','Use Q15 for the linked rack. Native projects also support floating point.');
+ // MM2 uses a full velocity vector. A single 64-byte event cell cannot hold it.
+ const tracks=new Map();
+ let bytes=0;
+ for(const t of arena.tracks){
+  const stride=t.type==='midi'?Math.max(tagged(t)?264:128,t.stride):t.stride;
+  tracks.set(t.key,{...t,stride,offset:bytes});
+  bytes+=stride*t.slots;
+ }
+ ensure(bytes+arena.meta<=arena.limit,'The held-note buffers need '+(bytes+arena.meta)+' B. Increase the buffer budget.');
+ let stateWords=0;
+ const offsets=jobs.map(j=>{
+    const start=stateWords;
+    stateWords+=api.stateWords?.(j.module)??model.types?.[j.module]?.stateWords??plan.nodes.get(j.id).definition.stateWords??64;
+    return start;
+ });
+ ensure(bytes+stateWords*4<65536,'State and rings exceed the 64 KiB MM2 group. Shorten tracks in Memory.');
+ const files={'minimidi.hpp':api.header,'tables.hpp':header};
+ if(binding){
+   ensure(jobs.some(j=>j.id===binding.id&&j.module==='audioIn')&&binding.project?.circuit,'Choose an active Circuit audio input.');
+   files['patch.hpp']=binding.project.files['patch.hpp'];
+   files['circuit.hpp']=binding.project.files['player.cpp'];
+ }
+ const code=new Map(),parts=[],lines=[],inputs=[],sinks=[];
+ const indices=new Map(jobs.map((j,i)=>[j.id,i]));
+ const outputValue=l=>`controls[${indices.get(l.src.id)}][${output(l.src,l.output)==='second'?1:0}]`;
+ let audio=0,midi=0;
+ for(const [i,j] of jobs.entries()){
+  const node=plan.nodes.get(j.id),kind=node.kind;
+  const source=api.textFor(model,j);
+  if(!code.has(source)&&!j.bypass){
+   const key='kernel'+code.size;
+   const body=source===api.source(j.module)?share(source).source:source;
+   files[key+'.hpp']=body;
+   parts.push(`namespace ${key} {\n#include "${key}.hpp"\n}`);
+   code.set(source,key);
+  }
+  const inputNames=Object.keys(node.inputs).filter(k=>['midi','audio'].includes(node.inputs[k]));
+  const params=Object.entries(node.definition.parameters).map(([k,p])=>{
+   const l=j.deps.find(d=>d.port===k);
+   return l?clamp(outputValue(l),p):q10(node.values[k]);
+  });
+  const sequence=[`    // ${j.id} · ${j.module}`,'    clearWindows();'];
+  const emit=s=>sequence.push('    '+s);
+  if(['surface','midiIn'].includes(j.module)||kind==='surface'&&!j.deps.some(l=>l.port==='in')){
+   emit('copy(a.notes,keys,128);');
+  }
+  if(kind==='buttons')emit('for(unsigned key=0;key<128;++key)if(keys[key]){a.value=1024;break;}');
+  if(j.id===binding?.id){
+   emit('if(circuitCall(mm::Process))return mm::BadValue;');
+   emit('copy(a.audio,scene.audio[1].bytes,64);');
+  }else if(j.module==='audioIn')emit('copy(a.audio,frame().audio[0].bytes,64);');
+  if(j.module==='cc'){
+   const k=inputs.length;
+   inputs.push({id:j.id,cc:node.cc,channel:node.channel,min:node.min,max:node.max});
+   emit(`a.value=cc[${k}];`);
+  }
+  const routed=new Set();
+  for(const l of j.deps){
+   if(!l.track){
+    if(j.module==='sequencer'&&l.port==='transport'){emit(`b.value=${outputValue(l)};`);continue;}
+    ensure(Object.hasOwn(node.definition.parameters,l.port),'The command input '+j.id+'.'+l.port+' needs its own driver.');
+    continue;
+   }
+   const t=tracks.get(l.track.key);
+   const dest=inputNames.indexOf(l.port)===1||l.port==='feedback'?'b':'a';
+   const ptr=slot(t,-l.age);
+   if(tagged(t)){
+    ensure(j.module==='channelDemux'&&!routed.size&&j.deps.filter(d=>d.track).length===1,'Connect MIDI MUX directly to a MIDI DEMUX.');
+    emit(`copy(a.notes,${ptr},128);copy(&a.value,${ptr}+256,4);`);
+   }else if(routed.has(l.port)){
+    if(t.type==='midi')emit(`for(int n=0;n<128;++n)if((${ptr})[n]>${dest}.notes[n])${dest}.notes[n]=(${ptr})[n];`);
+    else{
+      ensure(j.module==='audioChannel','Use a Mix node before combining several audio signals.');
+      emit(`for(int n=0;n<32;++n){short other; __builtin_memcpy_inline(&other,${ptr}+2*n,2);int sum=${dest}.audio[n]+other;${dest}.audio[n]=bound(sum,-32768,32767);}`);
+    }
+   }else{
+    emit(`copy(${dest}.${t.type==='audio'?'audio':'notes'},${ptr},${t.type==='audio'?64:128});`);
+    if(j.module==='channelDemux')emit('a.value=1024;');
+   }
+   routed.add(l.port);
+   if(t.channels===2){
+    ensure(j.module==='audioDemux'||j.module==='audioOut','Insert Audio DEMUX before a mono test input.');
+    emit(`copy(${dest}.notes,${ptr}+64,64);`);
+   }
+  }
+  if(j.bypass){
+   if(kind==='gate')emit('out=b;second=a;');
+   else emit('out=a;');
+  }else{
+   const process=`{ minimidi::Block c{&a,&b,&out,&second,{${params.join(',')}},states+${offsets[i]}}; ${code.get(source)}::rack_process(c); }`;
+   emit(process);
+   const paired=j.deps.find(l=>l.track&&tagged(l.track));
+   if(paired){
+     const ptr=slot(tracks.get(paired.track.key),-paired.age);
+     emit(`{alignas(4) static mm::u8 prior[2][128];copy(prior[0],out.notes,128);copy(prior[1],second.notes,128);
+    copy(a.notes,${ptr}+128,128);copy(&a.value,${ptr}+260,4);`);
+     emit(process);
+     emit(`for(unsigned n=0;n<128;n++){
+      if(out.notes[n]<prior[0][n])out.notes[n]=prior[0][n];
+      if(second.notes[n]<prior[1][n])second.notes[n]=prior[1][n];
+    }}`);
+   }
+  }
+  emit(`controls[${i}][0]=out.value;controls[${i}][1]=second.value;`);
+  for(const ref of j.outputs){
+   const t=tracks.get(ref.key),src=output(j,t.port);
+   const ptr=slot(t,t.ahead);
+   emit(`copy(${ptr},${src}.${t.type==='audio'?'audio':'notes'},${t.type==='audio'?64:128});`);
+   if(tagged(t))emit(`copy(${ptr}+128,second.notes,128);copy(${ptr}+256,&out.value,4);copy(${ptr}+260,&second.value,4);`);
+   if(t.channels===2)emit(`copy(${ptr}+64,${src}.notes,64);`);
+  }
+  if(j.module==='audioOut'){
+   ensure(audio<2,'The MM2 test frame has two mono output windows.');
+   emit(`copy(frame().audio[${1+2*audio++}].bytes,out.audio,64);`);sinks.push(j.id);
+   if(j.deps.some(l=>l.track?.channels===2)){
+     ensure(audio===1,'A stereo endpoint uses both MM2 audio windows.');
+     emit('copy(frame().audio[3].bytes,a.notes,64);');audio++;
+   }
+  }
+  if(j.module==='midiOut'||j.module==='oled'||kind==='leds'){
+   ensure(midi<2,'The MM2 test frame has two MIDI or display output windows.');
+   emit(`copy(frame().midi[${midi++}].notes,out.notes,128);`);sinks.push(j.id);
+  }
+  lines.push(sequence.join('\n'));
+ }
+ const ccInit=inputs.map((p,i)=>`    cc[${i}]=${q10(p.min+(p.max-p.min)*64/127)};`).join('\n');
+ const ccSet=inputs.map((p,i)=>`    if(code==${128+p.cc}){cc[${i}]=${q10(p.min)}+static_cast<int>((${q10(p.max-p.min)}LL*value)/127);found=true;}`).join('\n');
+ files['rack.cpp']=`// Generated local rack. Commands 0..127 are notes, 128..247 select a CC.
+#define MINIMIDI_BENCHMARK
+#include "minimidi.hpp"
+#include "module.hpp"
+#include "tables.hpp"
+${binding?`#define MM_IN_RACK
+#include "circuit.hpp"
+static mm::Frame scene;
+static int circuitCall(unsigned op,int code=0){
+  scene.op=op;scene.command=code;scene.value=1;
+  return mm::Module<circuit::Player>::run(&scene);
+}`:''}
+${parts.join('\n')}
+namespace local {
+using minimidi::Window;
+static int states[${stateWords}],controls[${jobs.length}][2],cc[${inputs.length||1}];
+alignas(4) static mm::u8 ring[${bytes||1}],keys[128];
+static Window a,b,out,second;
+// Volatile word stores keep Clang from folding this loop into a byte-wise memset.
+static void clearWindow(Window& w){
+  static_assert(alignof(Window)>=4 && sizeof(Window)%4==0);
+  using Word [[gnu::may_alias]]=unsigned;
+  auto dst=reinterpret_cast<volatile Word*>(&w);
+  for(unsigned i=0;i<sizeof(Window)/4;++i)dst[i]=0;
+}
+static void clearWindows(){ clearWindow(a);clearWindow(b);clearWindow(out);clearWindow(second); }
+static int bound(int x,int lo,int hi){ return x<lo?lo:x>hi?hi:x; }
+static void copy(void* dst,const void* src,unsigned size){
+  auto d=static_cast<mm::u8*>(__builtin_assume_aligned(dst,4));
+  auto s=static_cast<const mm::u8*>(__builtin_assume_aligned(src,4));
+  for(unsigned i=0;i<size;i+=4)__builtin_memcpy_inline(d+i,s+i,4);
+}
+struct Rack: mm::Module<Rack>{
+ int init(){
+    __builtin_memset(states,0,sizeof states);
+    __builtin_memset(controls,0,sizeof controls);
+    __builtin_memset(ring,0,sizeof ring);
+    __builtin_memset(keys,0,sizeof keys);
+${ccInit}
+${binding?`    scene={};scene.version=mm::abi;scene.format=mm::Q15;scene.reserved=frame().reserved;
+    if(circuitCall(mm::Init))return mm::BadValue;
+${binding.project.commands.split('\n').filter(Boolean).map(line=>{
+ const m=/^([0-7]) 1$/.exec(line);if(!m)throw Error('Invalid Circuit mute.');
+ return '    circuitCall(mm::Command,'+m[1]+');';
+}).join('\n')}`:''}
+    return mm::Ok;
+ }
+ int command(int code,int value){
+    if(value<0||value>127||code<0)return mm::BadValue;
+    if(code<128){keys[code]=value;return mm::Ok;}
+    bool found=false;
+${ccSet}
+    return found?mm::Ok:mm::BadCommand;
+ }
+ int process(){
+${lines.join('\n')}
+    return mm::Ok;
+ }
+ int stop(){
+${binding?'    circuitCall(mm::Stop);':''}
+    frame().audio[1]={};frame().audio[3]={};frame().midi[0]={};frame().midi[1]={};
+    return mm::Ok;
+ }
+};
+}
+MM_EXPORT(local::Rack)
+`;
+ return {name,...(binding?{circuit:binding.project.circuit}:{}),format:'q15',root:'rack',units:[{id:'rack',sources:['rack.cpp'],requires:[]}],
+   files,mounts:[],commands:'48 104\n67 98',layout:{instances:jobs.length,kernels:code.size,bytes,
+     state:stateWords*4,inputs,sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
+}
