@@ -85,6 +85,17 @@ async function connect(page,role){
    const seen=(sel,s)=>page.waitForFunction(([sel,s])=>document.querySelector(sel).textContent.includes(s),[sel,s]);
    const layout=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    await layout();
+   await click('#setup > summary');
+   await layout();
+   const ws=page.locator('a[download][href="apc-live-waveshare-rp2350-usb-c.uf2"]');
+   assert(await ws.isVisible());
+   if(!role&&width===1280){
+     const [download]=await Promise.all([page.waitForEvent('download'),ws.click()]);
+     const expected=await fs.readFile(require('node:path').join(__dirname,'../web/standard/usb',await ws.getAttribute('href')));
+     assert(expected.equals(await fs.readFile(await download.path())));
+     assert(expected.includes('miniMIDI APC WS34641'));
+   }
+   await click('#setup > summary');
    await page.evaluate(()=>document.querySelector('apc-key-25').addEventListener('midioutput',e=>window.historyMidi.push([e.detail.cable,...e.detail.bytes])));
    await click('#sound');
    await click('#hold');await page.waitForFunction(()=>window.peak>.01);

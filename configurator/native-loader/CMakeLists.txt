@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 3.16)
-set(PICO_BOARD_HEADER_DIRS "${CMAKE_CURRENT_LIST_DIR}/../../labs/probe-hub/bringup")
-if(NOT PICO_BOARD MATCHES "^(pico|r9_weact|pico2)$")
-    message(FATAL_ERROR "Select pico, r9_weact or pico2")
+set(PICO_BOARD_HEADER_DIRS "${CMAKE_CURRENT_LIST_DIR}/boards" "${CMAKE_CURRENT_LIST_DIR}/../../labs/probe-hub/bringup")
+set(receiver_product "miniMIDI Module Lab")
+if(PICO_BOARD STREQUAL "waveshare_rp2350_usb_c")
+    set(receiver_product "miniMIDI APC WS34641")
+elseif(NOT PICO_BOARD MATCHES "^(pico|r9_weact|pico2)$")
+    message(FATAL_ERROR "Select pico, r9_weact, pico2 or waveshare_rp2350_usb_c")
 endif()
 option(MM_RAM "Run the receiver from SRAM via the boot ROM" ON)
 if(MM_RAM)
@@ -18,7 +21,7 @@ target_include_directories(receiver PRIVATE ../../labs/apc-emulator/web/standard
 target_compile_features(receiver PRIVATE cxx_std_17)
 target_compile_definitions(receiver PRIVATE
     PICO_PRINTF_SUPPORT_FLOAT=0 PICO_PRINTF_SUPPORT_EXPONENTIAL=0 PICO_PRINTF_SUPPORT_LONG_LONG=0
-    USBD_PRODUCT="miniMIDI Module Lab"
+    USBD_PRODUCT="${receiver_product}"
     PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=0 PICO_STDIO_USB_STDOUT_TIMEOUT_US=150000
     PICO_STDIO_USB_CONNECT_WAIT_TIMEOUT_MS=0 PICO_STACK_SIZE=0x1000)
 target_compile_options(receiver PRIVATE -Wall -Wextra -Os -fstack-usage)
@@ -32,8 +35,8 @@ pico_add_extra_outputs(receiver)
 
 option(MM_DESIGNER "Load a browser-prepared group from flash at startup" OFF)
 if(MM_DESIGNER)
-    if(MM_RAM OR NOT PICO_BOARD MATCHES "^(pico|pico2|r9_weact)$")
-        message(FATAL_ERROR "Select a stock Pico or Pico 2 flash build for Designer")
+    if(MM_RAM)
+        message(FATAL_ERROR "Designer needs a flash build with MM_RAM=OFF")
     endif()
     target_compile_definitions(receiver PRIVATE MM_DESIGNER=1)
 endif()

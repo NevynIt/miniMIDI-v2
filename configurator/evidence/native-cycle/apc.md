@@ -4,6 +4,14 @@
 
 R590 · 30 December 2026 · primary main at `a88575ccc8bf703d697ac8d6fb3fd49226d900fa` plus the R590 changes. This handoff supersedes the [R589 device handback](designer.md). The [R588 study](catalogue.md) remains a historical record.
 
+## Waveshare RP2350-USB-C · R591
+
+[Waveshare UF2](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/apc-live-waveshare-rp2350-usb-c.uf2) · [APC Live](https://ai.dweomyr.it/minimidi/apc-emulator/standard/usb/) · [Connections and rebuild](../../../labs/apc-emulator/usb-host/README.md#waveshare-rp2350-usb-c)
+
+The 30 December 2026 follow-up uses the R590 instrument at `63f9c22e` with a dedicated receiver for [SKU 34641](https://docs.waveshare.com/RP2350-USB-C). The RP2350A and 2 MiB flash settings follow [R177](../../../labs/stack-boot/r177/adapt.py). Native USB enumerates as `miniMIDI APC WS34641` in the descriptors. The browser connects to the APC separately. PIO USB and the board RGB pin are unused.
+
+Pico SDK 2.1.1 built a 26,884-byte receiver. The 164,352-byte UF2 ends at flash offset 120,320 (exclusive). SHA-256 `89de718212bfaa0061c7c36e1954ce11a729151abc5b2d840f6cc01a9d513072`. Picotool identified the RP2350 Arm target and board. The extracted instrument ran in Cortex-M33 emulation. The 750-block preview returned `6a7794f7`. All 247 reference packets and 146 packets captured from the hosted browser simulator matched WebAssembly for PCM, LEDs and MIDI. The browser test checked the actual download and exercised the pages at 1280, 390 and 320 px with simulated serial and MIDI ports. No physical Waveshare or APC was connected in this round. The timing measurements below belong to R590.
+
 ## What to try
 
 Start with **Enable sound → Hold chord** on Play A. Turn off Felt. FM bell continues from its current phase. Turn off FM bell and the chord goes silent. Turn either register back on while the keys are held. One note consumes one place in the slot's polyphony before fan-out to the enabled registers. There are 16 slots, 16 registers per slot, four MIDI and four audio inserts per slot, and a shared pool of 48 synthesis voices. Reaching the voice limit raises a notice. A slot with no enabled registers is silent.

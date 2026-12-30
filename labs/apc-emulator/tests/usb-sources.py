@@ -20,7 +20,7 @@ with ZipFile(dest.with_suffix(".part"), "w", ZIP_DEFLATED) as z:
             z.write(path, path.relative_to(root))
 
     include(root, "LICENSE")
-    include(root / "configurator/native-loader", "boot.hpp receiver.cpp identity.c CMakeLists.txt build-designer.sh")
+    include(root / "configurator/native-loader", "boot.hpp receiver.cpp identity.c CMakeLists.txt build-designer.sh boards/waveshare_rp2350_usb_c.h")
     include(lab / "usb-host", "panel.hpp main.cpp CMakeLists.txt tusb_config.h test.cpp build.sh")
     include(lab, "r135/keys.hpp r66/files.hpp r68/drums.hpp")
     include(lab / "performance", "panel.hpp controls.hpp kit.hpp song.hpp music.hpp")
@@ -30,7 +30,7 @@ with ZipFile(dest.with_suffix(".part"), "w", ZIP_DEFLATED) as z:
     include(web, "apc-key-25.js standard/captions.js standard/model.js")
     include(web / "standard/native", "abi.hpp module.hpp group.js protocol.js link-project.js")
     include(usb, """index.html live.css live.js io.js labels.js ports.js instrument.wasm project.json
-        apc-live-pico.uf2 apc-live-pico2.uf2 apc-host-pico.uf2 apc-host-pico2.uf2""")
+        apc-live-pico.uf2 apc-live-pico2.uf2 apc-live-waveshare-rp2350-usb-c.uf2 apc-host-pico.uf2 apc-host-pico2.uf2""")
     for filename, code in project["files"].items():
         assert Path(filename).name == filename
         if (usb / filename).is_file():

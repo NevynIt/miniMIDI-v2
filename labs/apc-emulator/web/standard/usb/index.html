@@ -33,7 +33,11 @@
       <section><h2>Run on a Pico</h2>
       <p>Choose your board below. Hold BOOTSEL while plugging the Pico into the computer. Copy the UF2 to the mounted drive. This replaces the installed firmware.</p>
       <p class="links"><a download href="apc-live-pico.uf2">Pico · RP2040 ↓</a> <a download href="apc-live-pico2.uf2">Pico 2 · RP2350 ↓</a></p>
-      <p>Choose <b>Connect Pico</b> and select miniMIDI Module Lab. The Pico generates the sound and LED data. The computer connects both devices and plays the stream through browser audio. Use a desktop browser with Web Serial and Web MIDI.</p></section>
+      <p>Choose <b>Connect Pico</b> and select miniMIDI Module Lab. The computer plays the board’s audio. Use a desktop browser with Web Serial and Web MIDI.</p></section>
+      <section><h2>Waveshare RP2350-USB-C</h2>
+      <p class="links"><a download href="apc-live-waveshare-rp2350-usb-c.uf2">Waveshare · 34641 ↓</a></p>
+      <p>Hold BOOT while connecting the native USB-C programming port to the computer. Copy the UF2 to the boot drive. This replaces the installed firmware. Leave the PIO-USB port empty.</p>
+      <p>Choose <b>Connect Pico</b> and select <b>miniMIDI APC WS34641</b>. Connect the APC separately to the same computer, choose <b>Connect APC</b>, then <b>Enable sound</b>.</p></section>
     </div>
     <details><summary>Connect an APC directly to the Pico · USB Host</summary>
       <p>These separate builds use the native USB connector for the APC Key 25 mk2. They require a powered USB host setup. The browser connection is unavailable in this mode. Hold Shift and press Stop All to switch between Standard and <a href="../../live/">Classic pages</a>.</p>
