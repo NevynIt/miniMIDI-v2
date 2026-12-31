@@ -82,3 +82,22 @@ Update the active registry, project trust entries in `agent.toml`, Compose loopb
 For a live rollout, install the reviewed `labs.json`, `agent.toml` and executable `lab-worktree` into `/opt/lab/` in the running container. Reconcile only the affected project entries in the persistent Codex config. Run `./labs.sh lab all` twice to check reuse. Image and Docker binding changes take effect on a future planned rebuild and recreation. Keep in-use sessions running during the rollout.
 
 The [optional webcam](WEBCAM.md) uses the read-only reference mount. The operator starts and stops capture independently of worktrees.
+
+### Hardware design
+
+The image includes KiCad 10.0.9 with its standard symbols, footprints and
+3D models. Use `kicad-cli` for ERC, DRC, schematic exports, Gerbers, drill
+files and STEP without a display. For repo scripts that import `pcbnew`, use
+`kicad-python script.py`. Use `/usr/bin/python3` for the NumPy and SciPy
+impedance verification scripts.
+
+Use `ngspice -b circuit.cir` for batch simulation. KiCad also bundles its
+own simulator for the schematic editor. Use KiCad GerbView for Gerber X2
+and Gerbv for conventional RS-274X. FreeCAD can inspect mechanical fit from
+STEP. GUI tools require a display.
+Use `xvfb-run -a` for automated GUI checks in a headless checkout.
+
+To add the same tools to an existing amd64 Labs container, run
+`sudo bash labs/environment/install-hardware-tools.sh` inside the container.
+The installer uses pinned upstream KiCad and ngspice releases and verifies
+their archives before extraction.

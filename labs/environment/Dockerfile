@@ -47,6 +47,8 @@ ENV PATH=/opt/browser-venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
 RUN codex --version && codex remote-control start --help && codex remote-control pair --help \
     && codex app-server daemon start --help \
     && git -C /opt/pico-sdk rev-parse HEAD > /opt/lab/pico-sdk-revision
+COPY install-hardware-tools.sh /opt/lab/
+RUN /opt/lab/install-hardware-tools.sh && rm -rf /var/lib/apt/lists/*
 COPY entrypoint.sh lab-worktree agent.toml labs.json /opt/lab/
 RUN chmod 755 /opt/lab/entrypoint.sh /opt/lab/lab-worktree \
     && ln -s /opt/lab/lab-worktree /usr/local/bin/lab-worktree
