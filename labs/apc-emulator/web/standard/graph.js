@@ -42,9 +42,9 @@ function traceGraph(edges,focus){
   }
   return paths;
 }
-function graphLayout(graph,width){
+function graphLayout(graph,width,ports=false){
   const {nodes,edges}=graph;
-  const vertical=width<690;
+  const vertical=ports||width<690;
   const boxes=new Map(nodes.map(n=>[n.id,{id:n.id,rank:0,before:[],after:[],pending:0}]));
   const links=edges.map(edge=>{
     const a=boxes.get(edge.from), b=boxes.get(edge.to);
@@ -92,9 +92,13 @@ function graphLayout(graph,width){
   }
   const pad=vertical?(returns?16:10):21, gap=vertical?8:14;
   const boxW=vertical?clamp(Math.floor((width-2*pad-2*gap)/3),82,128):clamp(Math.floor(width/columns.length)-58,114,154);
-  const boxH=vertical?44:49, length=vertical?boxH:boxW;
+  const boxH=ports?110:vertical?44:49, length=vertical?boxH:boxW;
   const stride=vertical?boxH+33:clamp((width-pad*2-boxW)/Math.max(1,columns.length-1),boxW+46,boxW+88);
-  const size=n=>n.id?(vertical?boxW:boxH):5;
+  if(ports) for(const node of nodes){
+    const rowWidth=pins=>Math.max(0,...Object.keys(pins).map(k=>32+k.length*7))*Object.keys(pins).length;
+    boxes.get(node.id).portWidth=Math.max(152,rowWidth(node.inputs),rowWidth(node.outputs));
+  }
+  const size=n=>n.id?(vertical?n.portWidth||boxW:boxH):5;
   const sizes=columns.map(col=>col.reduce((a,n)=>a+size(n)+gap,0)-gap);
   const across=Math.max(...sizes), along=(columns.length-1)*stride+length;
   const extra=returns?returns*13+12:0;
@@ -119,6 +123,15 @@ function graphLayout(graph,width){
       groups.get(l[side]).push(l);
     }
     for(const [box,group] of groups){
+      if(ports){
+        const node=nodes.find(n=>n.id===box.id);
+        const pins=Object.keys(side==='a'?node.outputs:node.inputs);
+        for(const l of group){
+          const index=pins.indexOf(side==='a'?l.edge.fromPort:l.edge.toPort);
+          l[at]=box.v+((index+.5)/pins.length-.5)*size(box);
+        }
+        continue;
+      }
       const peer=l=>l.edge.delayed?Infinity:l.path.at(side==='a'?1:-2).v;
       group.sort((a,b)=>peer(a)-peer(b));
       const span=Math.min(size(box)-14,(group.length-1)*15);
@@ -227,7 +240,7 @@ function initRouteView(){
       canvas.removeAttribute('style');
       canvas.innerHTML=editing?'<p>Add a module to start your rack.</p>':'<p>No active routes in this view.</p>';info.replaceChildren();return;
     }
-    const {w,h,boxes,links,boxW,boxH}=graphLayout(graph,width);
+    const {w,h,boxes,links,boxW,boxH}=graphLayout(graph,width,editing&&studio.wiring);
     const scale=fitVisible?Math.min(1,width/w,410/h):1;
     canvas.style.cssText='width:'+w+'px;height:'+h+'px;zoom:'+scale;
     const traced=editing&&!studio.trace?null:focus?traceGraph(graph.edges,[focus]):wireFocus?new Set([wireFocus]):null;
@@ -246,12 +259,24 @@ function initRouteView(){
         '><title>'+e.fromPort+' → '+e.toPort+' · '+key+'</title></path>'+hit;
     }).join('');
     const widgets=graph.nodes.map(m=>{
-      const {x,y}=boxes.get(m.id);
+      const {x,y,portWidth}=boxes.get(m.id),nodeW=portWidth||boxW;
       const tone=m.feedback?'return':m.group==='Parameters'?'parameter':m.kind==='generator'?'command':
         Object.values(m.inputs).concat(Object.values(m.outputs)).includes('audio')?'audio':'midi';
-      const style='--wire:'+colour[tone]+';left:'+(x-boxW/2)+'px;top:'+(y-boxH/2)+'px;width:'+boxW+'px;height:'+boxH+'px';
-      return '<button class="flow-node'+(lit.has(m.id)?'':' faint')+(m.on===false?' bypass':'')+'" data-node="'+m.id+'" aria-pressed="'+(focus===m.id)+
+      const style='--wire:'+colour[tone]+';left:'+(x-nodeW/2)+'px;top:'+(y-boxH/2)+'px;width:'+nodeW+'px;height:'+boxH+'px';
+      const node='<button class="flow-node'+(lit.has(m.id)?'':' faint')+(m.on===false?' bypass':'')+'" data-node="'+m.id+'" aria-pressed="'+(focus===m.id)+
         '" style="'+style+'"><b>'+escapeRack(m.label)+'</b><span>'+escapeRack(editing?studio.subtitle(m):subtitle(m))+'</span></button>';
+      if(!editing||!studio.wiring)return node;
+      const start=studio.socketStart;
+      const source=current.nodes.get(start?.from),sink=current.nodes.get(start?.to);
+      const signal=source?.outputs[start.out]||sink?.inputs[start.input];
+      const strip=(side,pins)=>'<div class="socketRow">'+Object.entries(pins).map(([pin,type])=>{
+        const out=side==='out',match=out?sink:source;
+        const chosen=out?source===m&&start.out===pin:sink===m&&start.input===pin;
+        const label=m.label+' · '+(out?'Output ':'Input ')+pin+' · '+type;
+        return '<button data-rack="socket:'+escapeRack(m.id+':'+side+':'+pin)+'" style="--signal:'+colour[type]+'" title="'+escapeRack(label)+'" aria-label="'+escapeRack(label)+'" aria-pressed="'+chosen+'"'+
+          (match?(signal===type?' class="compatible"':' disabled'):'')+'>'+ (out?'↗ ':'↘ ')+escapeRack(pin)+'</button>';
+      }).join('')+'</div>';
+      return '<div class="patchNode" style="'+style+'">'+strip('in',m.inputs)+node+strip('out',m.outputs)+'</div>';
     }).join('');
     canvas.innerHTML='<svg aria-hidden="true" width="'+w+'" height="'+h+'"><defs>'+defs+
       '</defs><g fill="none" stroke-width="2.1" stroke-linejoin="round">'+lines+'</g></svg>'+widgets;

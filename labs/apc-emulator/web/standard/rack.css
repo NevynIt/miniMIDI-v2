@@ -88,3 +88,16 @@ body:not(.in-rack) #switchKey{display:none}
 .feedbackPixels{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px;max-width:164px}
 .feedbackPixels i{border-radius:25%;aspect-ratio:1;max-width:18px;background:#a5bdd6;opacity:.13}
 .feedbackPixels i.lit{background:var(--mint);box-shadow:0 0 7px #60ebc052}
+.patchNode{position:absolute;display:grid;grid-template-rows:32px 46px 32px}
+.patchNode .flow-node{position:static;width:100%!important;height:100%!important;min-width:0}
+.socketRow{display:flex;align-items:center;gap:2px;justify-content:center;min-width:0}
+.socketRow button{flex:1;font:600 11px system-ui;min-width:0;min-height:29px;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--signal);border-color:var(--signal);background:#121922}
+.socketRow button.compatible{box-shadow:0 0 0 2px var(--signal)}
+.socketRow button[aria-pressed=true]{background:var(--signal);color:#10151b}
+.socketRow button:disabled{opacity:.3}
+.moduleGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(204px,100%),1fr));gap:7px;max-height:42vh;overflow:auto;margin:8px 0}
+.moduleTile{display:flex;align-items:center;border:1px solid var(--rule);border-radius:9px}
+.moduleTile button{flex:1;background:transparent;border:0;padding:9px}
+.moduleTile button:hover{background:#263845}
+.moduleTile small{display:block;color:var(--muted);margin-top:4px}
+.sourceLink{padding:10px;color:var(--mint);font-weight:700}

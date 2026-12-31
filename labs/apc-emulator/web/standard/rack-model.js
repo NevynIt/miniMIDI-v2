@@ -45,7 +45,7 @@ const RackModel=(()=>{
     Noise:hit(100,0,2100), Square:saw(100,245,0,2,300,98),
     Round:partials([100,17,5],27,680,80), Wire:fm(605,118,2,910,16), Air:fm(705,18,174,950,76),
     Kick:hit(1,450,425,22), Snare:hit(78,55,237,79), Hat:hit(97,3,118,411),
-    Tom:hit(6,71,520,45), Kit:hit(37,190,310,59), Grain:hit(65,24,490,281),
+    Tom:hit(6,71,520,45), Kit:{engine:'Percussion',kit:1}, Grain:hit(65,24,490,281),
     Dust:hit(91,5,340,219), Harp:partials([100,46,20,8,5],3,1870,0),
     Celesta:fm(398,47,3,1310,0), Tines:fm(300,85,2,1810,7),
     Chapel:partials([90,45,0,40,0,0,4,36],40,390,98), Wurli:fm(100,103,4,1550,15),
@@ -59,7 +59,7 @@ const RackModel=(()=>{
     Fuzz:saw(5,172,78,2,255,90), Laser:hit(0,870,330), Sub:partials([100,7],8,430,90),
     Harsh:fm(701,158,1,500,78), Orbit:fm(149,64,71,1920,70),
     Tabla:hit(7,102,360,68), Clap:hit(95,0,281,124), Shaker:hit(99,0,195,507),
-    Conga:hit(4,51,590,77), Drums:hit(25,160,397,70), Bowl:fm(277,41,31,3990,0),
+    Conga:hit(4,51,590,77), Drums:{engine:'Percussion',kit:2}, Bowl:fm(277,41,31,3990,0),
     Rain:hit(89,11,1750,343), Kalimba:fm(601,51,3,1190,0)
   };
   const technique={FM:'M51',Additive:'M52',Subtractive:'M53 M55',Percussion:'M57'};

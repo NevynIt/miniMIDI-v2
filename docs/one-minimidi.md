@@ -73,7 +73,7 @@ Keep a small redistributable project, its assets and timestamped actions togethe
 
 Compare deterministic events exactly. For audio, state the sample rate, channel layout, comparison method and justified tolerance. Measure latency and sustained polyphony on real hardware before claiming them. A simulated endpoint can validate routing without proving its physical driver.
 
-For the [APC C++ player](../configurator/evidence/native-cycle/apc.md), hold a chord and remove one register. The others keep their phase. Switch A → B, change a route and return to A. In Steps check 4 → 5, 8 → 9 and wrap with an edit held across the boundary. Keep its original slot, step and velocity. Compare the same gestures in the browser simulator and on the Pico using PCM, destination notes and panel feedback. Record physical USB enumeration and visible LEDs separately from digital replay.
+For the [APC C++ player](../configurator/evidence/native-cycle/apc.md), hold a chord and remove one register. The others keep their phase. Switch A → B, change a route and return to A. On an empty slot enable Kit. Compare MIDI 60–67 with the same catalogue instrument at matching gain. Tap and release with and without CC64, repeat a key under sustain, then lift the pedal. The second hit must restart and unrelated panel changes must preserve the tail. In Steps check 4 → 5, 8 → 9 and wrap with an edit held across the boundary. Keep its original slot, step and velocity. Compare the same gestures in the browser simulator and on the Pico using PCM, destination notes and panel feedback. Record physical USB enumeration and visible LEDs separately from digital replay.
 
 ## Android 1.5 carryover
 

@@ -4,6 +4,60 @@ $('#back').onclick = () => {
   window.scrollTo(0, 0);
   $('header a').focus({ preventScroll: true });
 };
+// Only send an ID. The editor owns compilation, undo and the unsaved rack.
+const channel = window.BroadcastChannel && globalThis.crypto?.randomUUID
+  ? new BroadcastChannel('miniMIDI.rack.v1') : null;
+const target = new URLSearchParams(location.search).get('rack');
+if(channel) page.addEventListener('click', event => {
+  const button = event.target.closest('[data-add-rack]');
+  if(!button || button.disabled) return;
+  event.preventDefault();
+  const request = crypto.randomUUID(), racks = new Map();
+  const status = button.closest('.moduleEntry').querySelector('output');
+  button.disabled = true;
+  const finish = text => {
+    channel.removeEventListener('message', receive);
+    clearTimeout(timeout);
+    button.disabled = false;
+    status.textContent = text;
+  };
+  const send = id => {
+    status.textContent = 'Adding…';
+    channel.postMessage({action:'add', request, target:id, module:button.dataset.addRack});
+  };
+  function receive({data}) {
+    if(data?.request !== request) return;
+    if(data.action === 'rack') racks.set(data.id,data.name);
+    if(data.action === 'failed') finish(data.error);
+    if(data.action === 'added') {
+      finish('Added to '+data.name);
+      if(target) window.close();
+    }
+  }
+  channel.addEventListener('message', receive);
+  let timeout = setTimeout(()=>finish('No reply. Check the rack tab before retrying.'),4000);
+  if(target) return send(target);
+  status.textContent = 'Looking for open racks…';
+  channel.postMessage({action:'list',request});
+  setTimeout(()=>{
+    if(!racks.size) return finish('Open a rack in this browser or choose + New rack.');
+    if(racks.size===1) return send(racks.keys().next().value);
+    finish('');
+    status.textContent = 'Choose a rack ';
+    for(const [id,name] of racks){
+      const choice = document.createElement('button');
+      choice.textContent = name+' · '+id.slice(0,4);
+      choice.onclick = e=>{
+        e.preventDefault();
+        button.disabled=true;
+        channel.addEventListener('message',receive);
+        timeout=setTimeout(()=>finish('No reply. Check the rack tab.'),4000);
+        send(id);
+      };
+      status.append(choice);
+    }
+  },300);
+});
 const response = await fetch(new URL('./catalogue.json', import.meta.url)).catch(() => null);
 const data = response?.ok ? await response.json().catch(() => null) : null;
 const measured = await fetch(new URL('../designer/measurements.json',import.meta.url)).then(r=>r.json()).catch(()=>null);
@@ -17,8 +71,9 @@ if (!data || !measured || !packages || !linked || !data.items.every(t=>measured[
 function start(data) {
   const { items, physical, media, status: statuses, cap, crossover, files, headers } = data;
 
-  const measurement=(t,c)=>{
-    const row=measured[t.id], v=row[c];
+  const measurement=(t,c,table=measured)=>{
+    const row=table[t.id], v=row[c];
+    if(v.total==null)return {mean:"—",peak:"—",late:"—"};
     return {mean:fmt(v.total/row.blocks),peak:v.peak,late:v.late};
   };
   const editor = './native/';
@@ -66,7 +121,9 @@ function start(data) {
       (['apc','apcMk2','surface','webSurface'].includes(t.id)?' <a href="usb/">Play the complete APC instrument</a> · <a href="native/?instrument=apc">Edit instrument C++</a>':'') +
       '</p><p><strong>Software pass.</strong> ' +
       esc(t.checks) +
-      ' Digital output matched WebAssembly on both processors.</p>' +
+      (measured[t.id].evidence==='emulated'
+        ? ' Digital output matched WebAssembly in emulation. Board timings are pending.</p>'
+        : ' Digital output matched WebAssembly on both processors.</p>') +
       tbl(
         ['Q15 · 32 frames', 'RP2040', 'RP2350'],
         [
@@ -81,9 +138,9 @@ function start(data) {
           ['Board peak · µs',measurement(t,'rp2040').peak,measurement(t,'rp2350').peak],
           ['Late blocks / 750',measurement(t,'rp2040').late,measurement(t,'rp2350').late],
           ['Test rack · B',fmt(linked[t.id].rp2040.bytes),fmt(linked[t.id].rp2350.bytes)],
-          ['Rack mean · µs',...['rp2040','rp2350'].map(k=>(linked[t.id][k].total/linked[t.id].blocks).toFixed(1))],
-          ['Rack peak · µs',linked[t.id].rp2040.peak,linked[t.id].rp2350.peak],
-          ['Rack late / 750',linked[t.id].rp2040.late,linked[t.id].rp2350.late],
+          ['Rack mean · µs',...['rp2040','rp2350'].map(k=>measurement(t,k,linked).mean)],
+          ['Rack peak · µs',measurement(t,'rp2040',linked).peak,measurement(t,'rp2350',linked).peak],
+          ['Rack late / 750',measurement(t,'rp2040',linked).late,measurement(t,'rp2350',linked).late],
         ],
       ) +
       tbl(
@@ -195,14 +252,14 @@ function start(data) {
                 .map((t) => {
                   const a = t.groupBuild.rp2040,
                     b = t.groupBuild.rp2350;
-                  const metric = (c) => (view === 'mem' ? fmt(c.mmg) + ' B' : t.updated?'See board results':c.model.toFixed(1) + ' µs');
+                  const metric = (c) => (view === 'mem' ? fmt(c.mmg) + ' B' : measured[t.id].evidence==='emulated'?'Emulated':t.updated?'See board results':c.model.toFixed(1) + ' µs');
                   const nums =
-                    ['measured','linked'].includes(view) ? ['rp2040','rp2350'].map(cpu=>label(cpu.toUpperCase(),(view==='linked'?linked:measured)[t.id][cpu].peak+' µs')).join('') : view === 'pc'
+                    ['measured','linked'].includes(view) ? ['rp2040','rp2350'].map(cpu=>label(cpu.toUpperCase(),measurement(t,cpu,view==='linked'?linked:measured).peak==='—'?'Pending':(view==='linked'?linked:measured)[t.id][cpu].peak+' µs')).join('') : view === 'pc'
                       ? t.updated ? label('Earlier version','R588') : label('C++', t.cpu.median.toFixed(3) + ' µs') +
                         label('WASM', t.browser.median.toFixed(3) + ' µs')
                       : label('RP2040', metric(a)) + label('RP2350', metric(b));
                   return (
-                    '<details class="module" data-id="' +
+                    '<div class="moduleEntry"><details class="module" data-id="' +
                     t.id +
                     '"><summary class="entry"><span class="name">' +
                     esc(t.name) +
@@ -212,7 +269,10 @@ function start(data) {
                     t.status +
                     '</span>' +
                     nums +
-                    '</summary></details>'
+                    '</summary></details><span class="quickLinks"><a href="native/?module='+encodeURIComponent(t.id)+'">C++</a>'+
+                    '<a href="planner.html?plan=build&amp;module='+encodeURIComponent(t.id)+'">Designer</a>'+
+                    (channel?'<button data-add-rack="'+esc(t.id)+'">+ Add to rack</button>':'')+
+                    '<a href="./?studio=empty&amp;add='+encodeURIComponent(t.id)+'">+ New rack</a></span><output role="status"></output></div>'
                   );
                 })
                 .join('') +
@@ -267,7 +327,7 @@ function start(data) {
   }
   function boards() {
     page.innerHTML =
-      '<h2>All 120 modules · R590</h2><p>Each Q15 project ran separately in SRAM on a YD-RP2040 and a WeAct RP2350B. Compare the <a href="#catalogue?view=measured">observed peaks</a> or download the <a href="report/boards.csv">240 measurements</a>. Each total covers 750 calls with the stock test inputs. Physical audio and display drivers remain separate.</p><p>In a second run each module was connected in a small test rack. Compare <a href="#catalogue?view=linked">the 120 racks</a> or download the <a href="report/linked.csv">paired measurements</a>. Routing, controls and endpoint costs are included. TDM endpoints use in-memory loopback.</p>'+packageEvidence()+'<h2>Physical boards · R585</h2><p class="intro">This earlier run covered Gain and Four notes. The complete catalogue follows a separate protocol.</p><p>One invocation processes 32 frames at 48 kHz. Times cover the module call. The test used USB CDC and a RAM receiver. The boards produced matching digital results at both addresses.</p>' +
+      '<h2>All 120 modules · R590</h2><p>Kit and Drums now use the R594 code. Their current measurements are digital replays in emulation. At R590 each Q15 project ran separately in SRAM on a YD-RP2040 and a WeAct RP2350B. Compare the <a href="#catalogue?view=measured">observed peaks</a> or download the <a href="report/boards.csv">timing table</a>. Each total covers 750 calls with the stock test inputs. Physical audio and display drivers remain separate.</p><p>In a second run each module was connected in a small test rack. Compare <a href="#catalogue?view=linked">the 120 racks</a> or download the <a href="report/linked.csv">paired measurements</a>. Routing, controls and endpoint costs are included. TDM endpoints use in-memory loopback.</p>'+packageEvidence()+'<h2>Physical boards · R585</h2><p class="intro">This earlier run covered Gain and Four notes. The complete catalogue follows a separate protocol.</p><p>One invocation processes 32 frames at 48 kHz. Times cover the module call. The test used USB CDC and a RAM receiver. The boards produced matching digital results at both addresses.</p>' +
       ['rp2040', 'rp2350']
         .map(
           (c) =>

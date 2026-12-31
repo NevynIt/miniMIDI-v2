@@ -241,33 +241,34 @@ print(
 
 # Drop an in-flight packet on unplug. A delayed completion must not release
 # the first transfer to the next device at the same address.
-assert call("dispatchPacket", packet(), 3000000) == 0
+end_us = produced * 1000 // 48
+assert call("dispatchPacket", packet(), end_us) == 0
 call("tuh_umount_cb", 2)
-assert call("dispatchPacket", packet(), 3001000) == 3
+assert call("dispatchPacket", packet(), end_us + 1000) == 3
 before = len(midi)
 send([1, 144, 85, 127, 1, 128, 85, 0])
 for i in range(4):
-    assert call("dispatchPacket", packet(), 3002000 + i * 1000) == 3
+    assert call("dispatchPacket", packet(), end_us + 2000 + i * 1000) == 3
 assert len(midi) > before
 stale = pending.popleft()
 attach(2, 0)
 complete()
 complete()
-assert call("dispatchPacket", packet(), 3006000) == 0
+assert call("dispatchPacket", packet(), end_us + 6000) == 0
 pending.appendleft(stale)
 complete()
-assert call("dispatchPacket", packet(), 3007000) == 4 and len(pending) == 1
+assert call("dispatchPacket", packet(), end_us + 7000) == 4 and len(pending) == 1
 complete()
 # A controller disconnect silences even a queued packet from a held key.
 send([0, 144, 52, 96])
 queued = packet()
 call("tuh_midi_umount_cb", 0)
-assert call("dispatchPacket", queued, 6000000) == 2
+assert call("dispatchPacket", queued, end_us + 3000000) == 2
 complete()
 assert not any(audio[-192:])
 controller()
 for i in range(4):
-    assert call("dispatchPacket", packet(), 6010000 + 1000 * i) == 0
+    assert call("dispatchPacket", packet(), end_us + 3010000 + 1000 * i) == 0
     complete()
     assert not any(audio[-192:])
 print(

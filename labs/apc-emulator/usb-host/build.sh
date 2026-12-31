@@ -11,7 +11,7 @@ node --input-type=module - "$out" <<'NODE'
 import {readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 const {files}=JSON.parse(readFileSync("web/standard/usb/project.json"));
-for(const name of ["tables.hpp","patches.hpp"])writeFileSync(join(process.argv[2],name),files[name]);
+for(const name of ["tables.hpp","patches.hpp","minimidi.hpp","kit.hpp","drums.hpp"])writeFileSync(join(process.argv[2],name),files[name]);
 for(const name of ["engine.hpp","instrument.hpp"])
   if(readFileSync("web/standard/usb/"+name,"utf8")!==files[name])
     throw Error("Run node tests/usb-build.mjs to update "+name+" in the project");

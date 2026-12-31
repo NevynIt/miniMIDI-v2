@@ -40,7 +40,7 @@ for(int i=0;i<32;++i){
 }`;
       case 'Percussion':return `// Pitched transient and reproducible noise.
 const unsigned base=(step>>8)*${Math.round(p.tone*2.56)}u;
-const int noise=${['Kit','Drums'].includes(t.name)?'key<40?4:key<47?78:95':p.noise};
+const int noise=${p.noise};
 const unsigned sweep=(base/32768u)*((bright*bright)>>15);
 for(int i=0;i<32;++i){
   phase+=base+(sweep>>8)*${Math.round(p.bend*2.56)}u;
@@ -51,10 +51,69 @@ for(int i=0;i<32;++i){
 }`;
     }
   }
+  // The keyboard and ordinary rack modules call exactly the same per-note code.
+  // Keep the 5 state words with the voice so each slot has an independent tail.
+  function kitVoice(p){
+    return `  // APC Classic / R68 mapping. Keys 36..99 cover all eight tunings.
+  static unsigned drumIndex(unsigned key) noexcept {return (key+64-36)&63;}
+  template<class Output>
+  static bool playVoice(Output* buf,int* state,int key,int velocity,bool hit,const short* wave) noexcept {
+    unsigned phase=hit?0:state[0],partial=hit?0:state[1];
+    unsigned random=hit?drumIndex(key)+1:state[2];
+    int low=hit?0:state[3],level=hit?32767:state[4];
+    if(!level)return false;
+    constexpr int pitch[]={60,198,3080,730,139,371,1040,1860};
+    constexpr int tune[]={128,93,158,112,188,78,144,211};
+    constexpr int ratio[]={512,404,379,424,393,378,557,601};
+    constexpr int decay[]={13,18,60,55,14,9,36,6};
+    const int index=drumIndex(key),role=index&7;
+    const bool electronic=${p.kit===2};
+    // Q32 phase increments at 48 kHz, tuning in units of 1/128.
+    unsigned f=pitch[role]*tune[index>>3]*699u;
+    if(electronic)f+=f>>2;
+    const int fast=level*level>>15;
+    const int bend=fast*fast>>15;
+    if(role==0)f+=(f>>(electronic?12:13))*bend;
+    if(role==1||role==4)f+=(f>>16)*fast;
+    const unsigned g=(f>>8)*(ratio[role]+(electronic?29:0));
+    const int fall=decay[role]+(electronic?decay[role]/2:0);
+    const int drop=(level*fall+1023)>>10;
+    for(int i=0;i<32;++i){
+      phase+=f;
+      partial+=g;
+      const int a=wave[phase>>24],b=wave[partial>>24];
+      int sample;
+      switch(role){
+        case 0: sample=a+(b*bend>>17);break;                    // kick
+        case 3: sample=(a+b)>>1;break;                          // rim
+        case 4: sample=(3*a+b)>>2;break;                        // tom
+        case 5: sample=(a+3*b)>>2;break;                         // bell
+        case 6: sample=(3*a+(b*fast>>15))>>2;break;             // wood
+        default:{
+          random=1664525u*random+1013904223u;
+          const int white=int(random>>16)-32768;
+          low+=(white-low)>>1;
+          const int air=white-low;
+          const int metal=((phase^partial)>>31)?8192:-8192;
+          if(role==1)sample=(a+b+2*white)>>2;                  // snare
+          else if(role==2)sample=air+metal;                     // hat
+          else sample=air+((a+b)>>3)+(metal>>1);               // crash
+          break;
+        }
+      }
+      const int volume=((level-((drop*i)>>5))*velocity)>>7;
+      buf[i]=buf[i]+((sample*volume)>>17);
+    }
+    state[0]=int(phase);state[1]=int(partial);state[2]=int(random);
+    state[3]=low;state[4]=level-drop;
+    return state[4]!=0;
+  }
+`;
+  }
   function voice(t){
     const p=t.patch;
     if(!p)throw Error('Missing synthesis patch for '+t.name);
-    const slope=Math.ceil(32767/p.decay);
+    const slope=p.kit?0:Math.ceil(32767/p.decay);
     return `// ${p.engine} · ${t.name} · four independent voices at 48 kHz.
 // A free voice takes the next key. A new note may replace a release tail.
 copyNotes(c.a,c.second);
@@ -78,7 +137,13 @@ for(int j=0;j<4;++j){
   int* v=c.state+9*j;
   if(!v[0])continue;
   const int key=v[0]-1;
-  if(!c.a->notes[key])v[5]=0;
+${p.kit?`  // The upstream controller owns the sustain gate. A held key never
+  // restarts a decayed hit. Use the same voice slots as the other synths.
+  if(!c.a->notes[key]){v[0]=v[5]=0;continue;}
+  int state[5]={v[1],v[2],v[3],v[4],v[8]};
+  playVoice(mix,state,key,limit(v[7],0,127),!v[6],wave);
+  v[1]=state[0];v[2]=state[1];v[3]=state[2];v[4]=state[3];v[8]=state[4];
+  v[6]=1;`:`  if(!c.a->notes[key])v[5]=0;
   int envelope=v[3];
   const int age=v[6];
   const int bright=limit(32767-limit(age-${p.attack},0,8192)*${slope},0,32767);
@@ -93,7 +158,7 @@ for(int j=0;j<4;++j){
   unsigned phase=(unsigned)v[1],aux=(unsigned)v[2];
   const unsigned step=steps[key];
   ${oscillator(t,p).replaceAll('\n','\n  ')}
-  v[1]=(int)phase;v[2]=(int)aux;
+  v[1]=(int)phase;v[2]=(int)aux;`}
 }
 const int level=(limit(c.p[0]>>10,0,100)*32768+50)/100;
 for(int i=0;i<32;++i)c.out->audio[i]=clip((mix[i]*level)>>15);
@@ -396,7 +461,7 @@ c.state[0]=ic1; c.state[1]=ic2;`;
 
 // ${t.name} · ${key}${t.stateWords>64?' · '+t.stateWords+' private state words':''}${controls.length?'\n// Q10 controls · '+controls.join(', '):''}
 struct ${name} : minimidi::Module<${name}> {
-${t.kind==='generator'?`  static constexpr unsigned steps[128]={${increments}};
+${t.patch?.kit?kitVoice(t.patch)+`  static constexpr short wave[256]={${sine}};\n`:t.kind==='generator'?`  static constexpr unsigned steps[128]={${increments}};
 ${t.patch.engine==='Subtractive'?'':`  static constexpr short wave[256]={${sine}};\n`}`:''}  void process(Block& c) noexcept {
     ${body.replaceAll('\n','\n    ')}
   }

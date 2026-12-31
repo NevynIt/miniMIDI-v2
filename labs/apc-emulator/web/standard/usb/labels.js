@@ -79,3 +79,49 @@ export function describe(m){
    scenes,tracks:[...pages.slice(0,6),'1–8','9–16'],knobs:range(8).map(i=>i===7&&page===2?bpm+' BPM':padNumber(half*8+i)+' · '+Math.round(100*m[120+i]/127)+'%')
  }};
 }
+
+// Role numbers come from the C++ instrument, including any MIDI transposition.
+// Use the Classic kit colours on the virtual keys only.
+export function kitKeys(apc){
+ const names=['Kick','Snare','Hat','Rim','Tom','Bell','Wood','Crash'];
+ const palette=[5,41,13,49,21,56,9,33];
+ const root=apc.shadowRoot;
+ const keys=[...root.querySelectorAll('.key')];
+ const style=document.createElement('style');
+ style.textContent=[
+   '.key[data-drum] .legend{display:none}',
+   '.key[data-drum]::before{top:65%}',
+   '.key.black[data-drum]::before{top:20%}',
+   '.key[data-drum]::after{content:attr(data-drum);position:absolute;left:50%;bottom:6%;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font:700 clamp(8px,1.35cqw,14px)/1 Arial,sans-serif;letter-spacing:0;text-transform:none;color:#242830;pointer-events:none}',
+   '.key.black[data-drum]::after{bottom:17%;color:white}',
+   ':host([data-blind]) .key[data-drum]::after{display:none}'
+ ].join('\n');
+ root.append(style);
+ let roles=new Uint8Array(8);
+ function label(){
+   keys.forEach((key,i)=>{
+     const n=48+12*apc.octave+i;
+     const name=n<=127&&names[roles[n%8]-1];
+     if(name){
+       key.dataset.drum=name;
+       key.setAttribute('aria-description',name);
+     }else{
+       delete key.dataset.drum;
+       key.removeAttribute('aria-description');
+     }
+   });
+ }
+ new MutationObserver(label).observe(root.querySelector('.octave'),{childList:true});
+ return m=>{
+   if(roles.every((v,i)=>m[74+i]===v))return;
+   roles=m.slice(74,82);
+   // APC key-light table with an eight-key repeating pattern.
+   const lights=new Uint8Array(73);
+   if(roles[0]){
+     lights[0]=255;lights[8]=8;
+     roles.forEach((role,i)=>lights[9+i]=palette[role-1]);
+   }
+   apc.setKeyLights(lights);
+   label();
+ };
+}
