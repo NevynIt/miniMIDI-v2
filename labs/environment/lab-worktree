@@ -34,7 +34,7 @@ prepare() {
     jq -e --arg name "$name" 'any(.[]; .name == $name)' "$manifest" >/dev/null || { echo "Not an active lab: $name" >&2; exit 2; }
     dest="$root/$name"
     branch="labs/$name"
-    port=$(jq -r --arg name "$name" '.[] | select(.name == $name) | .port' "$manifest")
+    port=$(jq -r --arg name "$name" '.[] | select(.name == $name) | .port // "none"' "$manifest")
     if [[ -e "$dest" ]]; then
         [[ $(git -C "$dest" branch --show-current) == "$branch" ]] || { echo "Existing checkout is not on $branch; leaving it untouched." >&2; exit 1; }
     elif git -C "$repo" show-ref --verify --quiet "refs/heads/$branch"; then
@@ -50,14 +50,15 @@ prepare() {
 # Only active labs belong in the manifest. Existing inactive checkouts stay on disk.
 jq -e 'length > 0 and
     (length == (unique_by(.name) | length)) and
-    (length == (unique_by(.port) | length)) and
+    ([.[] | .port | select(. != null)] | length == (unique | length)) and
     all(.[]; (.name | test("^[a-z][a-z0-9-]*$")) and
-        (.port | type == "number" and . == floor and . >= 1024 and . <= 65535))' \
+        has("port") and (.port == null or
+            (.port | type == "number" and . == floor and . >= 1024 and . <= 65535)))' \
     "$manifest" >/dev/null || { echo "Invalid lab names or ports in $manifest" >&2; exit 2; }
 init
 case "${1:-list}" in
     init) ;;
-    list) jq -r '.[] | "\(.name)  port=\(.port)  \(.role // "")"' "$manifest" ;;
+    list) jq -r '.[] | "\(.name)  port=\(.port // "none")  \(.role // "")"' "$manifest" ;;
     checkouts) git -C "$repo" worktree list ;;
     fetch) git -C "$repo" fetch origin "${LAB_BASE:-main}" ;;
     all) while read -r name; do prepare "$name"; done < <(jq -r '.[].name' "$manifest") ;;

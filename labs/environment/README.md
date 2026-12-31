@@ -85,6 +85,11 @@ The [optional webcam](WEBCAM.md) uses the read-only reference mount. The operato
 
 ### Hardware design
 
+Open the project at /workspace/labs/hardware-design in Codex Remote. Read
+the [seat brief](../hardware-design/BRIEF.md) in that checkout. Its registry
+entry uses a null port. Provision it with the usual lab-worktree command.
+
+
 The image includes KiCad 10.0.9 with its standard symbols, footprints and
 3D models. Use `kicad-cli` for ERC, DRC, schematic exports, Gerbers, drill
 files and STEP without a display. For repo scripts that import `pcbnew`, use

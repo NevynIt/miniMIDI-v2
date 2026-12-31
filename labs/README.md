@@ -68,6 +68,7 @@ The [active registry](environment/labs.json) drives provisioning. Each workbench
 | [sequencer](sequencer/BRIEF.md) | 8110 | Musical timing, recording, playback and automation |
 | [usb-descriptors](usb-descriptors/BRIEF.md) | 8111 | USB descriptors, composite devices and host validation |
 | [probe-hub](probe-hub/BRIEF.md) | 8113 | [Four-port bench](environment/BENCH.md), SWD, UART and visual checks |
+| [hardware-design](hardware-design/BRIEF.md) | — | Physical schematics, PCB layout, SPICE and fabrication handoff |
 
 **Retired as independent labs** · [Synth Engine](synth-engine/BRIEF.md) and [Fixed Point](fixed-point/BRIEF.md) remain references for DSP-VM and other consumers. [Diagnostics](diagnostics/BRIEF.md) continues in Probe Hub. Stack Boot takes over port 8102.
 

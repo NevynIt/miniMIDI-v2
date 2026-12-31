@@ -12,6 +12,7 @@ Before hardware work read the [current bench guide](labs/environment/BENCH.md) a
 
 | Work | Start here |
 |---|---|
+| Physical schematics, PCB layout, simulation and fabrication handoff | [Hardware Design](labs/hardware-design/BRIEF.md) |
 | Safe startup, discovery, commissioning and firmware updates | [Stack Boot](labs/stack-boot/BRIEF.md) |
 | Physical TDM, audio buffers and inter-board messages | [Audio Buffers](labs/audio-buffers/BRIEF.md) |
 | Flash, SD, VFS and read-only USB snapshots | [Object Store](labs/object-store/BRIEF.md) |

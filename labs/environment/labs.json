@@ -58,5 +58,10 @@
     "name": "probe-hub",
     "role": "Three-target SWD, physical UART tests, diagnostics and webcam-assisted checks",
     "port": 8113
+  },
+  {
+    "name": "hardware-design",
+    "role": "Physical board schematics, PCB layout, circuit simulation and fabrication handoff",
+    "port": null
   }
 ]

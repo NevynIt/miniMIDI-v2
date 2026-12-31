@@ -21,6 +21,8 @@ Aim for a coherent, working experiment across its intended scope. Keep unfinishe
 
 ## Hardware responsibilities
 
+[Hardware Design](hardware-design/BRIEF.md) is a design-only seat. Its brief defines CAD and verification deliverables for work under the repository’s hardware directory.
+
 Use the [active assignments](README.md#experiments). Preserve parked and retired checkouts. [Stack Boot](stack-boot/BRIEF.md) owns startup, discovery, allocation, commissioning and update policy. [Audio Buffers](audio-buffers/BRIEF.md) owns physical TDM and inter-board traffic. [Object Store](object-store/BRIEF.md) owns flash, SD, the VFS and read-only snapshots. [Probe Hub](probe-hub/BRIEF.md) owns bench access tooling, physical UART tests and diagnostics.
 
 ## Shared hardware bench
