@@ -63,6 +63,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await p.selectOption('#tone', 'sound.rhodes')
     await click('#panic')
     await click('#expand')
+    await p.locator('#piano').scrollIntoViewIfNeeded()
     const client = await p.context().newCDPSession(p)
     const points = await p.$$eval('#piano .white', (list) =>
       [0, 2, 4].map((i) => {

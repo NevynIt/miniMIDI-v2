@@ -730,7 +730,7 @@ body.sidebar-hidden #sidebar { display: none; }
   #app-footer { position: static; padding: 10px 16px 14px; }
 }
 
-#labs {height:40px;display:flex;align-items:center;gap:14px;padding:0 10px;font:600 13px system-ui}
+#labs {position:relative;z-index:56;height:40px;display:flex;align-items:center;gap:14px;padding:0 10px;font:600 13px system-ui}
 #labs .brand {display:flex;align-items:center;gap:6px;color:white;text-decoration:none}
 #labs svg {width:23px}
 #connection {margin-left:auto;color:#58e1bc;font-size:12px}
