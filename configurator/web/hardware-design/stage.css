@@ -748,3 +748,31 @@ body.full-stage {
   line-height: 1.45;
   margin: 0 0 12px;
 }
+#stage #registers {
+  margin: 12px 0;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--rim);
+}
+#stage #registers div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 9px;
+}
+#stage #registers b {
+  color: #c6d9e3;
+  margin-right: 6px;
+}
+#stage #registers [aria-label='Choose a sound'] b {
+  display: none;
+}
+#stage #registers [data-action='insert'][aria-pressed='true'] {
+  background: #ffcf80;
+  color: #142737;
+}
+#stage #registers output {
+  font-weight: 500;
+  color: #d4e5e9;
+  font-size: 13px;
+}

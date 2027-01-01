@@ -1,5 +1,5 @@
 // Both APC Live and Firmware Designer mount this same panel. It forwards
-// MIDI unchanged. Only the running APC1 program knows what a gesture does.
+// MIDI unchanged. The compiled programs decide what a gesture does.
 import { views, address, describe, kitKeys } from './labels.js'
 import { lamps, lamp } from './io.js'
 
@@ -27,7 +27,7 @@ export function batch(queue) {
   return { events, at }
 }
 
-export function mountPanel(apc, checkbox, nav, send, report) {
+export function mountPanel(apc, checkbox, nav, send, report, decorate) {
   let last, model
   const captions = initCaptions(apc, checkbox, {
     address,
@@ -72,6 +72,7 @@ export function mountPanel(apc, checkbox, nav, send, report) {
   function paint(m, force = false) {
     if (!force && last && last.every((v, i) => v === m[i])) return
     model = describe(m)
+    decorate?.(model, m)
     paintKit(m)
     for (const n of lamps) if (force || last?.[n] !== m[n]) apc.receive(1, lamp(n, m[n]))
     last = m

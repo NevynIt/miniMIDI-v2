@@ -94,13 +94,43 @@ function makeRack(options) {
   for (const key of midi) pipe(key, key === 'arp' ? 'notes' : 'in')
   if (!sounds.length && (!bridge || sequence || midi.length)) pipe('midiOut')
   if (sounds.length) {
-    const layers = sounds.map((key) => {
-      const node = add(key)
-      node.values.level = Math.max(1, Math.floor(90 / sounds.length))
-      if (pads && key === 'sound.kit') link([pads, 'keys'], node, 'notes')
-      else for (const src of notes) link(src, node, 'notes')
-      return [node, 'sound']
-    })
+    const pool = sounds.filter((k) => !pads || k !== 'sound.kit')
+    const count = Math.min(pool.length, options.registers ?? 2)
+    if (!Number.isInteger(count) || count < 1 || count > 4) throw Error('Choose one to four registers.')
+    const layers = []
+    const page = (name) => {
+      const entry = { name, controls: [] }
+      rack.pages.push(entry)
+      return entry
+    }
+    const play = rack.pages[0]
+    for (let i = 0; i < count; i++) {
+      const node = add(pool[i])
+      node.values.level = Math.floor(90 / (count + Number(!!pads)))
+      if (pool.length > 1) {
+        node.label = 'Register ' + (i + 1)
+        node.choices = [...pool]
+        node.switchable = true
+        node.on = i === 0
+        m.bind(play, node.id, 'toggle', 9 + i, { label: node.label })
+        let programs
+        pool.forEach((choice, j) => {
+          if (!(j % 32)) programs = page(node.label + ' · ' + (1 + (j >> 5)))
+          m.bind(programs, node.id, 'select', 1 + (j % 32), {
+            choice,
+            label: m.types[choice].name.slice(0, 20),
+          })
+        })
+      }
+      for (const src of notes) link(src, node, 'notes')
+      layers.push([node, 'sound'])
+    }
+    if (pads) {
+      const kit = add('sound.kit')
+      kit.values.level = Math.floor(90 / (count + 1))
+      link([pads, 'keys'], kit, 'notes')
+      layers.push([kit, 'sound'])
+    }
     let signal = layers[0]
     if (layers.length > 1) {
       const mix = add('audioChannel')
@@ -109,6 +139,11 @@ function makeRack(options) {
     }
     for (const key of [...effects, 'audioOut']) {
       const node = add(key)
+      if (key !== 'audioOut') {
+        node.switchable = true
+        node.on = effects.length === 1
+        m.bind(play, node.id, 'toggle', 33 + effects.indexOf(key), { label: m.types[key].name })
+      }
       link(signal, node, 'in')
       signal = [node, 'out']
     }
@@ -173,7 +208,11 @@ async function plan({ hardware, selection }) {
     review: info.review,
     target,
     chain: rack.nodes.map((n) =>
-      n.module === 'mpkMini3' && selection.mpkKit ? n.label : m.types[n.module].name,
+      n.choices.length > 1
+        ? n.label + ' (' + n.choices.length + ' choices)'
+        : n.module === 'mpkMini3' && selection.mpkKit
+          ? n.label
+          : m.types[n.module].name,
     ),
     canBuild: stock && !!target && !info.requiresReview && !reasons.length,
   }
@@ -225,6 +264,7 @@ async function handle({ action, id, data }) {
       tempo: session.selection.tempo,
       midiInputs: src.layout.midiInputs,
       direct: src.layout.direct,
+      bank: src.layout.bank,
     }
     instrument ??= compileInstrument().catch((error) => {
       instrument = null

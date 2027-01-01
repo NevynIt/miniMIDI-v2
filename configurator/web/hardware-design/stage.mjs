@@ -1,3 +1,4 @@
+import { mountRegisters } from './stage-registers.mjs'
 import { webMidi } from './stage-midi.mjs'
 import { apcSurface } from './stage-apc.mjs'
 import { performanceRack, starterSong } from './stage-engine.mjs'
@@ -44,7 +45,8 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
     piano = $('piano')
   const noteText = (n) => pitch(n)
   const message = (text) => ($('stageMessage').textContent = text)
-  const stock = selection.sounds.map((k) => RackModel.types[k].name).join(' + ')
+  const available = selection.sounds.map((k) => RackModel.types[k].name)
+  const stock = player.bank?.layout.count ? available.length + ' sounds' : available.join(' + ')
   const addOptions = (el, list) => el.replaceChildren(...list.map((name, i) => new Option(name, i)))
   tone.replaceChildren()
   if (!monitor) tone.add(new Option('Rack · ' + stock, 'rack'))
@@ -74,6 +76,7 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
   stage.dataset.audio = 'stopped'
   let panel
   const audio = performanceRack(selection, controls, player, message)
+  const registers = mountRegisters($('registers'), player.bank, controls, wake, selection.mpkKit)
   $('apcPanel').hidden = !native
   stage.classList.toggle('has-apc', !!native)
   if (native && new URLSearchParams(location.search).get('mode') === 'apc') limits.value = 'browser'
@@ -86,8 +89,9 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
         ? 'MIDI bridge · external sound'
         : 'MIDI only · APC Live monitor'
       : '4 notes per generator · ' +
-        selection.sounds.length +
-        (selection.sounds.length === 1 ? ' layer' : ' layers')
+        (player.bank?.layout.count
+          ? player.bank.layout.count + ' registers' + (selection.mpkKit ? ' + Kit' : '')
+          : selection.sounds.length + ' fixed')
     const physical = plan.target
       ? Math.ceil(plan.time) +
         '/667 µs · ' +
@@ -114,14 +118,6 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
       b.disabled = controls.strict && i !== 0
       pressed(b, !b.disabled && !disabled.has(parts[i]))
     }
-    const route = [...selection.surfaces, ...selection.midi, ...selection.sounds, ...selection.effects]
-    midiPanel.textContent = controls.strict
-      ? 'Firmware Designer · ' + (route.map((k) => RackModel.types[k].name).join(' → ') || 'MIDI Thru')
-      : 'Firmware Designer · APC Live instrument'
-    if (controls.custom)
-      midiPanel.textContent = controls.strict
-        ? 'Editor build · Assign MIDI 1 to an active register to send notes to the wizard rack.'
-        : 'Local APC1 instrument · editor build'
     audio.graph()
     updateSound()
     panel?.paint(true)
@@ -190,13 +186,40 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
       ' BPM until Stop or Panic. Changing the controller tempo affects the controller only.'
   message('')
   const soundOn = () => !muted && (!!audio.scope() || preferenceValue() === 'on')
+  function updateRoute() {
+    if (controls.custom) {
+      midiPanel.textContent = controls.strict
+        ? 'Editor build · Assign MIDI 1 to an active register to send notes to the wizard rack.'
+        : 'Local APC1 instrument · editor build'
+      return
+    }
+    const label = (k) => RackModel.types[k].name
+    const activeFx = player.bank
+      ? player.bank.layout.inserts.filter((_, i) => player.bank.state().fx & (1 << i))
+      : selection.effects
+    const route = [
+      selection.surfaces.map(label).join(' + '),
+      selection.sequence ? 'Steps' : '',
+      ...selection.midi.map(label),
+      player.bank?.layout.count ? registers.title() : selection.sounds.map(label).join(' + '),
+      ...activeFx.map(label),
+    ].filter(Boolean)
+    midiPanel.textContent = controls.strict
+      ? 'Firmware Designer · ' + (route.join(' → ') || 'MIDI Thru')
+      : 'Firmware Designer · APC Live instrument'
+  }
   function updateSound() {
+    updateRoute()
     $('sound').hidden = pure && controls.strict
     $('scopeLive').hidden = pure && controls.strict
     $('sound').textContent = soundOn() ? 'Mute sound' : 'Enable sound'
     pressed($('sound'), soundOn())
     if (monitor && selection.bridge && controls.strict) {
       $('instrument').textContent = 'MIDI bridge'
+      return
+    }
+    if (controls.strict && player.bank?.layout.count) {
+      $('instrument').textContent = registers.title()
       return
     }
     if (native) {
@@ -758,6 +781,7 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
     ctx.beginPath()
     for (let x = 0; x < 320; x++) ctx.lineTo(x, 45 + clamp(wave[x * 2] * 215, -43, 43))
     ctx.stroke()
+    if (registers.paint()) updateSound()
     if (panel) head = panel.paint()
     else if (playing && head !== audio.head()) {
       head = audio.head()
@@ -790,6 +814,7 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
   }
   drawKeys()
   applyLimits()
+  registers.paint()
   $('web-host').hidden = !plan.host
   const ports = webMidi(player, audio, controls, wake, plan.host, message, selection.bridge || monitor)
   const advanced = $('advanced')

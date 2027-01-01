@@ -1,6 +1,7 @@
 // Live transport for Firmware Designer's local Q15 groups and Standard APC.
 // The rack comes from a reviewed plan. The optional APC1 editor build uses
 // the same local simulator as Play build on APC in the native editor.
+import { registerPanel } from './register-panel.js'
 import { makeReference, OP } from '../native/protocol.js'
 import { frames, rate } from '../usb/io.js'
 import { makeInstrument, surfaceProgram, makeController } from '../usb/session.js'
@@ -30,11 +31,13 @@ export async function openRack(binary) {
 
 export async function preparePlayer(binary) {
   const [rack, panel] = await Promise.all([openRack(binary), makeInstrument(binary.panel)])
-  const surface = binary.grid ? await surfaceProgram(binary.panel, true, binary.tempo) : null
+  const bank = registerPanel(rack, binary.bank)
+  const surface = binary.grid ? await surfaceProgram(binary.panel, true, binary.tempo, bank) : null
   const instrument = binary.grid ? await surfaceProgram(binary.panel, false) : null
   const controller = binary.grid ? null : await makeController(binary.panel)
   return {
     rack,
+    bank,
     panel,
     grid: binary.grid,
     direct: binary.direct,
@@ -75,7 +78,8 @@ export function performanceRack(selection, controls, player, report) {
   const pressed = new Map(),
     values = new Map()
   function resetRack() {
-    rack.reset()
+    if (player.bank) player.bank.reset()
+    else rack.reset()
     for (const [command, v] of values) rack.command(command, v)
     for (const [command, v] of pressed) rack.command(command, v)
   }
@@ -124,6 +128,7 @@ export function performanceRack(selection, controls, player, report) {
     loop = new Map()
   const programs = () => (controls.tone.value === 'rack' ? selection.sounds : [controls.tone.value])
   function graph() {
+    if (controls.strict && selection.sounds.length) return
     panel.configure(
       programs().map((k) => RackModel.types[k].program),
       controls.strict,
@@ -285,7 +290,8 @@ export function performanceRack(selection, controls, player, report) {
     previousPlay = wasHeld = false
     resetTransport(false)
     panel.quiet()
-    rack.reset()
+    if (player.bank) player.bank.reset()
+    else rack.reset()
     webMidi?.reset()
     webMidi?.feedback(blank, blank, blank)
     values.clear()
