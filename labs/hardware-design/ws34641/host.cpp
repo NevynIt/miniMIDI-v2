@@ -1,15 +1,19 @@
 #include <initializer_list>
-// WS34641. Only core 0 touches USB. Core 1 runs the linked rack and
-// optional APC program from one shared processor allocation.
+// WS34641 and RP2040-PiZero. Only core 0 touches USB. Core 1 runs the linked
+// rack and optional APC program from one shared processor allocation.
 #include "hardware/watchdog.h"
 #include "host/hcd.h"
 #include "pc.hpp"
 #include "pico/multicore.h"
 #include "pico/stdlib.h"
 #include "pico/util/queue.h"
+#include "ports.hpp"
 #include "shared.hpp"
 #include "speaker.hpp"
 #include "status.hpp"
+#if PICO_RP2040
+#include "check.hpp"
+#endif
 
 namespace {
 using namespace standalone;
@@ -20,13 +24,14 @@ constexpr Byte hostPort = 0;
 #endif
 using mm::u32;
 using mm::word;
-// The build checks that the linked runtime, stacks and heap fit in 88 KiB.
-alignas(2048) Byte arena[(520 - 88) * 1024];
+// The build checks that the linked runtime, stacks and heap fit below the rack.
+constexpr u32 chip = piZero ? 1 : 2;
+alignas(2048) Byte arena[(piZero ? 264 - 108 : 520 - 104) * 1024];
 mm::Frame frame, panel;
 mm::Entry controller;
 const Byte *binding;
-Byte apc, tracks, generic, held[40], counter;
-uint16_t tempo, physical[128], virtualKeys[128];
+Byte apc, tracks, generic, micro, pads, held[40], counter;
+uint16_t tempo;
 struct Performance : AudioPacket {
   Byte message[128];
 };
@@ -34,9 +39,11 @@ struct Performance : AudioPacket {
 mm::Entry entry;
 queue_t commands, packets;
 constexpr Byte absent = 255;
-Byte source = absent, cables[2], programs, registers, inserts, knob, outputs;
+Byte cables[2], programs, registers, inserts, outputs;
 u32 session = 1, lastInput, lastAudioError;
-void resetInput() { __atomic_store_n(&session, session + 1, __ATOMIC_RELEASE); }
+void resetInput() {
+  __atomic_store_n(&session, (session + 1) & 0x00ffffff, __ATOMIC_RELEASE);
+}
 u32 crc(u32 sum, const Byte *p, u32 n) {
   while (n--) {
     sum ^= *p++;
@@ -61,8 +68,7 @@ bool restart() {
   frame.format = mm::Q15;
   frame.params[0] = 50;
   cursor = 32;
-  memset(physical, 0, sizeof physical);
-  memset(virtualKeys, 0, sizeof virtualKeys);
+  owners::used = 0;
   return !call(mm::Init) && !call(mm::Service) && (!apc || panelSetup());
 }
 } // namespace
@@ -72,7 +78,8 @@ bool restart() {
 extern "C" __attribute__((noinline)) bool openRack() {
   mm::Boot b{};
   if (!mm::parseBoot(b, reinterpret_cast<const Byte *>(XIP_BASE + 0x20000),
-                     PICO_FLASH_SIZE_BYTES - 0x20000, 2, crc, sizeof arena) ||
+                     PICO_FLASH_SIZE_BYTES - 0x20000, chip, crc,
+                     sizeof arena) ||
       b.media || b.count || b.mount[0] < 16 || b.mount[1] ||
       word(b.files) != 0x314b504d)
     return false;
@@ -81,7 +88,6 @@ extern "C" __attribute__((noinline)) bool openRack() {
   programs = b.files[6];
   registers = b.files[7];
   inserts = b.files[8];
-  knob = b.files[9];
   outputs = b.files[10] & 15;
   if ((b.files[10] >> 4) > bridge::notes)
     return false;
@@ -93,11 +99,22 @@ extern "C" __attribute__((noinline)) bool openRack() {
   tracks = b.files[12];
   generic = b.files[13];
   tempo = b.files[14] + 256 * b.files[15];
+  const unsigned end = 16 + 16 * (programs + inserts);
+  if (b.mount[0] != end + 4 || b.files[9] != 255)
+    return false;
+  micro = b.files[end];
+  pads = b.files[end + 1];
+  ports::primary = b.files[end + 2];
+  ports::roles = (apc ? 3 : 0) | (ports::primary == 2 ? 4 : 0) |
+                 (tracks ? 8 : 0) | (generic ? 16 : 0) | (micro ? 32 : 0) |
+                 (pads ? 64 : 0);
   if (apc > 64 || tracks > 64 || generic > 64 || tempo < 30 || tempo > 300 ||
-      b.mount[0] != 16 + 16 * (programs + inserts))
+      micro > 64 || pads > 64 || ports::primary >= 7 ||
+      !(ports::roles & (1u << ports::primary)) || b.files[end + 3])
     return false;
   binding = b.files + 16;
-  if (!mm::loadShared(b, arena, sizeof arena, apc != 0, entry, controller))
+  if (!mm::loadShared(b, arena, sizeof arena, apc != 0, entry, controller,
+                      chip))
     return false;
   return true;
 }
@@ -118,34 +135,13 @@ static bool singlePort(Byte port, Byte status, Byte n, Byte v) {
     return false;
   bridge::publish(port == apc      ? bridge::panel
                   : port == tracks ? bridge::tracks
+                  : port == micro  ? bridge::micro
+                  : port == pads   ? bridge::pads
                                    : bridge::generic,
                   out);
   return true;
 }
-static bool mergeKeys(const Byte *m, bool remote) {
-  const auto kind = m[1] & 240;
-  auto *keys = remote ? virtualKeys : physical;
-  auto *other = remote ? physical : virtualKeys;
-  if (kind == 176 && (m[2] == 120 || m[2] == 123)) {
-    const auto mask = 1u << (m[1] & 15);
-    for (unsigned n = 0; n < 128; n++)
-      if (keys[n] & mask) {
-        Byte off[] = {0, Byte(128 | (m[1] & 15)), Byte(n), 0};
-        if (!mergeKeys(off, remote))
-          return false;
-      }
-    return true;
-  }
-  if (kind == 128 || kind == 144) {
-    auto mask = 1u << (m[1] & 15);
-    if (kind == 144 && m[3])
-      keys[m[2]] |= mask;
-    else {
-      keys[m[2]] &= ~mask;
-      if (other[m[2]] & mask)
-        return true;
-    }
-  }
+static bool mergeKeys(const Byte *m) {
   // The keyboard and pad split can both accept a clock or the same channel.
   // Emit the one physical event once, after the compiled channel checks.
   uint32_t out = 0;
@@ -157,22 +153,17 @@ static bool mergeKeys(const Byte *m, bool remote) {
 }
 // Feed every selected MPK input. The rack enforces per-channel filters.
 // Program changes use the same commands as the wizard's Solo/Layer panel.
-extern "C" __attribute__((noinline)) bool rackMidi(const uint8_t *m) {
-  auto kind = m[1] & 240;
-  if (m[2] > 127 || m[3] > 127 ||
-      (!(m[0] & 128) && (m[0] & 15) < 8 && (m[0] & 15) != 3))
-    return true;
-  const bool pcKeys = m[0] == 130;
-  if ((m[0] & 128) && !pcKeys)
+static bool deliver(Byte bus, Byte status, Byte key, Byte value) {
+  Byte m[] = {Byte(128 + bus), status, key, value};
+  auto kind = status & 240;
+  if (bus != 2)
     return remoteEvent(m);
-  if (!pcKeys && (m[0] >> 4))
-    return true;
   if (kind != 128 && kind != 144 && kind != 176) {
     if (bridge::mode == bridge::events &&
         (kind == 160 || kind == 192 || kind == 208 || kind == 224 ||
          m[1] == 242 || m[1] == 248 || m[1] == 250 || m[1] == 251 ||
          m[1] == 252) &&
-        !mergeKeys(m, pcKeys))
+        !mergeKeys(m))
       return false;
   }
   if (kind == 192 && programs && m[2] < programs)
@@ -180,24 +171,7 @@ extern "C" __attribute__((noinline)) bool rackMidi(const uint8_t *m) {
            !call(mm::Command, 0x5a000000, m[2]);
   if (kind != 128 && kind != 144 && kind != 176)
     return true;
-  if (m[1] == 176 && knob != 255 && m[2] >= knob) {
-    unsigned k = m[2] - knob;
-    if (k < registers && k < 2) {
-      int id = k == 0 ? 1 + m[3] * programs / 128 : m[3] * (programs + 1) / 128;
-      if (call(mm::Command, 0x5a050000 + k, id))
-        return false;
-    } else if (k >= 2 && k < 2 + inserts) {
-      if (call(mm::Command, 0x5a040010))
-        return false;
-      auto fx = static_cast<unsigned>(frame.result) & 255;
-      if (((fx >> (k - 2)) & 1) != (m[3] >= 64)) {
-        if (call(mm::Command, 0x5a060000, 1) ||
-            call(mm::Command, 0x5a010000, k - 2))
-          return false;
-      }
-    }
-  }
-  return mergeKeys(m, pcKeys);
+  return mergeKeys(m);
 }
 
 namespace {
@@ -265,7 +239,8 @@ void feedback(Performance &p) {
   memset(d, 0, 128);
   memcpy(d, "MMR1", 4);
   d[4] = counter++;
-  d[5] = (apc ? 1 : 0) | (tracks ? 2 : 0) | (generic ? 4 : 0) | 8;
+  d[5] = (apc ? 1 : 0) | (tracks ? 2 : 0) | (generic ? 4 : 0) |
+         (ports::primary == 2 ? 8 : 0);
   if (apc) {
     unsigned first = (d[4] & 15) * 8;
     memcpy(d + 8, panel.midi[0].notes + first, 8);
@@ -305,34 +280,28 @@ static bool remoteEvent(const Byte *m) {
   if (bus == 15)
     return call(mm::Stop) == 0 && restart();
   if (bus == 14) {
-    if (apc) {
-      tap(81);
-      if (!panelBlock())
+    for (Byte id = 128; id < 135; ++id)
+      if (!owners::route(id, 0, 0, 0, 0, deliver))
         return false;
-    }
-    for (int k = 0; k < 128; k++)
-      for (int ch = 0; ch < 16; ch++)
-        if (virtualKeys[k] & (1 << ch)) {
-          Byte off[4] = {0, Byte(128 + ch), Byte(k), 0};
-          mergeKeys(off, true);
-        }
-    bridge::detach(bridge::tracks);
-    bridge::detach(bridge::generic);
-    for (Byte c : {tracks, generic})
-      if (c)
-        for (int ch = 0; ch < 16; ch++)
-          call(mm::Command, (c << 16) | ((176 + ch) << 8) | 123, 0);
     return true;
   }
-  if (kind != 128 && kind != 144 && kind != 176)
-    return true;
   if (bus < 2 && apc) {
+    if (kind != 128 && kind != 144 && kind != 176)
+      return true;
     if (bus == 1 && m[2] < 40 && kind != 176 &&
         pad(m[2], kind == 144 ? m[3] : 0))
       return true;
+    if (kind == 176 && !singlePort(apc, m[1], m[2], m[3]))
+      return false;
     instrument(mm::Command, (bus << 16) | (m[1] << 8) | m[2], m[3]);
-  } else if (bus == 3 || bus == 4) {
-    int port = bus == 3 ? tracks : generic;
+  } else if (bus >= 3 && bus <= 6) {
+    if (kind != 128 && kind != 144 && kind != 176 &&
+        !(bridge::mode == bridge::events &&
+          (kind == 160 || kind == 192 || kind == 208 || kind == 224 ||
+           m[1] == 242 || m[1] == 248 || m[1] == 250 || m[1] == 251 ||
+           m[1] == 252)))
+      return true;
+    int port = bus == 3 ? tracks : bus == 4 ? generic : bus == 5 ? micro : pads;
     if (port)
       return singlePort(port, m[1], m[2], m[3]);
   }
@@ -356,6 +325,15 @@ extern "C" __attribute__((noinline)) bool renderPacket(Performance *p) {
   return true;
 }
 namespace {
+bool rackMidi(const Event &e) {
+  const auto *m = e.midi;
+  if (m[2] > 127 || m[3] > 127)
+    return true;
+  const Byte id = e.generation >> 24;
+  if (m[0] >= 14)
+    return deliver(m[0], m[1], m[2], m[3]);
+  return owners::route(id, m[0], m[1], m[2], m[3], deliver);
+}
 void runRack() {
   u32 generation = 0;
   for (;;) {
@@ -367,7 +345,7 @@ void runRack() {
     }
     Event e;
     for (int i = 0; i < 32 && queue_try_remove(&commands, &e); i++)
-      if (e.generation == generation && !rackMidi(e.midi))
+      if ((e.generation & 0x00ffffff) == generation && !rackMidi(e))
         return;
     Performance p;
     p.generation = generation;
@@ -380,35 +358,56 @@ void runRack() {
 extern "C" {
 bool tuh_enum_descriptor_configuration_cb(
     uint8_t a, uint8_t, const tusb_desc_configuration_t *cfg) {
-  if (cfg->wTotalLength <= CFG_TUH_ENUMERATION_BUFSIZE)
+  if (!PICO_NO_FLASH && cfg->wTotalLength <= CFG_TUH_ENUMERATION_BUFSIZE)
     output.descriptor(a, reinterpret_cast<const Byte *>(cfg),
                       cfg->wTotalLength);
   return true;
 }
-void tuh_mount_cb(uint8_t a) { output.mount(a); }
-void tuh_umount_cb(uint8_t a) { output.unplug(a); }
-void tuh_midi_mount_cb(uint8_t idx, const tuh_midi_mount_cb_t *it) {
-  bridge::mount(idx, it->tx_cable_count);
-  if (source == absent && it->rx_cable_count) {
+void tuh_mount_cb(uint8_t a) {
+  if (!PICO_NO_FLASH)
+    output.mount(a);
+}
+void tuh_umount_cb(uint8_t a) {
+  if (!PICO_NO_FLASH)
+    output.unplug(a);
+}
+// The high byte identifies a sender. The low 24 bits invalidate queued
+// commands after overrun. Mounting a second keyboard never restarts the rack.
+static void enqueue(Byte id, Byte role, Byte status, Byte key, Byte value) {
+  if (PICO_NO_FLASH)
+    return;
+  Event event{session | (u32(id) << 24), {role, status, key, value}};
+  if (!queue_try_add(&commands, &event))
     resetInput();
-    source = idx;
-  }
+}
+void tuh_midi_mount_cb(uint8_t idx, const tuh_midi_mount_cb_t *it) {
+  ports::mount(idx, *it);
 }
 void tuh_midi_umount_cb(uint8_t idx) {
-  bridge::mount(idx, false);
-  if (source == idx) {
-    source = absent;
-    resetInput();
-  }
+  auto &port = ports::list[idx];
+  for (Byte c = 0; c < port.rx; ++c)
+    enqueue(16 * idx + c, port.role[c], 0, 0, 0);
+  ports::unmount(idx);
 }
 void tuh_midi_rx_cb(uint8_t idx, uint32_t) {
-  Event e{};
-  while (tuh_midi_packet_read(idx, e.midi)) {
-    if (idx != source || (e.midi[0] >> 4))
+  Byte m[4];
+  auto &port = ports::list[idx];
+  while (tuh_midi_packet_read(idx, m)) {
+    const Byte cable = m[0] >> 4;
+    if (cable >= port.rx)
       continue;
-    e.generation = session;
-    if (!queue_try_add(&commands, &e))
-      resetInput();
+#if PICO_RP2040
+    if ((m[0] & 15) == 9 && (m[1] & 240) == 144 && m[3]) {
+      port.notes++;
+      port.note = m[2];
+      port.channel = 1 + (m[1] & 15);
+    }
+#endif
+    bridge::tap(idx, m);
+    if (port.role[cable] == ports::muted ||
+        ((m[0] & 15) < 8 && (m[0] & 15) != 3) || m[1] < 128)
+      continue;
+    enqueue(16 * idx + cable, port.role[cable], m[1], m[2], m[3]);
     lastInput = time_us_32();
   }
 }
@@ -421,7 +420,7 @@ __attribute__((noinline)) unsigned dispatchPacket(const Performance *p,
   failures = output.errors + output.missed;
   bool fault =
       output.fault(now) || (lastAudioError && now - lastAudioError < 2400000);
-  return source == absent ? 2 : fault ? 4 : output.active() ? 0 : 3;
+  return !ports::any() ? 2 : fault ? 4 : output.active() ? 0 : 3;
 }
 }
 
@@ -430,9 +429,25 @@ __attribute__((noinline)) unsigned dispatchPacket(const Performance *p,
 namespace {
 bool connected;
 void remote(const Byte *msg) {
-  Event e{session, {msg[0], msg[1], msg[2], msg[3]}};
-  if (!queue_try_add(&commands, &e))
-    resetInput();
+  const Byte bus = msg[0] & 127;
+  if (bus == 11 || bus == 12) {
+    const Byte idx = msg[2] >> 4, c = msg[2] & 15, value = msg[3];
+    if (idx >= ports::count)
+      return;
+    auto &p = ports::list[idx];
+    if ((msg[1] & 127) != p.version)
+      return;
+    if (bus == 11) {
+      if (c < p.rx || c < p.tx)
+        bridge::selectCable(idx, c);
+    } else if (c < p.rx && value <= 7 && p.role[c] != value &&
+               (value == ports::muted || (ports::roles & (1u << value)))) {
+      enqueue(msg[2], p.role[c], 0, 0, 0);
+      p.role[c] = value;
+    }
+    return;
+  }
+  enqueue(bus | 128, bus, msg[1], msg[2], msg[3]);
 }
 extern "C" __attribute__((noinline)) void servicePC() {
 #ifndef WS_PIO_HOST
@@ -457,8 +472,13 @@ extern "C" __attribute__((noinline)) void servicePC() {
     auto v = tud_cdc_read_char();
     if (v < 0)
       break;
-    if (!pos && v != 0xf5)
+    if (!pos && v != 0xf5) {
+#if PICO_RP2040
+      if (!connected)
+        check::input(v);
+#endif
       continue;
+    }
     if (!pos) {
       pos = 1;
       continue;
@@ -488,13 +508,23 @@ extern "C" __attribute__((noinline)) void servicePC() {
 int main() {
   set_sys_clock_khz(144000, true);
   // Freeze USB roles from the validated binding before enumeration.
-  if (!openRack())
+  if (!PICO_NO_FLASH && !openRack())
     return 1;
   tusb_rhport_init_t device{TUSB_ROLE_DEVICE, TUSB_SPEED_FULL};
-  if (!tusb_init(1-hostPort, &device))
+  if (!tusb_init(1 - hostPort, &device))
     return 1;
+#if PICO_NO_FLASH
+  tusb_rhport_init_t probeHost{TUSB_ROLE_HOST, TUSB_SPEED_FULL};
+  if (!tusb_init(hostPort, &probeHost))
+    return 1;
+  for (;;) {
+    tuh_task_ext(0, false);
+    servicePC();
+  }
+#endif
   watchdog_enable(4000, true);
-  beginLight();
+  if (!piZero)
+    beginLight();
   queue_init(&commands, sizeof(Event), 128);
   queue_init(&packets, sizeof(Performance), 4);
   alignas(32) static uint32_t musicStack[4096];
@@ -507,13 +537,17 @@ int main() {
   for (;;) {
     tuh_task_ext(0, false);
     servicePC();
-    const auto now = time_us_32(), usbFrame = hcd_frame_number(hostPort) & 2047u;
+    const auto now = time_us_32(),
+               usbFrame = hcd_frame_number(hostPort) & 2047u;
+    // With no DAC, a 1 ms timeout races the next SOF and can consume two
+    // packets in one interval. Keep a fallback for an idle host controller.
     if (usbFrame == lastFrame &&
-        now - lastTick < (output.active() ? 2500u : 1000u))
+        now - lastTick < (output.active() || ports::any() ? 2500u : 1000u))
       continue;
     lastFrame = usbFrame;
     // Drain any completion queued by a PIO SOF during device servicing.
-    if (hostPort) tuh_task_ext(0, false);
+    if (hostPort)
+      tuh_task_ext(0, false);
     lastTick = now;
     bool got = queue_try_remove(&packets, &current);
     if (got)
@@ -521,16 +555,20 @@ int main() {
     if (now - healthy < 1000000)
       watchdog_update();
     unsigned flashes = dispatchPacket(got ? &current : nullptr, now);
+#if PICO_RP2040 && !PICO_NO_FLASH
+    capturePC(got && current.generation == session ? current.pcm : nullptr);
+#endif
     if (connected && got && current.generation == session &&
         tud_cdc_write_available() >= 128) {
-      current.message[6] = (source != absent ? 1 : 0) |
-                           (output.active() ? 2 : 0) | (flashes == 4 ? 4 : 0) |
-                           (bridge::mode << 3) |
+      ports::describeUSB(current.message);
+      current.message[6] = (ports::any() ? 1 : 0) | (output.active() ? 2 : 0) |
+                           (flashes == 4 ? 4 : 0) | (bridge::mode << 3) |
                            (bridge::destination != absent ? 32 : 0) |
                            (bridge::overflow ? 64 : 0);
       tud_cdc_write(current.message, 128);
       tud_cdc_write_flush();
     }
-    statusLight(now, flashes, lastInput && now - lastInput < 100000);
+    if (!piZero)
+      statusLight(now, flashes, lastInput && now - lastInput < 100000);
   }
 }

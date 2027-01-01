@@ -80,6 +80,6 @@ export async function compileProject(project, target, readAsset = fetchAsset) {
     throw failed('Link failed.');
   const linked = await session.readFile('module');
   const image = wasm ? await wasmImage(linked, decoder.decode(await session.readFile('module.map'))) :
-    armImage(linked, base, project.pool);
+    armImage(linked, base, project.pool, target);
   return {ok: true, target, format: project.format, order, sources, dependencies, log, ...image};
 }

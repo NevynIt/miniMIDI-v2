@@ -13,13 +13,13 @@ with tarfile.open(archive) as tf:
 src = output / "pio/src"
 device = src / "pio_usb_device.c"
 if sys.argv[3:] == ["ON"]:
-    # One hub, MIDI and full-speed UAC1 stereo OUT. Keep the 88 KiB runtime.
+    # Hub control + interrupt, address zero and seven devices with control + IN + OUT.
     def patch(name, old, new):
         path = src / name
         text = path.read_text()
         assert old in text
         path.write_text(text.replace(old, new, 1))
-    patch("pio_usb_configuration.h", "EP_POOL_CNT 32", "EP_POOL_CNT 12")
+    patch("pio_usb_configuration.h", "EP_POOL_CNT 32", "EP_POOL_CNT 24")
     patch("pio_usb_configuration.h", "EP_SIZE 64", "EP_SIZE 192")
     patch("usb_definitions.h", "(64 + 4)", "(192 + 4)")
     patch("usb_definitions.h", "uint8_t encoded_data_len", "uint16_t encoded_data_len")

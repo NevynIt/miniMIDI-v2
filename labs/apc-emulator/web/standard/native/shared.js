@@ -2,11 +2,17 @@
 // Offsets in the ELF are virtual. The boot loader places them in the P0 plan.
 export const sharedMagic = 0x53324d4d // MM2S
 export const sharedHeader = 56
-export const sram = 520 * 1024
-export const system = 88 * 1024 // WS34641 USB, queues, stacks, frames and SDK heap
+export function sramBytes(target) {
+  if (target === 'rp2040') return 264 * 1024
+  if (target === 'rp2350') return 520 * 1024
+  throw Error('Unknown processor for shared SRAM.')
+}
+// Dual USB, queues, stacks, frames and SDK heap. PiZero also sends UAC2.
+const runtimeBytes = target => (target === 'rp2040' ? 108 : 104) * 1024
 export const origin = 0x20010000
 
-export function validatePool(pool, destination) {
+export function validatePool(pool, destination, target) {
+  const sram = sramBytes(target), system = runtimeBytes(target)
   const { modules, buffers, other, unit } = pool
   if (
     ![modules, buffers, other].every((n) => Number.isInteger(n) && n >= 0 && n % 1024 === 0) ||
@@ -18,14 +24,14 @@ export function validatePool(pool, destination) {
   )
     throw Error('Choose a first slot in the module pool configured in Memory.')
   if (modules + buffers + other > sram - system)
-    throw Error('The board needs 88 KiB for USB and runtime services. Review reservations in Memory.')
+    throw Error('The board needs ' + system / 1024 + ' KiB for USB and runtime services. Review reservations in Memory.')
 }
 
 export function placement(image, destination) {
   const { pool, split, fixups, entry, base } = image
-  validatePool(pool, destination)
+  const sram = sramBytes(image.target), system = runtimeBytes(image.target)
+  validatePool(pool, destination, image.target)
   if (
-    image.target !== 'rp2350' ||
     image.format !== 'q15' ||
     base !== origin ||
     (pool.panel &&

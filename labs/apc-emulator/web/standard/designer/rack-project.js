@@ -60,7 +60,7 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
    return j.module==='midiIn'||(node.definition.usbMidi&&!node.values.offset)||
      (['apc','apcMk2'].includes(j.module)&&node.values.offset===36);
  });
- const addressed=direct||endpoints.length>1||endpoints.some(j=>j.module!=='midiIn');
+ const addressed=jobs.some(j=>plan.nodes.get(j.id).midiSource)||direct||endpoints.length>1||endpoints.some(j=>j.module!=='midiIn');
  const bank=registers(plan,jobs);
  const code=new Map(),parts=[],lines=[],inputs=[],sinks=[],midiInputs=[];
  const indices=new Map(jobs.map((j,i)=>[j.id,i]));
@@ -104,7 +104,7 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
   }else if(j.module==='audioIn')emit('copy(a.audio,frame().audio[0].bytes,64);');
   if(j.module==='cc'){
    const k=inputs.length;
-   inputs.push({id:j.id,cc:node.cc,channel:node.channel,min:node.min,max:node.max});
+   inputs.push({id:j.id,source:node.midiSource,target:node.liveTarget,cc:node.cc,channel:node.channel,min:node.min,max:node.max});
    emit(`a.value=cc[${k}];`);
   }
   const routed=new Set();
@@ -192,6 +192,20 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
  const thru=direct&&midiInputs.map(p=>first.deps.some(l=>l.src.id===p.id)?
     (['apc','apcMk2'].includes(p.module)?36:0):-1);
  const portBytes=midiInputs.length*388;
+ // Lower each MIDI mapping to the same C++ for the Arm and WebAssembly images.
+ const assignments=inputs.map((p,i)=>{
+   const source=midiInputs.find(x=>x.id===p.source);
+   ensure(!p.source||source,'MIDI control '+p.id+' needs an active input.');
+   const condition=(source?'port=='+(source.cable-1)+'&&':'')+'key=='+p.cc+(p.channel?'&&channel=='+p.channel:'');
+   if(p.target){
+     const slot=bank?.slots.findIndex(n=>n.id===p.target)??-1;
+     const fx=bank?.inserts.findIndex(n=>n.id===p.target)??-1;
+     ensure(slot>=0||fx>=0,'MIDI control '+p.id+' needs an active register or insert.');
+     if(slot>=0)return '      if('+condition+')live.event(0x5a050000+'+slot+','+(slot?'value*(live.sounds+1)/128':'1+value*live.sounds/128')+');';
+     return '      if('+condition+')live.fx=(live.fx&~(1<<'+fx+'))|((value>=64)<<'+fx+');';
+   }
+   return '      if('+condition+')cc['+i+']='+q10(p.min)+'+static_cast<int>(('+q10(p.max-p.min)+'LL*value)/127);';
+ });
  const portCode=midiInputs.length?`
     // Same command packing as the APC Live module. Each input keeps its
     // own velocity plane and a channel mask per pitch for overlapping keys.
@@ -225,11 +239,11 @@ ${direct?`      // Emit only from a linked, selected source. MM2 clears result o
         for(int i=0;i<128;++i){input.held[i]&=~(1u<<(channel-1));if(!input.held[i])input.notes[i]=0;}
       }
       if(key==control[port])input.value=value*1024;
-${inputs.map((p,i)=>`      if(key==${p.cc}${p.channel?'&&channel=='+p.channel:''})cc[${i}]=${q10(p.min)}+static_cast<int>((${q10(p.max-p.min)}LL*value)/127);`).join('\n')}
+${assignments.join('\n')}
       return mm::Ok;
     }`:'';
  const ccInit=inputs.map((p,i)=>`    cc[${i}]=${q10(p.min+(p.max-p.min)*64/127)};`).join('\n');
- const ccSet=inputs.map((p,i)=>`    if(code==${128+p.cc}){cc[${i}]=${q10(p.min)}+static_cast<int>((${q10(p.max-p.min)}LL*value)/127);found=true;}`).join('\n');
+ const ccSet=inputs.map((p,i)=>p.source||p.target?'':`    if(code==${128+p.cc}){cc[${i}]=${q10(p.min)}+static_cast<int>((${q10(p.max-p.min)}LL*value)/127);found=true;}`).join('\n');
  files['rack.cpp']=`// Generated local rack. Commands 0..127 are notes, 128..247 select a CC.
 #define MINIMIDI_BENCHMARK
 #include "minimidi.hpp"

@@ -1,12 +1,12 @@
-import {sram} from './shared.js';
+import {sramBytes} from './shared.js';
 import {slotEnd} from './link-project.js';
 
 const decoder = new TextDecoder();
 
 // Keep p_memsz, not just p_filesz. A replacement must reset .bss and alignment
 // gaps even if the previous image left nonzero bytes in the same slot.
-export function armImage(elf, base, pool) {
-  const limit=pool?base+sram:slotEnd;
+export function armImage(elf, base, pool, target) {
+  const limit=pool?base+sramBytes(target):slotEnd;
   const view = new DataView(elf.buffer, elf.byteOffset, elf.byteLength);
   const u32 = at => view.getUint32(at, true), u16 = at => view.getUint16(at, true);
   if (u32(0) !== 0x464c457f || elf[4] !== 1 || elf[5] !== 1 || u16(16) !== 2 || u16(18) !== 40)

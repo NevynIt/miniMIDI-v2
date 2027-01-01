@@ -186,7 +186,7 @@ const RackModel=(()=>{
       ids.add(n.id);
     }
     for(const n of r.nodes){
-      fields(n,['id','module','values','ranges','label','switchable','on','choices','cc','channel','min','max','bus','track']);
+      fields(n,['id','module','values','ranges','label','switchable','on','choices','cc','channel','min','max','midiSource','liveTarget','bus','track']);
       unique(n);
       const t=types[n.module];
       check(typeof n.module==='string'&&t&&text(n.label,40),'Unknown module or invalid label on '+n.id);
@@ -214,7 +214,7 @@ const RackModel=(()=>{
         check(Number.isFinite(n.values[k])&&n.values[k]>=p.min&&n.values[k]<=p.max&&(p.step!==1||Number.isInteger(n.values[k])),
           'Keep '+k+' within its range on '+n.id+'.');
       if(n.module==='cc') check(inRange(n.cc,0,119)&&inRange(n.channel,0,16)&&[n.min,n.max].every(x=>Number.isFinite(x)&&Math.abs(x)<=16000),'Check the CC number, channel or range.');
-      else check(['cc','channel','min','max'].every(key=>n[key]===undefined),'Only a CC input can have a MIDI controller range.');
+      else check(['cc','channel','min','max','midiSource','liveTarget'].every(key=>n[key]===undefined),'Only a CC input can have a MIDI controller range.');
       if(n.module==='sequencer') check(inRange(n.track,1,16),'Steps use tracks 1 to 16.');
       else check(n.track===undefined,'Only a sequencer can select a track.');
       if(n.module==='tdmAudio'||n.module==='tdmMidi'){
@@ -223,6 +223,17 @@ const RackModel=(()=>{
       }else check(n.bus===undefined,'Only a TDM channel can own a bus.');
       nodes.set(n.id,{...t,...n,label:label(n),definition:{...t,parameters},inputs:t.inputs,outputs:t.outputs,
         kind:t.kind||n.module,outgoing:[],pending:0,params:{...n.values}});
+    }
+    for(const n of nodes.values()) if(n.module==='cc'){
+      if(n.midiSource!==undefined){
+        const source=nodes.get(n.midiSource);
+        check(source&&(source.kind==='surface'||source.module==='midiIn'),'Choose an existing MIDI input for '+n.id+'.');
+      }
+      if(n.liveTarget!==undefined){
+        const target=nodes.get(n.liveTarget);
+        check(target?.switchable&&((target.kind==='generator'&&target.choices.length>1)||
+          ['biquad','pan','room','echo','drive'].includes(target.kind)),'Choose a switchable register or insert for '+n.id+'.');
+      }
     }
     for(const c of r.cables){
       fields(c,['id','from','out','to','in','on','switchable']);

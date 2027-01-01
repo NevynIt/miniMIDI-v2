@@ -157,8 +157,7 @@ function makeRack(options) {
   // Reuse ordinary editable CC nodes and parameter cables, also when the
   // project is reopened in Firmware Designer or compiled for ARM.
   if (options.bindings) {
-    if (!Array.isArray(options.bindings) || options.bindings.length > 8)
-      throw Error('Use up to eight controls.')
+    if (!Array.isArray(options.bindings)) throw Error('Invalid MIDI controls.')
     for (const { module, pin, channel, cc } of options.bindings) {
       const target = rack.nodes.find((n) => n.module === module)
       if (!target || ![...sounds, ...effects].includes(module))
@@ -183,21 +182,12 @@ async function plan({ hardware, selection }) {
   const components = rackYaml.load(hardwareText, { schema: rackYaml.JSON_SCHEMA }).components
   const primary = components.find((c) => c.id === info.primary)
   const settings = { ...BlockPlan.fresh(), board: target || 'rp2350' }
-  const waveshare =
-    target === 'rp2350' &&
-    primary?.profile === 'bench_usbC' &&
-    components.some(
-      (c) =>
-        c.profile === 'usbHost' &&
-        c.usb?.processor === info.primary &&
-        ((c.usb.controller === 'native' && c.usb.connector === 'USB-C 6') ||
-         (c.usb.controller === 'pio' && c.usb.connector === 'USB-C 9')),
-    )
-  if (waveshare) settings.cpus = [{ cpu: 0, mhz: 144 }]
+  const waveshare = compiler.performanceBoard(info)
+  if (waveshare) settings.cpus = [compiler.performanceCPU(waveshare)]
   const model = BlockPlan.calculate(graph, settings)
   const performance =
-    waveshare &&
-    model.steps.some((j) => j.run && ['mpkMini3', 'midiKeys'].includes(j.module)) &&
+    !!waveshare &&
+    model.steps.some((j) => j.run && ['mpkMini3', 'midiKeys', 'circuitTracks', 'microFreak', 'pads8', 'apcMk2', 'apc'].includes(j.module)) &&
     model.steps.some((j) => j.run && j.module === 'audioOut')
   const ctx = {
     graph,

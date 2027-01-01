@@ -249,14 +249,14 @@ function rackPlayer(onFrame=()=>{}){
       for(const id of ccValues.keys()){
         const n=plan.nodes.get(id),old=compiled?.nodes.get(id);
         if(!n||old?.module!==n.module||n.module!=='cc'&&n.kind!=='surface'||
-          old.cc!==n.cc||old.channel!==n.channel||old.params.cc!==n.params.cc) ccValues.delete(id);
+          old.midiSource!==n.midiSource||old.cc!==n.cc||old.channel!==n.channel||old.params.cc!==n.params.cc) ccValues.delete(id);
       }
       compiled=plan;sync();
     },
     attach(next){if(!next){clearAudio();api=null;reconcile()}else{api=next;sync()}},
-    cc(channel,cc,value){
+    cc(channel,cc,value,source){
       let matched=false;
-      for(const n of compiled.order) if(n.module==='cc'&&n.cc===cc&&(!n.channel||n.channel===channel)||
+      for(const n of compiled.order) if(n.module==='cc'&&(!n.midiSource||n.midiSource===source)&&n.cc===cc&&(!n.channel||n.channel===channel)||
           n.kind==='surface'&&n.on&&(n.params.cc??1)===cc){
         ccValues.set(n.id,value);matched=true;
       }

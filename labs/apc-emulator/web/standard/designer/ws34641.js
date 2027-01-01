@@ -10,7 +10,7 @@ async function asset(url) {
 export async function makeBoard(src, firmware, names, tempo) {
   const arm = firmware.arm
   if (
-    arm.target !== 'rp2350' ||
+    !['rp2040','rp2350'].includes(arm.target) ||
     src.root !== 'rack' ||
     src.format !== 'q15' ||
     src.circuit ||
@@ -24,32 +24,31 @@ export async function makeBoard(src, firmware, names, tempo) {
   const apc = midiInputs.find((p) => ['apcMk2', 'apc'].includes(p.module))
   const tracks = midiInputs.find((p) => p.module === 'circuitTracks')
   const generic = midiInputs.find((p) => p.module === 'midiKeys')
+  const micro = midiInputs.find((p) => p.module === 'microFreak')
+  const pads = midiInputs.find((p) => p.module === 'pads8')
   const physical = mpk.length > 0
-  if (!physical && generic) mpk.push(generic)
-  if (!mpk.length || mpk.length > 2 || !mpk[0].cable || !audioOutputs)
-    throw Error('Choose MPK mini mk3, optional pad split and an audio output.')
+  const primary = physical ? 2 : generic ? 4 : tracks ? 3 : micro ? 5 : pads ? 6 : 0
+  const input = [apc, apc, mpk[0], tracks, generic, micro, pads][primary]
+  if (!input?.cable || mpk.length > 2 || !audioOutputs)
+    throw Error('Choose a MIDI instrument and an audio output.')
   const sounds = bank?.sounds || [],
     fx = bank?.inserts || []
   // Use the compiled sink, including edits made after leaving the wizard.
   // High nibble of the audio count selects the transport in the boot record.
   const bridge = src.layout.direct ? 1 : src.layout.midiSink ? 2 : 0
-  const binding = new Uint8Array(16 + 16 * (sounds.length + fx.length))
-  const first = mpk[0].cc
-  const knobs =
-    physical &&
-    first <= 112 &&
-    !src.layout.inputs.some((p) => p.cc >= first && p.cc < first + 2 + fx.length)
+  const binding = new Uint8Array(20 + 16 * (sounds.length + fx.length))
+  binding.set([micro?.cable || 0, pads?.cable || 0, primary, 0], binding.length - 4)
   binding.set([
     77,
     80,
     75,
     49,
-    mpk[0].cable,
+    input.cable,
     mpk[1]?.cable || 0,
     sounds.length,
     bank?.count || 0,
     fx.length,
-    knobs ? first : 255,
+    255, // CC assignments are part of the compiled rack.
     audioOutputs | (bridge << 4),
     apc?.cable || 0,
     tracks?.cable || 0,
@@ -62,16 +61,19 @@ export async function makeBoard(src, firmware, names, tempo) {
   const packed = packBoot({ ...src, commands: '', mounts: [hex(binding)] }, arm)
   if (!!apc !== arm.pool.panel) throw Error('Rebuild for the selected controller.')
   const memory = placement(arm, src.destination)
-  const host = assemble(await asset(firmware.pioHost ? 'ws34641-pio-host.uf2' : 'ws34641-host.uf2'), 'rp2350', packed.record, 0x20000)
+  const template = arm.target === 'rp2040'
+    ? 'rp2040-pizero.uf2'
+    : firmware.pioHost ? 'ws34641-pio-host.uf2' : 'ws34641-host.uf2'
+  const host = assemble(await asset(template), arm.target, packed.record, 0x20000)
   if (host.end > firmware.flashBytes) throw Error('Out of Waveshare flash.')
-  return { ...host, packed, memory, bridge, mpk: physical, apc: !!apc, tracks: !!tracks, knobs, first }
+  return { ...host, packed, memory, bridge, mpk: physical, apc: !!apc, tracks: !!tracks, inputs: [...new Set(midiInputs.map(p => names[p.module].name))] }
 }
-export async function requestBoot(port) {
+export async function requestBoot(port, target, board) {
   const link = new Connection(port)
   const who = await link.open()
   try {
-    if (who.target !== 'rp2350' || who.live) throw Error('Choose an idle RP2350 MM2 receiver.')
-    if (!confirm('Restart RP2350 ' + who.uid + ' in BOOTSEL? Confirm this is your Waveshare 34641.'))
+    if (who.target !== target || who.live) throw Error('Choose an idle ' + target.toUpperCase() + ' MM2 receiver.')
+    if (!confirm('Restart ' + who.uid + ' in BOOTSEL? Confirm this is your ' + board + '.'))
       return false
     await link.ok('bootsel')
     return true
@@ -79,12 +81,13 @@ export async function requestBoot(port) {
     await link.close().catch(() => {})
   }
 }
-export async function writeDrive(dir, uf2) {
+export async function writeDrive(dir, uf2, target, board) {
   const info = await (await (await dir.getFileHandle('INFO_UF2.TXT')).getFile()).text()
-  if (!/RP2350/i.test(info)) throw Error('Select the RP2350 BOOTSEL volume with INFO_UF2.TXT.')
+  const matches = target === 'rp2040' ? /RP2040|RPI-RP2\b/i.test(info) && !/RP2350/i.test(info) : /RP2350/i.test(info)
+  if (!matches) throw Error('Select the ' + target.toUpperCase() + ' BOOTSEL volume with INFO_UF2.TXT.')
   if (
     !confirm(
-      'Install this rack on Waveshare 34641? This replaces the current flash firmware and MM2 serial receiver.',
+      'Install this rack on ' + board + '? This replaces the current flash firmware and MM2 serial receiver.',
     )
   )
     return false

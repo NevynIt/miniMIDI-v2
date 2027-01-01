@@ -8,7 +8,7 @@
 
 namespace mm {
 inline bool loadShared(const Boot &b, u8 *arena, u32 capacity, bool panel,
-                       Entry &rack, Entry &controller) {
+                       Entry &rack, Entry &controller, u32 chip = 2) {
   constexpr u32 origin = 0x20010000;
   if (capacity > 520 * 1024 || b.size < 56 || b.size > capacity)
     return false;
@@ -20,7 +20,7 @@ inline bool loadShared(const Boot &b, u8 *arena, u32 capacity, bool panel,
             panelPC = word(meta + 24), offset = b.address - origin,
             size = word(tail + 20), count = word(tail + 8) >> 16,
             pc = word(tail + 16);
-  if (word(tail) != 0x53324d4d || word(tail + 4) != abi || tail[8] != 2 ||
+  if (word(tail) != 0x53324d4d || word(tail + 4) != abi || tail[8] != chip ||
       tail[9] != Q15 || word(tail + 12) != origin || word(meta + 28) ||
       (unit != 1024 && unit != 2048) || ((modules | buffers | other) & 1023) ||
       ((size | state | rings) & 7) || modules > capacity || buffers > capacity ||

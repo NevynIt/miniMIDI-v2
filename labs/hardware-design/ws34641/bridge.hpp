@@ -10,8 +10,8 @@ inline Mode mode;
 constexpr unsigned capacity = 256;
 inline uint32_t fifo[capacity], put, take, lost;
 inline Byte previous[128];
-enum Input { keys, panel, tracks, generic };
-inline uint16_t held[4][128];
+enum Input { keys, panel, tracks, generic, micro, pads };
+inline uint16_t held[6][128];
 inline void push(uint32_t message) {
   if (put - __atomic_load_n(&take, __ATOMIC_ACQUIRE) == capacity) {
     __atomic_store_n(&lost, 1, __ATOMIC_RELEASE);
@@ -74,7 +74,8 @@ inline void window(const Byte *keys) {
 // R177 cable 0 in both directions. PC packets go only to a writable host
 // endpoint. Never send them through the rack or echo them to the computer.
 inline Byte destination = 255, pending[4];
-inline bool writable[CFG_TUH_MIDI], retry, overflow;
+inline Byte writable[CFG_TUH_MIDI], wire[CFG_TUH_MIDI], nextWire[CFG_TUH_MIDI];
+inline bool retry, overflow;
 struct Release {
   unsigned used = 0, todo = 0;
   bool pedal = false;
@@ -98,7 +99,29 @@ struct Release {
   }
 };
 inline Release hub, computer;
-inline void mount(Byte idx, bool output) {
+// Separate note cleanup for the direct jacks, independent of the rack mix.
+inline Release directIn[CFG_TUH_MIDI], directOut[CFG_TUH_MIDI];
+inline void tap(Byte idx, const Byte *msg) {
+  if (!mode || msg[0] >> 4 != wire[idx] || !tud_midi_mounted() ||
+      tud_suspended())
+    return;
+  auto &port = directIn[idx];
+  Byte copy[] = {Byte((msg[0] & 15) | ((idx + 1) << 4)), msg[1], msg[2],
+                 msg[3]};
+  if (port.todo || !tud_midi_packet_write(copy)) {
+    overflow = true;
+    port.arm();
+  } else {
+    copy[0] &= 15;
+    port.track(copy);
+  }
+}
+inline void mount(Byte idx, Byte output) {
+  directIn[idx].arm();
+  directOut[idx] = {};
+  if (retry && (pending[0] >> 4) == idx + 1)
+    retry = false;
+  nextWire[idx] = wire[idx];
   writable[idx] = output;
   if (idx == destination && !output) {
     hub = {};
@@ -112,41 +135,77 @@ inline void mount(Byte idx, bool output) {
         break;
       }
 }
-inline void toHub() {
-  if (destination == 255) {
-    for (int i = 0; i < 16 && tud_midi_packet_read(pending); i++) {
-    }
-    return;
+inline void selectCable(Byte i, Byte cable) {
+  nextWire[i] = cable;
+  if (retry && (pending[0] >> 4) == i + 1)
+    retry = false;
+  directOut[i].arm();
+  directIn[i].arm();
+  if (!directOut[i].todo)
+    wire[i] = cable;
+}
+inline void cleanup(bool online) {
+  for (Byte i = 0; i < CFG_TUH_MIDI; ++i) {
+    auto &in = directIn[i], &out = directOut[i];
+    if (!online) {
+      in.arm();
+      out.arm();
+    } else if (in.todo)
+      in.send([i](const Byte *msg) {
+        Byte p[] = {Byte(msg[0] | ((i + 1) << 4)), msg[1], msg[2], msg[3]};
+        return tud_midi_packet_write(p);
+      });
+    if (out.todo && out.send([i](const Byte *msg) {
+          Byte p[] = {Byte(msg[0] | (wire[i] << 4)), msg[1], msg[2], msg[3]};
+          return tuh_midi_packet_write(i, p);
+        }))
+      tuh_midi_write_flush(i);
+    if (!out.todo)
+      wire[i] = nextWire[i];
   }
-  bool sent = false;
-  auto write = [](const Byte *packet) {
-    return tuh_midi_packet_write(destination, packet);
-  };
-  for (int i = 0; i < 16; ++i) {
-    if (hub.todo) {
-      if (!hub.send(write))
+}
+inline void toHub() {
+  unsigned dirty = 0;
+  for (int n = 0; n < 16; ++n) {
+    if (hub.todo && destination != 255) {
+      if (!hub.send([](const Byte *p) {
+            return tuh_midi_packet_write(destination, p);
+          }))
         break;
-      sent = true;
+      dirty |= 1u << destination;
       continue;
     }
     if (!retry && !tud_midi_packet_read(pending))
       break;
-    if (pending[0] >> 4)
+    retry = false;
+    Byte jack = pending[0] >> 4;
+    Byte i = jack ? jack - 1 : destination;
+    if (i >= CFG_TUH_MIDI)
       continue;
-    retry = !write(pending);
-    if (retry)
+    Byte c = jack ? wire[i] : 0;
+    if (c >= writable[i])
+      continue;
+    Byte packet[] = {Byte((pending[0] & 15) | (c << 4)), pending[1], pending[2],
+                     pending[3]};
+    if (directOut[i].todo || !tuh_midi_packet_write(i, packet)) {
+      retry = true;
       break;
-    hub.track(pending);
-    sent = true;
+    }
+    packet[0] &= 15;
+    (jack ? directOut[i] : hub).track(packet);
+    dirty |= 1u << i;
   }
-  if (sent)
-    tuh_midi_write_flush(destination);
+  for (Byte i = 0; i < CFG_TUH_MIDI; ++i)
+    if (dirty & (1u << i))
+      tuh_midi_write_flush(i);
 }
 inline void service() {
   if (mode == off)
     return;
   const auto end = __atomic_load_n(&put, __ATOMIC_ACQUIRE);
-  if (!tud_midi_mounted() || tud_suspended()) {
+  const bool online = tud_midi_mounted() && !tud_suspended();
+  cleanup(online);
+  if (!online) {
     __atomic_store_n(&take, end, __ATOMIC_RELEASE);
     retry = false;
     hub.arm();

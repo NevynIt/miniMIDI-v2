@@ -428,7 +428,7 @@ function initBlockPlanner(host){
     return j.bus?'TDM '+pad(j.bus)+' · P'+j.cpu:'P'+j.cpu+' C'+j.core+' · '+(ids(j)||us(j.cost));
   }
   const workshop=firmwareWorkshop({
-    model:()=>model,plan:host.plan,rack:host.rack,open,
+    model:()=>model,plan:host.plan,rack:host.rack,open,revise:host.revise,remove:host.remove,
     show(){view='Build';update()},target:value=>input('board',value)
   });
   function refreshView(){
