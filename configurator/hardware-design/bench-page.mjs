@@ -1,5 +1,6 @@
 import { boards, builds, makeBench } from './bench.mjs'
-import { drawing, landing, carrier } from './bench-drawing.mjs'
+import { estimate, money, limits } from './build-cost.mjs'
+import { assembly, drawing, landing, carrier } from './bench-drawing.mjs'
 import { sendDesign } from './transfer.mjs'
 
 const $ = (id) => document.getElementById(id)
@@ -28,6 +29,10 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
 const tags = {
+  'USB audio': ['usb'],
+  'LCD HAT': ['hat'],
+  APC: ['apc'],
+  'No jumpers': [],
   Keys: ['key', 'keys'],
   Encoder: ['dial'],
   OLED: ['oled'],
@@ -39,6 +44,9 @@ const tags = {
   TDM: ['peer'],
 }
 const selected = new Set()
+const query = new URLSearchParams(location.search)
+let base = query.get('base') === 'perfboard' ? 'perfboard' : 'breadboard'
+let sideChoice = query.get('pins') === 'sides'
 let active,
   revision = 0
 function pick(b) {
@@ -52,12 +60,30 @@ function pick(b) {
 function refresh() {
   for (const [i, k] of Object.keys(tags).entries())
     $('filters').children[i].setAttribute('aria-pressed', selected.has(k))
+  const group = $('collection').value
+  const filterURL = new URL(location.href)
+  if (group) filterURL.searchParams.set('collection', group)
+  else filterURL.searchParams.delete('collection')
+  history.replaceState(null, '', filterURL)
   const options = builds.filter(
     (b) =>
+      (!group ||
+        (group === 'linux'
+          ? b.linux
+          : group === 'mcu'
+            ? !b.linux
+            : group === 'new'
+              ? b.number > '30'
+              : b.number <= '30')) &&
       (!$('chip').value || $('chip').value === b.board) &&
-      [...selected].every((t) => tags[t].some((k) => b.fit.includes(k))),
+      [...selected].every((t) =>
+        t === 'No jumpers'
+          ? b.number === '03' ||
+            (b.number > '30' && !b.fit.some((x) => ['line', 'keys', 'dial', 'oled'].includes(x)))
+          : tags[t].some((k) => b.fit.includes(k)),
+      ),
   )
-  $('count').textContent = options.length + ' of 30 builds'
+  $('count').textContent = options.length + ' of ' + builds.length + ' builds'
   $('list').replaceChildren()
   $('jump').replaceChildren(...options.map((b) => new Option(b.number + ' · ' + b.name, b.number)))
   let level
@@ -86,9 +112,13 @@ async function show(b) {
     )
     return
   }
+  const sides = sideChoice && b.board === 'zero'
   $('jump').value = b.number
   const url = new URL(location.href)
   url.searchParams.set('build', b.number)
+  url.searchParams.set('base', base)
+  if (sides) url.searchParams.set('pins', 'sides')
+  else url.searchParams.delete('pins')
   history.replaceState(null, '', url)
   box.replaceChildren(
     node('small', b.level + '  /  ' + boards[b.board]),
@@ -96,14 +126,41 @@ async function show(b) {
     node('p', b.trial),
   )
   try {
-    const { design, file } = await makeBench(b)
+    const mounts = node('div', '', 'act')
+    for (const [k, v] of [
+      ['breadboard', 'Breadboard'],
+      ['perfboard', 'Perfboard'],
+    ]) {
+      const opt = button(v, () => {
+        base = k
+        show(b)
+      })
+      opt.setAttribute('aria-pressed', base === k)
+      mounts.append(opt)
+    }
+    if (b.board === 'zero') {
+      const label = node('label', '', 'check')
+      const mode = node('input')
+      mode.type = 'checkbox'
+      mode.checked = sides
+      mode.id = 'sides'
+      mode.onchange = () => {
+        sideChoice = mode.checked
+        show(b)
+      }
+      label.append(mode, 'Side headers only · leave GP9–13 open')
+      mounts.append(label)
+    }
+    box.append(mounts)
+    const { design, file } = await makeBench(b, sides)
     if (active !== b || request !== revision) return
     const { wires, notes, bom, scope } = design.extensions.bench
     const actions = node('div', '', 'act')
     const go = node('a', 'Use in wizard →')
-    go.href = 'wizard.html?bench=' + b.number
+    go.href = 'wizard.html?bench=' + b.number + '&base=' + base + (sides ? '&pins=sides' : '')
+    const mount = assembly(b, wires, base, sides)
     const svg = drawing(b, wires)
-    const prefix = 'miniMIDI-' + b.number
+    const prefix = 'miniMIDI-' + b.number + (sides ? '-sides' : '')
     const download = (s, suffix) =>
       save(new Blob([s], { type: 'image/svg+xml' }), prefix + suffix + '.svg')
     const edit = button('Hardware Designer ↗', () =>
@@ -116,36 +173,61 @@ async function show(b) {
       go,
       edit,
       button('Hardware YAML ↓', () => save(file, prefix + '.yaml')),
+      button('Mounting SVG ↓', () => download(mount.image, '-' + base)),
       button('Wiring SVG ↓', () => download(svg, '-wires')),
     )
-    const board = carrier(b, wires)
+    const board = !sides && carrier(b, wires)
     if (board) actions.append(button('Carrier SVG ↓', () => download(board.image, '-carrier')))
-    const plan = landing(b, wires)
+    const plan = !sides && landing(b, wires)
     if (plan) actions.append(button('Layout SVG ↓', () => download(plan.image, '-layout')))
+    const quote = estimate(b)
+    const links = node('ul')
+    for (const part of quote.lines) {
+      const row = node('li')
+      const a = node('a', part.name)
+      a.href = part.url
+      a.rel = 'noreferrer'
+      row.append(a, ' · ' + money(part.cents))
+      links.append(row)
+    }
     box.append(
       actions,
+      node('h3', money(quote.total) + ' parts subtotal'),
+      links,
+      ...(quote.extra.length ? [node('p', 'Also budget for ' + quote.extra.join(', '))] : []),
+      node('p', limits, 'note'),
       node('p', scope, 'note'),
       node('h3', 'Gather these parts'),
       node('p', bom.join('  ·  ')),
       node('h3', 'Assembly and first check'),
       list(notes),
     )
+    box.append(node('h3', base === 'perfboard' ? 'Perfboard assembly' : 'Breadboard assembly'))
+    box.insertAdjacentHTML('beforeend', mount.image)
     if (plan) {
       box.append(
-        node('h3', 'Perfboard with a socketed Zero'),
+        node('h3', 'Alternative · full socket carrier'),
         node(
           'p',
           'Use a fresh module with downward headers on all three edges. Put individual cables on the labelled output pins. Check each pair and isolation to its neighbours with power off.',
         ),
       )
       box.insertAdjacentHTML('beforeend', board.image)
-      box.append(node('h3', 'Breadboard without soldering'), node('p', plan.note))
+      box.append(node('h3', 'Alternative · patch leads'), node('p', plan.note))
       box.insertAdjacentHTML('beforeend', plan.image)
       box.append(
         node('p', plan.list.map((r) => r.pair + '  ' + r.from + ' / ' + r.to).join('   ·   '), 'note'),
       )
     }
     box.append(node('h3', 'Connection map'))
+    if (b.number > '30')
+      box.append(
+        node(
+          'p',
+          'Onboard traces and seated HAT contacts are shown for reference. Do not duplicate them with jumper wires.',
+          'note',
+        ),
+      )
     box.insertAdjacentHTML('beforeend', svg)
     if (wires.length) {
       const details = node('details')
@@ -185,6 +267,7 @@ for (const k of Object.keys(tags))
 function reset() {
   selected.clear()
   $('chip').value = ''
+  $('collection').value = ''
   refresh()
 }
 $('filters').append(button('Clear', reset))
@@ -202,5 +285,25 @@ for (const [i, n] of ['01', '02', '19'].entries()) {
   e.dataset.build = n
   $('starters').append(e)
 }
-active = builds.find((b) => b.number === new URLSearchParams(location.search).get('build'))
+$('total').textContent = builds.length
+$('collection').onchange = refresh
+for (const n of ['31', '35', '39', '43', '47']) {
+  const b = builds.find((b) => b.number === n)
+  const choice = button(
+    boards[b.board],
+    () => {
+      selected.clear()
+      $('collection').value = ''
+      $('chip').value = b.board
+      active = b
+      refresh()
+      $('detail').scrollIntoView({ block: 'start' })
+    },
+    n + '–' + (Number(n) + 3),
+  )
+  $('families').append(choice)
+}
+active = builds.find((b) => b.number === query.get('build'))
+if (['new', 'mcu', 'linux', 'original'].includes(query.get('collection')))
+  $('collection').value = query.get('collection')
 refresh()

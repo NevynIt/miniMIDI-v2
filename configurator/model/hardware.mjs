@@ -45,9 +45,18 @@ const boardPlatforms = new Map([
   ['weactR9', 'RP2350B'],
   ['ydR9', 'RP2040'],
   ['bench_zero', 'RP2040'],
+  ['bench_zero_sides', 'RP2040'],
   ['bench_yd', 'RP2040'],
   ['bench_charlie', 'RP2040'],
   ['bench_weact', 'RP2350B'],
+  ['bench_usbC', 'RP2350A'],
+  ['bench_pi2040', 'RP2040'],
+  ['bench_pi2350', 'RP2350B'],
+  ['bench_pi2350_hat', 'RP2350B'],
+  ['bench_linux', 'BCM2835'],
+  ['bench_linux_hat', 'BCM2835'],
+  ['bench_linux2', 'RP3A0'],
+  ['bench_linux2_hat', 'RP3A0'],
   // These embedded Board guide profiles share a silicon budget only.
   // Board-specific wiring, memory, drivers and boot images remain separate.
   ...['zero', 'zeroM', 'feather', 'qt', 'pi2040', 'picoW', 'x2040', 'xplus', 'plus2040', 'zeroHost'].map(id => ['guide_' + id, 'RP2040']),

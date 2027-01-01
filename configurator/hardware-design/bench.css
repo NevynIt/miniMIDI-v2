@@ -230,3 +230,34 @@ select {
     font-size: 12px;
   }
 }
+
+#families {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+#families button {
+  font-size: 14px;
+}
+#families span {
+  display: block;
+  color: #126856;
+  font-size: 13px;
+  margin-top: 6px;
+}
+#families button:last-child {
+  background: #fff3dc;
+  border-color: #d6ae6e;
+}
+#families button:last-child span {
+  color: #784916;
+}
+#collection {
+  max-width: 100%;
+}
+@media print {
+  #families {
+    display: none;
+  }
+}

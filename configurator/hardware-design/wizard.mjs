@@ -1,3 +1,4 @@
+import { estimate, limits } from './build-cost.mjs'
 import { labels, items, kit, coverage, missing, modules } from './match.mjs'
 import { builds, boards, makeBench } from './bench.mjs'
 import { makeDesign, problem } from './design.mjs'
@@ -23,7 +24,7 @@ const names = (rows) =>
   rows.map((r) => (r.qty === 1 ? '' : r.qty + ' × ') + items.get(r.code).name).join(' + ')
 const usd = (cents) => '$' + (cents / 100).toFixed(2)
 function price(rows) {
-  if (isRecipe(rows)) return 'From the parts bin'
+  if (isRecipe(rows)) return usd(quote.total) + ' parts subtotal'
   const { total, unpriced } = coverage(rows)
   return unpriced ? (total ? usd(total) + ' + unpriced parts' : 'Price pending') : usd(total)
 }
@@ -51,12 +52,22 @@ const purposes = {
 }
 const params = new URLSearchParams(location.search)
 const recipe = builds.find((b) => b.number === params.get('bench'))
+const quote = recipe && estimate(recipe)
+const sideHeaders = recipe?.board === 'zero' && params.get('pins') === 'sides'
+const base = params.get('base') === 'perfboard' ? 'perfboard' : 'breadboard'
 if (recipe)
   items.set(recipe.code, {
     ...recipe,
     name: recipe.number + ' · ' + recipe.name + ' · ' + boards[recipe.board],
-    price: null,
-    url: 'bench.html?build=' + recipe.number,
+    price: quote.total / 100,
+    parts: quote.lines,
+    url:
+      'bench.html?build=' +
+      recipe.number +
+      '&base=' +
+      base +
+      (sideHeaders ? '&pins=sides' : '') +
+      '#detail',
     note: recipe.trial,
   })
 const isRecipe = (rs) => recipe && rs.length === 1 && rs[0].code === recipe.code
@@ -372,7 +383,9 @@ async function choose(next) {
   $('hardwareYaml').disabled = $('edit').disabled = true
   $('edits').textContent = ''
   try {
-    const result = isRecipe(rows) ? await makeBench(recipe) : await makeDesign(rows, [...goals], mount)
+    const result = isRecipe(rows)
+      ? await makeBench(recipe, sideHeaders)
+      : await makeDesign(rows, [...goals], mount)
     if (token !== version) return
     hardware = result
     showShopping()
@@ -387,9 +400,12 @@ function showShopping() {
   box.replaceChildren(element('h2', 'What to buy'))
   const bin = isRecipe(rows)
   if (bin) {
-    box.replaceChildren(element('h2', 'From the parts bin'))
+    box.replaceChildren(element('h2', price(rows)))
     const details = design.extensions?.bench
-    if (details) box.append(info(details.bom.join(' · ')), info(details.scope, 'fine'))
+    if (sideHeaders) box.append(info('RP2040-Zero · side headers only · GP9–13 open'))
+    if (details)
+      box.append(info(details.bom.join(' · ')), info(details.scope, 'fine'), info(limits, 'fine'))
+    if (quote.extra.length) box.append(info('Also budget for ' + quote.extra.join(', '), 'fine'))
   }
   const ul = element('ul')
   for (const row of rows) {
@@ -429,7 +445,7 @@ function showShopping() {
     info(
       bin
         ? 'Open the build name for the original wire list. Check any edits in Hardware Designer.'
-        : 'USD for listed parts only. Allow for power, cables, shipping and any controller you do not already own.',
+        : 'USD for listed parts only. Allow for power, cables, shipping and external controllers.',
       'fine',
     ),
   )
@@ -437,7 +453,11 @@ function showShopping() {
   const extras = []
   if (goals.has('sd')) extras.push('microSD card')
   if (goals.has('usb')) extras.push('compatible USB audio adapter')
-  if ((goals.has('expand') || (goals.has('bridge') && f.has('host'))) && !f.has('hub'))
+  if (
+    (goals.has('expand') || (goals.has('bridge') && f.has('host'))) &&
+    !f.has('hub') &&
+    !(bin && recipe.fit.includes('hub'))
+  )
     extras.push('powered hub for multiple USB instruments')
   if (goals.has('synth') && !f.has('audio') && !f.has('dac') && !(bin && recipe.fit.includes('usb')))
     extras.push('an audio destination for standalone playback')
@@ -682,7 +702,11 @@ async function review() {
       issues.push(
         'For a directly connected USB controller, select USB host in Goals. A computer can route MIDI separately.',
       )
-    if (music.surfaces.includes('lcd') && !rows.some((r) => ['hat', 'linux2'].includes(r.code)))
+    if (
+      music.surfaces.includes('lcd') &&
+      !(isRecipe(rows) && recipe.fit.includes('hat')) &&
+      !rows.some((r) => ['hat', 'linux2'].includes(r.code))
+    )
       issues.push('The LCD HAT mapping expects a matching panel. Check the hardware selection.')
     if (hardware.design.extensions?.boardGuide?.transport)
       issues.push(hardware.design.extensions.boardGuide.transport)
