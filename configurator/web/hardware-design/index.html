@@ -8,14 +8,14 @@
 <header><nav aria-label="Labs">
 <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#58e1bc"/><path d="M6 17v-4m6 10V7m6 13V10m6 7v-4" stroke="#142737" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a>
 <a href="../">Hardware Designer</a>
-<a href="#boards">Boards</a><a href="#research">Research</a><a href="#principles">Design principles</a>
+<a href="#boards">Board finder</a><a href="#build">My build</a><a href="#research">Research</a><a href="#principles">Design principles</a>
 </nav></header>
 <main>
 <section class="hero">
 <div><small>Hardware Design Lab &nbsp; / &nbsp; 1 January 2027</small>
 <h1>What do you want to play?</h1>
 <p>Route a keyboard to a synth, play a set without a computer or build a touch strip. Compare the boards, the missing parts and the work each option needs.</p>
-<a class="cta" href="#boards">Compare 21 options ↓</a></div>
+<a class="cta" href="#boards">Find a board · 45 options ↓</a></div>
 <svg viewBox="0 0 440 280" role="img" aria-label="Concept illustration of a compact sequencer with a screen, joystick and three buttons">
 <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#87bcb5"/></pattern></defs>
 <rect width="440" height="280" rx="28" fill="url(#grid)"/>
@@ -32,92 +32,214 @@
 <g stroke="#112834" stroke-width="6"><circle cx="308" cy="46" r="16" fill="#58e1bc"/><circle cx="308" cy="94" r="16" fill="#ffd29d"/><circle cx="308" cy="142" r="16" fill="#c4bfff"/></g></g></svg>
 </section>
 <section id="boards"><div class="row"><h2>Board finder</h2><a href="boards.csv" download>Download CSV</a></div>
-<p>Indicative USD prices for the named parts only. Select a product name for its primary listing. These are candidates for testing. <a href="#research">See sources and limitations</a>.</p>
-<div class="controls" hidden><label>Use <select id="use"><option>All</option><option>Bridge</option><option>Instrument</option><option>Controller</option><option>Touch</option></select></label>
+<p>Pick any combination. A match means there is a hardware path worth exploring. Drivers, timing, power and simultaneous USB roles still need testing. A pair combines the two feature lists. Check the link between processors under My build. A computer bridge needs two independent USB devices.</p>
+<div id="interactive" hidden>
+<div class="quick"><b>Try a build</b>
+<button data-demo="hat">Pocket sequencer</button><button data-demo="strip">Five-finger ribbon</button>
+<button data-demo="duo">Two computers</button><button data-demo="bank">Ten modules</button>
+<button data-demo="tdm">Wired TDM</button><button data-demo="motion">Tilt to play</button></div>
+<div class="facets"></div>
+<div id="build">
+<div class="row"><h3>My build</h3><span id="subtotal"></span></div>
+<div id="parts"></div>
+<div id="mounting"><label>Assembly <select id="mount"><option>Separate boards</option><option>Perfboard</option><option>Custom carrier PCB</option></select></label>
+<span id="method"></span></div>
+<div id="advice"></div>
+<div id="preview"></div>
+<div class="exports">
+<button id="openHD">Open in Hardware Designer ↗</button><button id="saveYaml">Download hardware YAML</button>
+<button id="openFW">Firmware Designer ↗</button>
+</div>
+<p role="status" id="status"></p>
+<details id="workflow"><summary>How to go from GPIO to a playing rack</summary>
+<ol><li>Open Hardware Designer or load the downloaded file with <b>Open design</b>. Inspect GPIO by processor and check Wiring. Pins from fixed circuits can be locked. The YAML includes embedded profiles and the original selection under <code>extensions.boardGuide</code>.</li>
+<li>After editing, use <b>Handoff → Open in Firmware Designer</b> or save again and import via <b>Hardware YAML</b>. The direct shortcut here uses the unedited selection.</li>
+<li>Choose <b>Modules → Add to rack</b>, edit in <b>Design</b>, then select <b>Firmware → Build → Rack → Try in browser</b>. Save the project to keep the graph, settings and hardware. Only the supported RP targets can use this planner. A matching CPU budget does not establish a working board image.</li></ol>
+<p>Looking for a custom miniMIDI Base or Compute stack? Open <a href="../#references">Hardware Designer → Designs</a>.</p></details>
+</div>
+<div class="controls"><label>Use <select id="use"><option>All</option><option>Bridge</option><option>Instrument</option><option>Controller</option><option>Module</option><option>Touch</option></select></label>
 <label>Find <input type="search" id="query" placeholder="Board or feature"></label>
 <label>Order <select id="order"><option>By use</option><option>Lowest price</option></select></label>
-<button id="reset">Reset</button><output aria-live="polite"></output></div>
-<ul class="cards"><li data-use="Bridge" data-usd="4.99">
+<button id="reset">Reset filters</button><output aria-live="polite"></output></div>
+<div id="pairs"></div></div>
+<p class="fine">USD estimates for named parts only, excluding tax, postage, cables, power and assembly. Select a product name for its listing. <a href="#research">Sources and limitations</a></p>
+<ul class="cards"><li data-code="usbA" data-use="Bridge" data-usd="4.99">
 <div class="row"><small>Bridge</small><b>$4.99</b></div>
 <h3><a href="https://www.waveshare.com/product/rp2350-usb-a.htm" rel="noreferrer">Waveshare RP2350-USB-A</a></h3>
 <p>USB-C to USB-A. The vendor calls for R13 removal for host hot-plug.</p></li>
-<li data-use="Bridge" data-usd="5.49">
+<li data-code="usbC" data-use="Bridge" data-usd="5.49">
 <div class="row"><small>Bridge</small><b>$5.49</b></div>
 <h3><a href="https://www.waveshare.com/rp2350-usb-c.htm?sku=34641" rel="noreferrer">Waveshare RP2350-USB-C</a></h3>
 <p>Check the PIO pull-up and cable. The two ports share power.</p></li>
-<li data-use="Bridge" data-usd="17.50">
+<li data-code="feather" data-use="Bridge" data-usd="17.50">
 <div class="row"><small>Bridge</small><b>$17.50</b></div>
 <h3><a href="https://www.adafruit.com/product/5723" rel="noreferrer">Feather RP2040 USB Host</a></h3>
 <p>USB-A and switchable 5 V. A good starting point to avoid rework.</p></li>
-<li data-use="Bridge" data-usd="">
+<li data-code="teensy" data-use="Bridge" data-usd="">
 <div class="row"><small>Bridge</small><b>Unpriced</b></div>
 <h3><a href="https://www.pjrc.com/store/teensy41.html" rel="noreferrer">Teensy 4.1</a></h3>
 <p>Independent hardware host and device. Add the host header and cable.</p></li>
-<li data-use="Bridge" data-usd="9.80">
+<li data-code="duo" data-use="Bridge" data-usd="9.80">
 <div class="row"><small>Bridge</small><b>$9.80</b></div>
 <h3><a href="https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html" rel="noreferrer">Duo · two XIAO RP2350s</a></h3>
 <p>Two computers. Modules only. Internal link and power paths still need design.</p></li>
-<li data-use="Instrument" data-usd="23.98">
+<li data-code="hat" data-use="Instrument" data-usd="23.98">
 <div class="row"><small>Instrument</small><b>$23.98</b></div>
 <h3><a href="https://www.waveshare.com/rp2350-pizero.htm" rel="noreferrer">RP2350-PiZero + LCD HAT</a></h3>
 <p>Local display and joystick. Add storage and a sound destination. Verify USB roles.</p></li>
-<li data-use="Instrument" data-usd="28.99">
+<li data-code="linux2" data-use="Instrument" data-usd="28.99">
 <div class="row"><small>Instrument</small><b>$28.99</b></div>
 <h3><a href="https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/" rel="noreferrer">Pi Zero 2 W + LCD HAT</a></h3>
 <p>Linux, before headers. Budget storage, hub and audio. One OTG data port.</p></li>
-<li data-use="Instrument" data-usd="39.95">
+<li data-code="fruit" data-use="Instrument" data-usd="39.95">
 <div class="row"><small>Instrument</small><b>$39.95</b></div>
 <h3><a href="https://www.adafruit.com/product/6200" rel="noreferrer">Adafruit Fruit Jam</a></h3>
 <p>Two USB-A sockets on one hub, PSRAM, headphones and microSD slot. Listed out of stock.</p></li>
-<li data-use="Instrument" data-usd="60.00">
+<li data-code="tab" data-use="Instrument" data-usd="60.00">
 <div class="row"><small>Instrument</small><b>$60.00</b></div>
 <h3><a href="https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4" rel="noreferrer">M5Stack Tab5</a></h3>
-<p>Touchscreen and audio. Verify simultaneous USB roles and battery option. Listed out of stock.</p></li>
-<li data-use="Instrument" data-usd="">
+<p>GT911 display variant only. Confirm touch revision, USB roles and battery option. Listed out of stock.</p></li>
+<li data-code="nano" data-use="Instrument" data-usd="">
 <div class="row"><small>Instrument</small><b>Unpriced</b></div>
 <h3><a href="https://docs.waveshare.com/ESP32-P4-NANO" rel="noreferrer">Waveshare ESP32-P4-NANO</a></h3>
 <p>Audio, Ethernet and USB-A. USB-C connects to a serial converter.</p></li>
-<li data-use="Controller" data-usd="4.90">
+<li data-code="xiao" data-use="Controller" data-usd="4.90">
 <div class="row"><small>Controller</small><b>$4.90</b></div>
 <h3><a href="https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html" rel="noreferrer">Seeed XIAO RP2350</a></h3>
 <p>Small wired controller for a custom panel.</p></li>
-<li data-use="Controller" data-usd="7.49">
+<li data-code="esp" data-use="Controller" data-usd="7.49">
 <div class="row"><small>Controller</small><b>$7.49</b></div>
 <h3><a href="https://www.seeedstudio.com/XIAO-ESP32S3-p-5627.html" rel="noreferrer">Seeed XIAO ESP32-S3</a></h3>
 <p>Wi-Fi and BLE. Wireless MIDI needs its own firmware support.</p></li>
-<li data-use="Controller" data-usd="15.90">
+<li data-code="sense" data-use="Controller" data-usd="15.90">
 <div class="row"><small>Controller</small><b>$15.90</b></div>
 <h3><a href="https://www.seeedstudio.com/Seeed-XIAO-BLE-Sense-nRF52840-p-5253.html" rel="noreferrer">XIAO nRF52840 Sense</a></h3>
 <p>Map tilt to a musical parameter. USB device only.</p></li>
-<li data-use="Controller" data-usd="19.80">
+<li data-code="oled" data-use="Controller" data-usd="19.80">
 <div class="row"><small>Controller</small><b>$19.80</b></div>
 <h3><a href="https://www.seeedstudio.com/Seeeduino-XIAO-Expansion-board-p-4746.html" rel="noreferrer">XIAO RP2350 + OLED base</a></h3>
 <p>Grove, display, button and card slot. Check header assembly.</p></li>
-<li data-use="Controller" data-usd="22.90">
+<li data-code="display" data-use="Controller" data-usd="22.90">
 <div class="row"><small>Controller</small><b>$22.90</b></div>
 <h3><a href="https://www.seeedstudio.com/1-28-Round-Touch-Display-for-Seeed-Studio-XIAO-ESP32.html" rel="noreferrer">XIAO RP2350 + Round Display</a></h3>
 <p>Touch and storage. Check pin sharing and graphics support.</p></li>
-<li data-use="Controller" data-usd="18.99">
+<li data-code="round" data-use="Controller" data-usd="18.99">
 <div class="row"><small>Controller</small><b>$18.99</b></div>
 <h3><a href="https://www.waveshare.com/rp2350-touch-lcd-1.28.htm" rel="noreferrer">RP2350 Touch LCD 1.28</a></h3>
 <p>Touch and motion control. Up to $23.99 depending on case.</p></li>
-<li data-use="Controller" data-usd="9.99">
+<li data-code="geek" data-use="Controller" data-usd="9.99">
 <div class="row"><small>Controller</small><b>$9.99</b></div>
 <h3><a href="https://www.waveshare.com/rp2350-geek.htm" rel="noreferrer">Waveshare RP2350-GEEK</a></h3>
 <p>Display MIDI messages routed to this device. Built-in screen and card slot.</p></li>
-<li data-use="Touch" data-usd="12.85">
+<li data-code="pads" data-use="Touch" data-usd="12.85">
 <div class="row"><small>Touch</small><b>$12.85</b></div>
 <h3><a href="https://www.adafruit.com/product/1982" rel="noreferrer">XIAO RP2350 + MPR121</a></h3>
 <p>Twelve separate pads. Add electrodes and wiring.</p></li>
-<li data-use="Touch" data-usd="23.90">
+<li data-code="strip" data-use="Touch" data-usd="23.90">
 <div class="row"><small>Touch</small><b>$23.90</b></div>
 <h3><a href="https://shop.bela.io/collections/trill/products/trill-bar" rel="noreferrer">XIAO RP2350 + Trill Bar</a></h3>
 <p>Up to five fingers on a 101.6 mm strip. Wire I²C.</p></li>
-<li data-use="Touch" data-usd="28.95">
+<li data-code="qt" data-use="Touch" data-usd="28.95">
 <div class="row"><small>Touch</small><b>$28.95</b></div>
 <h3><a href="https://www.adafruit.com/product/4900" rel="noreferrer">QT Py RP2040 + Trill Bar</a></h3>
 <p>Add a Qwiic cable with plugs at both ends. Test contact size as a timbre control.</p></li>
-<li data-use="Touch" data-usd="19.00">
+<li data-code="zero" data-use="Module" data-usd="3.99">
+<div class="row"><small>Module</small><b>$3.99</b></div>
+<h3><a href="https://www.waveshare.com/rp2040-zero.htm" rel="noreferrer">Waveshare RP2040-Zero</a></h3>
+<p>Delta and Probe Hub used this board. Bare module. Keep USB and BOOT accessible.</p></li>
+<li data-code="zeroM" data-use="Module" data-usd="4.99">
+<div class="row"><small>Module</small><b>$4.99</b></div>
+<h3><a href="https://www.waveshare.com/rp2040-zero.htm" rel="noreferrer">Waveshare RP2040-Zero-M</a></h3>
+<p>Header variant for sockets or perfboard. Upper-end estimate.</p></li>
+<li data-code="z2350" data-use="Module" data-usd="4.79">
+<div class="row"><small>Module</small><b>$4.79</b></div>
+<h3><a href="https://www.waveshare.com/product/rp2350-zero.htm" rel="noreferrer">Waveshare RP2350-Zero</a></h3>
+<p>Bare RP2350A module. Verify the carrier footprint and underside.</p></li>
+<li data-code="z2350M" data-use="Module" data-usd="5.79">
+<div class="row"><small>Module</small><b>$5.79</b></div>
+<h3><a href="https://www.waveshare.com/product/rp2350-zero.htm" rel="noreferrer">Waveshare RP2350-Zero-M</a></h3>
+<p>Header variant for sockets or perfboard. Upper-end estimate.</p></li>
+<li data-code="pi2040" data-use="Bridge" data-usd="9.99">
+<div class="row"><small>Bridge</small><b>$9.99</b></div>
+<h3><a href="https://www.waveshare.com/product/rp2040-pizero.htm" rel="noreferrer">Waveshare RP2040-PiZero</a></h3>
+<p>Headless. Stock LCD HAT keys conflict with USB and SD.</p></li>
+<li data-code="pi2350" data-use="Bridge" data-usd="9.99">
+<div class="row"><small>Bridge</small><b>$9.99</b></div>
+<h3><a href="https://www.waveshare.com/rp2350-pizero.htm" rel="noreferrer">Waveshare RP2350-PiZero</a></h3>
+<p>Bare board with microSD slot. Verify J2 before host use.</p></li>
+<li data-code="linux" data-use="Instrument" data-usd="">
+<div class="row"><small>Instrument</small><b>Unpriced</b></div>
+<h3><a href="https://www.raspberrypi.com/products/raspberry-pi-zero/" rel="noreferrer">Raspberry Pi Zero</a></h3>
+<p>Linux reuse option. One OTG data port. Allow for a hub and USB audio.</p></li>
+<li data-code="pico" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html" rel="noreferrer">Raspberry Pi Pico</a></h3>
+<p>Stock RP2040 target. Add peripherals in Hardware Designer.</p></li>
+<li data-code="pico2" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html" rel="noreferrer">Raspberry Pi Pico 2</a></h3>
+<p>Stock RP2350A target. Add peripherals in Hardware Designer.</p></li>
+<li data-code="picoUsb" data-use="Bridge" data-usd="">
+<div class="row"><small>Bridge</small><b>Unpriced</b></div>
+<h3><a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html" rel="noreferrer">Pico 2 + USB host socket</a></h3>
+<p>PIO host on GP4 and GP5. Supply the external socket.</p></li>
+<li data-code="picoAudio" data-use="Instrument" data-usd="">
+<div class="row"><small>Instrument</small><b>Unpriced</b></div>
+<h3><a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html" rel="noreferrer">Pico 2 + OLED, SDIO, I²S DAC and USB</a></h3>
+<p>Editable reference with external DAC and PIO host socket on GP14 and GP15.</p></li>
+<li data-code="playback" data-use="Instrument" data-usd="">
+<div class="row"><small>Instrument</small><b>Unpriced</b></div>
+<h3><a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html" rel="noreferrer">Pico + OLED, SPI card and I²S DAC</a></h3>
+<p>Editable playback wiring. Budget all three peripherals.</p></li>
+<li data-code="alpha" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="/minimidi/apc-emulator/standard/inventory.html#pico" rel="noreferrer">WeAct RP2350B</a></h3>
+<p>Alpha has run native rack tests. The R9 profile covers bench signals.</p></li>
+<li data-code="charlie" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="/minimidi/apc-emulator/standard/inventory.html#pico" rel="noreferrer">YD-RP2040</a></h3>
+<p>Charlie has run native rack tests. Bravo uses another YD. The profile follows Charlie.</p></li>
+<li data-code="wired" data-use="Instrument" data-usd="">
+<div class="row"><small>Instrument</small><b>Unpriced</b></div>
+<h3><a href="/minimidi/apc-emulator/standard/inventory.html#pico" rel="noreferrer">Wired R9 · WeAct + YD + OLED</a></h3>
+<p>Alpha and Charlie with two TDM lanes. Check the physical jumpers.</p></li>
+<li data-code="x2040" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="https://wiki.seeedstudio.com/XIAO-RP2040/" rel="noreferrer">Seeed XIAO RP2040</a></h3>
+<p>Eleven header GPIOs. D3 is GP29. Check the board definition.</p></li>
+<li data-code="xplus" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="https://wiki.seeedstudio.com/XIAO-RP2040/" rel="noreferrer">Seeed XIAO RP2040 Plus</a></h3>
+<p>Side headers mapped. Check the underside pads before extending.</p></li>
+<li data-code="plus2040" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="https://www.waveshare.com/wiki/RP2040-Plus" rel="noreferrer">Waveshare RP2040-Plus</a></h3>
+<p>Common breadboard pin subset. Confirm the fitted flash.</p></li>
+<li data-code="plus2350" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="https://www.waveshare.com/wiki/RP2350-Plus" rel="noreferrer">Waveshare RP2350-Plus</a></h3>
+<p>Common breadboard pin subset. Confirm the fitted flash.</p></li>
+<li data-code="picoH" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html" rel="noreferrer">Raspberry Pi Pico H</a></h3>
+<p>Header version of the RP2040 Pico. Common breadboard map.</p></li>
+<li data-code="picoW" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html" rel="noreferrer">Raspberry Pi Pico W / WH</a></h3>
+<p>WH has fitted headers. Common pin subset only. Allow for wireless firmware.</p></li>
+<li data-code="pico2W" data-use="Module" data-usd="">
+<div class="row"><small>Module</small><b>Unpriced</b></div>
+<h3><a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html" rel="noreferrer">Raspberry Pi Pico 2 W</a></h3>
+<p>Header GPIO subset. Budget wireless services separately.</p></li>
+<li data-code="xHost" data-use="Bridge" data-usd="4.90">
+<div class="row"><small>Bridge</small><b>$4.90</b></div>
+<h3><a href="https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html" rel="noreferrer">XIAO RP2350 + PIO host socket</a></h3>
+<p>Module price only. Add a powered socket on D6 and D7.</p></li>
+<li data-code="zeroHost" data-use="Bridge" data-usd="3.99">
+<div class="row"><small>Bridge</small><b>$3.99</b></div>
+<h3><a href="https://www.waveshare.com/rp2040-zero.htm" rel="noreferrer">RP2040-Zero + PIO host socket</a></h3>
+<p>Module price only. Add a powered socket on GP14 and GP15.</p></li>
+<li data-code="flex" data-use="Touch" data-usd="19.00">
 <div class="row"><small>Touch</small><b>$19.00</b></div>
 <h3><a href="https://shop.bela.io/products/trill-flex" rel="noreferrer">Bela Trill Flex</a></h3>
 <p>Replaceable flexible electrodes. Sensor and base only. Add a microcontroller.</p></li></ul></section>
@@ -283,7 +405,56 @@
 <li><strong>Home kit</strong> — use the same song, APC mapping and 48 kHz workload on PiZero, Fruit Jam and Linux. Record total accessories, setup steps, startup, current, missed audio blocks, touch-to-sound delay and voice count during SD reads and screen refresh. Separate externally rendered MIDI from local audio.</li>
 <li><strong>Duo</strong> — prototype one native USB MIDI device per computer, passing framed events over an internal serial link. Keep power feeds independent and verify unpowered pin behaviour. Size the link for bursts and SysEx. Test simultaneous traffic and restart either computer. A hub cannot provide a second upstream session.</li>
 <li><strong>Common software</strong> — run the same actions in the browser simulator and on the target, compile and reinstall after initial provisioning, interrupt an update and recover. Attach and remove a display mid-performance. Check continuity as specified in the <a href="#designer-runtime-and-display">design principles</a>. Neither USB serial nor a boot drive alone establishes browser installation.</li>
-</ol></article>
+</ol>
+<h3 id="small-boards-and-existing-lab-evidence">Small boards and existing lab evidence</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>What the selection means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.waveshare.com/rp2040-zero.htm">RP2040-Zero</a> • $3.99–4.99</td>
+<td>A Zero has run as Delta and another as the probe in the bench inventory. Those jobs establish individual board use. A ten-node musical network still needs an interconnect and a scheduler.</td>
+</tr>
+<tr>
+<td><a href="https://www.waveshare.com/product/rp2350-zero.htm">RP2350-Zero</a> • $4.79–5.79</td>
+<td>Compare the bare module for a carrier with the <strong>-M</strong> header version for perfboard. Confirm the <a href="https://www.waveshare.com/wiki/RP2350-Zero">RP2350A pinout</a>, underside clearance and USB access. The selector uses the low end for bare modules and the high end as a header allowance.</td>
+</tr>
+<tr>
+<td><a href="https://www.waveshare.com/product/rp2040-pizero.htm">RP2040-PiZero</a> • $9.99</td>
+<td>Headless only here. The contact audit finds stock HAT keys on SD and USB signals. Keep the HAT off this revision.</td>
+</tr>
+<tr>
+<td><a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html">Pico and Pico 2</a></td>
+<td>The Designer supplies editable controller profiles and complete peripheral examples. The stock firmware targets are distinct from the lab carriers.</td>
+</tr>
+<tr>
+<td><a href="/minimidi/apc-emulator/standard/inventory.html#pico">WeAct RP2350B and YD-RP2040</a></td>
+<td>Physical rack tests ran on Alpha and Charlie. Bravo is another YD on the bench. Wired R9 is the specific Alpha and Charlie design with an OLED and two TDM data lanes. Test results on one CPU do not establish distributed playback.</td>
+</tr>
+<tr>
+<td><a href="https://www.raspberrypi.com/products/raspberry-pi-zero/">Raspberry Pi Zero</a></td>
+<td>Reuse an existing Linux Zero with headers. Its OTG data port can serve one role at a time.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="building-a-bank-of-modules">Building a bank of modules</h4>
+<p>For a first perfboard build, use headers or sockets, leave access to each USB plug and label each processor. For a carrier, confirm each module's footprint, pick a header or castellated assembly that the supplier supports and leave room for rework. Fit two modules first. Check one direction of note and clock traffic, then return messages, resets and disconnects before populating all ten. Budget the carrier, connectors and supply separately. Two USB device ports can face two computers only with a suitable internal data link and separate upstream power paths. A USB hub expands a single host.</p>
+<p>The <a href="https://github.com/raspberrypi/pico-sdk/blob/master/src/boards/include/boards/seeed_xiao_rp2350.h">XIAO RP2350 SDK profile</a> assigns GPIO6 and GPIO7 to I²C. The <a href="https://learn.adafruit.com/adafruit-qt-py-2040/pinouts">QT Py socket</a> uses a separate bus on <a href="https://github.com/adafruit/circuitpython/blob/main/ports/raspberrypi/boards/adafruit_qtpy_rp2040/pins.c">GPIO22 and GPIO23</a>. The examples assume the default <a href="https://learn.bela.io/using-trill/all-about-i2c/">Trill addresses</a> and <a href="https://learn.adafruit.com/adafruit-mpr121-12-key-capacitive-touch-sensor-breakout-tutorial?view=all">MPR121 address</a>. Check address straps before wiring. The <a href="https://learn.adafruit.com/adafruit-feather-rp2040-with-usb-type-a-host/pinouts">Feather host</a> uses GPIO16 and GPIO17.</p>
+<h3 id="from-the-selection-to-gpio">From the selection to GPIO</h3>
+<p>The commercial options reuse the breadboard maps. The <a href="https://wiki.seeedstudio.com/XIAO-RP2040/">XIAO RP2040 family</a> uses GP29 for D3, while XIAO RP2350 uses GP5. The common GP0–15 subset also applies to <a href="https://www.waveshare.com/wiki/RP2040-Plus">Waveshare RP2040-Plus</a> and <a href="https://www.waveshare.com/wiki/RP2350-Plus">RP2350-Plus</a>. Match the fitted flash before selecting a firmware image. The <a href="https://github.com/raspberrypi/pico-sdk/blob/master/src/boards/include/boards/adafruit_fruit_jam.h">Fruit Jam SDK mapping</a> covers the host hub, playback pins and card. Confirm codec initialization separately. The <a href="https://files.waveshare.com/wiki/RP2350-GEEK/RP2350-GEEK.pdf">GEEK drawing</a> covers display and storage.</p>
+<p>For <a href="https://docs.m5stack.com/en/core/Tab5">Tab5</a> the example selects the GT911 touch version. Check the fitted display. Other revisions use a different controller and address. The <a href="https://files.waveshare.com/wiki/ESP32-P4-NANO/ESP32-P4-NANO-schematic.pdf">P4-NANO schematic</a> shows the SD socket, amplifier and ES8311 with CE pulled low for <a href="https://files.waveshare.com/wiki/common/ES8311.user.Guide.pdf#page=10">address 0x18</a>. The examples map audio, sensor and storage signals for planning. MIPI, radio coprocessors and network controllers need separate support.</p>
+<h4 id="which-links-already-have-a-wiring-map">Which links already have a wiring map?</h4>
+<ul>
+<li><strong>WeAct + YD</strong> uses Wired R9. Alpha drives BCLK and FS on GP8 and GP9. GP4 and GP5 carry opposite data directions. The original complete example includes the OLED. The individual pair omits it.</li>
+<li><strong>Two stock Pico-family boards</strong> use the one-way breadboard fixture. The primary drives the clock pair on GP10 and GP11. Data goes from GP12 to GP13 on the follower. A bidirectional bridge would require a return path.</li>
+<li><strong>XIAO and Zero banks</strong> have no approved pair or bank TDM map. The RP2040-Zero on the existing bench listens. Repeating the board adds processors to the inventory. It cannot grant transmit roles.</li>
+</ul>
+<p>The logical rack keeps its musical channels. Firmware planning must resolve the physical routes. Keep shared A1 separate from segmented Base A2 and Play. In the segmented reference P1 owns BCLK, FS and the schedule. Each physical transmission needs its own domain, lane, slot, epoch and writer. Charge every bridge copy and require one forwarding owner. Discovery and a valid lease precede transmission. Outputs must remain high impedance outside a grant. The 32 TX design target for a shared four-line bus cannot be transferred to a segmented design or a bank of commercial modules. The segmented transport is reference code. No selection commissions a board.</p>
+<p>For Teensy 4.1 the example uses the <a href="https://www.pjrc.com/teensy/td_libs_Wire.html">PJRC Wire pins</a>, <a href="https://github.com/PaulStoffregen/cores/blob/master/teensy4/core_pins.h">Teensy core pin map</a> and <a href="https://github.com/PaulStoffregen/SdFat/blob/master/src/SdCard/SdioTeensy.cpp">SDIO driver</a>. Its independent host controller is outside the single native USB model. For the original Linux Zero the profile starts with <a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html">GPIO2 and GPIO3 for I²C</a>. The HAT example for Zero 2 W maps the full panel.</p></article>
 <article id="principles"><small>Product direction &nbsp; / &nbsp; <a href="#boards">Back to boards ↑</a></small><h2 id="minimidi-design-principles">miniMIDI design principles</h2>
 <p><strong>Start with a musical task someone can accomplish at home.</strong> A player should be able to connect a keyboard to a USB synth, change how the keys behave in a browser, unplug the computer and keep playing. The smallest useful miniMIDI may be a firmware download for a board the player already owns.</p>
 <p>Use this guide for product decisions across hardware, firmware, Studio, mobile apps and Labs. One miniMIDI experience defines shared musical behaviour and release tests. The build record tracks delivered capabilities. These principles describe direction. A proposed profile, schematic comparison or simulator pass alone cannot establish hardware support.</p>
@@ -464,20 +635,5 @@
 </ol></article>
 <footer><a href="#boards">Board finder ↑</a> · <a href="../">Hardware Designer</a> · <a href="/minimidi">miniMIDI Labs</a></footer>
 </main>
-<script>
-const $=s=>document.querySelector(s), list=$('.cards'), cards=[...list.children];
-function update(){
- const term=$('#query').value.trim().toLowerCase(), use=$('#use').value;
- const sorted=cards.slice();
- if($('#order').selectedIndex)sorted.sort((a,b)=>(Number(a.dataset.usd)||Infinity)-(Number(b.dataset.usd)||Infinity));
- for(const item of sorted)item.hidden=(use!=='All'&&item.dataset.use!==use)||!item.textContent.toLowerCase().includes(term);
- list.replaceChildren(...sorted);
- const count=sorted.filter(item=>!item.hidden).length;
- $('output').textContent=count? count+' of '+cards.length : 'No matches. Try Reset.';
-}
-$('.controls').hidden=false;
-$('.controls').oninput=update;
-$('#reset').onclick=()=>{$('#query').value='';$('#use').selectedIndex=$('#order').selectedIndex=0;update()};
-update();
-</script>
+<script type="module" src="finder.mjs"></script>
 </html>

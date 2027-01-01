@@ -8,14 +8,14 @@
 <header><nav aria-label="Labs">
 <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#58e1bc"/><path d="M6 17v-4m6 10V7m6 13V10m6 7v-4" stroke="#142737" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a>
 <a href="../">Hardware Designer</a>
-<a href="#boards">Boards</a><a href="#research">Research</a><a href="#principles">Design principles</a>
+<a href="#boards">Board finder</a><a href="#build">My build</a><a href="#research">Research</a><a href="#principles">Design principles</a>
 </nav></header>
 <main>
 <section class="hero">
 <div><small>Hardware Design Lab &nbsp; / &nbsp; 1 January 2027</small>
 <h1>What do you want to play?</h1>
 <p>Route a keyboard to a synth, play a set without a computer or build a touch strip. Compare the boards, the missing parts and the work each option needs.</p>
-<a class="cta" href="#boards">Compare 21 options ↓</a></div>
+<a class="cta" href="#boards">Find a board · <!-- count --> options ↓</a></div>
 <svg viewBox="0 0 440 280" role="img" aria-label="Concept illustration of a compact sequencer with a screen, joystick and three buttons">
 <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#87bcb5"/></pattern></defs>
 <rect width="440" height="280" rx="28" fill="url(#grid)"/>
@@ -32,30 +32,41 @@
 <g stroke="#112834" stroke-width="6"><circle cx="308" cy="46" r="16" fill="#58e1bc"/><circle cx="308" cy="94" r="16" fill="#ffd29d"/><circle cx="308" cy="142" r="16" fill="#c4bfff"/></g></g></svg>
 </section>
 <section id="boards"><div class="row"><h2>Board finder</h2><a href="boards.csv" download>Download CSV</a></div>
-<p>Indicative USD prices for the named parts only. Select a product name for its primary listing. These are candidates for testing. <a href="#research">See sources and limitations</a>.</p>
-<div class="controls" hidden><label>Use <select id="use"><option>All</option><option>Bridge</option><option>Instrument</option><option>Controller</option><option>Touch</option></select></label>
+<p>Pick any combination. A match means there is a hardware path worth exploring. Drivers, timing, power and simultaneous USB roles still need testing. A pair combines the two feature lists. Check the link between processors under My build. A computer bridge needs two independent USB devices.</p>
+<div id="interactive" hidden>
+<div class="quick"><b>Try a build</b>
+<button data-demo="hat">Pocket sequencer</button><button data-demo="strip">Five-finger ribbon</button>
+<button data-demo="duo">Two computers</button><button data-demo="bank">Ten modules</button>
+<button data-demo="tdm">Wired TDM</button><button data-demo="motion">Tilt to play</button></div>
+<div class="facets"></div>
+<div id="build">
+<div class="row"><h3>My build</h3><span id="subtotal"></span></div>
+<div id="parts"></div>
+<div id="mounting"><label>Assembly <select id="mount"><option>Separate boards</option><option>Perfboard</option><option>Custom carrier PCB</option></select></label>
+<span id="method"></span></div>
+<div id="advice"></div>
+<div id="preview"></div>
+<div class="exports">
+<button id="openHD">Open in Hardware Designer ↗</button><button id="saveYaml">Download hardware YAML</button>
+<button id="openFW">Firmware Designer ↗</button>
+</div>
+<p role="status" id="status"></p>
+<details id="workflow"><summary>How to go from GPIO to a playing rack</summary>
+<ol><li>Open Hardware Designer or load the downloaded file with <b>Open design</b>. Inspect GPIO by processor and check Wiring. Pins from fixed circuits can be locked. The YAML includes embedded profiles and the original selection under <code>extensions.boardGuide</code>.</li>
+<li>After editing, use <b>Handoff → Open in Firmware Designer</b> or save again and import via <b>Hardware YAML</b>. The direct shortcut here uses the unedited selection.</li>
+<li>Choose <b>Modules → Add to rack</b>, edit in <b>Design</b>, then select <b>Firmware → Build → Rack → Try in browser</b>. Save the project to keep the graph, settings and hardware. Only the supported RP targets can use this planner. A matching CPU budget does not establish a working board image.</li></ol>
+<p>Looking for a custom miniMIDI Base or Compute stack? Open <a href="../#references">Hardware Designer → Designs</a>.</p></details>
+</div>
+<div class="controls"><label>Use <select id="use"><option>All</option><option>Bridge</option><option>Instrument</option><option>Controller</option><option>Module</option><option>Touch</option></select></label>
 <label>Find <input type="search" id="query" placeholder="Board or feature"></label>
 <label>Order <select id="order"><option>By use</option><option>Lowest price</option></select></label>
-<button id="reset">Reset</button><output aria-live="polite"></output></div>
+<button id="reset">Reset filters</button><output aria-live="polite"></output></div>
+<div id="pairs"></div></div>
+<p class="fine">USD estimates for named parts only, excluding tax, postage, cables, power and assembly. Select a product name for its listing. <a href="#research">Sources and limitations</a></p>
 <ul class="cards"><!-- cards --></ul></section>
 <article id="research"><small>Field guide &nbsp; / &nbsp; <a href="#boards">Back to boards ↑</a></small><!-- survey --></article>
 <article id="principles"><small>Product direction &nbsp; / &nbsp; <a href="#boards">Back to boards ↑</a></small><!-- guide --></article>
 <footer><a href="#boards">Board finder ↑</a> · <a href="../">Hardware Designer</a> · <a href="/minimidi">miniMIDI Labs</a></footer>
 </main>
-<script>
-const $=s=>document.querySelector(s), list=$('.cards'), cards=[...list.children];
-function update(){
- const term=$('#query').value.trim().toLowerCase(), use=$('#use').value;
- const sorted=cards.slice();
- if($('#order').selectedIndex)sorted.sort((a,b)=>(Number(a.dataset.usd)||Infinity)-(Number(b.dataset.usd)||Infinity));
- for(const item of sorted)item.hidden=(use!=='All'&&item.dataset.use!==use)||!item.textContent.toLowerCase().includes(term);
- list.replaceChildren(...sorted);
- const count=sorted.filter(item=>!item.hidden).length;
- $('output').textContent=count? count+' of '+cards.length : 'No matches. Try Reset.';
-}
-$('.controls').hidden=false;
-$('.controls').oninput=update;
-$('#reset').onclick=()=>{$('#query').value='';$('#use').selectedIndex=$('#order').selectedIndex=0;update()};
-update();
-</script>
+<script type="module" src="finder.mjs"></script>
 </html>

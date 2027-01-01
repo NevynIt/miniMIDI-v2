@@ -48,3 +48,48 @@ tr:nth-child(even){background:#edf5f4}
  .scroll:before{content:'Swipe across the table to see all columns';display:block;padding:9px;font-size:14px}
 }
 @media print{header,.controls,.cta,footer{display:none}.cards li,tr{break-inside:avoid}.scroll{overflow:visible}td,th{min-width:0;font-size:10pt;padding:4px}}
+.hero{padding:36px 0}.hero svg{width:30%}
+#boards{padding-top:25px}
+.quick,.exports,.options,.line,.line label,#mounting,.foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.quick,.fine,#mounting,#build p,.foot,.options button,#pairs,#pairs button,#build li{font-size:15px}
+.quick button,.options button{padding:7px 11px;font-size:14px;line-height:1.28}
+.quick b{margin-right:5px}
+button:hover:enabled{border-color:#006e61;background:#e6faf4}
+button:disabled{opacity:.52;cursor:default}
+.facets{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:20px 0 24px}
+.facets small{display:block;margin-bottom:8px}
+.options button{border-radius:18px;border-color:#c4d6d8}
+.options button[aria-pressed=true],#openHD,.foot button{background:#00695e;color:white;border-color:#00695e}
+.options button[aria-pressed=true]:before{content:'✓ '}
+#build{border-radius:16px;padding:20px 24px;background:#e3f2ef;border:1px solid #aacdc7;scroll-margin-top:14px}
+#build h3{margin:0}
+#subtotal{font-weight:730}
+#build summary,#preview a{cursor:pointer;font-size:15px;font-weight:650}
+#build details{margin:10px 0 2px}
+#build p{margin:9px 0}
+#build p:empty{margin:0}
+#build .warning,#pairs .warning{color:#8f400c;font-weight:650}
+.line{margin:14px 0}
+.line strong{margin-right:auto}
+.line select,.line button,#mount{font-size:15px;padding:6px 9px}
+#mounting{gap:14px}
+#method{flex:1;min-width:min(100%,240px)}
+.exports button,.foot button{padding:9px 13px;font-weight:620;font-size:15px}
+#openHD:hover:enabled,.foot button:hover:enabled{background:#14423f}
+#build .scroll{margin:10px 0}
+#build th,#build td{padding:7px 10px;min-width:82px;font-size:14px}
+#build ul{padding-left:22px;margin:8px 0}
+#build code{overflow-wrap:anywhere}
+#pairs button{margin:4px 6px 4px 0;text-align:left}
+.cards li:not([hidden]){display:flex;flex-direction:column}
+.cards .selected{border:2px solid #008372}
+.tags{font-size:14px;color:#176459;margin:10px 0 18px;font-weight:550}
+.foot{justify-content:space-between;margin-top:auto}
+.foot span{font-size:13px;font-weight:620;color:#476474}
+.foot button:disabled{color:#153b39;background:#d6e5e2;opacity:1;border:0}
+#preview,#parts,.facets>*{min-width:0}
+#build .exports{margin:12px 0 0}
+@media(max-width:850px){.facets{grid-template-columns:1fr;gap:13px}.hero svg{width:32%}}
+@media(max-width:740px){.hero svg{display:none}.controls label{grid-template-columns:48px minmax(0,1fr)}.line strong{width:100%}#build{padding:14px}.exports button{width:100%}.quick b{width:100%}#workflow ol{padding-left:19px}}
+#pairs select{min-width:0;width:min(100%,520px)}
+#parts>button{margin:0 6px 12px 0}
