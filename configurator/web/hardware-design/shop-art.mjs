@@ -95,8 +95,17 @@ function accessory(k) {
           ? dot(46, 39, 7, silver) + dot(46, 39, 4, ink)
           : rect(34, 24, 23, 16, 2, mint) + dot(40, 32, 4, ink) + dot(51, 32, 4, ink))
       )
-    case 'oled':
     case 'hat':
+      return (
+        base +
+        rect(14, 4, 33, 32, 3, ink) +
+        rect(17, 7, 27, 26, 2, '#0f988e') +
+        dot(7, 20, 6, silver) +
+        dot(7, 20, 4, ink) +
+        repeat(3, (i) => dot(53, 10 + 10 * i, 3.5, gold)) +
+        repeat(5, (i) => rect(20 + 4.5 * i, 15 + (i % 3) * 3, 3, 8, 1, mint))
+      )
+    case 'oled':
       return (
         base +
         rect(4, 4, 52, 32, 3, ink) +
@@ -162,4 +171,25 @@ export function illustration(b) {
     image += `<g transform="translate(${x} ${y}) rotate(6) scale(${columns === 2 ? 0.86 : 1}) translate(-30 -20)">${accessory(k)}</g>`
   })
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 204" aria-hidden="true">${image}</svg>`
+}
+
+// Each sheet holds nine landscape covers in build-number order.
+// Inset the viewport slightly to hide seams at fractional pixel sizes.
+export function musicCover(b) {
+  const i = Number(b.number) - 1
+  const scene = document.createElement('span')
+  scene.className = 'scene'
+  const pos = [0.6, 50, 99.4]
+  scene.style.backgroundImage = 'url("covers/music-' + (1 + Math.floor(i / 9)) + '.webp")'
+  scene.style.backgroundPosition = pos[i % 3] + '% ' + pos[Math.floor(i / 3) % 3] + '%'
+  scene.style.backgroundSize = '308% 308%'
+  return scene
+}
+
+export function partIcon(key) {
+  const board = key === 'peer' ? 'yd' : key
+  const shape = Object.hasOwn(boardStyle, board)
+    ? pcbArt(board, 36, 36, 58 / Math.max(...boardStyle[board].slice(0, 2)))
+    : '<g transform="translate(6 16)">' + accessory(key) + '</g>'
+  return '<svg viewBox="0 0 72 72" aria-hidden="true">' + shape + '</svg>'
 }

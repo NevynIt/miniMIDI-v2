@@ -9,6 +9,7 @@ const download = async (p, id) => {
 }
 ;(async () => {
   const { builds } = await import('../../configurator/web/hardware-design/bench.mjs')
+  const { estimate } = await import('../../configurator/web/hardware-design/build-cost.mjs')
   const b = await chromium.launch({ args: ['--no-sandbox'] })
   const errors = []
   const c = await b.newContext()
@@ -55,6 +56,21 @@ const download = async (p, id) => {
         'overflow at ' + width,
       )
     }
+    await p.setViewportSize({ width: 390, height: 844 })
+    await p.selectOption('#jump', '07')
+    await p.check('#sides')
+    await p.waitForSelector('#review')
+    assert.match(await p.innerText('#detail h2'), /Pocket arpeggiator/)
+    for (const [name, selector] of [
+      ['cover art', '.scene'],
+      ['components', 'svg'],
+    ]) {
+      await p.click('.pictures button[aria-label*="' + name + '"]')
+      await p.waitForSelector('#picture-dialog[open] ' + selector)
+      await p.click('#picture-dialog button')
+    }
+    await p.uncheck('#sides')
+    await p.setViewportSize({ width: 1280, height: 840 })
     await p.click('#starters [data-build="02"]')
     const [hd] = await Promise.all([p.waitForEvent('popup'), p.click('#review')])
     await hd.waitForSelector('#pin-audit:visible')
@@ -66,6 +82,14 @@ const download = async (p, id) => {
       p = await c.newPage()
       await p.goto(base + 'bench.html?build=' + n)
       await p.waitForSelector('#review')
+      assert.equal(await p.locator('.pictures svg').count(), 1)
+      assert.equal(await p.locator('.part-prices li svg').count(), estimate(build).lines.length)
+      assert.equal(await p.locator('.part-prices li').count(), estimate(build).lines.length)
+      assert(
+        (await p.locator('.pictures .scene').evaluate((el) => el.style.backgroundImage)).includes(
+          'music-' + Math.ceil(Number(n) / 9) + '.webp',
+        ),
+      )
       if (['37', '46', '50'].includes(n)) {
         const [editor] = await Promise.all([p.waitForEvent('popup'), p.click('#review')])
         await editor.waitForSelector('#pin-audit[open]')

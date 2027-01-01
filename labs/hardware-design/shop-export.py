@@ -7,7 +7,8 @@ from shutil import copyfile
 
 web = Path(__file__).resolve().parents[2] / "configurator/web/hardware-design"
 out = Path(os.environ["BENCH_OUT"])
-origin = "https://ai.dweomyr.it/minimidi/configurator/hardware-design/"
+site = "https://nevynit.github.io/miniMIDI-v2"
+origin = site + "/configurator/hardware-design/"
 (out / "covers").mkdir(exist_ok=True)
 for cover in (web / "covers").glob("music-*.webp"):
     copyfile(cover, out / "covers" / cover.name)
@@ -22,9 +23,10 @@ js = check_output(
      "--external:node:*", "--minify"],
     cwd=web, text=True,
 )
-html = (html.replace('href="/minimidi"', 'href="https://ai.dweomyr.it/minimidi"')
+html = (html.replace('href="/minimidi"', f'href="{site}"')
+        .replace('<a href="miniMIDI-Breadboard.zip" download>Offline bundle</a>', '')
         .replace('href="./"', f'href="{origin}"')
         .replace('href="wizard.html"', f'href="{origin}wizard.html"')
         .replace('href="bench.html"', 'href="index.html"')
         .replace('<script type="module" src="shop.mjs"></script>', f'<script type="module">{js}</script>'))
-(out / "catalogue.html").write_text(html)
+(out / "catalogue.html").write_text(html.replace("https://ai.dweomyr.it/minimidi/", site + "/"))

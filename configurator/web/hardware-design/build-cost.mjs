@@ -39,7 +39,7 @@ export function estimate(b) {
     cents: Math.round(product.price * 100),
     url: product.url,
   }
-  const lines = [main],
+  const lines = [{ ...main, icon: b.board }],
     extra = []
   const has = (k) => b.fit.includes(k)
   for (const key of b.fit) {
@@ -48,7 +48,12 @@ export function estimate(b) {
       if (b.number > '30') continue
     }
     const p = references[{ keys: 'key', peer: 'yd', stereo: 'mic' }[key] || key]
-    if (p) lines.push(key === 'stereo' ? { ...p, name: '2 × ' + p.name, cents: p.cents * 2 } : p)
+    if (p)
+      lines.push({
+        ...p,
+        icon: key,
+        ...(key === 'stereo' ? { name: '2 × ' + p.name, cents: p.cents * 2 } : {}),
+      })
   }
   if (has('speaker')) extra.push('speaker')
   if (has('apc')) extra.push('APC Key 25 mk2')

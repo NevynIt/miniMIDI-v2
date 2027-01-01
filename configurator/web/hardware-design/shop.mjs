@@ -1,6 +1,6 @@
 import { builds, boards } from './bench.mjs'
 import { estimate, money } from './build-cost.mjs'
-import { illustration } from './shop-art.mjs'
+import { illustration, musicCover } from './shop-art.mjs'
 
 const $ = (id) => document.getElementById(id)
 const node = (tag, message, cls) => {
@@ -118,21 +118,10 @@ for (const key of modes) {
   }
 }
 
-// Each generated sheet holds nine landscape covers in build-number order.
-// Inset the viewport slightly to hide seams at fractional pixel sizes.
-function artwork(el, entry) {
-  const { b, image } = entry
-  el.dataset.board = b.board
-  if (choice('art') === 'hardware') {
-    el.innerHTML = image
-    return
-  }
-  const i = Number(b.number) - 1
-  const scene = node('div', '', 'scene')
-  scene.style.backgroundImage = 'url("covers/music-' + (1 + Math.floor(i / 9)) + '.webp")'
-  const pos = [0.6, 50, 99.4]
-  scene.style.backgroundPosition = pos[i % 3] + '% ' + pos[Math.floor(i / 3) % 3] + '%'
-  el.append(scene)
+function artwork(el, entry, mode = choice('art')) {
+  el.dataset.board = entry.b.board
+  if (mode === 'hardware') el.innerHTML = entry.image
+  else el.replaceChildren(musicCover(entry.b))
 }
 let results = []
 let index = 0
@@ -145,6 +134,23 @@ function display(at) {
   const title = item.querySelector('h2')
   title.id = 'preview-title'
   const note = node('p', entry.b.trial)
+  const alternate = node('button', '', 'alternate')
+  const main = item.querySelector('.photo')
+  let mode = choice('art')
+  function pair() {
+    const other = mode === 'music' ? 'hardware' : 'music'
+    alternate.setAttribute('aria-label', 'Enlarge ' + (other === 'music' ? 'cover art' : 'components'))
+    artwork(alternate, entry, other)
+  }
+  pair()
+  alternate.onclick = () => {
+    mode = mode === 'music' ? 'hardware' : 'music'
+    const number = main.querySelector('b')
+    artwork(main, entry, mode)
+    main.append(number)
+    pair()
+  }
+  item.querySelector('.body').prepend(alternate)
   title.after(note)
   $('preview').replaceChildren(item)
   $('position').textContent = index + 1 + ' / ' + results.length

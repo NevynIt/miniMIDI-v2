@@ -1,6 +1,7 @@
 import { boards, builds, makeBench } from './bench.mjs'
 import { estimate, money, limits } from './build-cost.mjs'
 import { assembly, drawing, landing, carrier } from './bench-drawing.mjs'
+import { illustration, musicCover, partIcon } from './shop-art.mjs'
 import { sendDesign } from './transfer.mjs'
 
 const $ = (id) => document.getElementById(id)
@@ -15,6 +16,28 @@ function button(label, fn, sub) {
   e.onclick = fn
   if (sub) e.append(node('span', sub))
   return e
+}
+function buildPictures(b) {
+  const strip = node('div', '', 'pictures')
+  for (const name of ['Cover art', 'Components']) {
+    const image = node('span', '', 'visual')
+    if (name === 'Cover art') image.append(musicCover(b))
+    else image.innerHTML = illustration(b)
+    const open = button('', () => {
+      const dialog = $('picture-dialog')
+      $('picture-name').textContent = b.name + ' · ' + name
+      $('picture-frame').replaceChildren(image.cloneNode(true))
+      dialog.showModal()
+    })
+    open.append(image, node('span', name, 'picture-label'))
+    open.setAttribute('aria-label', 'Enlarge ' + name.toLowerCase() + ' for ' + b.name)
+    open.setAttribute('aria-haspopup', 'dialog')
+    strip.append(open)
+  }
+  return strip
+}
+$('picture-dialog').onclick = (e) => {
+  if (e.target === $('picture-dialog')) e.target.close()
 }
 function list(values) {
   const ul = node('ul')
@@ -124,6 +147,7 @@ async function show(b) {
     node('small', b.level + '  /  ' + boards[b.board]),
     node('h2', b.number + ' · ' + b.name),
     node('p', b.trial),
+    buildPictures(b),
   )
   try {
     const mounts = node('div', '', 'act')
@@ -181,13 +205,14 @@ async function show(b) {
     const plan = !sides && landing(b, wires)
     if (plan) actions.append(button('Layout SVG ↓', () => download(plan.image, '-layout')))
     const quote = estimate(b)
-    const links = node('ul')
+    const links = node('ul', '', 'part-prices')
     for (const part of quote.lines) {
       const row = node('li')
       const a = node('a', part.name)
       a.href = part.url
       a.rel = 'noreferrer'
-      row.append(a, ' · ' + money(part.cents))
+      row.innerHTML = partIcon(part.icon)
+      row.append(a, node('strong', money(part.cents)))
       links.append(row)
     }
     box.append(

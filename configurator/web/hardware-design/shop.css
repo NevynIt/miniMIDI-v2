@@ -407,7 +407,6 @@ button:hover {
 .scene {
   width: 100%;
   aspect-ratio: 3/2;
-  background-size: 308% 308%;
   background-repeat: no-repeat;
 }
 #grid.gallery {
@@ -558,4 +557,26 @@ body:has(#viewer[open]) {
   .group-name {
     padding: 0 8px 8px;
   }
+}
+#viewer .body {
+  display: block;
+}
+#viewer .alternate {
+  float: right;
+  width: 30%;
+  aspect-ratio: 3/2;
+  padding: 0;
+  margin: 0 0 8px 14px;
+  overflow: hidden;
+  border: 0;
+  background: #dbeae9;
+  cursor: zoom-in;
+  display: grid;
+  place-items: center;
+}
+#viewer .alternate svg {
+  width: 100%;
+}
+#viewer .tags {
+  clear: both;
 }
