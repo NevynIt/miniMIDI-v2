@@ -70,6 +70,9 @@ LABS_PAGES = {
     "virtual-rig/r89/": "Virtual Rig · Patch views",
     "virtual-rig/three/": "Virtual Rig · Three tabs",
     "cpp/demo/": "C++ Library browser demo",
+    "configurator/hardware-design/controllers/": "MIDI Controller Panels",
+    "configurator/hardware-design/webtracks/": "Web Tracks",
+
 }
 LABS_FEATURED = (
     ("usb-descriptors/circuit/", "Circuit Tracks Player", "Lettore Circuit Tracks",

@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 EXTENSIONS = {
     ".bin", ".cpp", ".css", ".csv", ".elf", ".gz", ".hpp", ".html",
-    ".js", ".json", ".md", ".mjs", ".pcm", ".sf2", ".txt", ".uf2",
+    ".js", ".json", ".md", ".mjs", ".pcm", ".sf2", ".svg", ".txt", ".uf2",
     ".wasm", ".webp", ".xlsx", ".yaml", ".zip",
 }
 
@@ -25,9 +25,14 @@ def copy_tracked(source, destination, excluded=()):
     for name in filter(None, names):
         relative = name.removeprefix(prefix)
         name_path = Path(relative)
-        if relative.startswith(excluded) or (
-            name_path.suffix not in EXTENSIONS and name_path.name not in {"LICENSE", "LICENSES"}
-        ):
+        # Web Tracks ships its licensed, synthetic starter pack, stored with the app.
+        starter = source == "configurator/web" and (
+            (relative.startswith("hardware-design/webtracks/pack/")
+             and name_path.suffix in {".ncs", ".syx", ".wav"})
+            or relative == "hardware-design/webtracks/data/Empty.ncs"
+        )
+        permitted = name_path.suffix in EXTENSIONS or name_path.name in {"LICENSE", "LICENSES"}
+        if relative.startswith(excluded) or not (starter or permitted):
             continue
         path = (ROOT / name).resolve(strict=True)
         if not path.is_relative_to(ROOT / source):

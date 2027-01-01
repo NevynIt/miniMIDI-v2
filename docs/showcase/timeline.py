@@ -56,6 +56,8 @@ SEQUENCER_ROUNDS = {"clock": 206, "edit": 262, "keep": 244, "player": 243, "sram
 
 # Short descriptions for generated pages and views that share one HTML source.
 DESCRIPTIONS = {
+    "configurator/hardware-design/controllers/": "Play a browser MIDI controller and route its notes into the wizard rack.",
+    "configurator/hardware-design/webtracks/": "Sequence browser instruments and drums with the synthetic starter pack or a local Pack.",
     "configurator/": "Choose boards, assign roles and inspect a design.",
     "configurator/hardware-design/": "Compare boards and components and open an editable hardware design.",
     "configurator/hardware-design/shop.html": "Browse the illustrated gallery of all 50 builds and filter by board, musical goal or price.",

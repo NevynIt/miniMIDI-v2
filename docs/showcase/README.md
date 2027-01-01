@@ -107,7 +107,9 @@ Keep the hidden configuration files and `SHA256SUMS` alongside `public/`. Previe
 The public build serves Hardware Designer, the Board Finder, setup wizard,
 breadboard builds and the APC Standard workbench with Firmware Designer. The
 wizard's compiler, project transfers, WebAssembly and UF2 downloads use static
-files under the gallery path. The full Circuit Tracks player includes its
+files under the gallery path. The controller tabs and Web Tracks use an
+in-browser MIDI connection. Web Tracks includes the upstream MIT-licensed
+app and synthetic starter pack with their notices. The full Circuit Tracks player includes its
 original demo and opens Packs from the listener’s computer.
 
 [design.py](design.py) exports tracked web files from the reviewed checkout. It
