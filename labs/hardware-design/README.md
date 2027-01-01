@@ -19,6 +19,8 @@ The [wizard](../../configurator/web/hardware-design/wizard.mjs) uses the same pr
 
 ## Board Live
 
+[Install a resident loader](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html#loader) from Goals. Select the Waveshare RP2040-PiZero for hub and microSD support, or the native USB profile for RP2040-Zero and Pico. The wizard and Firmware Designer both load the linked rack over USB for the current session. A performance UF2 sets the startup instrument.
+
 [Check the RP2040-PiZero](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html?items=pi2040-1&goals=synth,bridge,seq,monitor,host,pc,usb,sd,stream,expand#piCheck) from the Board step. The [PiZero guide](ws34641/PiZero.md) covers the optional RAM check, SD read, hub and keyboard detection, performance firmware and current verification limits. J1 connects the computer and J2 hosts the hub.
 
 [Connect the board](https://ai.dweomyr.it/minimidi/configurator/hardware-design/board.html) for a browser audio monitor, virtual controllers and USB cable routing. Both the RP2040-PiZero and [RP2350-USB-C](ws34641/README.md) use the linked rack and planner settings from Firmware Designer. Choose **Build performance firmware** in the wizard or **Download performance UF2** in Firmware Designer. Check each board’s connector map before installation.
@@ -37,6 +39,8 @@ Choose **Play** on a catalogue card or wiring sheet to keep the board, mounting 
 All controller tabs exchange MIDI over [Virtual Rig](../virtual-rig/web/three/). The wizard creates a private connection for each window. Timing, health checks and connection status belong to the transport. No tab sends audio, project objects, button actions, register state or firmware to another instrument. Tab links use SharedWorker or a dedicated worker with BroadcastChannel. Keep tabs in the same browser and origin. A frozen tab can time out. Reopen it from the wizard. Web MIDI needs a supporting browser, a secure context and explicit permission. The wizard offers it for USB host plans.
 
 ### Choosing programs during performance
+
+In **Music** use **Choose instruments per layer** for up to four lists. Focus a layer in Play A or Play B Voices and choose a program with Solo or Layer. For a shared list, follow the example below. [SD samplers](ws34641/PiZero.md#choose-sounds-and-samples) include WAV keys, WAV loop and a streaming WAV one-shot. Each layer can use a separate file.
 
 Try [three sounds and two inserts](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html?bench=33&sounds=sound.piano,sound.flute,sound.organ&effects=drive,room&play=1&view=a). In **Music**, select the sounds to compile and set **Simultaneous sound registers** to the maximum number you want to hear together. The wizard offers one to four registers, up to the number of melodic choices. It defaults to two when possible. Only the first starts active. The MPK pad split keeps Kit on a separate path.
 

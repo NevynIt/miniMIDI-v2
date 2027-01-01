@@ -10,10 +10,11 @@ import { makeInstrument, surfaceProgram, makeController } from '../usb/session.j
 // as Firmware Designer's replay worker. Only the trusted catalogue project
 // returned for this plan can be instantiated here.
 export async function openRack(binary) {
-  const ref = await makeReference(binary.bin, binary.format)
+  const ref = await makeReference(binary.bin, binary.format, [], binary.media)
   const call = (op, code = 0, value = 0) => {
     const result = ref.call(op, code, value)
-    if (result.rc) throw Error('Firmware Designer returned ' + result.rc + ' for MM2 operation ' + op)
+    if (result.rc)
+      throw Error('Firmware Designer returned ' + result.rc + ' for MM2 operation ' + op)
     return op === OP.command ? result.result : result.bytes
   }
   const reset = () => {
@@ -87,7 +88,8 @@ export function performanceRack(selection, controls, player, report) {
         singleInput.delete(k)
       }
       if ((status & 240) === 176) {
-        if (n === 120 || n === 123) for (const k of singleInput.keys()) if (k >> 8 === id >> 8) off(k)
+        if (n === 120 || n === 123)
+          for (const k of singleInput.keys()) if (k >> 8 === id >> 8) off(k)
       } else {
         off(id)
         if ((status & 240) === 144 && v) singleInput.set(id, play(0, n, v, true))

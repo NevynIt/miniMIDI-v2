@@ -6,6 +6,7 @@ export function mountRegisters(box, bank, controls, wake, kit) {
   const { sounds, inserts, count } = bank.layout
   const label = (k) => RackModel.types[k].name
   const buttons = []
+  const layerRows = []
   let last
   function group(title) {
     const row = document.createElement('div')
@@ -32,8 +33,19 @@ export function mountRegisters(box, bank, controls, wake, kit) {
     const mode = group('Sounds')
     bind(mode, 'Solo', 'layer', 0, (s) => !s.layer)
     if (count > 1) bind(mode, 'Layer', 'layer', 1, (s) => s.layer)
-    const row = group('Choose a sound')
-    sounds.forEach((key, i) => bind(row, label(key), 'sound', i, (s) => s.active.includes(i + 1)))
+    if (bank.layout.lists) {
+      const layers = group('Edit layer')
+      bank.layout.lists.forEach((list, i) => {
+        bind(layers, 'Layer ' + (i + 1), 'focus', i, (s) => s.focus === i)
+        const row = group('Layer ' + (i + 1))
+        layerRows.push(row)
+        for (const id of list)
+          bind(row, label(sounds[id - 1]), 'sound', id - 1, (s) => s.active[i] === id)
+      })
+    } else {
+      const row = group('Choose a sound')
+      sounds.forEach((key, i) => bind(row, label(key), 'sound', i, (s) => s.active.includes(i + 1)))
+    }
   }
   if (inserts.length) {
     const row = group('Inserts')
@@ -62,6 +74,7 @@ export function mountRegisters(box, bank, controls, wake, kit) {
     if (!box.hidden && last === s) return false
     box.hidden = false
     last = s
+    layerRows.forEach((row, i) => (row.hidden = s.focus !== i))
     for (const [b, lit] of buttons) b.setAttribute('aria-pressed', String(!!lit(s)))
     const fx = inserts.filter((_, i) => s.fx & (1 << i)).map(label)
     status.textContent = [

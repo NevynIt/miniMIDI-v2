@@ -110,6 +110,76 @@ for(int i=0;i<32;++i){
   }
 `;
   }
+  // Adapt the MM2 clip voice to a held-note window. p[3] is a borrowed
+  // descriptor for this block, supplied only by the compiled rack's storage HAL.
+  function sampleVoice(mode){
+    const stream=mode==='stream'
+    return `constexpr bool stream=${stream}, loop=${mode==='loop'};
+constexpr unsigned voices=stream?1:4;
+if(!c.p[3])return;
+auto *media=reinterpret_cast<volatile unsigned*>(static_cast<unsigned>(c.p[3]));
+auto *pcm=reinterpret_cast<const short*>(static_cast<unsigned>(c.p[3])+32);
+const unsigned length=media[0], rate=media[1], cap=media[2], root=media[3];
+if(!length||!cap||root>127)return;
+static constexpr unsigned ratios[]={${Array.from({length:255},(_,i)=>Math.max(1,Math.min(131072,Math.round(4096*2**((i-127)/12)))))}};
+int *s=c.state;
+for(unsigned key=0;key<128;key++){
+  const int v=c.a->notes[key];
+  const unsigned bit=1u<<(key%32);
+  int& mask=s[key/32];
+  if(!v){mask&=~bit;continue;}
+  if(mask&bit)continue;
+  mask|=bit;
+  unsigned pick=voices;
+  for(unsigned i=0;i<voices;i++){
+    int *old=s+8+i*6;
+    if(old[2]&&old[1]==int(key)){pick=i;break;}
+    if(!old[2])pick=i;
+  }
+  if(pick==voices)pick=unsigned(s[4]++)%voices;
+  int *voice=s+8+6*pick;
+  voice[0]=0;voice[1]=int(key);voice[2]=v;voice[3]=0;voice[4]=0;
+  unsigned base=(rate*4096+24000)/48000;
+  voice[5]=stream?base:(base*ratios[127+key-root]+2048)>>12;
+  if(stream)s[5]=0;
+  if(stream&&length>cap&&media[5]){
+    media[5]=0;
+    media[6]=media[6]+1;
+  }
+}
+if(stream&&media[7]!=media[6])return;
+const unsigned ready=media[4];
+int mix[32];for(int j=0;j<32;j++)static_cast<volatile int*>(mix)[j]=0;
+for(unsigned i=0;i<voices;i++){
+  int *v=s+8+i*6;
+  if(!v[2])continue;
+  if(!stream&&!c.a->notes[v[1]]&&!v[3])v[3]=256;
+  unsigned at=unsigned(v[0]),frac=unsigned(v[4]),step=unsigned(v[5]);
+  unsigned cursor=stream?unsigned(s[5]):0;
+  for(unsigned j=0;j<32;j++){
+    if(at>=length){
+      if(loop){while(at>=length)at-=length;}
+      else{v[2]=0;break;}
+    }
+    unsigned next=at+1;
+    if(next>=length)next=loop?0:at;
+    if(at>=ready||next>=ready)break;
+    const unsigned idx=stream?cursor:at;
+    const unsigned other=stream?(next==at?cursor:(cursor+1==cap?0:cursor+1)):next;
+    int x=(int(pcm[idx])*(4096-int(frac))+int(pcm[other])*int(frac))>>12;
+    x=(x*v[2])>>7;
+    if(v[3]){x=(x*v[3])>>8;if(!--v[3]){v[2]=0;break;}}
+    mix[j]+=x;
+    frac+=step;at+=frac>>12;
+    if(stream){cursor+=frac>>12;if(cursor>=cap)cursor-=cap;}
+    frac&=4095;
+  }
+  v[0]=int(at);v[4]=int(frac);
+  if(stream)s[5]=int(cursor);
+  if(stream&&length>cap)media[5]=at>length?length:at;
+}
+for(int j=0;j<32;j++)c.out->audio[j]=clip((mix[j]*c.control<0>())/100);`
+  }
   function voice(t){
     const p=t.patch;
     if(!p)throw Error('Missing synthesis patch for '+t.name);
@@ -168,6 +238,7 @@ for(int i=0;i<32;++i)c.out->audio[i]=clip((mix[i]*level)>>15);
     const t=RackModel.types[key];
     const math={add:'x+y',subtract:'x-y',multiply:'(int)(((long long)x*y)>>10)',min:'x<y?x:y',max:'x>y?x:y'};
     if(t.op) return 'int x=c.p[0], y=c.p[1];\nc.out->value = '+math[key]+';';
+    if(t.patch?.sample)return sampleVoice(t.patch.sample);
     if(t.kind==='generator')return voice(t);
     if(key==='sequencer') return `// One velocity plane per step. Modes: stop, play, overdub, replace, erase, live.
 int step=c.state[1],phase=c.state[0],length=limit(c.p[1]>>10,1,32);
@@ -469,7 +540,7 @@ c.state[0]=ic1; c.state[1]=ic2;`;
 
 // ${t.name} · ${key}${t.stateWords>64?' · '+t.stateWords+' private state words':''}${controls.length?'\n// Q10 controls · '+controls.join(', '):''}
 struct ${name} : minimidi::Module<${name}> {
-${t.patch?.kit?kitVoice(t.patch)+`  static constexpr short wave[256]={${sine}};\n`:t.kind==='generator'?`  static constexpr unsigned steps[128]={${increments}};
+${t.patch?.sample?'':t.patch?.kit?kitVoice(t.patch)+`  static constexpr short wave[256]={${sine}};\n`:t.kind==='generator'?`  static constexpr unsigned steps[128]={${increments}};
 ${t.patch.engine==='Subtractive'?'':`  static constexpr short wave[256]={${sine}};\n`}`:''}  void process(Block& c) noexcept {
     ${body.replaceAll('\n','\n    ')}
   }

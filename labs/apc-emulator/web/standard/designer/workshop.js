@@ -45,6 +45,22 @@ function firmwareWorkshop(host) {
  // Each assignment is an editable CC module, with a parameter cable or a
  // live register/insert destination. No device ID from the browser is saved.
  let mappingOpen=false;
+ const previews=new Map();
+ function sampleControls(){
+   const layers=[...host.plan().nodes.values()].filter(n=>n.choices.some(k=>RackModel.types[k].patch?.sample));
+   if(!layers.length)return '';
+   return '<details open><summary>microSD samples</summary><p>Each layer has its own WAV. The project saves the path. For browser playback, attach a local copy. Reserve sample memory under Memory → Other.</p>'+
+     layers.map(n=>{
+       const {path='',root=60,kib=32}=n.sample||{};
+       const file=previews.get(n.id);
+       return `<fieldset data-sample="${esc(n.id)}"><legend>${esc(n.label)}</legend>
+       <label>WAV path on card<input name="path" value="${esc(path)}" placeholder="Samples/Piano.wav"></label>
+       <label>Root MIDI note<input name="root" type="number" min="0" max="127" value="${root}"></label>
+       <label>Memory in KiB<input name="kib" type="number" min="4" max="255" value="${kib}"></label>
+       <label class="file-label">Local preview · ${file?.path===path?esc(file.wav.name):'Choose WAV'}<input type="file" name="wav" accept=".wav"></label>
+       </fieldset>`;
+     }).join('')+'</details>';
+ }
  function controls(){
    const graph=host.plan(),rack=host.rack();
    const nodes=[...graph.nodes.values()];
@@ -54,7 +70,7 @@ function firmwareWorkshop(host) {
    const destinations=[];
    for(const node of nodes){
      const label=node.label+' · '+node.id+' · ';
-     if(node.switchable&&((node.kind==='generator'&&node.choices.length>1)||
+     if(node.switchable&&((node.kind==='generator'&&(node.choices.length>1||node.layerList))||
        ['biquad','pan','room','echo','drive'].includes(node.kind)))
        destinations.push([node.id+':@',label+(node.kind==='generator'?'program':'on / off')]);
      for(const pin of Object.keys(node.definition.parameters))
@@ -99,7 +115,7 @@ function firmwareWorkshop(host) {
    });
  }
  function wave(){
-   return boardName&&host.model().settings.board===(boardName==='RP2040-PiZero'?'rp2040':'rp2350');
+   return boardName&&host.model().settings.board===(boardName.startsWith('RP2040')?'rp2040':'rp2350');
  }
  function musicBoard(){
    return wave()&&state.mode==='rack'&&!state.input&&host.model().steps.some(j=>j.run&&['mpkMini3','midiKeys','circuitTracks','microFreak','pads8','apcMk2','apc'].includes(j.module))&&host.model().steps.some(j=>j.run&&j.module==='audioOut');
@@ -107,19 +123,19 @@ function firmwareWorkshop(host) {
  function boardPanel(){
    if(!musicBoard())return '';
    const music=firmware?.music;
-   const zero=boardName==='RP2040-PiZero';
+   const zero=boardName==='RP2040-PiZero',native=boardName==='RP2040 USB';
    const nativePC=hardware.processors[0].usb.modes[0].paths.some(p=>p.controller==='pio'&&hardware.processors[0].usb.ports.some(q=>q.id===p.id&&q.role==='host'));
-   const pc=zero?'J1':nativePC?'port 6':'port 9';
+   const pc=native?'native USB':zero?'J1':nativePC?'port 6':'port 9';
    const live=location.port==='8103'?location.origin.replace(/:8103$/,':8115')+'/hardware-design/board.html':'/minimidi/configurator/hardware-design/board.html';
    return `<section class="fw-card"><h4>${boardName} · Play on the board</h4>
-   <p>${zero?'PIO USB J2':nativePC?'PIO USB-C 9':'Native USB-C 6'} supports a hub with up to seven devices including an optional UAC1 48 kHz stereo output. Assign MIDI ports in Board Live. Connect the PC to ${pc} for Board Live. Install through ${zero?'J1':'port 6'}. Use one power source. The board keeps running without the browser.</p>
+   ${native?'<p>Native USB for MIDI input, Board Live and audio capture. No host socket on this profile.</p>':`<p>${zero?'PIO USB J2':nativePC?'PIO USB-C 9':'Native USB-C 6'} supports a hub with up to seven devices including an optional UAC1 48 kHz stereo output. Assign MIDI ports in Board Live. Connect the PC to ${pc} for Board Live. Install through ${zero?'J1':'port 6'}. Use one power source. The board keeps running without the browser.</p>`}
    <p>Memory sets the module and buffer budgets. Build links the selected controller and rack together.</p>
    <div class="fw-tools">
    <a class="nativeLink" href="${live}" target="_blank" rel="noopener">Board Live ↗</a></div>
    ${music?`<p>Ready · ${bytes(music.uf2.length)} UF2 · ${esc(music.inputs.join(' · '))}.</p>
    <p>${music.bridge?'USB MIDI on '+pc+' · '+(music.bridge===1?'Direct rack events with channel selection.':'Processed notes on channel 1 only.')+' The first MIDI port carries the rack. Other ports reach individual USB instruments. Board Live uses a separate serial interface.':'USB MIDI off. Connect a MIDI monitor as the first MIDI or display output to enable the bridge.'}</p>
-   <div class="fw-tools">${button('host','Download performance UF2','hot')}${navigator.serial?button('boot','Restart MM2 in BOOTSEL'):''}${window.showDirectoryPicker?button('drive','Write to BOOTSEL drive'):''}</div>
-   <p>Installing replaces the serial receiver. After installation, hold BOOT while connecting ${zero?'J1':'port 6'} for later updates. If drive access fails, copy the performance UF2 manually.</p>`: '<p>Choose Build below to prepare a performance UF2.</p>'}
+   <div class="fw-tools">${music.profile&&navigator.serial?button('resident','Load rack over USB','hot'):''}${button('host','Download performance UF2','hot')}${navigator.serial?button('boot',music.profile?'Restart in BOOTSEL':'Restart MM2 in BOOTSEL'):''}${window.showDirectoryPicker?button('drive','Write to BOOTSEL drive'):''}</div>
+   ${music.profile?'<p>Load into RAM with the resident loader or copy a performance UF2 to set the startup rack.</p>':`<p>Installing replaces the serial receiver. After installation, hold BOOT while connecting ${zero?'J1':'port 6'} for later updates. If drive access fails, copy the performance UF2 manually.</p>`}`: '<p>Choose Build below to prepare a performance UF2.</p>'}
    </section>`;
  }
  function boards(){
@@ -227,6 +243,7 @@ function firmwareWorkshop(host) {
       <div class="fw-chips">${active.map(j=>`<button data-plan="job:${j.id}" title="${esc(j.module)}">${esc(j.name)}</button>`).join('')}</div>
       ${state.project?.circuit?`<label>Circuit source · ${esc(state.project.name)}<select id="fwInput">${menu('','Disconnected',state.input)}${active.filter(j=>j.module==='audioIn').map(j=>menu(j.id,j.name+' · '+j.id,state.input)).join('')}</select></label>`:''}
       ${state.input?sceneDetail():''}
+      ${sampleControls()}
       ${controls()}
       ${details('Test notes and MIDI CC',`<p>One pair per line. Use 0–127 for a note, 128 + controller number for a connected CC. Follow it with a value from 0 to 127. Use 0 to release a key. The test plays all commands before block one.</p>
          <label>Commands<textarea id="fwEvents" rows="3" maxlength="1600">${esc(state.events??'48 104\n67 98')}</textarea></label>`)}
@@ -349,6 +366,15 @@ function firmwareWorkshop(host) {
    try{
      const build=await api();
      const src=await build.source(ctx,selection);
+     if(src.layout?.samples?.length){
+       const {mediaImage}=await import('./sample-media.js');
+       const files={};
+       for(const entry of src.layout.samples){
+         const file=previews.get(entry.id);
+         if(file?.path===entry.path)files[entry.id]=file.wav;
+       }
+       src.previewMedia=await mediaImage(src.layout.samples,files);
+     }
      if(token!==revision)return;
      project=src;status='Compiling and running WebAssembly…';paint();
      const result=await build.run(src);
@@ -561,6 +587,21 @@ function firmwareWorkshop(host) {
        host.open({format:'miniMIDI.block-plan',version:1,rack:r,frames:32,rate:48000,settings});
        delete state.events;state.loopback=false;state.input=src.id;select('rack');return;
      }
+     case 'resident':{
+       const image=firmware;
+       if(!image?.music?.profile)return;
+       const port=await navigator.serial.requestPort();
+       if(image!==firmware)return;
+       const {sendRack}=await import('../native/resident.js');
+       notice='';
+       const ok=await sendRack(port,image.music.profile,image.record,(n,total)=>{
+         if(image!==firmware)return;
+         status='Loading · '+Math.floor(n*100/total)+'%';
+         if($('fwProgress'))$('fwProgress').textContent=status;
+       });
+       if(ok&&image===firmware){status='Rack loaded into RAM. Use Board Live to play.';paint()}
+       return;
+     }
      case 'host':if(firmware?.music)download(boardName+'-Performance.uf2',firmware.music.uf2);return;
      case 'boot':case 'drive':{
        const music=firmware?.music;
@@ -591,7 +632,7 @@ function firmwareWorkshop(host) {
      case 'play':case 'build':return prepare(key==='play');
      case 'listen':audio??=new AudioContext();await audio.resume();return play();
      case 'stop':return stop();
-     case 'source':return download('module.json',JSON.stringify(project,null,2),'application/json');
+     case 'source':return download('module.json',JSON.stringify({...project,previewMedia:undefined},null,2),'application/json');
      case 'wasm':return download('module.wasm',trial.wasm);
      case 'uf2':case 'group':case 'elf':{
        const f=firmware;
@@ -611,6 +652,19 @@ function firmwareWorkshop(host) {
  root.addEventListener('change',async e=>{
    const el=e.target;
    try{
+     const box=el.closest('[data-sample]');
+     if(box){
+       const id=box.dataset.sample;
+       const {path,root,kib,wav}=box.elements;
+       const file=wav.files[0];
+       const sample={path:path.value||file?.name||'',root:root.valueAsNumber,kib:kib.valueAsNumber};
+       const previous=previews.get(id);
+       if(file)previews.set(id,{path:sample.path,wav:file});
+       else if(previous?.path!==sample.path)previews.delete(id);
+       try{host.revise(r=>{r.nodes.find(n=>n.id===id).sample=sample})}
+       catch(error){if(previous)previews.set(id,previous);else previews.delete(id);throw error}
+       return;
+     }
      if(el.id==='fwCCSource'){
        const n=host.plan().nodes.get(el.value);
        $('fwCCNumber').value=n.values.cc??1;

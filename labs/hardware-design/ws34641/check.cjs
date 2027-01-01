@@ -40,6 +40,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
                       ' abcdefab01020304 4d4d0201 1 ' +
                       Number(mode === 'active'),
                   )
+                if (mode === 'resident') return say('MMHW2 rp2040-pizero idle')
                 return say('MMHW1 rp2040-pizero ' + (mode === 'ram' ? 'ram' : 'rack'))
               }
               if (cmd === 'bootsel') return say('OK')
@@ -59,6 +60,19 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
       }
       Object.defineProperty(navigator, 'serial', { value: { requestPort: async () => port } })
     })
+    await p.goto(base + 'wizard.html#loader')
+    assert(await p.isVisible('#loaderFile'))
+    for (const value of ['rp2040-usb', 'rp2040-pizero']) {
+      await p.selectOption('#loaderBoard', value)
+      const href = await p.getAttribute('#loaderFile', 'href')
+      assert.equal(href, value + '-loader.uf2')
+      const loader = await (await p.request.get(base + href)).body()
+      assert.equal(loader.readUInt32LE(loader.length - 500), 0x10020000)
+      assert.equal(loader.readUInt32LE(loader.length - 480), 0)
+    }
+    await p.click('#restartLoader')
+    await p.waitForFunction(() => sent.includes('bootsel') && !opened)
+    assert.deepEqual(await p.evaluate(() => sent), ['id', 'bootsel'])
     await p.goto(
       base +
         'wizard.html?items=pi2040-1&goals=synth,bridge,seq,monitor,host,pc,usb,sd,stream,expand#piCheck',
@@ -69,6 +83,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await start()
     await idle()
     assert.deepEqual(await p.evaluate(() => sent), ['id'])
+    await p.click('#checkLoader summary')
     assert(await p.isVisible('#checkBoot'))
     const res = await p.request.get(base + 'rp2040-pizero-check.uf2')
     const data = await res.body()
@@ -91,7 +106,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await p.click('#checkBoot')
     await idle()
     assert.deepEqual(await p.evaluate(() => sent), ['id', 'id', 'bootsel'])
-    for (const mode of ['other', 'active', 'ram', 'rack', 'absent', 'crc']) {
+    for (const mode of ['other', 'active', 'ram', 'rack', 'resident', 'absent', 'crc']) {
       await p.evaluate((m) => (window.mode = m), mode)
       await start()
       if (mode === 'other' || mode === 'active') {
@@ -100,7 +115,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
         continue
       }
       await p.waitForSelector('#checkResults li')
-      if (mode === 'ram' || mode === 'rack') {
+      if (['ram', 'rack', 'resident'].includes(mode)) {
         await p.waitForSelector('#checkResults :text("Note 60 on channel 1")')
         const text = await p.innerText('#checkResults')
         for (const word of ['CRC verified', 'USB hub', 'MPK mini 3', 'Hub port 3'])
@@ -116,7 +131,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     }
     assert.equal(await p.evaluate(() => sent.filter((x) => x === 'bootsel').length), 1)
     console.log(
-      'PiZero RAM-only addresses, idle MM2, wrong and busy receiver, SD, hub, keys, cleanup passed',
+      'PiZero RAM-only addresses, idle MM2, resident loader, wrong and busy receiver, SD, hub, keys, cleanup passed',
     )
   } finally {
     await b.close()

@@ -73,7 +73,7 @@ export function mappingEditor(catalogue, music, synth, host, invalidate, setting
       }
       box.append(group)
     }
-    if (synth && melodies().length > 1) {
+    if (synth && !music.layerLists && melodies().length > 1) {
       const picks = Array.from({ length: Math.min(4, melodies().length) }, (_, i) => [
         i + 1,
         i + 1 + ' · ' + (i === 0 ? 'solo only' : 'up to ' + (i + 1) + ' layers'),

@@ -70,6 +70,10 @@ const RackModel=(()=>{
         inventory:'M49 M50 M54 '+technique[patches[name].engine]});
     return key;
   });
+  for(const [id,title] of [['keys','WAV keys'],['loop','WAV loop'],['stream','WAV one-shot']]){
+    define('sound.wav-'+id,title,'Generators',{notes:midi},{sound:audio,thru:midi},{level:spec(100,0,100,1,'%')},
+      {kind:'generator',family:'sound',patch:{engine:'Samplers',sample:id},inventory:'SD · PCM16/24'});
+  }
   define('split','Key split','MIDI',{in:midi},{low:midi,high:midi},{key:spec(60,0,127)});
   define('midiMux','MIDI merge','MIDI',{a:midi,b:midi},{out:midi});
   define('midiDemux','MIDI fan-out','MIDI',{in:midi},{a:midi,b:midi});
@@ -186,10 +190,18 @@ const RackModel=(()=>{
       ids.add(n.id);
     }
     for(const n of r.nodes){
-      fields(n,['id','module','values','ranges','label','switchable','on','choices','cc','channel','min','max','midiSource','liveTarget','bus','track']);
+      fields(n,['id','module','values','ranges','label','switchable','on','choices','layerList','sample','cc','channel','min','max','midiSource','liveTarget','bus','track']);
       unique(n);
       const t=types[n.module];
       check(typeof n.module==='string'&&t&&text(n.label,40),'Unknown module or invalid label on '+n.id);
+      if(n.sample!==undefined){
+        fields(n.sample,['path','root','kib']);
+        const {path,root,kib}=n.sample;
+        check(t.kind==='generator'&&typeof path==='string'&&path.trim().length&&
+          new TextEncoder().encode(path).length<=255&&!/[\\:\x00-\x1f]/.test(path)&&!path.includes('..')&&/\.wav$/i.test(path)&&
+          Number.isInteger(root)&&root>=0&&root<=127&&Number.isInteger(kib)&&kib>=4&&kib<=255,'Choose a valid SD WAV path, root key and sample memory for '+n.id+'.');
+      }
+      if(n.layerList!==undefined)check(typeof n.layerList==='boolean'&&t.kind==='generator','Invalid layer list.');
       check(Array.isArray(n.choices)&&n.choices.includes(n.module)&&n.choices.length===new Set(n.choices).size&&
         n.choices.every(k=>typeof k==='string'&&(k===n.module||t.family&&types[k]?.family===t.family)),'Incompatible alternatives on '+n.id);
       // Fill the added controls when opening a pre-R590 rack. Preserve unknown-field checks.
@@ -231,7 +243,7 @@ const RackModel=(()=>{
       }
       if(n.liveTarget!==undefined){
         const target=nodes.get(n.liveTarget);
-        check(target?.switchable&&((target.kind==='generator'&&target.choices.length>1)||
+        check(target?.switchable&&((target.kind==='generator'&&(target.choices.length>1||target.layerList))||
           ['biquad','pan','room','echo','drive'].includes(target.kind)),'Choose a switchable register or insert for '+n.id+'.');
       }
     }

@@ -1,6 +1,7 @@
 // Link the selected APC implementation and rack together in the shared P0 pool.
 import { placement } from '../native/shared.js'
 import { assemble, packBoot } from './package.js'
+import { Resident } from '../native/resident.js'
 import { hex, Connection } from '../native/protocol.js'
 async function asset(url) {
   const r = await fetch(new URL(url, import.meta.url), { cache: 'no-cache' })
@@ -58,22 +59,34 @@ export async function makeBoard(src, firmware, names, tempo) {
   ])
   for (const [i, key] of [...sounds, ...fx].entries())
     new TextEncoder().encodeInto(names[key].name, binding.subarray(16 + i * 16, 32 + i * 16))
-  const packed = packBoot({ ...src, commands: '', mounts: [hex(binding)] }, arm)
+  const mounts=[hex(binding)]
+  const media=src.layout.samples
+  if(media?.length){
+    const data=[77,77,83,49,media.length]
+    for(const entry of media){
+      const path=new TextEncoder().encode(entry.path)
+      data.push(entry.kib,entry.root,+entry.stream,path.length,...path)
+    }
+    mounts.push(hex(new Uint8Array(data)))
+  }
+  const packed = packBoot({ ...src, commands: '', mounts }, arm)
   if (!!apc !== arm.pool.panel) throw Error('Rebuild for the selected controller.')
   const memory = placement(arm, src.destination)
   const template = arm.target === 'rp2040'
-    ? 'rp2040-pizero.uf2'
+    ? firmware.pioHost?'rp2040-pizero.uf2':'rp2040-usb.uf2'
     : firmware.pioHost ? 'ws34641-pio-host.uf2' : 'ws34641-host.uf2'
   const host = assemble(await asset(template), arm.target, packed.record, 0x20000)
   if (host.end > firmware.flashBytes) throw Error('Out of Waveshare flash.')
-  return { ...host, packed, memory, bridge, mpk: physical, apc: !!apc, tracks: !!tracks, inputs: [...new Set(midiInputs.map(p => names[p.module].name))] }
+  return { ...host, packed, memory, profile:arm.target==='rp2040'?template.slice(0,-4):null, bridge, mpk: physical, apc: !!apc, tracks: !!tracks, inputs: [...new Set(midiInputs.map(p => names[p.module].name))] }
 }
 export async function requestBoot(port, target, board) {
-  const link = new Connection(port)
+  const link = target==='rp2040'?new Resident(port):new Connection(port)
   const who = await link.open()
   try {
-    if (who.target !== target || who.live) throw Error('Choose an idle ' + target.toUpperCase() + ' MM2 receiver.')
-    if (!confirm('Restart ' + who.uid + ' in BOOTSEL? Confirm this is your ' + board + '.'))
+    if(who.profile && who.profile!==(board==='RP2040-PiZero'?'rp2040-pizero':'rp2040-usb'))
+      throw Error('Select the serial port for '+board+'.')
+    if (!who.profile && (who.target !== target || who.live)) throw Error('Choose an idle ' + target.toUpperCase() + ' MM2 receiver.')
+    if (!confirm('Restart ' + (who.uid||who.profile) + ' in BOOTSEL? Confirm this is your ' + board + '.'))
       return false
     await link.ok('bootsel')
     return true

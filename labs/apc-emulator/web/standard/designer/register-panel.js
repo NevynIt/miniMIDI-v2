@@ -10,12 +10,16 @@ export function registerPanel(rack, layout) {
   const names = ['', ...sounds.map((key) => RackModel.types[key].name)]
   for (const [i, key] of inserts.entries()) names[65 + i] = RackModel.types[key].name
   Object.assign(names, { 81: 'Solo', 82: 'Layer', 83: 'Prev bank', 84: 'Next bank', 85: 'Chain' })
+  programs.forEach((i) => {
+    names[86 + i] = 'Layer ' + (i + 1)
+  })
   let state, view, lamps, labels
   function read() {
     const flags = rack.command(commands.read + 16, 0)
     const active = programs.map((i) => rack.command(commands.read + i, 0))
     state = {
       active,
+      focus: (flags >> 13) - 1,
       flags,
       fx: flags & 255,
       layer: !!(flags & 256),
@@ -32,6 +36,7 @@ export function registerPanel(rack, layout) {
     rack.command(commands.restore + 16, state.fx & 127)
     rack.command(commands.restore + 19, state.fx >> 7)
     rack.command(commands.restore + 17, +state.layer)
+    if (state.focus >= 0) rack.command(commands.focus, state.focus)
     rack.command(commands.restore + 18, state.page)
     rack.command(commands.chain, +state.chain)
     read()
@@ -77,12 +82,14 @@ export function registerPanel(rack, layout) {
     if (count) model.active = state.active.filter(Boolean).map((id) => names[id])
     model.hint = state.full
       ? 'All registers are in use. Turn one off or choose Solo.'
-      : (count ? 'Solo replaces the sound. Layer toggles up to ' + count + ' registers. ' : '') +
-        (inserts.length
-          ? inserts.length > 1
-            ? 'Use Chain for multiple inserts. Tap a lit insert to bypass it.'
-            : 'Tap an insert to switch it on or off.'
-          : '')
+      : state.focus >= 0
+        ? 'Choose a layer, then a sound. Solo mutes the other layers. Layer keeps them playing.'
+        : (count ? 'Solo replaces the sound. Layer toggles up to ' + count + ' registers. ' : '') +
+          (inserts.length
+            ? inserts.length > 1
+              ? 'Use Chain for multiple inserts. Tap a lit insert to bypass it.'
+              : 'Tap an insert to switch it on or off.'
+            : '')
   }
   return { layout, handle, change, reset, paint, describe, state: () => state }
 }

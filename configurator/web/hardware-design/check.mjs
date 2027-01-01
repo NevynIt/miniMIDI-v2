@@ -5,6 +5,7 @@ class Inspector extends Connection {
     const reply = await this.ask('id', 3000)
     const board = /^MMHW1 rp2040-pizero (ram|rack)$/.exec(reply)
     if (board) return { mode: board[1] }
+    if (/^MMHW2 rp2040-pizero (idle|rack)$/.test(reply)) return { mode: 'resident' }
     const loader = await super.identify(reply)
     if (loader.target !== 'rp2040')
       throw Error('This receiver is not an RP2040. Check the selected board.')
@@ -135,7 +136,12 @@ export function hardwareCheck() {
         return
       }
       stop.hidden = false
-      const mode = board.mode === 'ram' ? 'RAM check' : 'Performance firmware'
+      const mode =
+        board.mode === 'ram'
+          ? 'RAM check'
+          : board.mode === 'resident'
+            ? 'Resident loader'
+            : 'Performance firmware'
       set(mode + ' · Reading microSD and USB devices…')
       const first = snapshot(await link.ask('scan', 4000))
       const baseline = new Map(first.ports.map((p) => [p.id, p.notes]))

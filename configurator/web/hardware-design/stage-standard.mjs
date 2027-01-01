@@ -7,7 +7,8 @@ var commands = {
   pad: 1510146048,
   read: 1510211584,
   restore: 1510277120,
-  chain: 1510342656
+  chain: 1510342656,
+  focus: 1510408192
 };
 
 // usb/labels.js
@@ -164,12 +165,16 @@ function registerPanel(rack, layout) {
   const names = ["", ...sounds.map((key) => RackModel.types[key].name)];
   for (const [i, key] of inserts.entries()) names[65 + i] = RackModel.types[key].name;
   Object.assign(names, { 81: "Solo", 82: "Layer", 83: "Prev bank", 84: "Next bank", 85: "Chain" });
+  programs2.forEach((i) => {
+    names[86 + i] = "Layer " + (i + 1);
+  });
   let state, view, lamps2, labels;
   function read() {
     const flags = rack.command(commands.read + 16, 0);
     const active = programs2.map((i) => rack.command(commands.read + i, 0));
     state = {
       active,
+      focus: (flags >> 13) - 1,
       flags,
       fx: flags & 255,
       layer: !!(flags & 256),
@@ -186,6 +191,7 @@ function registerPanel(rack, layout) {
     rack.command(commands.restore + 16, state.fx & 127);
     rack.command(commands.restore + 19, state.fx >> 7);
     rack.command(commands.restore + 17, +state.layer);
+    if (state.focus >= 0) rack.command(commands.focus, state.focus);
     rack.command(commands.restore + 18, state.page);
     rack.command(commands.chain, +state.chain);
     read();
@@ -228,7 +234,7 @@ function registerPanel(rack, layout) {
     if (context2(m) < 0 || !lamps2?.size) return;
     Object.assign(model.labels, labels);
     if (count) model.active = state.active.filter(Boolean).map((id) => names[id]);
-    model.hint = state.full ? "All registers are in use. Turn one off or choose Solo." : (count ? "Solo replaces the sound. Layer toggles up to " + count + " registers. " : "") + (inserts.length ? inserts.length > 1 ? "Use Chain for multiple inserts. Tap a lit insert to bypass it." : "Tap an insert to switch it on or off." : "");
+    model.hint = state.full ? "All registers are in use. Turn one off or choose Solo." : state.focus >= 0 ? "Choose a layer, then a sound. Solo mutes the other layers. Layer keeps them playing." : (count ? "Solo replaces the sound. Layer toggles up to " + count + " registers. " : "") + (inserts.length ? inserts.length > 1 ? "Use Chain for multiple inserts. Tap a lit insert to bypass it." : "Tap an insert to switch it on or off." : "");
   }
   return { layout, handle, change, reset, paint, describe: describe2, state: () => state };
 }
@@ -933,10 +939,11 @@ async function makeController(bin) {
 
 // designer/performance.js
 async function openRack(binary) {
-  const ref = await makeReference(binary.bin, binary.format);
+  const ref = await makeReference(binary.bin, binary.format, [], binary.media);
   const call = (op, code = 0, value = 0) => {
     const result = ref.call(op, code, value);
-    if (result.rc) throw Error("Firmware Designer returned " + result.rc + " for MM2 operation " + op);
+    if (result.rc)
+      throw Error("Firmware Designer returned " + result.rc + " for MM2 operation " + op);
     return op === OP.command ? result.result : result.bytes;
   };
   const reset = () => {
@@ -1251,6 +1258,73 @@ function playPCM(pcm, rate2, context2, gain, next, now, lead, pump) {
   return { peak, late, start: next, next: next + pcm.length / rate2 };
 }
 
+// native/resident.js
+var Resident = class extends Connection {
+  async identify() {
+    const reply = await this.ask("id", 3e3);
+    const board = /^MMHW2 (rp2040-pizero|rp2040-usb) (idle|rack)$/.exec(reply);
+    if (board) return { profile: board[1], mode: board[2] };
+    if (/^MMHW1 /.test(reply)) return { mode: "previous" };
+    return super.identify(reply);
+  }
+  async ok(cmd) {
+    await super.ok(cmd);
+    if (cmd.startsWith("rack ")) {
+      for (let i = 0; i < 80; i++) {
+        if (await this.ask("ready") === "OK") return;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      throw Error("The previous rack did not stop.");
+    }
+  }
+};
+function missingSamples(record, status) {
+  if (!/^MEDIA [0-9a-f]$/.test(status) || record.length < 32) return status;
+  const mask = parseInt(status.slice(-1), 16);
+  const view = new DataView(record.buffer, record.byteOffset, record.byteLength);
+  let pos = 32 + view.getUint32(8, true) + view.getUint32(12, true);
+  const decoder = new TextDecoder();
+  if (decoder.decode(record.slice(pos, pos + 4)) !== "MMS1") return status;
+  const count = record[pos + 4], missing = [];
+  pos += 5;
+  for (let i = 0; i < count; i++) {
+    const len = record[pos + 3];
+    if (mask & 1 << i) missing.push(decoder.decode(record.slice(pos + 4, pos + 4 + len)));
+    pos += 4 + len;
+  }
+  return missing.join(", ") || status;
+}
+async function sendRack(port, profile, record, progress) {
+  if (!(record instanceof Uint8Array) || !record.length)
+    throw Error("Build the performance rack first.");
+  const link = new Resident(port);
+  const who = await link.open();
+  try {
+    if (!who.profile) throw Error("Install the resident loader from Goals first.");
+    if (who.profile !== profile)
+      throw Error("This rack targets " + profile + ". Connected to " + who.profile + ".");
+    if (!confirm(
+      "Stop the current rack and run this trusted build in RAM on " + profile + "? Power cycling restores the startup image."
+    ))
+      return false;
+    await link.upload("rack " + record.length.toString(16), record, progress);
+    const after = await link.identify();
+    if (after.profile !== profile || after.mode !== "rack")
+      throw Error("The board did not accept the rack.");
+    if (profile === "rp2040-pizero") {
+      const status = await link.ask("media");
+      if (status !== "MEDIA 0")
+        throw Error(
+          "Rack loaded. Some samples are unavailable (" + missingSamples(record, status) + "). Check SD paths, PCM format and sample memory."
+        );
+    }
+    return true;
+  } finally {
+    await link.close().catch(() => {
+    });
+  }
+}
+
 // usb/ports.js
 function ports($, send, report, options = {}) {
   const { extra = [], apc = true, reset = () => send(1, [144, 81, 127]), connect = "Connect APC" } = options;
@@ -1397,6 +1471,7 @@ function ports($, send, report, options = {}) {
 }
 export {
   Connection,
+  Resident,
   lamp,
   lamps,
   mountPanel,
@@ -1405,5 +1480,6 @@ export {
   playPCM,
   ports,
   preparePlayer,
+  sendRack,
   surfaceProgram
 };

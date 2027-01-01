@@ -118,6 +118,8 @@ export const missing = (rows, wants) => {
 // The performance runtime owns both ports. Keep the candidate PIO-host
 // topology for other designs, including banks and MIDI-only bridges.
 export function boardLiveTarget(rows, wants) {
+  if(rows.length===1 && rows[0].qty===1 && ['pico','zero','zeroM'].includes(rows[0].code))
+    return wants.includes('synth') && wants.includes('pc') && !missing(rows,wants).length
   return (
     rows.length === 1 &&
     ['usbC', 'pi2040'].includes(rows[0].code) &&

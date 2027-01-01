@@ -407,3 +407,15 @@ summary {
 #checkResults li[data-ok="true"] { border-color: #087564; }
 #checkResults strong { display: block; }
 #checkLoader li { margin: .5rem 0; }
+.layerPicker { margin: .8rem 0; }
+.layerLists p { margin: .3rem 0; }
+#registers [hidden] { display: none; }
+#loader { margin: 0 0 1.25rem; padding: 1rem; border: 1px solid #a1cdc6; border-radius: 12px; background: #f1faf8; }
+#loaderFile { display: inline-flex; padding: .7rem; border-radius: 8px; background: #006d62; color: white; font-weight: 700; }
+.sampleMount { margin: 1.2rem 0; border: 1px solid #a1cdc6; border-radius: 12px; min-width: 0; }
+.sampleMount legend { font-weight: 700; }
+.sampleMount input, .sampleMount select { max-width: 100%; }
+.sampleMount label { display: block; margin: .7rem 0; }
+.sampleMount input:not([type=number]) { display: block; width: 100%; }
+.sampleMount button { margin: .35rem 0; }
+.sampleMount a { margin: 0 .75rem; }

@@ -110,7 +110,7 @@ const BlockPlan=(()=>{
       }
       // A playable register and a bypassable insert remain scheduled even
       // when initially silent. Budget for enabling them all during playback.
-      const live=n.switchable&&(n.kind==='generator'&&n.choices.length>1||
+      const live=n.switchable&&(n.kind==='generator'&&(n.choices.length>1||n.layerList)||
         n.group==='Audio'&&RackModel.bypass(n.kind));
       if(live&&n.choices.length>1)seed.reserve=true;
       settings.jobs.push(seed);

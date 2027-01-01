@@ -1,3 +1,5 @@
+import { attachSample } from './samples.mjs'
+import { Resident, sendRack } from './stage-standard.mjs'
 import { hardwareCheck } from './check.mjs'
 import { mappingEditor } from './stage-midi.mjs'
 import { estimate, limits } from './build-cost.mjs'
@@ -11,8 +13,62 @@ import { sendDesign, standard } from './transfer.mjs'
 import { prepareStage, preparePlayer, createStage } from './stage.mjs'
 
 let live
-const showCheck = hardwareCheck()
 const $ = (id) => document.getElementById(id)
+const showCheck = hardwareCheck()
+let resident
+if (location.hash === '#loader') $('loader').open = true
+const loaderBoard = $('loaderBoard')
+loaderBoard.onchange = () => {
+  $('loaderFile').href = loaderBoard.value + '-loader.uf2'
+  $('loaderInfo').textContent =
+    loaderBoard.value === 'rp2040-pizero'
+      ? 'J1 for the computer. J2 for MIDI instruments or a hub. Check the SD and MIDI devices in Board.'
+      : 'Connect to the computer over native USB. Use Board Live and USB audio. This profile leaves GPIO unused.'
+}
+loaderBoard.onchange()
+$('restartLoader').onclick = async () => {
+  const text = $('loaderStatus')
+  try {
+    const link = new Resident(await navigator.serial.requestPort())
+    const who = await link.open()
+    try {
+      if (who.profile ? who.profile !== loaderBoard.value : who.target !== 'rp2040' || who.live)
+        throw Error('Choose a matching resident board or an idle RP2040 MM2 receiver.')
+      if (!confirm('Restart the connected RP2040 in BOOTSEL? Unsaved RAM changes will be lost.'))
+        return
+      await link.ok('bootsel')
+      text.textContent = 'Copy the downloaded loader UF2 to RPI-RP2.'
+    } finally {
+      await link.close().catch(() => {})
+    }
+  } catch (e) {
+    text.textContent = e.message
+  }
+}
+$('restartLoader').hidden = !navigator.serial
+$('sendRack').onclick = async () => {
+  const image = resident
+  if (!image) return
+  $('sendRack').disabled = true
+  try {
+    const port = await navigator.serial.requestPort()
+    if (image !== resident) return
+    const status = (s) => {
+      if (image === resident) $('built').textContent = s
+    }
+    const ok = await sendRack(port, image.profile, image.record, (n, total) =>
+      status('Loading rack · ' + Math.floor((100 * n) / total) + '%'),
+    )
+    if (ok)
+      status(
+        'Rack loaded in RAM. Connect Board Live to play. Power cycling restores the startup rack.',
+      )
+  } catch (e) {
+    if (image === resident) $('built').textContent = e.message
+  } finally {
+    $('sendRack').disabled = false
+  }
+}
 function element(tag, text, css) {
   const el = document.createElement(tag)
   if (text) el.textContent = text
@@ -251,6 +307,8 @@ function invalidate() {
   stop()
   running = preparing = false
   plan = preview = image = null
+  resident = null
+  $('sendRack').hidden = true
   $('uf2').hidden = $('again').hidden = $('keys').hidden = true
   $('built').textContent = ''
   $('signal').setAttribute('d', '')
@@ -333,6 +391,7 @@ for (const [key, label] of Object.entries(labels)) {
   $(main ? 'uses' : common.includes(key) ? 'extras' : 'additional').append(b)
   if (goals.has(key) && !main && !common.includes(key)) $('more').open = true
 }
+const nativeUSB = () => rows.length === 1 && ['zero', 'zeroM', 'pico'].includes(rows[0].code)
 const piZero = () => rows.length === 1 && rows[0].code === 'pi2040'
 const performanceOption = (rs) =>
   isRecipe(rs) ? recipe.number === '33' : boardLiveTarget(rs, [...goals])
@@ -527,7 +586,9 @@ function showShopping() {
   if (goals.has('sd')) extras.push('microSD card')
   if (goals.has('usb')) extras.push('compatible USB audio adapter')
   if (
-    (performanceOption(rows) || goals.has('expand') || (goals.has('bridge') && f.has('host'))) &&
+    ((performanceOption(rows) && !nativeUSB()) ||
+      goals.has('expand') ||
+      (goals.has('bridge') && f.has('host'))) &&
     !f.has('hub') &&
     !(bin && recipe.fit.includes('hub'))
   )
@@ -553,23 +614,27 @@ function showShopping() {
     box.append(info(design.extensions.boardGuide.transport, 'caution'))
   box.append(
     info(
-      !check.requiresReview && piZero() && performanceOption(rows)
-        ? 'Choose a MIDI instrument and a sound. Use J1 for installation, Board Live and stereo audio to the computer. Connect MIDI instruments directly or through a hub on J2. The USB DAC is optional. The microSD slot is mapped separately from the synth sounds.'
-        : !check.requiresReview &&
-            design.components.some((c) => c.id === design.primary && c.profile === 'bench_usbC') &&
-            design.components.some(
-              (c) =>
-                c.profile === 'usbHost' &&
-                c.usb?.controller === 'pio' &&
-                c.usb.connector === 'USB-C 9',
-            ) &&
-            design.components.some(
-              (c) => c.usb?.connector === 'USB-C 6' && c.profile === 'usbDevice',
-            )
-          ? 'Choose a MIDI instrument and a sound. Connect the hub to port 9. Port 6 is for Board Live.'
-          : stock(rows) && !check.requiresReview && h.processors.length === 1
-            ? 'A USB serial test build is available. It runs the local rack. Hardware drivers are separate.'
-            : 'Plan and simulate this setup. No board-specific UF2 is available here.',
+      !check.requiresReview && nativeUSB() && performanceOption(rows)
+        ? 'Native USB device. Choose a MIDI surface and a sound to load a rack over serial. Use Board Live for virtual instruments and monitoring.'
+        : !check.requiresReview && piZero() && performanceOption(rows)
+          ? 'Choose a MIDI instrument and a sound. Use J1 for installation, Board Live and stereo audio to the computer. Connect MIDI instruments directly or through a hub on J2. The USB DAC is optional. The microSD slot is mapped separately from the synth sounds.'
+          : !check.requiresReview &&
+              design.components.some(
+                (c) => c.id === design.primary && c.profile === 'bench_usbC',
+              ) &&
+              design.components.some(
+                (c) =>
+                  c.profile === 'usbHost' &&
+                  c.usb?.controller === 'pio' &&
+                  c.usb.connector === 'USB-C 9',
+              ) &&
+              design.components.some(
+                (c) => c.usb?.connector === 'USB-C 6' && c.profile === 'usbDevice',
+              )
+            ? 'Choose a MIDI instrument and a sound. Connect the hub to port 9. Port 6 is for Board Live.'
+            : stock(rows) && !check.requiresReview && h.processors.length === 1
+              ? 'A USB serial test build is available. It runs the local rack. Hardware drivers are separate.'
+              : 'Plan and simulate this setup. No board-specific UF2 is available here.',
       'caution',
     ),
   )
@@ -639,6 +704,100 @@ function hasHost() {
   )
   return actual || (!edited && coverage(rows).features.has('host'))
 }
+let layerIndex = 0
+const wavSettings = []
+const isWav = (k) => k.startsWith('sound.wav-')
+function updateWav() {
+  const view = $('wavEditor')
+  if (!view) return
+  const lists = music.layerLists ?? [music.sounds]
+  view.replaceChildren()
+  lists.forEach((list, i) => {
+    if (!list.some(isWav)) return
+    const stream = list.filter(isWav).every((k) => k === 'sound.wav-stream')
+    const settings = (wavSettings[i] ??= { path: '', root: 60, kib: stream ? 16 : 32 })
+    attachSample(view, settings, music.layerLists ? i + 1 : 0, invalidate, request, stream)
+  })
+}
+function collectLayers() {
+  if (music.layerLists) music.sounds = [...new Set(music.layerLists.flat())]
+}
+function layerPicker(box) {
+  const toolbar = element('div', '', 'actions layerPicker')
+  const lists = music.layerLists
+  const redraw = () => {
+    collectLayers()
+    invalidate()
+    renderMusic()
+  }
+  if (!lists) {
+    toolbar.append(
+      button('Choose instruments per layer', () => {
+        music.layerLists = [[...music.sounds]]
+        layerIndex = 0
+        redraw()
+      }),
+    )
+  } else {
+    lists.forEach((list, i) =>
+      toolbar.append(
+        button(
+          'Layer ' + (i + 1) + ' · ' + list.length,
+          () => {
+            layerIndex = i
+            renderMusic()
+          },
+          layerIndex === i,
+        ),
+      ),
+    )
+    if (lists.length < 4)
+      toolbar.append(
+        button('+ Add layer', () => {
+          layerIndex = lists.push([]) - 1
+          redraw()
+        }),
+      )
+    if (lists.length > 1)
+      toolbar.append(
+        button('Remove layer ' + (layerIndex + 1), () => {
+          lists.splice(layerIndex, 1)
+          wavSettings.splice(layerIndex, 1)
+          layerIndex = Math.min(layerIndex, lists.length - 1)
+          redraw()
+        }),
+      )
+    toolbar.append(
+      button('Use one shared list', () => {
+        const clips = lists.flatMap((list, i) => (list.some(isWav) ? [wavSettings[i]] : []))
+        if (
+          clips.length > 1 &&
+          !confirm('A shared list uses one WAV for all layers. Keep the first sample?')
+        )
+          return
+        wavSettings.splice(0, wavSettings.length, ...clips.slice(0, 1))
+        music.registers = lists.length
+        delete music.layerLists
+        redraw()
+      }),
+    )
+  }
+  box.append(toolbar)
+  if (lists) {
+    const overview = element('div', '', 'layerLists')
+    for (const [i, list] of lists.entries()) {
+      const line = element('p', '', i === layerIndex ? 'chosen' : 'fine')
+      line.append(
+        element('strong', 'Layer ' + (i + 1) + ' · '),
+        list.map((k) => catalogue.sounds.find((s) => s.key === k)?.name).join(' · ') ||
+          'Choose at least one instrument below.',
+      )
+      overview.append(line)
+    }
+    box.append(overview)
+    return overview
+  }
+}
 let mappings
 const midiOptions = { ports: {} }
 function renderMusic() {
@@ -651,14 +810,20 @@ function renderMusic() {
   mappings = mappingEditor(catalogue, music, goals.has('synth'), hasHost(), invalidate, midiOptions)
   function group(key, title, description) {
     box.append(element('h2', title), info(description))
+    const overview = key === 'sounds' && layerPicker(box)
+    const entries = key === 'sounds' && music.layerLists ? music.layerLists[layerIndex] : music[key]
     const picked = info('', 'chosen')
+    picked.hidden = !!overview
     box.append(picked)
     const all = element('div')
     const chips = element('div', '', 'chips')
     const buttons = new Map()
     function update() {
-      for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(music[key].includes(id)))
-      const chosen = music[key].map((id) => catalogue[key].find((t) => t.key === id).name)
+      for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(entries.includes(id)))
+      const chosen = entries.map((id) => catalogue[key].find((t) => t.key === id).name)
+      if (overview)
+        overview.children[layerIndex].lastChild.textContent =
+          chosen.join(' · ') || 'Choose at least one instrument below.'
       picked.textContent =
         chosen.join(key === 'midi' ? ' → ' : ' · ') ||
         (key === 'sounds'
@@ -669,13 +834,14 @@ function renderMusic() {
     }
     for (const t of catalogue[key]) {
       const b = button(t.name, () => {
-        const entries = music[key],
-          i = entries.indexOf(t.key)
+        const i = entries.indexOf(t.key)
         if (i < 0) entries.push(t.key)
         else entries.splice(i, 1)
+        collectLayers()
         invalidate()
         update()
         mappings.draw()
+        if (isWav(t.key)) updateWav()
       })
       b.dataset.module = t.key
       if (key === 'sounds') {
@@ -687,7 +853,7 @@ function renderMusic() {
           list.append(element('summary', family), element('div', '', 'chips'))
           all.append(list)
         }
-        if (music.sounds.includes(t.key)) list.open = true
+        if (entries.includes(t.key)) list.open = true
         list.lastChild.append(b)
       } else chips.append(b)
       buttons.set(t.key, b)
@@ -751,8 +917,12 @@ function renderMusic() {
     group(
       'sounds',
       'Choose your sound',
-      'Choose the sounds you want available. Start with the first sound. During play, choose Solo to replace it or Layer to add another.',
+      'Use a shared list or give each layer its own instruments. Pick a layer and tap a sound. Solo plays that layer alone. Layer keeps the others playing.',
     )
+    const wav = element('div')
+    wav.id = 'wavEditor'
+    box.append(wav)
+    updateWav()
     group(
       'effects',
       'Add effects',
@@ -777,6 +947,10 @@ function selection() {
     ...music,
     ...mapping,
     sounds,
+    samples: sounds.some(isWav) ? wavSettings : undefined,
+    layerLists: synth
+      ? music.layerLists?.map((list) => list.filter((k) => !mapping?.mpkKit || k !== 'sound.kit'))
+      : undefined,
     effects: synth ? music.effects : [],
     tempo: goals.has('seq') ? music.tempo : 120,
     sequence: goals.has('seq'),
@@ -785,9 +959,13 @@ function selection() {
   }
 }
 function boardLimits(options) {
-  if (!performanceOption(rows)) return []
-  const active = options.surfaces
   const warnings = []
+  if (options.sounds.some(isWav) && !piZero())
+    warnings.push(
+      'WAV layers can use local files in the browser. The microSD firmware driver is available on RP2040-PiZero.',
+    )
+  if (!performanceOption(rows)) return warnings
+  const active = options.surfaces
   const supported = (k) =>
     ['apc', 'apcMk2', 'mpkMini3', 'circuitTracks', 'midiKeys', 'pads8', 'microFreak'].includes(k)
   if (!active.some(supported) || !options.sounds.length)
@@ -816,7 +994,9 @@ function musicChecks(options) {
     )
   const sounds = options.sounds.filter((k) => !options.mpkKit || k !== 'sound.kit')
   if (sounds.length) {
-    const layers = Math.min(sounds.length, options.registers)
+    const layers = options.layerLists?.length ?? Math.min(sounds.length, options.registers)
+    if (options.layerLists?.some((l) => !l.length))
+      box.append(info('Choose a sound for each layer. Kit on MPK pads is separate.', 'caution'))
     const start = catalogue.sounds.find((t) => t.key === sounds[0]).name
     const bank =
       sounds.length > 16 && options.surfaces.some((k) => k === 'apc' || k === 'apcMk2')
@@ -973,14 +1153,20 @@ async function review() {
       ? 'Build performance firmware'
       : 'Build test firmware'
     $('scope').textContent = result.performance
-      ? (piZero()
-          ? 'RP2040-PiZero · J2 supports a hub with up to seven devices, including an optional 48 kHz UAC1 output. Use J1 for stereo USB recording, Board Live monitoring and virtual inputs. The synth rack does not import microSD samples automatically.'
-          : 'WS34641 · Port 9 supports a hub with up to seven devices, including an optional UAC1 sound card. Board Live on port 6 provides audio monitoring and virtual inputs.') +
-        ' Open Firmware Designer for installation controls.' +
+      ? (nativeUSB()
+          ? 'RP2040 USB · Connect the native port to Board Live. USB audio capture is available without a host socket.'
+          : piZero()
+            ? 'RP2040-PiZero · J2 supports a hub with up to seven devices, including an optional 48 kHz UAC1 output. Use J1 for stereo USB recording, Board Live monitoring and virtual inputs. Choose a sampler to play from microSD.'
+            : 'WS34641 · Port 9 supports a hub with up to seven devices, including an optional UAC1 sound card. Board Live on port 6 provides audio monitoring and virtual inputs.') +
+        (piZero() || nativeUSB()
+          ? ' After building, choose Load rack over USB to run it until reset, or use the UF2 for startup.'
+          : ' Open Firmware Designer for installation controls.') +
         (options.bridge
-          ? ' USB MIDI on ' +
-            (piZero() ? 'J1' : 'port 6') +
-            ' carries the rack output to the PC. Use the direct MIDI ports to reach individual instruments.'
+          ? nativeUSB()
+            ? ' Use native USB for MIDI input and rack output.'
+            : ' USB MIDI on ' +
+              (piZero() ? 'J1' : 'port 6') +
+              ' carries the rack output to the PC. Use the direct MIDI ports to reach individual instruments.'
           : '')
       : result.canBuild
         ? 'This creates a ' +
@@ -1087,6 +1273,8 @@ async function run(action, note) {
   const build = action === 'build'
   if (build) {
     image = null
+    resident = null
+    $('sendRack').hidden = true
     $('uf2').hidden = true
     $('built').textContent = 'Preparing firmware…'
   }
@@ -1107,6 +1295,8 @@ async function run(action, note) {
     display(data)
     if (build) {
       image = data.uf2
+      resident = data.resident
+      $('sendRack').hidden = !resident || !navigator.serial
       $('built').textContent =
         'UF2 ready · ' +
         data.slots +
@@ -1158,7 +1348,7 @@ $('uf2').onclick = () =>
   download(
     image,
     plan.performance
-      ? (piZero() ? 'RP2040-PiZero' : 'WS34641') + '-Performance.uf2'
+      ? (nativeUSB() ? 'RP2040-USB' : piZero() ? 'RP2040-PiZero' : 'WS34641') + '-Performance.uf2'
       : plan.target + '-rack-test.uf2',
   )
 $('rack').onclick = () => download(plan.rack, 'rack.yaml')
