@@ -12,6 +12,22 @@ const download = async (p, id) => {
   const errors = []
   const c = await b.newContext()
   c.setDefaultTimeout(10500)
+  // Observe the existing compiler at the worker boundary. The live player,
+  // isolated replay and ARM packaging must share the same source project.
+  await c.addInitScript(() => {
+    if (!location.pathname.endsWith('/wizard-engine.html')) return
+    const projects = new Map()
+    const send = Worker.prototype.postMessage
+    window.compilations = []
+    Worker.prototype.postMessage = function (message, ...args) {
+      const { project, target } = message || {}
+      if (project?.root === 'rack' && target) {
+        if (!projects.has(project)) projects.set(project, projects.size)
+        window.compilations.push([projects.get(project), target])
+      }
+      return send.call(this, message, ...args)
+    }
+  })
   c.on('page', (p) => p.on('pageerror', (e) => errors.push(String(e))))
   const home = await c.newPage()
   let p
@@ -147,6 +163,12 @@ const download = async (p, id) => {
     await fw.close()
     await p.click('#compileRack')
     await p.waitForSelector('#uf2:visible', { timeout: 145000 })
+    const frame = p.frames().find((f) => f.url().includes('wizard-engine.html'))
+    await p.waitForSelector('#stage:visible')
+    assert.deepEqual(await frame.evaluate(() => window.compilations), [
+      [0, 'wasm32'],
+      [0, 'rp2350'],
+    ])
     const uf2 = await download(p, '#uf2')
     assert(uf2.length > 64000 && uf2.length % 512 === 0)
     assert.equal(uf2.readUInt32LE(0), 0x0a324655)

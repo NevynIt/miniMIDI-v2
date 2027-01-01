@@ -50,12 +50,16 @@ export async function source(ctx,selection){
  parseCommands(result.commands);
  return result;
 }
-export async function run(project){
- const wasm=await compile(project,'wasm32');
- const result=await preview(wasm.bin,project.format,files(project),parseCommands(project.commands),sceneMedia(project));
+// The interactive player and the isolated test use the same compiled group.
+export async function compileWasm(project){
+ return (await compile(project,'wasm32')).bin;
+}
+export async function run(project,wasm=null){
+ wasm??=await compileWasm(project);
+ const result=await preview(wasm,project.format,files(project),parseCommands(project.commands),sceneMedia(project));
  let peak=0;
  for(const v of result.audio)peak=Math.max(peak,Math.abs(v));
- return {wasm:wasm.bin,...result,peak};
+ return {wasm,...result,peak};
 }
 export async function build(project,model,hardware){
  const target=model.settings.board;

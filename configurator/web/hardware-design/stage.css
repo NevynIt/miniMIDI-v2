@@ -475,3 +475,160 @@ body.full-stage {
     font-size: 10px;
   }
 }
+#stage .profile,
+#stage .apcStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  color: var(--mist);
+  font-size: 12px;
+}
+#stage #limits {
+  flex: none;
+  color: white;
+}
+#stage .apcStatus {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#stage .apcStatus label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font-size: 12px;
+}
+#stage .apcStatus input {
+  accent-color: var(--mint);
+  width: 16px;
+  min-height: auto;
+}
+#stage #apcPanel [hidden] {
+  display: none;
+}
+#stage #apcPanel {
+  padding-top: 6px;
+  border-top: 1px solid var(--rim);
+}
+#stage #apcTabs {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+#stage #apcTabs button {
+  padding: 0 2px;
+  font-size: 13px;
+}
+#stage #apcSlot {
+  color: var(--mint);
+}
+#stage #apcUsage {
+  white-space: nowrap;
+}
+#stage #apcHint {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #dce7ed;
+}
+#stage #apc {
+  display: block;
+  width: 100%;
+}
+#stage.has-apc .station {
+  display: block;
+}
+#stage.has-apc .surface {
+  display: none;
+}
+#stage.has-apc .console {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px 12px;
+}
+#stage.has-apc .console :is(.caption, #toneLabel) {
+  display: none;
+}
+#stage.has-apc .console .divide {
+  margin: 0;
+}
+#stage.has-apc .console .mix {
+  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-column: span 2;
+  grid-row: 1;
+}
+#stage.has-apc #midiControls {
+  grid-column: span 2;
+}
+#stage.has-apc #midiControls:empty {
+  display: none;
+}
+@container (max-width:635px) {
+  #stage #apcTabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #stage .profile {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  #stage.has-apc .console .divide button {
+    font-size: 12px;
+  }
+  #stage.has-apc .console {
+    gap: 6px;
+  }
+  #stage .apcStatus {
+    gap: 4px;
+  }
+  #stage #apcUsage {
+    font-size: 11px;
+  }
+}
+#stage #midiControls {
+  font-size: 12px;
+  color: var(--mist);
+  margin: 7px 0;
+}
+#stage .console .mix,
+#stage.has-apc .console .mix {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#stage.has-apc
+  :is(#groove, .tempo, #tap, #tone, #tracks, #clickTrack, #clearTrack, #undo, #loadSong, #saveSong) {
+  display: none;
+}
+#stage.has-apc .divide:has(#undo),
+#stage.has-apc .divide:has(#saveSong) {
+  display: none;
+}
+#stage.has-apc .transport {
+  display: flex;
+  flex-wrap: wrap;
+}
+#stage .apcFiles {
+  background: transparent;
+  color: inherit;
+  padding: 8px 0;
+  font-size: 13px;
+  border: 0;
+}
+#stage .apcFiles a {
+  color: var(--mint);
+}
+#stage .apcFiles input {
+  max-width: 100%;
+  width: 100%;
+  color: inherit;
+}
+
+#stage .apcFiles summary {
+  color: var(--mint);
+  cursor: pointer;
+}
+#stage .apcFiles p {
+  color: var(--mist);
+}

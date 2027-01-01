@@ -1,3 +1,4 @@
+import { example } from '../native/projects.js'
 // The compiler runs on the same origin as its workers. The parent only supplies
 // catalogue keys and Hardware Designer files. Never accept C++ or build settings.
 import { preview } from '../native/test-group.js'
@@ -59,7 +60,7 @@ function makeRack(options) {
     const out = add('midiOut')
     for (const src of notes) link(src, out, 'in')
   }
-  if (sequence) pipe('sequencer', 'record', 'play').values.tempo = tempo
+  if (sequence) Object.assign(pipe('sequencer', 'record', 'play').values, { tempo, length: 32 })
   for (const key of midi) pipe(key, key === 'arp' ? 'notes' : 'in')
   if (!sounds.length && (!bridge || sequence || midi.length)) pipe('midiOut')
   if (sounds.length) {
@@ -127,7 +128,31 @@ async function plan({ hardware, selection }) {
     chain: rack.nodes.map((n) => m.types[n.module].name),
     canBuild: stock && !!target && !info.requiresReview && !reasons.length,
   }
-  return { ctx, input, info, result, grid }
+  return { ctx, input, info, result, grid, selection }
+}
+// A live performance runs the same local project as the half-second test.
+// Requests only name an existing plan. Never accept source code from the parent.
+let instrument
+async function compileLive(session) {
+  const { ctx } = session
+  const src = await compiler.source(ctx, session.input)
+  const bin = await compiler.compileWasm(src)
+  if (current !== session) throw Error('The active plan changed.')
+  return { src, bin }
+}
+async function compiled(session) {
+  if (session.result.reasons.length) throw Error(session.result.reasons.join(' '))
+  // One source and one WebAssembly compilation per plan, even when the
+  // diagnostic, the live player and an ARM build are requested concurrently.
+  session.build ??= compileLive(session).catch((error) => {
+    session.build = null
+    throw error
+  })
+  return session.build
+}
+async function compileInstrument() {
+  const project = await example('instrument')
+  return compiler.compileWasm(project)
 }
 let current, latest
 async function handle({ action, id, data }) {
@@ -141,21 +166,31 @@ async function handle({ action, id, data }) {
   }
   if (!current || current.id !== data.plan) throw Error('Review your choices again before compiling.')
   const session = current
-  const { ctx, input, info, result } = session
+  const { ctx, info, result } = session
+  if (action === 'live') {
+    const { src, bin } = await compiled(session)
+    const result = { bin, grid: session.grid, format: src.format, tempo: session.selection.tempo }
+    instrument ??= compileInstrument().catch((error) => {
+      instrument = null
+      throw error
+    })
+    result.panel = await instrument
+    if (current !== session) throw Error('The active plan changed.')
+    return result
+  }
   if (!['play', 'build', 'note'].includes(action) || result.reasons.length)
     throw Error('Check the rack before compiling.')
   if (action === 'build' && !result.canBuild) throw Error('This hardware has no matching test image.')
-  let replay, src
+  const { src, bin } = await compiled(session)
+  let replay
   if (action === 'note') {
-    if (!session.wasm || !Number.isInteger(data.note) || data.note < 48 || data.note > 60)
+    if (!Number.isInteger(data.note) || data.note < 48 || data.note > 60)
       throw Error('Run the rack before playing a note.')
     // Same isolated MM2 replay, with one new key in place of the test chord.
-    replay = await preview(session.wasm, 'q15', [], [[data.note - (session.grid ? 36 : 0), 100]])
+    replay = await preview(bin, src.format, [], [[data.note - (session.grid ? 36 : 0), 100]])
     replay.peak = replay.audio.reduce((a, b) => Math.max(a, Math.abs(b)), 0)
   } else {
-    src = await compiler.source(ctx, input)
-    replay = await compiler.run(src)
-    session.wasm = replay.wasm
+    replay = await compiler.run(src, bin)
   }
   const midi = Array.from(replay.first.bytes.slice(128)).flatMap((velocity, n) => (velocity ? [n] : []))
   const output = { audio: replay.audio, peak: replay.peak, crc: replay.burst.crc, midi }

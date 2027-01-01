@@ -6,7 +6,7 @@ import { makeDesign, problem } from './design.mjs'
 import { readDesign } from '../files.mjs'
 import { firmwareInput } from '../model/hardware.mjs'
 import { sendDesign, standard } from './transfer.mjs'
-import { prepareStage, createStage } from './stage.mjs'
+import { prepareStage, preparePlayer, createStage } from './stage.mjs'
 
 let live
 const $ = (id) => document.getElementById(id)
@@ -212,6 +212,7 @@ function invalidate() {
   live?.dispose()
   live = null
   $('stage').hidden = true
+  $('compiling').hidden = true
   version++
   stop()
   running = false
@@ -679,16 +680,11 @@ async function review() {
   invalidate()
   const token = version
   $('test').querySelector('h1').textContent = isRecipe(rows) ? recipe.name : 'Play your rack'
-  prepareStage(standard)
-    .then(() => {
-      if (token !== version || step !== 3) return
-      live = createStage(selection(), catalogue, download, stop)
-      $('stage').hidden = false
-      if (matchMedia('(max-width: 700px)').matches) $('test').scrollIntoView({ block: 'start' })
-    })
-    .catch((e) => {
-      if (token === version) warn('Live instrument unavailable. ' + e.message)
-    })
+  const options = selection()
+  const ready = prepareStage(
+    standard,
+    options.surfaces.some((k) => k === 'apc' || k === 'apcMk2'),
+  ).catch((error) => ({ error }))
   enable()
   $('checks').replaceChildren()
   $('route').textContent = 'Checking the rack with Firmware Designer…'
@@ -751,6 +747,32 @@ async function review() {
         ' USB serial test image of the local rack. USB MIDI routing, physical surfaces, audio hardware and remote processors require separate firmware support.'
       : 'No test image for this configuration. Choose a stock Pico or Pico 2 with a valid local rack to build a UF2.'
     enable()
+    const loading = await ready
+    if (token !== version || step !== 3) return
+    try {
+      if (loading?.error) throw loading.error
+      if (result.reasons.length) throw Error(result.reasons.join(' '))
+      $('compiling').hidden = false
+      const binary = await request('live', { plan: id }).response
+      if (token !== version || step !== 3) return
+      const player = await preparePlayer(binary)
+      if (token !== version || step !== 3) {
+        player.close()
+        return
+      }
+      live = createStage(options, catalogue, download, stop, player, {
+        ...result,
+        board: isRecipe(rows) ? boards[recipe.board] : names(rows),
+        host: features.has('host'),
+        tdm: !!hardware.design.extensions?.boardGuide?.transport,
+      })
+      $('stage').hidden = false
+      if (matchMedia('(max-width: 700px)').matches) $('test').scrollIntoView({ block: 'start' })
+    } catch (e) {
+      if (token === version) warn('Live instrument unavailable. ' + e.message)
+    } finally {
+      if (token === version) $('compiling').hidden = true
+    }
   } catch (e) {
     if (token === version) {
       $('route').textContent = 'Could not prepare this rack.'

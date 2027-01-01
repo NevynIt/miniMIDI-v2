@@ -1,6 +1,6 @@
-import {simulator,pico,frames,rate,lamps,lamp} from './io.js';
+import {simulator,pico,frames,rate} from './io.js';
 import {ports} from './ports.js';
-import {views,address,describe,kitKeys} from './labels.js';
+import {batch,mountPanel} from './panel.js';
 const $=id=>document.getElementById(id);
 const apc=$('apc');
 const webOnly=new URLSearchParams(location.search).get('mode')==='web';
@@ -9,14 +9,9 @@ if(webOnly){
  $('webHelp').hidden=false;
  document.querySelector('.actions').classList.add('webOnly');
 }
-let context,gain,muted=true,player,inFlight,paused=true,last,model,queue=[],next=0,timer;
+let context,gain,muted=true,player,inFlight,paused=true,last,queue=[],next=0,timer;
 let peak=0,cost=0,drops=0,stamp=0,held=false,remote=false;
 const report=message=>{$('error').textContent=message;$('error').hidden=!message};
-const captions=initCaptions(apc,$('labels'),{
- address,controls:()=>model.controls,repaint:()=>{if(last)paint(last,true)},
- preference:()=>{try{return localStorage.getItem('minimidi.apc.live.labels')}catch{return null}}
-});
-const paintKit=kitKeys(apc);
 const midi=ports($,send,report);
 function send(cable,bytes){
  if(paused)return;
@@ -26,57 +21,13 @@ function send(cable,bytes){
  queue.push({cable,bytes,at:performance.now()});
  if(queue.length===1&&!muted)queueMicrotask(pump);
 }
-function batch(){
- const events=[];
- let at,pressed;
- for(const event of queue){
-   if(events.length===240)break;
-   const {cable,bytes}=event;
-   const [status,n,v]=bytes,kind=status&240;
-   if(cable!==1&&(kind===144||kind===128)){
-     const key=(cable<<8)|n;
-     if(kind===144&&v){
-       at??=event.at;
-       (pressed??=new Set()).add(key);
-     }else if(pressed?.has(key)){
-       // Give a short tap at least one audible block before its release.
-       break;
-     }
-   }
-   events.push(cable,...bytes);
- }
- queue.splice(0,events.length/4);
- return {events,at};
-}
 function tap(n){send(1,[144,n,127]);send(1,[128,n,0])}
-const tabs=views.map((title,i)=>{
- const b=document.createElement('button');
- b.textContent=title;
- b.onclick=()=>{
-   if(i===7){
-     if(!last?.[55])tap(98);
-     tap(address(6));
-   }else if(i>1)tap(63+i);
-   else{tap(64);if(last?.[41]!==i)tap(85)}
- };
- $('nav').append(b);return b;
-});
-function paint(m,force=false){
- // Byte 63 is the number of held keys. A key alone changes no pad labels.
- if(!force&&last&&last.every((v,i)=>i===63||v===m[i])){last=m;return}
- model=describe(m);
- paintKit(m);
- for(const n of lamps)if(force||last?.[n]!==m[n])apc.receive(1,lamp(n,m[n]));
- last=m;
- const {slot,poly,active,bpm,hint,labels,view}=model;
- tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view&&!m[55])));
+const panel=mountPanel(apc,$('labels'),$('nav'),send,({slot,poly,active,bpm,hint})=>{
  $('part').textContent='Slot '+padNumber(slot)+' · '+poly+' notes';
  $('layers').textContent=active.join(' + ')||'No registers';
  $('bpm').textContent=bpm+' BPM';
  $('hint').textContent=hint;
- for(let i=0;i<40;++i)captions.paintPad(i,{name:labels[i]||''},labels[i]);
- captions.controls();
-}
+});
 async function audio(){
  if(!context){
    context=new AudioContext({latencyHint:'interactive'});
@@ -99,7 +50,6 @@ $('hold').onclick=()=>{
  $('hold').setAttribute('aria-pressed',String(held));
 };
 $('panic').onclick=panic;
-apc.addEventListener('midioutput',e=>send(e.detail.cable,e.detail.bytes));
 window.addEventListener('keydown',e=>{if(e.key==='Escape')panic()});
 let audioClock=false;
 function now(){
@@ -142,7 +92,7 @@ function playPacket(bytes,at,started){
  next+=frames/rate;
  const m=bytes.slice(8,136);
  midi.feedback(m,bytes.subarray(136,264),bytes.subarray(264,392));
- paint(m);
+ panel.paint(m,!last);last=m;
  if(performance.now()-stamp>120){
    stamp=performance.now();
    $('meter').firstElementChild.style.width=Math.min(100,peak*100/32767)+'%';
@@ -153,7 +103,7 @@ function playPacket(bytes,at,started){
 async function refill(until){
  // Up to two local packets cover the 19 ms window. Keep USB requests serial.
  for(let i=0;i<2;++i){
-   const {events,at}=batch();
+   const {events,at}=batch(queue);
    const started=performance.now();
    const bytes=await player.tick(events);
    if(paused)return;

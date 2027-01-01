@@ -48,6 +48,7 @@
 </section>
 <section id="test" hidden>
 <h1 tabindex="-1">Play your rack</h1>
+<p id="compiling" role="status" hidden>Compiling the selected rack and APC Live with Firmware Designer…</p>
 <div id="stage" aria-label="Browser instrument" role="region" hidden>
 <div class="desk">
 <div class="strip">
@@ -61,6 +62,20 @@
 <select id="groove" aria-label="Loop"></select>
 <label class="tempo"><input id="bpm" type="number" min="45" max="200" inputmode="numeric" aria-label="Tempo in BPM"> BPM</label>
 <button id="tap">Tap</button>
+</div>
+<div class="profile"><select id="limits" aria-label="Playback limits"></select><span id="budget"></span></div>
+<div id="apcPanel" hidden>
+<div id="apcTabs" role="group" aria-label="APC Live pages"></div>
+<div class="apcStatus"><strong id="apcSlot"></strong><span id="apcUsage"></span></div>
+<div id="apcMount"></div>
+<div class="apcStatus"><label><input id="apcLabels" type="checkbox"> Labels</label>
+<span id="apcBpm"></span>
+<button id="apcChord" aria-pressed="false">Hold chord</button></div>
+<div id="apcHint"></div>
+<details class="apcFiles"><summary>Change APC firmware</summary>
+<p><a id="apcEditor" target="_blank" rel="noopener">Open the APC C++ editor ↗</a>. Build, download WASM and load your own APC1 build here. Choose Editor build to hear it directly or Editor → rack to send MIDI Out 1 to your rack. Load only your own builds.</p>
+<input id="apcBuild" type="file" accept=".wasm" aria-label="Load APC instrument WASM">
+</details>
 </div>
 <div class="station">
 <div class="surface">
@@ -81,9 +96,8 @@
 <select id="tone"></select>
 <div class="mix"><label>Level<input id="volume" type="range" value="74"></label>
 <label>Velocity<input id="velocity" type="range" min="1" max="127" value="94"></label>
-<label>Tone<input id="cutoff" type="range" value="100"></label>
-<label>Echo<input id="wet" type="range" value="0"></label></div>
-<div class="divide"><button id="arpeggiate">Arp</button><button id="clickTrack" aria-pressed="false">Click</button><button id="rackFx">FX</button></div>
+</div>
+<div class="divide"><button id="clickTrack" aria-pressed="false">Click</button><button id="editRack">Edit music</button></div>
 <div id="midiControls"></div>
 <div class="caption">Loop mixer</div>
 <div class="divide" id="tracks"></div>

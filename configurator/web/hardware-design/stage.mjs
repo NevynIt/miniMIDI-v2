@@ -1,5 +1,6 @@
+import { apcSurface } from './stage-apc.mjs'
 import { performanceRack, starterSong } from './stage-engine.mjs'
-export { prepareStage } from './stage-engine.mjs'
+export { prepareStage, preparePlayer } from './stage-engine.mjs'
 
 const $ = (id) => document.getElementById(id)
 const parts = [0, 1, 9]
@@ -30,10 +31,11 @@ function preferenceValue() {
   }
 }
 
-export function createStage(selection, catalogue, download, stopTest) {
+export function createStage(selection, catalogue, download, stopTest, player, plan) {
   const events = new AbortController()
   const listen = (el, name, fn) => el.addEventListener(name, fn, { signal: events.signal })
   const stage = $('stage')
+  const native = player.grid
   const monitor = !selection.sounds.length
   const tone = $('tone'),
     groove = $('groove'),
@@ -48,62 +50,88 @@ export function createStage(selection, catalogue, download, stopTest) {
   for (const s of catalogue.sounds) tone.add(new Option(s.name, s.key))
   tone.value = monitor ? 'sound.piano' : 'rack'
   $('toneLabel').textContent = monitor ? 'Browser monitor' : 'Instrument'
+  const over =
+    !plan.memory.fits ||
+    plan.time > 32000 / 48 ||
+    plan.notes.some((n) => n.includes('past the') && n.includes('deadline'))
+  const limits = $('limits')
+  limits.replaceChildren(new Option('Wizard rack', 'rack'), new Option('APC Live', 'browser'))
+  limits.value = 'rack'
   const controls = {
     tone,
     volume: $('volume'),
-    cutoff: $('cutoff'),
-    wet: $('wet'),
     tempo: clamp(selection.tempo, 45, 200),
+    strict: true,
     arp: selection.midi.includes('arp'),
-    fx: !!selection.effects.length,
-    midi: {},
   }
-  for (const [id, value] of Object.entries({
-    volume: 74,
-    velocity: 94,
-    cutoff: 100,
-    wet: 0,
-    bpm: controls.tempo,
-  }))
-    $(id).value = value
+  $('volume').value = 74
+  $('velocity').value = 94
+  $('bpm').value = controls.tempo
+  $('editRack').onclick = () => $('back').click()
   const midiPanel = $('midiControls')
-  midiPanel.replaceChildren()
-  for (const key of selection.midi) {
-    if (key === 'arp') continue
-    controls.midi[key] = {}
-    for (const [name, spec] of Object.entries(RackModel.types[key].parameters)) {
-      const line = document.createElement('label')
-      const title = document.createElement('span')
-      const input = document.createElement('input')
-      Object.assign(input, {
-        type: 'range',
-        min: spec.min,
-        max: spec.max,
-        value: spec.value,
-        step: spec.step,
-      })
-      function set() {
-        const value = +input.value
-        controls.midi[key][name] = value
-        title.textContent =
-          (key === 'filter' || key === 'scale' ? name : RackModel.types[key].name) + ' · ' + value
-      }
-      set()
-      input.oninput = () => {
-        set()
-        audio.graph()
-      }
-      line.append(title, input)
-      midiPanel.append(line)
+  stage.dataset.audio = 'stopped'
+  let panel
+  const audio = performanceRack(selection, controls, player, message)
+  $('apcPanel').hidden = !native
+  stage.classList.toggle('has-apc', !!native)
+  if (native && new URLSearchParams(location.search).get('mode') === 'apc') limits.value = 'browser'
+
+  function applyLimits() {
+    controls.strict = limits.value === 'rack' || limits.value === 'custom-rack'
+    controls.custom = limits.value.startsWith('custom')
+    const result = monitor
+      ? 'MIDI only · APC Live monitor'
+      : '4 notes per generator · ' +
+        selection.sounds.length +
+        (selection.sounds.length === 1 ? ' layer' : ' layers')
+    const physical = plan.target
+      ? Math.ceil(plan.time) +
+        '/667 µs · ' +
+        Math.ceil(plan.memory.reservedBytes / 1024) +
+        '/' +
+        plan.memory.sramBytes / 1024 +
+        ' KiB estimated'
+      : 'No board timing profile'
+    $('budget').textContent = controls.strict
+      ? plan.board +
+        ' · ' +
+        result +
+        ' · ' +
+        physical +
+        (over ? ' · over budget, reference only' : '') +
+        (native && !plan.host ? ' · virtual APC only' : '')
+      : 'Firmware Designer · APC Live · 48 shared voices · separate browser project'
+    if (controls.custom && !controls.strict)
+      $('budget').textContent = 'Local APC1 instrument · separate editor build'
+    tone.disabled = controls.strict && !monitor
+    if (controls.strict && !monitor) tone.value = 'rack'
+    $('clickTrack').disabled = controls.strict
+    for (const [i, b] of [...$('tracks').children].entries()) {
+      b.disabled = controls.strict && i !== 0
+      pressed(b, !b.disabled && !disabled.has(parts[i]))
     }
+    const route = [...selection.surfaces, ...selection.midi, ...selection.sounds, ...selection.effects]
+    midiPanel.textContent = controls.strict
+      ? 'Firmware Designer · ' + (route.map((k) => RackModel.types[k].name).join(' → ') || 'MIDI Thru')
+      : 'Firmware Designer · APC Live instrument'
+    if (controls.custom)
+      midiPanel.textContent = controls.strict
+        ? 'Editor build · Assign MIDI 1 to an active register to send notes to the wizard rack.'
+        : 'Local APC1 instrument · editor build'
+    audio.graph()
+    updateSound()
+    panel?.paint(true)
   }
-  const audio = performanceRack(selection, controls)
+  limits.onchange = () => {
+    panic()
+    applyLimits()
+    message('')
+  }
   let songData = lastSong?.song ?? starterSong(controls.tempo)
   if (lastSong && lastSong.tempo !== selection.tempo) songData.tempo = controls.tempo
   controls.tempo = songData.tempo
   $('bpm').value = controls.tempo
-  audio.graph()
-  const starters = ['A · Daybreak', 'B · Neon', 'C · Offbeat', 'D · Take 1', 'E · Take 2']
+  const starters = ['A · Reed', 'B · Pulse', 'C · Chapel', 'D · Take 1', 'E · Take 2']
   addOptions(groove, starters)
   groove.value = songData.selected[0]
   addOptions($('rootKey'), chromatic)
@@ -114,8 +142,6 @@ export function createStage(selection, catalogue, download, stopTest) {
     click = false,
     playing = false
   let head = -1,
-    nextBeat,
-    clock,
     view = controls.arp ? 'Chords' : 'Notes',
     part = 0,
     octave = 4
@@ -134,22 +160,41 @@ export function createStage(selection, catalogue, download, stopTest) {
     [9, [36]],
   ])
   const partPattern = (p) => songData.patterns[p][songData.selected[p]]
-  const period = () => 15000 / controls.tempo
+
   const velocity = () => +$('velocity').value
   const buttons = (id, list) => $(id).replaceChildren(...list)
   const tickLabel = () => (head === -1 ? '' : String(head + 1).padStart(2, '0') + ' / 32')
   const notice = monitor
     ? 'MIDI-only rack. The browser monitor supplies the sound.'
-    : 'The rack plays through the APC browser engine.'
+    : 'Wizard rack runs the WebAssembly compiled from this project. APC Live opens the separate Standard instrument.'
   $('stageInfo').textContent =
     notice +
-    ' Loops, backing parts and panel edits stay in the browser. Save song stores the notes and tempo separately from the firmware.'
+    ' The APC Live C++ sequencer plays Standard examples. Save song stores notes and tempo separately from the firmware.'
   if (controls.tempo !== selection.tempo) $('stageInfo').textContent += ' The player uses 45–200 BPM.'
+  if (native)
+    $('stageInfo').textContent =
+      'The APC Live C++ instrument handles keys, pads, recording, 32 steps and the Files page in session RAM. Wizard rack connects MIDI Out 1 to the generated APC input (notes 36–75). Keep MIDI 1 enabled. Use Edit music for the rack. APC Live plays the full instrument separately. Both APC choices use the mk2 panel. TDM and ports are local simulations.'
+
+  if (selection.sequence)
+    $('stageInfo').textContent +=
+      ' The rack records input at ' +
+      selection.tempo +
+      ' BPM until Stop or Panic. Changing the controller tempo affects the controller only.'
   message('')
   const soundOn = () => !muted && (!!audio.scope() || preferenceValue() === 'on')
   function updateSound() {
     $('sound').textContent = soundOn() ? 'Mute sound' : 'Enable sound'
     pressed($('sound'), soundOn())
+    if (native) {
+      $('instrument').textContent = controls.custom
+        ? 'Editor build'
+        : !controls.strict
+          ? 'APC Live'
+          : monitor
+            ? 'MIDI · APC monitor'
+            : 'APC · ' + stock
+      return
+    }
     $('instrument').textContent =
       (tone.value === 'rack' ? 'Rack · ' : monitor ? 'Monitor · ' : 'Audition · ') +
       (tone.value === 'rack' ? stock : tone.selectedOptions[0].textContent)
@@ -159,6 +204,7 @@ export function createStage(selection, catalogue, download, stopTest) {
     if (muted) return
     try {
       audio.start()
+      stage.dataset.audio = 'running'
       updateSound()
     } catch {
       muted = true
@@ -191,23 +237,7 @@ export function createStage(selection, catalogue, download, stopTest) {
     wake()
     preview(0, [60, 64, 67])
   }
-  for (const input of [controls.volume, controls.wet, controls.cutoff]) input.oninput = audio.mix
-  const arp = $('arpeggiate'),
-    fx = $('rackFx')
-  arp.onclick = () => {
-    controls.arp = !controls.arp
-    pressed(arp, controls.arp)
-    audio.graph()
-  }
-  fx.hidden = !selection.effects.length
-  fx.textContent = selection.effects.map((key) => RackModel.types[key].name).join(' + ')
-  fx.onclick = () => {
-    controls.fx = !controls.fx
-    pressed(fx, controls.fx)
-    audio.graph()
-  }
-  pressed(arp, controls.arp)
-  pressed(fx, controls.fx)
+  controls.volume.oninput = audio.mix
   pressed($('pedal'), false)
   pressed($('clickTrack'), false)
   $('clickTrack').onclick = () => {
@@ -217,8 +247,8 @@ export function createStage(selection, catalogue, download, stopTest) {
   function setTempo(n) {
     controls.tempo = songData.tempo = clamp(Math.round(n) || 120, 45, 200)
     $('bpm').value = controls.tempo
-    if (playing) nextBeat = performance.now() + period()
-    audio.graph()
+    if (playing) loadLoop()
+    player.panel.setTempo(controls.tempo)
   }
   $('bpm').onchange = (e) => setTempo(Number(e.target.value))
   $('tap').onclick = () => {
@@ -241,7 +271,7 @@ export function createStage(selection, catalogue, download, stopTest) {
       p,
       hits,
       start: performance.now(),
-      ends: hits.map(({ n, v }) => audio.play(p, n, v)),
+      ends: hits.map(({ n, v }) => audio.play(p, n, v, key.startsWith('k'))),
     }
     active.set(key, group)
     if (duration) group.timer = setTimeout(() => release(key), duration)
@@ -276,55 +306,49 @@ export function createStage(selection, catalogue, download, stopTest) {
     $('undo').disabled = false
   }
   function strike(key, p, notes, v) {
+    if (controls.strict && p !== 0) {
+      message('Choose APC Live to use the backing parts.')
+      return
+    }
     wake()
     stamp.set(p, notes)
     const hits = notes.map((n) => ({ n, v }))
     play(key, p, hits, p === 9 ? 400 : 0)
     if (recording && playing) {
-      const step = (head + (nextBeat - performance.now() < period() / 2 ? 1 : 0)) % 32
+      const step = Math.max(0, audio.head())
       const cell = partPattern(p)[step]
       const merged = new Map([...cell, ...hits].map((hit) => [hit.n, hit]))
       if (merged.size <= 4) {
         remember()
         partPattern(p)[step] = [...merged.values()]
+        loadLoop()
       } else message('Four notes fit in a step. Clear it or choose another step.')
     }
-    if (view === 'Steps') drawPads()
+    if (view === '32 steps') drawPads()
   }
   function transport() {
     $('playLoop').textContent = playing ? '■ Stop' : '▶ Play loop'
     pressed($('playLoop'), playing)
     pressed($('overdub'), recording)
   }
-  function tick() {
-    if (!playing) return
-    const now = performance.now()
-    if (now >= nextBeat) {
-      head = (head + 1) % 32
-      for (const p of parts) {
-        const hits = partPattern(p)[head]
-        if (!disabled.has(p) && hits.length)
-          play('loop' + p + ':' + head, p, hits, period() * (p === 9 ? 1.4 : p === 1 ? 2.45 : 1.75))
-      }
-      if (click && head % 4 === 0) play('click', 9, [{ n: head % 16 === 0 ? 50 : 42, v: 108 }], 75)
-      nextBeat += period()
-      if (nextBeat < now) nextBeat = now + period()
-      showHead()
-    }
-    clock = setTimeout(tick, Math.max(1, nextBeat - performance.now()))
+  function loadLoop() {
+    audio.load(
+      parts.map((p) => (disabled.has(p) || (controls.strict && p !== 0) ? null : partPattern(p))),
+      controls.tempo,
+    )
   }
   function start() {
     wake()
+    loadLoop()
+    audio.resetTransport(true)
     playing = true
-    nextBeat = performance.now()
-    tick()
     transport()
   }
   function stop() {
     playing = recording = false
-    clearTimeout(clock)
     head = -1
     for (const key of active.keys()) if (key.startsWith('loop') || key === 'click') release(key)
+    audio.resetTransport(false)
     transport()
     showHead()
   }
@@ -385,11 +409,14 @@ export function createStage(selection, catalogue, download, stopTest) {
   function panic() {
     stopCapture()
     stop()
+    panel?.reset()
+    pressed($('apcChord'), false)
     pointers.clear()
     hold = false
     pressed($('pedal'), false)
     for (const key of active.keys()) release(key)
     audio.silence()
+    stage.dataset.audio = 'stopped'
     updateSound()
     stopTest()
   }
@@ -425,6 +452,7 @@ export function createStage(selection, catalogue, download, stopTest) {
           pressed(b, false)
           for (const [key, g] of active) if (key.startsWith('loop') && g.p === p) release(key)
         }
+        if (playing) loadLoop()
       })
       pressed(b, true)
       return b
@@ -432,7 +460,8 @@ export function createStage(selection, catalogue, download, stopTest) {
   )
   $('clearTrack').onclick = () => {
     remember()
-    songData.patterns[part][songData.selected[part]] = blankPattern()
+    const target = part
+    songData.patterns[target][songData.selected[target]] = blankPattern()
     drawPads()
   }
   $('undo').disabled = true
@@ -464,12 +493,14 @@ export function createStage(selection, catalogue, download, stopTest) {
       setTempo(songData.tempo)
       groove.value = songData.selected[0]
       drawPads()
-      message('APC song loaded. The player uses slots 1, 2 and 10. Other slots are preserved.')
+      message(
+        'APC song loaded. Wizard rack plays slot 1. APC Live plays slots 1, 2 and 10. Other slots are preserved.',
+      )
     } catch {
       if (!disposed) message('Open a miniMIDI APC version 2 song. The current loop is unchanged.')
     }
   }
-  // Assign time down each beat column in the standard 32-step view.
+  // The named 32 steps view reads across four rows of eight.
   buttons(
     'beats',
     range(8).map(() => document.createElement('span')),
@@ -477,16 +508,16 @@ export function createStage(selection, catalogue, download, stopTest) {
   function showHead() {
     for (const [i, b] of [...$('beats').children].entries())
       b.classList.toggle('now', i === Math.floor(head / 4))
-    if (view === 'Steps')
+    if (view === '32 steps')
       for (const b of surface.children) b.classList.toggle('now', Number(b.dataset.step) === head)
   }
   function changeView(name) {
     view = name
     if (view === 'Drums') part = 9
-    else if (view !== 'Steps') part = 0
+    else if (view !== '32 steps') part = 0
     drawPads()
   }
-  const views = ['Notes', 'Chords', 'Drums', 'Strip', 'Steps']
+  const views = ['Notes', 'Chords', 'Drums', 'Strip', '32 steps']
   buttons(
     'views',
     views.map((name) => button(name, () => changeView(name))),
@@ -502,6 +533,7 @@ export function createStage(selection, catalogue, download, stopTest) {
     return b
   }
   function drawPads() {
+    if (playing) loadLoop()
     for (const [i, b] of [...$('views').children].entries()) pressed(b, views[i] === view)
     const root = 12 * (octave + 1) + Number($('rootKey').value)
     const scale = scales[$('scaleName').selectedIndex]
@@ -516,8 +548,8 @@ export function createStage(selection, catalogue, download, stopTest) {
     } else
       for (let row = 0; row < 4; row++)
         for (let col = 0; col < 8; col++) {
-          if (view === 'Steps') {
-            const s = col * 4 + row
+          if (view === '32 steps') {
+            const s = row * 8 + col
             const hits = partPattern(part)[s]
             const b = button(String(s + 1), () => {
               remember()
@@ -568,7 +600,7 @@ export function createStage(selection, catalogue, download, stopTest) {
     surface.replaceChildren(...grid)
     $('clearTrack').textContent = 'Clear ' + names[parts.indexOf(part)].toLowerCase()
     const hint = $('hint')
-    if (view === 'Steps') {
+    if (view === '32 steps') {
       const select = document.createElement('select')
       select.setAttribute('aria-label', 'Edit loop part')
       addOptions(select, names)
@@ -652,7 +684,7 @@ export function createStage(selection, catalogue, download, stopTest) {
       const { notes, p, v } = e.target.hit
       const key = 'accessible' + previewId++
       strike(key, p, notes, v ?? velocity())
-      if (p !== 9) active.get(key).timer = setTimeout(() => finish(key), 380)
+      if (p !== 9 && active.has(key)) active.get(key).timer = setTimeout(() => finish(key), 380)
     })
   }
   function expand(on) {
@@ -678,6 +710,7 @@ export function createStage(selection, catalogue, download, stopTest) {
       e.target.matches('input,select,textarea,[contenteditable]')
     )
       return
+    if (native || e.defaultPrevented) return
     const i = keys.indexOf(e.key.toLowerCase())
     if (i === -1) return
     e.preventDefault()
@@ -706,10 +739,17 @@ export function createStage(selection, catalogue, download, stopTest) {
     ctx.beginPath()
     for (let x = 0; x < 320; x++) ctx.lineTo(x, 45 + clamp(wave[x * 2] * 215, -43, 43))
     ctx.stroke()
+    if (panel) head = panel.paint()
+    else if (playing && head !== audio.head()) {
+      head = audio.head()
+      if (click && !controls.strict && head >= 0 && head % 4 === 0)
+        play('click', 9, [{ n: head % 16 === 0 ? 50 : 42, v: 108 }], 75)
+      showHead()
+    }
     const played = new Set(audio.voices().map((v) => v.note))
     const sounding = parts.map(() => new Set())
-    for (const g of active.values()) for (const h of g.hits) sounding[parts.indexOf(g.p)].add(h.n)
-    if (muted) for (const n of sounding[0]) played.add(n)
+    for (const g of active.values()) for (const h of g.hits) sounding[parts.indexOf(g.p)]?.add(h.n)
+    if (muted || !controls.strict) for (const n of sounding[0]) played.add(n)
     const label =
       [
         muted ? 'Muted' : '',
@@ -730,8 +770,11 @@ export function createStage(selection, catalogue, download, stopTest) {
     }
   }
   drawKeys()
+  applyLimits()
+  if (native) panel = apcSurface(audio, player, controls, wake, panic, message)
   updateSound()
-  transport()
+  if (!panel) transport()
+  panel?.paint(true)
   redraw(0)
   return {
     panic,
@@ -744,6 +787,7 @@ export function createStage(selection, catalogue, download, stopTest) {
       expand(false)
       panic()
       audio.dispose()
+      panel?.dispose()
     },
   }
 }

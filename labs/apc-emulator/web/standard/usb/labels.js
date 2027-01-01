@@ -1,10 +1,10 @@
 const functions=['MIDI in','MIDI out','MIDI FX','Audio in','Audio out','Audio FX','Voices','TDM'];
 const buses=['Main','Bus 2','Bus 3','Bus 4','Bus 5','Bus 6','Bus 7','Bus 8'];
 const banksHere=['Flash','Bank 2','Bank 3'];
-const names=[...programs,...range(8).map(i=>'MIDI '+(i+1))];
 export const views=['Play A','Play B','Assign','Steps','MIDI','Audio','Files','System'];
 export const address=i=>(4-(i>>3))*8+i%8;
 export function describe(m){
+ const names=[...programs,...range(8).map(i=>'MIDI '+(i+1))];
  const [page,b,mode,slot,half,poly,bank,target,src,pattern,beat,focus,monitor]=m.slice(40,53);
  const bpm=m[53]+256*m[54],preset=m[59],picker=m[55];
  const row=range(8).map(i=>'Slot '+padNumber(8*half+i));

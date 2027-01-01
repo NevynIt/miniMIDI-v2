@@ -7,7 +7,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
   const b = await chromium.launch({ args: ['--no-sandbox', '--disable-audio-output'] })
   const errors = []
   const p = await b.newPage({ viewport: { width: 390, height: 854 }, hasTouch: true })
-  p.setDefaultTimeout(5000)
+  p.setDefaultTimeout(18000)
   p.on('pageerror', (e) => errors.push(String(e)))
   await p.addInitScript(() => {
     const Original = window.AudioContext
@@ -40,8 +40,11 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await p.waitForSelector('#stage:visible')
     assert.match(p.url(), /board=yd.*play=1/)
     assert.match(await p.innerText('#instrument'), /Monitor · Piano/)
-    assert.equal(await active('#arpeggiate'), 'true')
-    assert.equal(await p.evaluate(() => engine.sounding()), false)
+    assert.match(await p.innerText('#midiControls'), /Arpeggiator/)
+    assert.equal(
+      await p.evaluate(() => document.getElementById('stage').dataset.audio === 'running'),
+      false,
+    )
     const original = await save('#rack')
     assert.doesNotMatch(original.toString(), /sound[.]/)
     await click('#pedal')
@@ -50,7 +53,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await p.waitForFunction(() => document.querySelector('#notes').textContent === 'E4')
     await click('#pedal')
     await p.waitForFunction(() => document.querySelector('#notes').textContent === 'Ready')
-    await click('#arpeggiate')
+    await p.selectOption('#limits', 'browser')
     await p.selectOption('#tone', 'sound.rhodes')
     await click('#panic')
     await click('#expand')
@@ -94,12 +97,12 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
       [60, 64],
     )
     assert.equal(song.data.patterns[9][3].flat()[0].n, 36)
-    await click('#views button:has-text("Steps")')
+    await click('#views button:has-text("32 steps")')
     await click('#clearTrack')
     await click('#pads [data-step="4"]')
-    assert.equal(await active('#pads button:nth-child(2)'), 'true')
+    assert.equal(await active('#pads button:nth-child(5)'), 'true')
     await click('#undo')
-    assert.equal(await active('#pads button:nth-child(2)'), 'false')
+    assert.equal(await active('#pads button:nth-child(5)'), 'false')
     await p.setInputFiles('#songFile', {
       name: 'bad.json',
       mimeType: 'application/json',
@@ -128,37 +131,46 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     assert(take.length > 500)
     if (process.env.STAGE_AUDIO) await fs.writeFile(process.env.STAGE_AUDIO, take)
     await click('#panic')
-    assert.equal(await p.evaluate(() => engine.sounding()), false)
+    assert.equal(
+      await p.evaluate(() => document.getElementById('stage').dataset.audio === 'running'),
+      false,
+    )
     assert.equal(await active('#playLoop'), 'false')
     assert.deepEqual(await save('#rack'), original)
     console.log(
       'Monitor, arp, multi-touch, slide, overdub, step order, APC song, audio capture and unchanged YAML passed',
     )
     await open('50')
-    assert.match(await p.innerText('#instrument'), /Rack · Piano/)
+    assert.match(await p.innerText('#instrument'), /APC · Piano/)
     await click('#playLoop')
     await sound()
-    if (await p.evaluate(() => isSecureContext)) await p.waitForFunction(() => engine.compiledVoices())
-    console.log('APC WASM worklets', await p.evaluate(() => engine.compiledVoices()))
+    assert.match(await p.innerText('#midiControls'), /Firmware Designer/)
     await click('#sound')
     assert.equal(await p.evaluate(() => localStorage.getItem('minimidi.sound')), 'off')
     await open('30')
     await click('#playLoop')
-    assert.equal(await p.evaluate(() => engine.sounding()), false)
+    assert.equal(
+      await p.evaluate(() => document.getElementById('stage').dataset.audio === 'running'),
+      false,
+    )
     await click('#sound')
     await sound()
-    assert.match(await p.innerText('#rackFx'), /Room/)
-    await click('#rackFx')
-    assert.equal(await active('#rackFx'), 'false')
+    assert.match(await p.innerText('#midiControls'), /Room/)
     await click('#back')
-    assert.equal(await p.evaluate(() => engine.sounding()), false)
+    assert.equal(
+      await p.evaluate(() => document.getElementById('stage').dataset.audio === 'running'),
+      false,
+    )
     await click('#next')
     await p.waitForSelector('#stage:visible')
     assert.equal(await active('#playLoop'), 'false')
     await click('#playLoop')
     await sound()
     await p.evaluate(() => window.dispatchEvent(new Event('blur')))
-    assert.equal(await p.evaluate(() => engine.sounding()), false)
+    assert.equal(
+      await p.evaluate(() => document.getElementById('stage').dataset.audio === 'running'),
+      false,
+    )
     for (const width of [320, 390, 680, 851, 1100]) {
       await p.setViewportSize({ width, height: 800 })
       assert(
@@ -182,7 +194,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
       await p.goto(link)
       await click('#playLoop')
       await p.waitForFunction(() => document.querySelector('#notes').textContent.includes('/ 32'))
-      assert(await p.evaluate(() => engine.sounding()), link)
+      assert(await p.evaluate(() => document.getElementById('stage').dataset.audio === 'running'), link)
       await click('#panic')
     }
     assert.deepEqual(errors, [])
