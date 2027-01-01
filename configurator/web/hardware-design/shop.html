@@ -55,6 +55,20 @@
         </details>
       </aside>
       <div class="results">
+        <div class="switches">
+          <fieldset id="art">
+            <legend>Artwork</legend>
+            <label
+              ><input type="radio" name="art" value="hardware" checked /><span>Hardware</span></label
+            >
+            <label><input type="radio" name="art" value="music" /><span>Music</span></label>
+          </fieldset>
+          <fieldset id="view">
+            <legend>View</legend>
+            <label><input type="radio" name="view" value="cards" checked /><span>Cards</span></label>
+            <label><input type="radio" name="view" value="gallery" /><span>Gallery</span></label>
+          </fieldset>
+        </div>
         <div class="bar">
           <output id="found" aria-live="polite"></output>
           <label
@@ -70,6 +84,11 @@
               <option value="dear">Price ↓</option>
               <option value="few">Fewest extras</option>
               <option value="name">Name A–Z</option>
+              <option value="reverse">Name Z–A</option>
+              <option value="board">Board A–Z</option>
+              <option value="goal">Musical goal</option>
+              <option value="sound">Instrument</option>
+              <option value="rich">Most features</option>
             </select></label
           >
         </div>
@@ -79,5 +98,14 @@
       </div>
     </section>
   </main>
+  <dialog id="viewer" aria-labelledby="preview-title">
+    <div class="pager">
+      <button id="prev" aria-label="Previous image">←</button>
+      <output id="position" aria-live="polite"></output>
+      <button id="next" aria-label="Next image">→</button>
+      <button id="close" autofocus>Close ×</button>
+    </div>
+    <div id="preview"></div>
+  </dialog>
   <script type="module" src="shop.mjs"></script>
 </html>

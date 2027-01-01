@@ -3,10 +3,14 @@
 from pathlib import Path
 from subprocess import check_output
 import os
+from shutil import copyfile
 
 web = Path(__file__).resolve().parents[2] / "configurator/web/hardware-design"
 out = Path(os.environ["BENCH_OUT"])
 origin = "https://ai.dweomyr.it/minimidi/configurator/hardware-design/"
+(out / "covers").mkdir(exist_ok=True)
+for cover in (web / "covers").glob("music-*.webp"):
+    copyfile(cover, out / "covers" / cover.name)
 html = (web / "shop.html").read_text()
 for sheet in ["guide.css", "shop.css"]:
     html = html.replace(

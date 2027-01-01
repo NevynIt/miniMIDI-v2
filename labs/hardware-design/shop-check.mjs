@@ -99,6 +99,96 @@ try {
   await page.waitForSelector('.product')
   await count(50)
   assert.doesNotMatch(await page.innerText('body'), obsolete)
+  // Match each image to its build even after reordering or narrowing the results.
+  const mode = async (label) => page.locator('.switches').getByText(label, { exact: true }).click()
+  const order = async () => page.locator('#grid .photo b').allTextContents()
+  const scenes = async () =>
+    page
+      .locator('#grid .scene')
+      .evaluateAll((nodes) =>
+        nodes.map((el) => el.style.backgroundImage + ' ' + el.style.backgroundPosition),
+      )
+  await mode('Music')
+  const images = await scenes()
+  assert.equal(new Set(images).size, builds.length)
+  assert.equal(
+    await page.evaluate(async () => {
+      const urls = new Set(
+        [...document.querySelectorAll('.scene')].map((e) => e.style.backgroundImage.slice(5, -2)),
+      )
+      await Promise.all(
+        [...urls].map(async (src) => {
+          const img = new Image()
+          img.src = src
+          await img.decode()
+        }),
+      )
+      return urls.size
+    }),
+    6,
+  )
+  await mode('Gallery')
+  assert.deepEqual(await scenes(), images)
+  await page.reload()
+  await page.waitForSelector('#grid .tile .scene')
+  assert.equal(await page.locator('.tile').count(), 50)
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 820 })
+    assert(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'gallery overflow ' + width,
+    )
+  }
+  for (const key of [
+    'name',
+    'reverse',
+    'cheap',
+    'dear',
+    'board',
+    'goal',
+    'sound',
+    'rich',
+    'few',
+    'number',
+  ]) {
+    await page.selectOption('#sort', key)
+    const numbers = await order()
+    assert.deepEqual(
+      await scenes(),
+      numbers.map((n) => images[Number(n) - 1]),
+    )
+    const sorted = numbers.map((n) => builds[Number(n) - 1])
+    if (['cheap', 'dear'].includes(key)) {
+      const prices = sorted.map((b) => estimate(b).total)
+      assert.deepEqual(
+        prices,
+        [...prices].sort((a, b) => (key === 'cheap' ? a - b : b - a)),
+      )
+    }
+    if (['goal', 'board', 'sound', 'rich', 'few'].includes(key))
+      assert.equal(await page.locator('.group-name').count(), 50)
+  }
+  await check('sides')
+  await check('line')
+  await page.selectOption('#sort', 'cheap')
+  await page.selectOption('#base', 'perfboard')
+  const filtered = await order()
+  assert.equal(filtered.length, 5)
+  await page.locator('.tile').first().click()
+  await page.waitForSelector('#viewer[open]')
+  assert.match(await page.getAttribute('#viewer .photo', 'href'), /build=02&base=perfboard&pins=sides/)
+  assert.match(await page.getAttribute('#viewer .buttons a:last-child', 'href'), /pins=sides&bench=02/)
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await page.innerText('#viewer .photo b'), filtered.at(-1))
+  await page.click('#next')
+  assert.equal(await page.innerText('#viewer .photo b'), filtered[0])
+  await page.keyboard.press('Escape')
+  await mode('Hardware')
+  assert.equal(await page.locator('#grid .tile svg').count(), 5)
+  await page.goto(root + 'shop.html')
+  await page.waitForSelector('#grid .tile svg')
+  await mode('Cards')
+  await count(50)
   await check('linux')
   await check('linux2')
   await count(8)

@@ -53,7 +53,6 @@ const groups = [
 ]
 const boardKey = (k) => Object.hasOwn(boards, k)
 const labels = Object.assign({}, ...groups.map((g) => g[1]))
-// Keep the Linux platform filter distinct from the original Pi Zero's board code.
 const page = new URL(location.href)
 const offline = page.protocol === 'file:'
 const selected = new Set(page.searchParams.getAll('f').filter((k) => Object.hasOwn(labels, k)))
@@ -95,7 +94,113 @@ const entries = builds.map((b) => {
   return { b, flags, tags, quote, haystack, image: illustration(b) }
 })
 const controls = new Map()
-function card({ b, tags, quote, image }, basis, base) {
+const choice = (key) => $(key).querySelector('input:checked').value
+const modes = ['art', 'view']
+for (const key of modes) {
+  let pref = page.searchParams.get(key)
+  if (!pref) {
+    try {
+      pref = localStorage.getItem('miniMIDI.shop.' + key)
+    } catch {
+      /* Optional storage */
+    }
+  }
+  for (const input of $(key).querySelectorAll('input')) {
+    if (input.value === pref) input.checked = true
+    input.onchange = () => {
+      try {
+        localStorage.setItem('miniMIDI.shop.' + key, input.value)
+      } catch {
+        /* URL still works */
+      }
+      refresh()
+    }
+  }
+}
+
+// Each generated sheet holds nine landscape covers in build-number order.
+// Inset the viewport slightly to hide seams at fractional pixel sizes.
+function artwork(el, entry) {
+  const { b, image } = entry
+  el.dataset.board = b.board
+  if (choice('art') === 'hardware') {
+    el.innerHTML = image
+    return
+  }
+  const i = Number(b.number) - 1
+  const scene = node('div', '', 'scene')
+  scene.style.backgroundImage = 'url("covers/music-' + (1 + Math.floor(i / 9)) + '.webp")'
+  const pos = [0.6, 50, 99.4]
+  scene.style.backgroundPosition = pos[i % 3] + '% ' + pos[Math.floor(i / 3) % 3] + '%'
+  el.append(scene)
+}
+let results = []
+let index = 0
+const viewer = $('viewer')
+function display(at) {
+  if (!results.length) return
+  index = (at + results.length) % results.length
+  const entry = results[index]
+  const item = card(entry, $('cost').value, $('base').value)
+  const title = item.querySelector('h2')
+  title.id = 'preview-title'
+  const note = node('p', entry.b.trial)
+  title.after(note)
+  $('preview').replaceChildren(item)
+  $('position').textContent = index + 1 + ' / ' + results.length
+  $('prev').disabled = $('next').disabled = results.length < 2
+  if (!viewer.open) viewer.showModal()
+  viewer.scrollTop = 0
+}
+$('prev').onclick = () => display(index - 1)
+$('next').onclick = () => display(index + 1)
+$('close').onclick = () => viewer.close()
+viewer.onclose = () => $('preview').replaceChildren()
+viewer.onkeydown = (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault()
+    display(index + (e.key === 'ArrowLeft' ? -1 : 1))
+  }
+}
+viewer.onclick = (e) => {
+  if (e.target === viewer) viewer.close()
+}
+// The gallery shows the active grouping alongside the price.
+function groupLabel({ b, tags, quote }) {
+  const sound = b.music.sounds[0]?.split('.')[1]
+  switch ($('sort').value) {
+    case 'board':
+      return boards[b.board]
+    case 'goal':
+      return labels[b.goals[0]]
+    case 'sound':
+      return sound ? sound[0].toUpperCase() + sound.slice(1) : 'No preset instrument'
+    case 'rich':
+      return tags.length + ' features'
+    case 'few':
+      return quote.extra.length + ' unpriced extras'
+    default:
+      return ''
+  }
+}
+function tile(entry, at) {
+  const button = node('button', '', 'tile product')
+  const cover = node('div', '', 'photo')
+  artwork(cover, entry)
+  cover.append(node('b', entry.b.number))
+  const caption = node('div', '', 'caption')
+  const name = node('strong', entry.b.name)
+  const summary = node('span', money(entry.quote[$('cost').value]))
+  caption.append(name, summary)
+  button.append(cover, caption)
+  const group = groupLabel(entry)
+  if (group) button.append(node('span', group, 'group-name'))
+  button.setAttribute('aria-haspopup', 'dialog')
+  button.onclick = () => display(at)
+  return button
+}
+function card(entry, basis, base) {
+  const { b, tags, quote } = entry
   const item = node('div', '', 'product')
   const link = node('a', '', 'photo')
   const sides = selected.has('sides')
@@ -105,8 +210,7 @@ function card({ b, tags, quote, image }, basis, base) {
     ? b.number + (sides ? '/sides/' : '/') + base + '.svg'
     : 'bench.html?' + params + '#detail'
   link.setAttribute('aria-label', 'Open ' + b.name)
-  link.dataset.board = b.board
-  link.innerHTML = image
+  artwork(link, entry)
   link.append(node('b', b.number))
   const title = node('a', b.name)
   title.href = link.href
@@ -140,6 +244,7 @@ function card({ b, tags, quote, image }, basis, base) {
   actions.append(wiring, wizard)
   bottom.append(cost, extra, actions)
   body.append(bottom)
+  if ($('sort').value === 'sound') features.prepend(node('span', groupLabel(entry)))
   item.append(link, body)
   return item
 }
@@ -192,18 +297,33 @@ function refresh() {
     (basis === 'board'
       ? 'USD for the main board alone.'
       : 'USD subtotals include priced boards and modules.') +
-    ' Excludes mounting, cables, power, taxes and listed extras. Illustrations are schematic. ' +
+    ' Excludes mounting, cables, power, taxes and listed extras. ' +
+    (choice('art') === 'music'
+      ? 'Cover art illustrates musical ideas. '
+      : 'Illustrations are schematic. ') +
     (offline
       ? 'Prices and links are in prices.csv. The wizard needs internet access.'
       : 'Open a build for sources.')
+  const alpha = (label) => (a, b) => label(a).localeCompare(label(b), 'en')
   const by = {
+    board: alpha((e) => boards[e.b.board]),
+    goal: alpha((e) => labels[e.b.goals[0]]),
+    sound: alpha((e) => e.b.music.sounds[0] || 'zz'),
+    rich: (a, b) => b.tags.length - a.tags.length,
+    reverse: (a, b) => b.b.name.localeCompare(a.b.name, 'en'),
     cheap: (a, b) => a.quote[basis] - b.quote[basis],
     dear: (a, b) => b.quote[basis] - a.quote[basis],
-    few: (a, b) => a.b.fit.length - b.b.fit.length,
-    name: (a, b) => a.b.name.localeCompare(b.b.name),
+    few: (a, b) => a.quote.extra.length - b.quote.extra.length,
+    name: alpha((e) => e.b.name),
   }
   if (by[$('sort').value]) visible.sort(by[$('sort').value])
-  $('grid').replaceChildren(...visible.map((e) => card(e, basis, $('base').value)))
+  results = visible
+  const gallery = choice('view') === 'gallery'
+  $('grid').classList.toggle('gallery', gallery)
+  $('grid').replaceChildren(
+    ...(gallery ? visible.map(tile) : visible.map((e) => card(e, basis, $('base').value))),
+  )
+  if (gallery) $('scope').textContent += ' Select an image for details.'
   if (!visible.length) {
     const empty = node('div')
     empty.append(
@@ -215,6 +335,7 @@ function refresh() {
   }
   const url = new URL(location.href)
   url.search = ''
+  for (const mode of modes) url.searchParams.set(mode, choice(mode))
   for (const k of selected) url.searchParams.append('f', k)
   for (const id of fields) {
     const el = $(id)
