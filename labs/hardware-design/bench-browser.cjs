@@ -16,10 +16,30 @@ const download = async (p, id) => {
   c.on('page', (p) => p.on('pageerror', (e) => errors.push(String(e))))
   let p = await c.newPage()
   try {
-    await p.goto(base + 'bench.html')
+    await p.goto(base + 'bench.html?collection=new')
+    await p.waitForSelector('#review')
+    await p.reload()
+    await p.waitForSelector('#review')
+    assert.equal(await p.locator('#list button').count(), 20)
+    await p.click('#filters button:has-text("Clear")')
     await p.waitForSelector('#review')
     assert.equal(await p.getAttribute('.brand', 'href'), '/minimidi')
-    assert.equal(await p.locator('#list button').count(), 30)
+    assert.equal(await p.locator('#list button').count(), 50)
+    for (const [group, count] of [
+      ['owned', 46],
+      ['future', 4],
+      ['new', 20],
+      ['original', 30],
+      ['', 50],
+    ]) {
+      await p.selectOption('#collection', group)
+      assert.equal(await p.locator('#list button').count(), count)
+    }
+    await p.click('#families button:has-text("RP2040-PiZero")')
+    assert.equal(await p.locator('#list button').count(), 4)
+    await p.click('#filters button:has-text("LCD HAT")')
+    assert.equal(await p.locator('#list button').count(), 0)
+    await p.click('#filters button:has-text("Clear")')
     await p.click('#filters button:has-text("TDM")')
     assert.equal(await p.locator('#list button').count(), 4)
     await p.click('#filters button:has-text("Mic")')
@@ -46,6 +66,13 @@ const download = async (p, id) => {
       p = await c.newPage()
       await p.goto(base + 'bench.html?build=' + n)
       await p.waitForSelector('#review')
+      if (['37', '46', '50'].includes(n)) {
+        const [editor] = await Promise.all([p.waitForEvent('popup'), p.click('#review')])
+        await editor.waitForSelector('#pin-audit[open]')
+        const pins = await editor.innerText('#pin-audit')
+        assert(pins.includes({ 37: 'GP14', 46: 'BCM21', 50: 'GP43' }[n]))
+        await editor.close()
+      }
       const yaml = await download(p, '#detail button:has-text("Hardware YAML")')
       await p.click('#detail a')
       await p.waitForSelector('#edit:enabled')
@@ -53,22 +80,33 @@ const download = async (p, id) => {
       assert.equal(await download(p, '#hardwareYaml'), yaml)
       await p.click('#next')
       await p.click('#next')
-      await p.waitForSelector('#project:enabled')
+      await p.waitForSelector('#rack:enabled')
+      assert.equal(await p.isDisabled('#project'), build.linux)
+      if (build.linux) assert.match(await p.innerText('#projectNote'), /reference budget/)
+      if (build.fit.includes('hat'))
+        assert.doesNotMatch(await p.innerText('#checks'), /expects a matching panel/)
       assert(await p.isDisabled('#compileRack'))
       if (await p.isDisabled('#listen')) throw Error(n + ' ' + (await p.innerText('#checks')))
-      const project = await download(p, '#project')
+      const project = build.linux ? null : await download(p, '#project')
       const rack = await download(p, '#rack')
-      assert(project.includes(build.name))
+      if (project) assert(project.includes(build.name))
       if (out) {
         await fs.mkdir(out + '/' + n, { recursive: true })
-        await fs.writeFile(out + '/' + n + '/firmware.yaml', project)
+        if (project) await fs.writeFile(out + '/' + n + '/firmware.yaml', project)
         await fs.writeFile(out + '/' + n + '/rack.yaml', rack)
       }
-      if (['01', '02', '30'].includes(n)) {
+      if (['01', '02', '30', '33', '37', '41', '46', '49', '50'].includes(n)) {
         await p.click('#listen')
         await p.waitForSelector('#keys:visible', { timeout: 110000 })
         console.log(n, await p.innerText('#result'))
-        if (n !== '01') assert.match(await p.innerText('#result'), /Audio peak/)
+        if (build.goals.includes('synth')) assert.match(await p.innerText('#result'), /Audio peak/)
+      }
+      if (n === '46') {
+        const [fw] = await Promise.all([p.waitForEvent('popup'), p.click('#openFW')])
+        const saved = await download(fw, '[data-fw=save]')
+        assert.match(saved, /apcMk2/)
+        assert.doesNotMatch(saved, /bench_linux/)
+        await fw.close()
       }
       if (n === '30') {
         const [fw] = await Promise.all([p.waitForEvent('popup'), p.click('#openFW')])

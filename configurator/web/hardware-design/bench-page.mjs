@@ -28,6 +28,10 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
 const tags = {
+  'USB audio': ['usb'],
+  'LCD HAT': ['hat'],
+  APC: ['apc'],
+  'No jumpers': [],
   Keys: ['key', 'keys'],
   Encoder: ['dial'],
   OLED: ['oled'],
@@ -52,12 +56,30 @@ function pick(b) {
 function refresh() {
   for (const [i, k] of Object.keys(tags).entries())
     $('filters').children[i].setAttribute('aria-pressed', selected.has(k))
+  const group = $('collection').value
+  const filterURL = new URL(location.href)
+  if (group) filterURL.searchParams.set('collection', group)
+  else filterURL.searchParams.delete('collection')
+  history.replaceState(null, '', filterURL)
   const options = builds.filter(
     (b) =>
+      (!group ||
+        (group === 'future'
+          ? b.candidate
+          : group === 'owned'
+            ? !b.candidate
+            : group === 'new'
+              ? b.number > '30'
+              : b.number <= '30')) &&
       (!$('chip').value || $('chip').value === b.board) &&
-      [...selected].every((t) => tags[t].some((k) => b.fit.includes(k))),
+      [...selected].every((t) =>
+        t === 'No jumpers'
+          ? b.number === '03' ||
+            (b.number > '30' && !b.fit.some((x) => ['line', 'keys', 'dial', 'oled'].includes(x)))
+          : tags[t].some((k) => b.fit.includes(k)),
+      ),
   )
-  $('count').textContent = options.length + ' of 30 builds'
+  $('count').textContent = options.length + ' of ' + builds.length + ' builds'
   $('list').replaceChildren()
   $('jump').replaceChildren(...options.map((b) => new Option(b.number + ' · ' + b.name, b.number)))
   let level
@@ -146,6 +168,14 @@ async function show(b) {
       )
     }
     box.append(node('h3', 'Connection map'))
+    if (b.number > '30')
+      box.append(
+        node(
+          'p',
+          'Onboard traces and seated HAT contacts are shown for reference. Do not duplicate them with jumper wires.',
+          'note',
+        ),
+      )
     box.insertAdjacentHTML('beforeend', svg)
     if (wires.length) {
       const details = node('details')
@@ -185,6 +215,7 @@ for (const k of Object.keys(tags))
 function reset() {
   selected.clear()
   $('chip').value = ''
+  $('collection').value = ''
   refresh()
 }
 $('filters').append(button('Clear', reset))
@@ -202,5 +233,26 @@ for (const [i, n] of ['01', '02', '19'].entries()) {
   e.dataset.build = n
   $('starters').append(e)
 }
-active = builds.find((b) => b.number === new URLSearchParams(location.search).get('build'))
+$('total').textContent = builds.length
+$('collection').onchange = refresh
+for (const n of ['31', '35', '39', '43', '47']) {
+  const b = builds.find((b) => b.number === n)
+  const choice = button(
+    boards[b.board],
+    () => {
+      selected.clear()
+      $('collection').value = ''
+      $('chip').value = b.board
+      active = b
+      refresh()
+      $('detail').scrollIntoView({ block: 'start' })
+    },
+    n + '–' + (Number(n) + 3) + (b.candidate ? ' · Considering' : ' · On hand'),
+  )
+  $('families').append(choice)
+}
+const query = new URLSearchParams(location.search)
+active = builds.find((b) => b.number === query.get('build'))
+if (['new', 'owned', 'future', 'original'].includes(query.get('collection')))
+  $('collection').value = query.get('collection')
 refresh()

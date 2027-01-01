@@ -11,7 +11,18 @@ const maps = []
 const html = []
 const carriers = []
 const files = []
-assert.equal(builds.length, 30)
+assert.equal(builds.length, 50)
+assert.equal(builds.filter((b) => b.candidate).length, 4)
+const chips = {
+  zero: 'RP2040',
+  yd: 'RP2040',
+  weact: 'RP2350B',
+  usbC: 'RP2350A',
+  pi2040: 'RP2040',
+  pi2350: 'RP2350B',
+  linux: 'BCM2835',
+  linux2: 'RP3A0',
+}
 const csv = (...cells) => cells.map((t) => '"' + String(t).replaceAll('"', '""') + '"').join(',')
 const inventory = [csv('Build', 'Processor', 'Name', 'Parts', 'Trial')]
 const wiring = [csv('Build', 'Lead', 'Main board or supply', 'Part', 'Signal type')]
@@ -24,16 +35,52 @@ for (const b of builds) {
   const snapshot = await inspectHardware(file)
   const model = unpackDesign(design)
   assert.deepEqual(portableDesign(model.design, model.profiles, model.boards), design)
-  assert.equal(snapshot.processors[0].platform, b.board === 'weact' ? 'RP2350B' : 'RP2040')
+  assert.equal(snapshot.processors[0].platform, chips[b.board])
   assert.equal(snapshot.processors.length, b.fit.includes('peer') ? 2 : 1)
   assert.equal(snapshot.requiresReview, false)
   const pins = check.hardware.processors[0].gpio.filter((g) => g.users.length)
   const assigned = pins.map((g) => g.pin).sort()
   assert.deepEqual(
-    [...new Set(wires.map((w) => w.from).filter((f) => /^GP/.test(f)))].sort(),
+    [...new Set(wires.map((w) => w.from).filter((f) => /^(GP|BCM)\d+$/.test(f)))].sort(),
     assigned,
     n,
   )
+  if (n > '30') {
+    const main = snapshot.processors[0]
+    const modes = main.usb.modes[0].paths
+    assert.equal(modes.filter((p) => p.controller === 'native').length, 1)
+    assert.equal(
+      main.usb.ports.some((p) => p.role === 'host'),
+      b.fit.includes('host'),
+    )
+    assert.equal(
+      main.usb.ports.some((p) => p.role === 'device'),
+      b.fit.includes('pc'),
+    )
+    if (b.linux) {
+      assert.equal(main.usb.ports.length, 1)
+      assert(assigned.every((p) => p.startsWith('BCM')))
+      for (const pin of [48, 49, 50, 51, 52, 53]) assert(assigned.includes('BCM' + pin))
+    }
+    if (b.board === 'pi2040') {
+      assert(!b.fit.includes('hat'))
+      for (const pin of [18, 19, 20, 21]) assert(assigned.includes('GP' + pin))
+    }
+    if (b.board === 'pi2350')
+      for (const pin of [30, 31, 40, 41, 42, 43]) assert(assigned.includes('GP' + pin))
+    if (b.fit.includes('hat')) {
+      assert(!b.fit.includes('line'))
+      assert.equal(design.connections.filter((c) => c.component === 'main-keys').length, 8)
+      assert(assigned.includes(b.linux ? 'BCM10' : 'GP11'))
+    }
+    if (b.fit.includes('host') && b.fit.includes('pc')) {
+      const dp = { usbC: 12, pi2040: 6, pi2350: 28 }[b.board]
+      assert.deepEqual(modes.find((p) => p.controller === 'pio').pins, {
+        dp: 'GP' + dp,
+        dm: 'GP' + (dp + 1),
+      })
+    }
+  }
   if (b.board === 'zero') assert(assigned.every((p) => Number(p.slice(2)) < 16))
   for (const g of pins.filter((g) => g.state === 'shared'))
     assert(['GP8', 'GP9', 'GP10', 'GP11', 'GP18', 'GP19'].includes(g.pin))
@@ -69,7 +116,13 @@ for (const b of builds) {
   }
   const svg = drawing(b, wires)
   if (b.fit.includes('line'))
-    assert(wires.some((w) => w.to === 'DAC DIN' && w.from === (b.board === 'weact' ? 'GP22' : 'GP12')))
+    assert(
+      wires.some(
+        (w) =>
+          w.to.startsWith('DAC DIN') &&
+          w.from === (b.linux ? 'BCM21' : b.board === 'weact' ? 'GP22' : n > '30' ? 'GP14' : 'GP12'),
+      ),
+    )
   if (b.fit.includes('stereo')) assert.equal(wires.filter((w) => w.from === 'GP21').length, 2)
   if (n === '01' || n === '02') maps.push(...wires)
   if (n === '19') assert.deepEqual(wires, maps)
@@ -81,10 +134,12 @@ for (const b of builds) {
   if (!out) continue
   const folder = out + '/' + n
   await mkdir(folder, { recursive: true })
-  const project = load(await readFile(folder + '/firmware.yaml', 'utf8'))
+  const project = b.linux ? null : load(await readFile(folder + '/firmware.yaml', 'utf8'))
   const rack = load(await readFile(folder + '/rack.yaml', 'utf8'))
-  assert.deepEqual(project.plan.rack, rack)
-  assert.deepEqual(load(project.hardware), design)
+  if (project) {
+    assert.deepEqual(project.plan.rack, rack)
+    assert.deepEqual(load(project.hardware), design)
+  }
   for (const mod of Object.values(b.music).flat())
     assert(rack.nodes.some((node) => node.module === mod))
   await writeFile(folder + '/hardware.yaml', await file.text())
@@ -118,10 +173,14 @@ for (const b of builds) {
  <div><h3>Connect and check</h3><ul>${notes.map((t) => '<li>' + t + '</li>').join('')}</ul></div></main>
  <footer><a href="${url}">Wiring and breadboard alternative</a> &nbsp; · &nbsp; <a href="${wizard}">Setup wizard</a><b>Check fit before soldering</b></footer></section>`)
   const steps = notes.map((s) => '<li>' + s + '</li>').join('')
-  const body = `<section class="${wires.length >= 16 || plan ? 'long' : ''}"><div class="top"><a href="https://ai.dweomyr.it/minimidi">miniMIDI</a> &nbsp; / &nbsp; BREADBOARD BUILDS <b>${b.level} &nbsp; · &nbsp; ${n} / 30</b></div>
+  const hint =
+    n > '30'
+      ? 'Onboard signals and HAT contacts are references. Do not duplicate their wiring. Power off before assembly. Check labels and supply capacity.'
+      : 'Arrows show direction at the processor. Repeated labels share one electrical connection. Power and returns are included. Follow GPIO numbers and silk labels.'
+  const body = `<section class="${wires.length >= 16 || plan ? 'long' : ''}"><div class="top"><a href="https://ai.dweomyr.it/minimidi">miniMIDI</a> &nbsp; / &nbsp; BREADBOARD BUILDS <b>${b.level} &nbsp; · &nbsp; ${n} / ${builds.length}</b></div>
  <h1>${n} &nbsp; ${b.name}</h1><h2>${boards[b.board]}</h2><p>${b.trial}</p>
  <div class="parts">${bom.join(' &nbsp; · &nbsp; ')}</div>
- <main><div><h3>Wiring by signal</h3>${svg}<p class="hint">Arrows show direction at the processor. Repeated labels share one electrical connection. Power and returns are included. Follow GPIO numbers and silk labels.</p></div>
+ <main><div><h3>Wiring by signal</h3>${svg}<p class="hint">${hint}</p></div>
  <div><h3>Assembly and first check</h3><ul>${steps}</ul>
  <p class="hint">${scope}</p></div></main>
  ${plan ? '<h3>Optional patch board</h3><div class="layout">' + plan.image + '<p>' + plan.note + '</p></div>' : ''}
@@ -145,7 +204,7 @@ if (out) {
   await writeFile(out + '/wires.csv', wiring.join('\n') + '\n')
   await writeFile(
     out + '/README.md',
-    '# miniMIDI · Breadboard builds\n\nStart with 01 for two buttons or 02 for line output. Combine their connections in 19. Read the matching page of the PDF before wiring. Use a loose processor and leave the installed panel alone. Each folder includes hardware, the local musical rack and an editable Firmware Designer project. These are design proposals. Peripheral drivers, capture and multi-processor execution are outside the browser replay. No flash image is included.\n\n' +
+    '# miniMIDI · Breadboard builds\n\nStart with 01 for two buttons or 02 for line output. Combine their connections in 19. Read the matching page of the PDF before wiring. Use a loose processor and leave the installed panel alone. Each folder includes hardware and the local musical rack. RP builds also include an editable Firmware Designer project. Linux 39–46 use a separate rack with a Pico 2 reference budget. The RP2350-PiZero in 47–50 is a possible purchase. These are design proposals. Peripheral drivers, capture and multi-processor execution are outside the browser replay. No flash image is included.\n\n' +
       files.join('\n') +
       '\n',
   )
@@ -155,6 +214,7 @@ if (out) {
     const p = await browser.newPage()
     for (const [name, content] of [
       ['Breadboard', markup],
+      ['New-31-50', markup.replace(html.join(''), html.slice(30).join(''))],
       ['Zero-carriers', markup.replace(html.join(''), carriers.join(''))],
     ]) {
       await p.setContent(content)

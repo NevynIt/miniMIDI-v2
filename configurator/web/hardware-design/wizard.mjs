@@ -23,7 +23,10 @@ const names = (rows) =>
   rows.map((r) => (r.qty === 1 ? '' : r.qty + ' × ') + items.get(r.code).name).join(' + ')
 const usd = (cents) => '$' + (cents / 100).toFixed(2)
 function price(rows) {
-  if (isRecipe(rows)) return 'From the parts bin'
+  if (isRecipe(rows))
+    return recipe.candidate
+      ? 'Considering · ' + usd(Math.round(items.get('pi2350').price * 100)) + ' board only'
+      : 'From the parts bin'
   const { total, unpriced } = coverage(rows)
   return unpriced ? (total ? usd(total) + ' + unpriced parts' : 'Price pending') : usd(total)
 }
@@ -55,7 +58,7 @@ if (recipe)
   items.set(recipe.code, {
     ...recipe,
     name: recipe.number + ' · ' + recipe.name + ' · ' + boards[recipe.board],
-    price: null,
+    price: recipe.candidate ? items.get('pi2350').price : null,
     url: 'bench.html?build=' + recipe.number,
     note: recipe.trial,
   })
@@ -387,7 +390,7 @@ function showShopping() {
   box.replaceChildren(element('h2', 'What to buy'))
   const bin = isRecipe(rows)
   if (bin) {
-    box.replaceChildren(element('h2', 'From the parts bin'))
+    box.replaceChildren(element('h2', price(rows)))
     const details = design.extensions?.bench
     if (details) box.append(info(details.bom.join(' · ')), info(details.scope, 'fine'))
   }
@@ -437,7 +440,11 @@ function showShopping() {
   const extras = []
   if (goals.has('sd')) extras.push('microSD card')
   if (goals.has('usb')) extras.push('compatible USB audio adapter')
-  if ((goals.has('expand') || (goals.has('bridge') && f.has('host'))) && !f.has('hub'))
+  if (
+    (goals.has('expand') || (goals.has('bridge') && f.has('host'))) &&
+    !f.has('hub') &&
+    !(bin && recipe.fit.includes('hub'))
+  )
     extras.push('powered hub for multiple USB instruments')
   if (goals.has('synth') && !f.has('audio') && !f.has('dac') && !(bin && recipe.fit.includes('usb')))
     extras.push('an audio destination for standalone playback')
@@ -682,7 +689,11 @@ async function review() {
       issues.push(
         'For a directly connected USB controller, select USB host in Goals. A computer can route MIDI separately.',
       )
-    if (music.surfaces.includes('lcd') && !rows.some((r) => ['hat', 'linux2'].includes(r.code)))
+    if (
+      music.surfaces.includes('lcd') &&
+      !(isRecipe(rows) && recipe.fit.includes('hat')) &&
+      !rows.some((r) => ['hat', 'linux2'].includes(r.code))
+    )
       issues.push('The LCD HAT mapping expects a matching panel. Check the hardware selection.')
     if (hardware.design.extensions?.boardGuide?.transport)
       issues.push(hardware.design.extensions.boardGuide.transport)

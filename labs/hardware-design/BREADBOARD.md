@@ -1,6 +1,6 @@
 # Home builds · 1 January 2027
 
-[Browse the 30 builds](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html) and select any combination of filters. Select **Use in wizard** to take the chosen wiring and a starter rack into the two designers. Each number refers to one alternative assembly. Hardware YAML carries an editable design, a portable pin snapshot and the original parts and wiring notes. If you edit a pin in Hardware Designer the saved connections take precedence over those historical notes.
+[Browse all 50 builds](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html) and select any combination of filters. Select **Use in wizard** to take the chosen wiring and a starter rack into the two designers. Each number refers to one alternative assembly. Hardware YAML carries an editable design, a portable pin snapshot and the original parts and wiring notes. If you edit a pin in Hardware Designer the saved connections take precedence over those historical notes.
 
 ## Where to start
 
@@ -8,6 +8,20 @@
 - [02 · Pocket piano](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=02) uses GP10 BCLK, GP11 WSEL and GP12 DIN on the purple line module. The photographed 3–5 V VIN variant can take local 3V3 after checking supply margin. Do not feed its 3Vo output. Connect to a line input. Check the [UDA1334A breakout reference](https://learn.adafruit.com/adafruit-i2s-stereo-decoder-uda1334a/pinouts) against the actual module.
 - [19 · Buttons and piano](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=19) combines the two unchanged harnesses. The socket carrier is an isolated-pad perfboard with a 16 × 15 hole area. The outside hole centres span 38.10 × 35.56 mm. Dry fit the sockets and USB cable. The alternate breadboard drawing keeps all modules on flying leads so the short edge GPIOs stay independent. The two drawings are alternatives.
 - [17 · USB studio](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=17) uses a separate WeAct host setup and the USB audio adapter. [27–30](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=27) use only the two-board A/C subset of the recorded TDM fixture. Start with one PC and two independent USB cables. Do not connect positive rails together.
+
+## Five more boards · builds 31–50
+
+[Show the 20 additions](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?collection=new) or filter by processor and parts. The first 30 numbers and their files remain stable. **Boards on hand** refers to processors. Check cables, headers, media and any extra devices in the selected parts list. The original Linux Zero builds do not depend on Wi-Fi. The RP2350-PiZero is a purchase candidate. Its board-only estimate comes from the [January survey](../../docs/board-survey.md).
+
+| Builds | Processor and starting point | Wiring evidence and boundaries |
+|---|---|---|
+| 31–34 | RP2350-USB-C, assumed SKU 34641. [33](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=33) uses APC and USB audio through a hub. | [Standalone reference](../apc-emulator/usb-host/README.md#waveshare-rp2350-usb-c) uses native host on port 6 and power on 9. The [schematic](https://github.com/waveshareteam/RP2350-USB-C/blob/main/hardware/schematics/RP2350-USB-C.pdf) shows the shared supply. Only 32 requests PIO host on GP12/13. Check the [vendor FAQ](https://docs.waveshare.com/RP2350-USB-C/FAQ) before assuming hot-plug support. |
+| 35–38 | RP2040-PiZero. [37](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=37) pairs a card with the 1334 DAC. | [R146](../mmedia/r146/README.md#physical-assignments-and-limits) and the [schematic](https://files.waveshare.com/wiki/RP2040-PiZero/RP2040-PiZero-Schematic.pdf) establish J1 native, J2 GP6/7, SPI0 GP18–21, I²C GP4/5 and I²S GP12–15. The direct HAT connection would put switch contacts on active card and USB lines. |
+| 39–42 | Raspberry Pi Zero. [41](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=41) takes USB MIDI from a computer and plays to a line input. | [Zero family](https://www.raspberrypi.com/documentation/computers/zero.html) and [header audit](../probe-hub/r162/WIRING.md). Use one OTG role at a time. Header I²S needs BCM18/19/21 for playback. Linux boot storage uses the board SDHOST pins. |
+| 43–46 | Raspberry Pi Zero 2 W. [46](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=46) adds an LCD HAT to the APC and USB audio configuration. | [Linux player](../apc-emulator/r186/README.md). The stock panel occupies BCM19/20/21, so both Linux HAT builds use USB audio. Hardware YAML and the musical rack travel separately on Linux. No Pi firmware or OS image is generated. |
+| 47–50 | RP2350-PiZero. Start with [49](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=49) and the computer as sound source. | The [schematic](https://files.waveshare.com/wiki/RP2350-PiZero/RP2350-PiZero.pdf) separates J2 GP28/29 and SDIO GP30/31/40–43 from the [LCD HAT](https://files.waveshare.com/upload/a/a6/1.3inch-LCD-HAT-Schematic.pdf) contacts on J5. The GP12–14 playback proposal in 48 reuses the RP2040 pin convention on a separate board. Build 50 needs real simultaneous MIDI, USB audio and storage tests. |
+
+The [additional profile generator](../../configurator/web/hardware-design/bench-zeroes.mjs) reuses the guide panel profiles and standard USB components. Onboard traces and HAT contacts are shown for inspection. Duplicate jumpers would be incorrect. GP refers to the microcontroller GPIO, BCM to Linux device-tree numbering, and P, J4 or J5 to physical contacts. A matching pin map does not prove a running driver.
 
 ## Evidence and limits
 
@@ -25,7 +39,7 @@ The browser exercises a musical sketch with generated MIDI events. Microphone pr
 
 ## Reproduce the handoff
 
-Deploy the Hardware Designer model, matching Firmware Designer hardware reader and complete guide directory together. See the [reader rebuild](README.md#build-and-replay). The four added profile IDs select RP2040 or RP2350B resources for planning. No boot image is selected. Run from the repository root with Node 22 and Playwright installed. Use the existing authenticated services or the lab interfaces.
+Deploy the Hardware Designer model, matching Firmware Designer hardware reader and complete guide directory together. See the [reader rebuild](README.md#build-and-replay). The first four profile IDs select RP2040 or RP2350B resources. Eight additional IDs cover the new processors and their panel variants. No boot image is selected. Run from the repository root with Node 22 and Playwright installed. Use the existing authenticated services or the lab interfaces.
 
 ```sh
 export DESIGNER_ORIGIN=http://127.0.0.1:8115
@@ -36,6 +50,13 @@ node labs/hardware-design/bench-check.mjs
 (cd "$BENCH_OUT" && zip -qr ../miniMIDI-Breadboard.zip .)
 ```
 
-All 30 distinct signal maps passed both readers and the hardware editor round trip. The browser test checked filters and widths 320, 390, 768 and 1280, opened 02 in Hardware Designer and saved all 30 projects through the wizard. It also reopened and saved 30 in Firmware Designer with both processors intact. WebAssembly ran 750 blocks per example. 01 returned C3 and G3, 02 peaked at 32.5% and 30 peaked at 16.5%. The offline check compares embedded hardware and rack data with both separate YAML files and rejects a stale pin assignment. It produces the illustrated index, 30-page PDF and three carrier sheets. The existing guide and wizard replays, 895 model cases and Pico/Compute transfers passed. The configurator suite passed 73 tests with the private fixture skipped.
+The original 30 distinct signal maps passed both readers and the hardware editor round trip. The browser test checked filters and widths 320, 390, 768 and 1280, opened 02 in Hardware Designer and saved all 30 projects through the wizard. It also reopened and saved 30 in Firmware Designer with both processors intact. WebAssembly ran 750 blocks per example. 01 returned C3 and G3, 02 peaked at 32.5% and 30 peaked at 16.5%. The offline check compares embedded hardware and rack data with both separate YAML files and rejects a stale pin assignment. It produces the illustrated index, 30-page PDF and three carrier sheets. The existing guide and wizard replays, 895 model cases and Pico/Compute transfers passed. The configurator suite passed 73 tests with the private fixture skipped.
 
 The affected surfaces are the guide, Hardware Designer, wizard and Firmware Designer reader. Repeat the same cases if any shared profile, GPIO rule or module key changes. No change to the nine target builds, bench assignments or round state.
+
+
+### Expansion replay from 3a985e30
+
+The updated replay checks 50 distinct assemblies and validates native USB exclusivity, PIO D+/D− pin pairs, card contacts, panel conflicts and the two different CPU families in the existing R9 pair. The browser test exports 50 hardware designs, 50 racks and 42 RP firmware projects. It checks the Linux boundary and reopens the Linux rack without attaching a different processor. The printable set contains a 50-page catalogue, a 20-page supplement and the original three carrier layouts. Compare every numbered file under 01–30 against the previous export before handoff.
+
+The new sample runs each exercised 750 local blocks. Builds 33 and 37 peaked at 32.5%, 41 at 16.5%, 46 at 22.5% and 50 at 33.6%. Build 49 produced C3 and G3 in the first MIDI block. These results are from WebAssembly, with a Pico 2 budget for Linux. No USB audio transfers, real-time guarantees or physical HAT operation follow from these runs. Use the same on-device replay for RP2040-PiZero, Linux Zero and Linux Zero 2 W when those target owners next check the shared experience. No firmware was installed.

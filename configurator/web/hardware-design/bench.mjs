@@ -1,4 +1,5 @@
 // Home fixtures use loose modules. No service links or installed panel are changed.
+import { computers, extraRows, makeComputer } from './bench-zeroes.mjs'
 import { readDesign, writeDesign, standardLibrary } from '../files.mjs'
 import { portableDesign, firmwareInput } from '../model/hardware.mjs'
 
@@ -8,7 +9,12 @@ const old = 'labs/probe-hub/docs/bench-build.md#what-the-close-ups-show'
 const dac = 'https://learn.adafruit.com/adafruit-i2s-stereo-decoder-uda1334a/pinouts'
 const mic = 'https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf#page=11'
 const amp = 'https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts'
-export const boards = { zero: 'Waveshare RP2040-Zero', yd: 'YD-RP2040', weact: 'WeAct RP2350B' }
+export const boards = {
+  ...computers,
+  zero: 'Waveshare RP2040-Zero',
+  yd: 'YD-RP2040',
+  weact: 'WeAct RP2350B',
+}
 export const parts = {
   keys: '2 × momentary NO button',
   key: '1 × momentary NO button',
@@ -246,7 +252,7 @@ const rows = [
     'Capture on Alpha, process a return on Charlie and monitor via the line DAC. Prove capture and return separately.',
   ],
 ]
-export const builds = rows.map(([name, board, options, rack, trial], i) => {
+export const builds = [...rows, ...extraRows].map(([name, board, options, rack, trial], i) => {
   const fit = options ? options.split(' ') : []
   const has = (k) => fit.includes(k)
   const tokens = rack.split(' ')
@@ -257,11 +263,12 @@ export const builds = rows.map(([name, board, options, rack, trial], i) => {
     sounds: sound ? ['sound.' + sound] : [],
     effects: tokens.filter((x) => ['room', 'echo'].includes(x)),
     midi: tokens.filter((x) => ['arp', 'transpose', 'filter'].includes(x)),
-    surfaces: tokens.includes('apc') ? ['apc'] : [],
+    surfaces: tokens.filter((k) => ['apc', 'apcMk2', 'lcd'].includes(k)),
   }
   const number = String(i + 1).padStart(2, '0')
   const features = [
-    'pc',
+    ...(!computers[board] || has('pc') ? ['pc'] : []),
+    ...(has('hat') ? ['screen', 'stick'] : []),
     ...goals,
     ...Object.entries({
       host: 'host',
@@ -287,7 +294,29 @@ export const builds = rows.map(([name, board, options, rack, trial], i) => {
           : has('host')
             ? 'USB host'
             : 'Expanded'
-  return { number, name, board, fit, trial, level, music, goals, features, code: 'bench' + number }
+  const linux = board === 'linux' || board === 'linux2'
+  const candidate = board === 'pi2350'
+  const family = computers[board]
+    ? candidate
+      ? 'Considering'
+      : linux
+        ? 'Linux · on hand'
+        : 'Microcontroller · on hand'
+    : level
+  return {
+    number,
+    name,
+    board,
+    fit,
+    trial,
+    level: family,
+    linux,
+    candidate,
+    music,
+    goals,
+    features,
+    code: 'bench' + number,
+  }
 })
 const gp = (n) => 'GP' + n
 const profile = (id, name, source, ports = [], type = 'peripheral') => ({
@@ -309,6 +338,7 @@ export const supplyNote =
 let library
 export async function makeBench(b) {
   const profiles = structuredClone(await (library ??= standardLibrary()))
+  if (computers[b.board]) return makeComputer(b, profiles, parts, advice)
   const a = b.board === 'weact'
   const has = (k) => b.fit.includes(k)
   const localLine = has('line') && b.board === 'zero'

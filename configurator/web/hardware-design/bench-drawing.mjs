@@ -18,7 +18,20 @@ export function drawing(b, wires) {
   const n = wires.length
   let s =
     text(19, 28, b.number + '   /   ' + boards[b.board], 16) +
-    text(523, 28, 'USB device → PC', 13, '#086f62', 'end')
+    text(
+      523,
+      28,
+      b.number <= '30'
+        ? 'USB device → PC'
+        : b.fit.includes('pc')
+          ? b.fit.includes('host')
+            ? 'Device + host'
+            : 'USB device → PC'
+          : 'USB host',
+      13,
+      '#086f62',
+      'end',
+    )
   if (!n) return svg(540, 92, s + text(19, 64, 'Use a USB data cable. No header wires.'), b.name)
   s += text(19, 58, 'PIN OR RAIL', 11) + text(263, 58, 'DESTINATION', 11)
   for (const [i, w] of wires.entries()) {
