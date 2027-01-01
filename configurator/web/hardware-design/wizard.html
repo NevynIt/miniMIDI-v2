@@ -10,7 +10,7 @@
 <header><nav aria-label="Labs">
 <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#58e1bc"/><path d="M6 17v-4m6 10V7m6 13V10m6 7v-4" stroke="#142737" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a>
 <a href="shop.html">Build catalogue</a><a href="bench.html">Wiring guides</a>
-<a href="./">Board finder</a><a href="../" target="_blank" rel="noopener">Hardware Designer ↗</a>
+<a href="./">Board finder</a><a href="webtracks/" target="_blank" rel="noopener">Web Tracks ↗</a><a href="../" target="_blank" rel="noopener">Hardware Designer ↗</a>
 </nav></header>
 <main>
 <div class="intro"><small>Setup wizard</small><button id="restart">Start over</button></div>
@@ -48,7 +48,7 @@
 </section>
 <section id="test" hidden>
 <h1 tabindex="-1">Play your rack</h1>
-<p id="compiling" role="status" hidden>Compiling the selected rack and APC Live with Firmware Designer…</p>
+<p id="compiling" role="status" hidden>Compiling your C++ project with Firmware Designer…</p>
 <div id="stage" aria-label="Browser instrument" role="region" hidden>
 <div class="desk">
 <div class="strip">
@@ -57,6 +57,24 @@
 <button id="sound">Enable sound</button><button id="panic">Panic</button>
 <button id="expand" aria-label="Expand instrument" title="Expand instrument">⛶</button>
 </div>
+<div id="satellites" hidden>
+<h3>Open a MIDI device</h3>
+<p id="linkHint"></p>
+<div id="launchers"></div>
+<div id="connected"></div>
+</div>
+<output id="web-traffic"></output>
+<div id="web-host" hidden>
+<button id="web-midi">Connect Web MIDI</button>
+<div id="web-ports" hidden>
+<div id="web-apc"><label>APC keys<select id="web-keys"></select></label><label>APC panel<select id="web-panel"></select></label><label>APC LEDs<select id="web-lights"></select></label></div>
+<div id="web-extra"></div>
+<label>MIDI output<select id="web-notes"></select></label>
+<p id="web-midiStatus" role="status"></p>
+<p>Choose separate inputs. Direct bridge routes preserve MIDI channels. Other racks send the first note window. Keep output off if the receiving device echoes notes. Changing ports stops held notes.</p>
+</div></div>
+
+<button id="advanced" aria-expanded="false">Show instrument controls</button>
 <div class="transport">
 <button id="playLoop">▶ Play loop</button><button id="overdub" aria-pressed="false">● Rec</button>
 <select id="groove" aria-label="Loop"></select>
@@ -64,15 +82,6 @@
 <button id="tap">Tap</button>
 </div>
 <div class="profile"><select id="limits" aria-label="Playback limits"></select><span id="budget"></span></div>
-<div id="web-host" hidden>
-<button id="web-midi">Connect Web MIDI</button>
-<div id="web-ports" hidden>
-<div id="web-apc"><label>APC keys<select id="web-keys"></select></label><label>APC panel<select id="web-panel"></select></label><label>APC LEDs<select id="web-lights"></select></label></div>
-<div id="web-extra"></div>
-<label>MIDI output<select id="web-notes"></select></label>
-<p id="web-midiStatus" role="status"></p><output id="web-traffic"></output>
-<p>Choose separate inputs. Output sends the first rack MIDI window or APC Live destinations. Keep output off if the receiving device echoes notes. Changing ports stops held notes.</p>
-</div></div>
 <div id="apcPanel" hidden>
 <div id="apcTabs" role="group" aria-label="APC Live pages"></div>
 <div class="apcStatus"><strong id="apcSlot"></strong><span id="apcUsage"></span></div>

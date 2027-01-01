@@ -8,7 +8,25 @@ export function ports($,send,report,options={}){
  function write(port,message){
    if(port?.state==='connected')try{port.send(message)}catch(e){report(e.message)}
  }
+ const active=new Set(),sustain=new Set();
+ function sendMidi(bytes){
+   if(!notes)return;
+   const [s,n,v]=bytes,id=((s&15)<<8)|n;
+   if((s&240)===144&&v)active.add(id);
+   else if((s&240)===128||(s&240)===144)active.delete(id);
+   if((s&240)===176&&n===64){
+     if(v>=64)sustain.add(s);else sustain.delete(s);
+   }
+   write(notes,bytes);
+ }
+ function releaseOutput(){
+   for(const s of sustain)write(notes,[s,64,0]);
+   sustain.clear();
+   for(const id of active)write(notes,[128+(id>>8),id&127,0]);
+   active.clear();
+ }
  function clear(){
+   releaseOutput();
    if(output)for(const n of lamps)write(output,lamp(n,0));
    for(let i=0;i<128;++i)for(let bit=0;bit<8;++bit)if(old[i]&(1<<bit))write(notes,[128+bit,i,0]);
    old.fill(0);output=notes=led=null;
@@ -40,6 +58,11 @@ export function ports($,send,report,options={}){
      port.onmidimessage=e=>{
        const [s,n,v]=e.data;
        if(e.data.length===3&&[128,144,176].includes(s&240))extra[i].receive(s,n,v);
+       else if(options.direct&&(
+         e.data.length===3&&([160,224].includes(s&240)||s===242)||
+         e.data.length===2&&[192,208].includes(s&240)||
+         e.data.length===1&&[248,250,251,252].includes(s)
+       ))extra[i].receive(s,n??0,v??0);
      };
    });
    output=light;notes=external;
@@ -97,6 +120,6 @@ export function ports($,send,report,options={}){
      }
    }
  }
- return {feedback,clear,dispose(){disposed=true;disconnect()}};
+ return {feedback,clear,sendMidi,releaseOutput,connected:()=>!!access,dispose(){disposed=true;disconnect()}};
 
 }

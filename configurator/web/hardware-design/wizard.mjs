@@ -199,7 +199,8 @@ function summary() {
         name,
         selection()
           [key].map((id) => catalogue[key].find((t) => t.key === id).name)
-          .join(' → ') || (key === 'surfaces' ? 'MIDI input' : ''),
+          .join(['surfaces', 'sounds'].includes(key) ? ' + ' : ' → ') ||
+          (key === 'surfaces' ? 'MIDI input' : ''),
       )
     }
     if (goals.has('seq')) line('Sequencer', music.tempo + ' BPM')

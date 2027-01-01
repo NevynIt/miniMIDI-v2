@@ -697,3 +697,54 @@ body.full-stage {
   min-height: 18px;
   flex-shrink: 0;
 }
+#stage.compact :is(.transport, .station, #apcPanel, #stageInfo, .profile, #expand) {
+  display: none;
+}
+#stage #satellites h3 {
+  margin: 18px 0 10px;
+  color: #c5dbe6;
+  font-size: 14px;
+}
+#stage #launchers,
+#stage #connected div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#stage #connected div {
+  margin-top: 8px;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--mint);
+}
+#stage #connected button {
+  min-height: 30px;
+  font-size: 12px;
+}
+#stage #launchers button {
+  background: #215451;
+  color: #beffef;
+  border-color: #358579;
+}
+#stage #advanced {
+  width: 100%;
+  margin-top: 12px;
+}
+#stage #web-traffic:not(:empty) {
+  display: block;
+  font-size: 13px;
+  margin: 10px 0;
+  color: #ffddad;
+}
+#stage.compact {
+  margin-bottom: 20px;
+}
+
+#stage #linkHint {
+  font-size: 13px;
+  font-weight: 400;
+  color: #c5dbe6;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}

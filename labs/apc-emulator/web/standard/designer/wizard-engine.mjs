@@ -172,7 +172,9 @@ async function plan({ hardware, selection }) {
     stock,
     review: info.review,
     target,
-    chain: rack.nodes.map((n) => m.types[n.module].name),
+    chain: rack.nodes.map((n) =>
+      n.module === 'mpkMini3' && selection.mpkKit ? n.label : m.types[n.module].name,
+    ),
     canBuild: stock && !!target && !info.requiresReview && !reasons.length,
   }
   return { ctx, input, info, result, grid, selection }
@@ -222,6 +224,7 @@ async function handle({ action, id, data }) {
       format: src.format,
       tempo: session.selection.tempo,
       midiInputs: src.layout.midiInputs,
+      direct: src.layout.direct,
     }
     instrument ??= compileInstrument().catch((error) => {
       instrument = null

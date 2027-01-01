@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI controller · miniMIDI</title>
+<link rel="stylesheet" href="panel.css">
+<header><a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#58e1bc"/><path d="M6 17v-4m6 10V7m6 13V10m6 7v-4" stroke="#142737" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><b id="model"></b><output id="connection">Open from the wizard</output></header>
+<main><div id="mpk" hidden><div id="bank"><button>Bank A</button><button>Bank B</button><label>Velocity <input id="velocity" type="range" min="1" max="127" value="100"></label></div>
+<div class="deck"><div id="pads"></div><div id="knobs"></div></div></div><apc-key-25 id="apc"></apc-key-25></main>
+<script type="module" src="panel.mjs"></script></html>

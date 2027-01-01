@@ -17,6 +17,8 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
   })
   const open = async (query) => {
     await p.goto(base + 'wizard.html?bench=' + query + '&play=1')
+    await p.waitForSelector('#stage:visible')
+    if ((await p.getAttribute('#advanced', 'aria-expanded')) === 'false') await p.click('#advanced')
     await p.waitForSelector('#apc:visible')
   }
   const click = (s) => p.click(s)
@@ -166,6 +168,8 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await click('button[data-module="apc"]')
     await click('button[data-module="sound.felt"]')
     await click('#next')
+    await p.waitForSelector('#stage:visible')
+    if ((await p.getAttribute('#advanced', 'aria-expanded')) === 'false') await p.click('#advanced')
     await p.waitForSelector('#apc:visible')
     await seen('#instrument', 'Piano + Felt')
     await click('#apcChord')
@@ -173,9 +177,17 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await click('#panic')
     await open('34')
     assert.equal(await p.inputValue('#limits'), 'rack')
-    assert.match(await text('#budget'), /MIDI only/)
+    assert.match(await text('#budget'), /MIDI bridge/)
     await click('#apcChord')
-    await sound()
+    await seen('#notes', 'E4')
+    assert.equal(
+      await p.evaluate(() => {
+        const a = new Float32Array(1024)
+        window.meter.getFloatTimeDomainData(a)
+        return Math.max(...a.map(Math.abs))
+      }),
+      0,
+    )
     assert.doesNotMatch((await save('#rack')).toString(), /sound[.]/)
     await open('46')
     assert.match(await text('#budget'), /No board timing profile/)
@@ -197,7 +209,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     }
     assert.deepEqual(errors, [])
     console.log(
-      'Kit, surface selection, two layers, MIDI monitor, Linux fallback and five widths passed',
+      'Kit, surface selection, two layers, silent MIDI bridge, Linux fallback and five widths passed',
     )
   } finally {
     if (errors.length) console.error(errors)

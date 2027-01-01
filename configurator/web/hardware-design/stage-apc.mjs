@@ -6,7 +6,7 @@ let mount, session
 
 // The live page and the wizard share mountPanel. Bind it once per page so
 // the controller retains keyboard focus and the user's label preference.
-export function apcSurface(audio, player, controls, wake, panic, report) {
+export function apcSurface(audio, player, controls, wake, panic, report, local) {
   if (!mount) {
     const device = document.createElement('apc-key-25')
     device.id = 'apc'
@@ -24,7 +24,7 @@ export function apcSurface(audio, player, controls, wake, panic, report) {
   function send(cable, bytes) {
     if (!audio.scope()) wake()
     const surface = audio.surface()
-    surface.send(cable, bytes)
+    local(cable, bytes)
     if (!audio.scope()) surface.block()
   }
   function tap(n) {

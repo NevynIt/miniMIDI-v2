@@ -244,7 +244,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await p.waitForFunction(() =>
       devices.outputs.get('o').written.some((m) => m[0] === 144 && m[1] === 60 && m[2] === 95),
     )
-    await send('d', 153, 60, 99)
+    await send('d', 144, 60, 99)
     await send('m', 128, 60, 0)
     await p.waitForTimeout(120)
     assert(
@@ -252,7 +252,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
         devices.outputs.get('o').written.some((m) => m[0] === 128 && m[1] === 60),
       )),
     )
-    await send('d', 137, 60, 0)
+    await send('d', 128, 60, 0)
     await p.waitForFunction(() =>
       devices.outputs.get('o').written.some((m) => m[0] === 128 && m[1] === 60),
     )

@@ -2,7 +2,17 @@
 import { appendTrace, clock, compatible, devices, inputs, ports, starter, valid } from './ports.js'
 
 const peers = new Map()
-const cables = new Set(starter)
+// The wizard creates one direct duplex cable per controller instance.
+// Unnamed sessions retain the original three-page patch and trace.
+const direct = self.name?.startsWith('miniMIDI.virtual-rig.v1:')
+const cables = new Set(direct ? ['keys>voices', 'lights>pads'] : starter)
+function accepts(from, event) {
+  if (!direct) return valid(from, event.bytes)
+  const {bytes, cable = 0} = event
+  return (cable === 0 || cable === 1) && Array.isArray(bytes) && bytes.length === 3 &&
+    bytes.every(Number.isInteger) && [8, 9, 11].includes(bytes[0] >> 4) &&
+    bytes[0] >= 128 && bytes[0] <= 191 && bytes.slice(1).every(n => n >= 0 && n < 128)
+}
 const trace = []
 let generation = 0
 let revision = 0
@@ -20,6 +30,7 @@ function broadcast(message) {
 }
 
 function log(fields) {
+  if (direct) return
   const entry = { time: clock(), row: fields.row ?? ++row, ...fields }
   appendTrace(trace, entry)
   broadcast({ type: 'trace', entry })
@@ -74,15 +85,15 @@ function enqueue(peer, events, parent) {
   const from = devices[peer.role].send
   const now = clock()
   if (!Array.isArray(events) || !events.length || events.length > 256 ||
-      events.some(e => !e || !valid(from, e.bytes) || !Number.isFinite(e.due) ||
+      events.some(e => !e || !accepts(from, e) || !Number.isFinite(e.due) ||
         e.due < now - 30000 || e.due > now + 30000)) return reject(peer, 'Invalid MIDI or time')
   if (pending.filter(e => e.from === from).length + events.length > 512) {
     log({ kind: 'queue full', from })
     return reject(peer, 'MIDI queue full')
   }
   const via = [...new Set([...(parent?.via || []), peer.gen])]
-  for (const { bytes, due } of events) {
-    pending.push({ from, bytes, due, order: ++ticket, via, born: parent?.born ?? generation })
+  for (const { bytes, due, cable = 0 } of events) {
+    pending.push({ cable, from, bytes, due, order: ++ticket, via, born: parent?.born ?? generation })
   }
   pending.sort((a, b) => a.due - b.due || a.order - b.order)
   schedule()
@@ -99,7 +110,7 @@ function route(event) {
   const { from, due, bytes, via, born } = event
   // A late sender cannot rewind the dispatched stream. Keep its original target.
   lastStamp = Math.max(lastStamp, due)
-  const frame = { seq: ++sequence, stamp: lastStamp, due, sent: clock(), from, bytes, via, born }
+  const frame = { cable: event.cable, seq: ++sequence, stamp: lastStamp, due, sent: clock(), from, bytes, via, born }
   let patched = false
   for (const to of inputs) {
     if (!cables.has(from + '>' + to)) continue
@@ -139,7 +150,7 @@ function handle(peer, msg) {
         snapshot()
       }
       break
-    case 'edit': return edit(peer, msg)
+    case 'edit': return direct ? undefined : edit(peer, msg)
     case 'panic':
       if (paused === msg.paused || typeof msg.paused !== 'boolean') return
       paused = msg.paused
@@ -162,7 +173,7 @@ function handle(peer, msg) {
 self.onconnect = ({ ports: [port] }) => {
   port.onmessage = ({ data }) => {
     const role = data?.role
-    if (data?.type !== 'join' || !Object.hasOwn(devices, role) || peers.has(role)) {
+    if (data?.type !== 'join' || (direct && role === 'sequencer') || !Object.hasOwn(devices, role) || peers.has(role)) {
       port.postMessage({ type: 'offline', reason: peers.has(role) ? 'Already open in another tab' : 'Unknown device' })
       port.close()
       return
@@ -185,3 +196,23 @@ setInterval(() => {
     else peer.port.postMessage({ type: 'ping' })
   }
 }, 2000)
+
+// Dedicated worker fallback for a direct pair. Only the transport changes.
+// The same queue, epoch checks, port validation and liveness rules apply.
+if (direct && typeof SharedWorkerGlobalScope === 'undefined') {
+  self.onmessage = event => {
+    self.onconnect(event)
+    const channel = new BroadcastChannel(self.name)
+    const port = {
+      postMessage: message => channel.postMessage(message),
+      addEventListener() {},
+      close() { self.onconnect({ports:[port]}) },
+    }
+    self.onconnect({ports:[port]})
+    channel.onmessage = event => {
+      if(event.data?.type==='join' && peers.has('controller')) return
+      port.onmessage(event)
+    }
+    channel.onmessageerror = () => port.onmessageerror?.()
+  }
+}

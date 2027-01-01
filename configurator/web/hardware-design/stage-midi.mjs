@@ -1,3 +1,4 @@
+import { merge, satellites } from './stage-links.mjs'
 import { ports } from './stage-standard.mjs'
 const $ = (id) => document.getElementById(id)
 const descriptions = {
@@ -156,7 +157,7 @@ export function mappingEditor(catalogue, music, synth, host, invalidate, setting
   return { box, draw, options }
 }
 
-export function webMidi(player, audio, controls, wake, panic, report) {
+export function webMidi(player, audio, controls, wake, host, report, outputEnabled) {
   const elements = (id) => $('web-' + id)
   const apc = player.grid
   $('web-apc').hidden = !apc
@@ -166,6 +167,8 @@ export function webMidi(player, audio, controls, wake, panic, report) {
   const list = $('web-extra')
   list.replaceChildren()
   const extra = []
+  const inputs = new Map()
+  const physical = {}
   const groups = new Map()
   for (const port of player.midiInputs) {
     if (!groups.has(port.module)) groups.set(port.module, [])
@@ -181,29 +184,43 @@ export function webMidi(player, audio, controls, wake, panic, report) {
     const channels = sources.map((p) => p.channel).filter(Boolean)
     label.append(name + (channels.length ? ' · Ch ' + channels.join(' + ') : ''), select)
     list.append(label)
-    extra.push({
-      select,
-      receive(s, n, v) {
-        const channel = 1 + (s & 15)
-        const filtered = !sources.some((p) => !p.channel || p.channel === channel)
+    const input = merge((_, [s, n, v]) => {
+      const channel = 1 + (s & 15)
+      const filtered = !sources.some((p) => !p.channel || p.channel === channel)
+      $('web-traffic').textContent =
+        name +
+        ' · Ch ' +
+        channel +
+        ' · ' +
+        ({
+          128: 'Note ',
+          144: 'Note ',
+          160: 'Pressure ',
+          176: 'CC ',
+          192: 'Program ',
+          208: 'Pressure ',
+          224: 'Bend ',
+        }[s & 240] ?? 'System ') +
+        n +
+        ' · ' +
+        v +
+        (filtered ? ' · filtered' : '')
+      if (s >= 240)
         $('web-traffic').textContent =
           name +
-          ' · Ch ' +
-          channel +
           ' · ' +
-          ((s & 240) === 176 ? 'CC ' : 'Note ') +
-          n +
-          ' · ' +
-          v +
-          (filtered ? ' · filtered' : '')
-        if (!controls.strict) {
-          report('Choose Wizard rack or Editor → rack for external rack inputs.')
-          return
-        }
-        if (!audio.scope()) wake()
-        if (audio.scope()) for (const source of sources) audio.midi(source, s, n, v)
-      },
+          ({ 242: 'Song position', 248: 'Clock', 250: 'Start', 251: 'Continue', 252: 'Stop' }[s] ||
+            'System')
+      if (!controls.strict) {
+        report('Choose Wizard rack or Editor → rack for external rack inputs.')
+        return
+      }
+      if (!audio.scope()) wake()
+      if (audio.scope())
+        for (const source of s >= 240 ? sources.slice(0, 1) : sources) audio.midi(source, s, n, v)
     })
+    inputs.set(port.module, input)
+    extra.push({ select, receive: (...bytes) => input.receive(physical, 0, bytes) })
   }
   if (!extra.length && !apc)
     list.textContent = 'Choose Generic USB MIDI in Music to add a controller input.'
@@ -211,7 +228,48 @@ export function webMidi(player, audio, controls, wake, panic, report) {
     if (!audio.scope()) wake()
     audio.surface()?.send(cable, bytes)
   }
-  const io = ports(elements, send, report, { apc, extra, reset: panic, connect: 'Connect Web MIDI' })
-  audio.attach(io)
-  return io
+  const panel = apc ? merge(send) : null
+  function resetPhysical() {
+    for (const input of inputs.values()) input.release(physical)
+    panel?.release(physical)
+  }
+  const io = host
+    ? ports(elements, (port, bytes) => panel?.receive(physical, port, bytes), report, {
+        apc,
+        extra,
+        direct: player.direct,
+        reset: resetPhysical,
+        connect: 'Connect Web MIDI',
+      })
+    : null
+  const tabs = satellites(inputs, panel, outputEnabled, wake, report, host)
+  const out = merge((_, bytes) => {
+    io?.sendMidi(bytes)
+    tabs.outputMidi(bytes)
+  })
+  const writers = new Set()
+  const transport = {
+    active: () => tabs.active() || io?.connected(),
+    local: (port, bytes) => panel?.receive(panel, port, bytes),
+    feedback(m, d, v) {
+      io?.feedback(m, d, v)
+      tabs.feedback(m, d, v)
+    },
+    output(bytes, port) {
+      writers.add(port)
+      out.receive(port, 0, bytes)
+    },
+    reset() {
+      for (const port of writers) out.release(port)
+      io?.releaseOutput()
+      for (const input of inputs.values()) input.clear()
+      panel?.clear()
+    },
+    dispose() {
+      tabs.dispose()
+      io?.dispose()
+    },
+  }
+  audio.attach(transport)
+  return transport
 }

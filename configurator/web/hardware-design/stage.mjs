@@ -49,7 +49,8 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
   tone.replaceChildren()
   if (!monitor) tone.add(new Option('Rack · ' + stock, 'rack'))
   for (const s of catalogue.sounds) tone.add(new Option(s.name, s.key))
-  tone.value = monitor ? 'sound.piano' : 'rack'
+  if (monitor && selection.bridge) tone.add(new Option('External MIDI', 'rack'))
+  tone.value = monitor && !selection.bridge ? 'sound.piano' : 'rack'
   $('toneLabel').textContent = monitor ? 'Browser monitor' : 'Instrument'
   const over =
     !plan.memory.fits ||
@@ -81,7 +82,9 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
     controls.strict = limits.value === 'rack' || limits.value === 'custom-rack'
     controls.custom = limits.value.startsWith('custom')
     const result = monitor
-      ? 'MIDI only · APC Live monitor'
+      ? selection.bridge
+        ? 'MIDI bridge · external sound'
+        : 'MIDI only · APC Live monitor'
       : '4 notes per generator · ' +
         selection.sounds.length +
         (selection.sounds.length === 1 ? ' layer' : ' layers')
@@ -104,8 +107,8 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
       : 'Firmware Designer · APC Live · 48 shared voices · separate browser project'
     if (controls.custom && !controls.strict)
       $('budget').textContent = 'Local APC1 instrument · separate editor build'
-    tone.disabled = controls.strict && !monitor
-    if (controls.strict && !monitor) tone.value = 'rack'
+    tone.disabled = controls.strict && (!monitor || selection.bridge)
+    if (controls.strict && (!monitor || selection.bridge)) tone.value = 'rack'
     $('clickTrack').disabled = controls.strict
     for (const [i, b] of [...$('tracks').children].entries()) {
       b.disabled = controls.strict && i !== 0
@@ -137,7 +140,8 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
   groove.value = songData.selected[0]
   addOptions($('rootKey'), chromatic)
   $('scaleName').selectedIndex = 0
-  let muted = preferenceValue() === 'off',
+  const pure = selection.bridge && monitor
+  let muted = !pure && preferenceValue() === 'off',
     hold = false,
     recording = false,
     click = false,
@@ -165,9 +169,12 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
   const velocity = () => +$('velocity').value
   const buttons = (id, list) => $(id).replaceChildren(...list)
   const tickLabel = () => (head === -1 ? '' : String(head + 1).padStart(2, '0') + ' / 32')
-  const notice = monitor
-    ? 'MIDI-only rack. The browser monitor supplies the sound.'
-    : 'Wizard rack runs the WebAssembly compiled from this project. APC Live opens the separate Standard instrument.'
+  const notice =
+    monitor && selection.bridge
+      ? 'MIDI bridge · Listen on a connected player.'
+      : monitor
+        ? 'MIDI-only rack. The browser monitor supplies the sound.'
+        : 'Wizard rack runs the WebAssembly compiled from this project. APC Live opens the separate Standard instrument.'
   $('stageInfo').textContent =
     notice +
     ' The APC Live C++ sequencer plays Standard examples. Save song stores notes and tempo separately from the firmware.'
@@ -184,8 +191,14 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
   message('')
   const soundOn = () => !muted && (!!audio.scope() || preferenceValue() === 'on')
   function updateSound() {
+    $('sound').hidden = pure && controls.strict
+    $('scopeLive').hidden = pure && controls.strict
     $('sound').textContent = soundOn() ? 'Mute sound' : 'Enable sound'
     pressed($('sound'), soundOn())
+    if (monitor && selection.bridge && controls.strict) {
+      $('instrument').textContent = 'MIDI bridge'
+      return
+    }
     if (native) {
       $('instrument').textContent = controls.custom
         ? 'Editor build'
@@ -230,7 +243,7 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
     }
   }
   listen(window, 'storage', (e) => {
-    if (e.key === preference) mute(e.newValue !== 'on')
+    if (e.key === preference && !pure) mute(e.newValue !== 'on')
   })
   tone.onchange = () => {
     audio.graph()
@@ -718,10 +731,15 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
     strike('k' + e.code, 0, [(octave + 1) * 12 + i], velocity())
   })
   listen(window, 'keyup', (e) => finish('k' + e.code))
-  listen(window, 'blur', panic)
+  function loseFocus() {
+    if (!ports.active()) return panic()
+    pointers.clear()
+    for (const key of active.keys()) release(key)
+  }
+  listen(window, 'blur', loseFocus)
   listen(window, 'pagehide', panic)
   listen(document, 'visibilitychange', () => {
-    if (document.hidden) panic()
+    if (document.hidden) loseFocus()
   })
   const canvas = $('scopeLive'),
     ctx = canvas.getContext('2d')
@@ -773,8 +791,22 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
   drawKeys()
   applyLimits()
   $('web-host').hidden = !plan.host
-  const ports = plan.host ? webMidi(player, audio, controls, wake, panic, message) : null
-  if (native) panel = apcSurface(audio, player, controls, wake, panic, message)
+  const ports = webMidi(player, audio, controls, wake, plan.host, message, selection.bridge || monitor)
+  const advanced = $('advanced')
+  function expandControls(show) {
+    stage.classList.toggle('compact', !show)
+    advanced.setAttribute('aria-expanded', String(show))
+    advanced.textContent = show ? 'Hide instrument controls' : 'Show instrument controls'
+  }
+  const query = new URLSearchParams(location.search)
+  expandControls(
+    query.has('view') ||
+      query.has('mode') ||
+      query.has('controls') ||
+      ($('satellites').hidden && !plan.host),
+  )
+  advanced.onclick = () => expandControls(stage.classList.contains('compact'))
+  if (native) panel = apcSurface(audio, player, controls, wake, panic, message, ports.local)
   updateSound()
   if (!panel) transport()
   panel?.paint(true)

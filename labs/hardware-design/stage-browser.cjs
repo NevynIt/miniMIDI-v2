@@ -19,9 +19,14 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
   })
   const click = (s) => p.click(s)
   const active = (s) => p.getAttribute(s, 'aria-pressed')
+  const showControls = async () => {
+    await p.waitForSelector('#stage:visible')
+    if ((await p.getAttribute('#advanced', 'aria-expanded')) === 'false') await click('#advanced')
+  }
   const open = async (query) => {
     await p.goto(base + 'wizard.html?bench=' + query + '&play=1')
     await p.waitForSelector('#stage:visible')
+    await showControls()
     await p.waitForSelector('#rack:enabled')
   }
   const save = async (s) => {
@@ -38,6 +43,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await p.goto(base + 'bench.html?build=07&board=yd#detail')
     await click('#detail a:has-text("▶ Play")')
     await p.waitForSelector('#stage:visible')
+    await showControls()
     assert.match(p.url(), /board=yd.*play=1/)
     assert.match(await p.innerText('#instrument'), /Monitor · Piano/)
     assert.match(await p.innerText('#midiControls'), /Arpeggiator/)
@@ -71,6 +77,9 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await p.waitForFunction(() => !document.querySelectorAll('#piano .lit').length)
     await click('#expand')
     await click('#views button:has-text("Strip")')
+    await p
+      .locator('#pads')
+      .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     const region = await p.locator('#pads').boundingBox()
     await p.mouse.move(region.x + 8, region.y + 20)
     await p.mouse.down()
@@ -163,6 +172,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     )
     await click('#next')
     await p.waitForSelector('#stage:visible')
+    await showControls()
     assert.equal(await active('#playLoop'), 'false')
     await click('#playLoop')
     await sound()
@@ -192,6 +202,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     assert.equal(new Set(links).size, 50)
     for (const link of links) {
       await p.goto(link)
+      await showControls()
       await click('#playLoop')
       await p.waitForFunction(() => document.querySelector('#notes').textContent.includes('/ 32'))
       assert(await p.evaluate(() => document.getElementById('stage').dataset.audio === 'running'), link)

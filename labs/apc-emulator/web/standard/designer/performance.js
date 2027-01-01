@@ -13,7 +13,7 @@ export async function openRack(binary) {
   const call = (op, code = 0, value = 0) => {
     const result = ref.call(op, code, value)
     if (result.rc) throw Error('Firmware Designer returned ' + result.rc + ' for MM2 operation ' + op)
-    return result.bytes
+    return op === OP.command ? result.result : result.bytes
   }
   const reset = () => {
     call(OP.init)
@@ -37,6 +37,7 @@ export async function preparePlayer(binary) {
     rack,
     panel,
     grid: binary.grid,
+    direct: binary.direct,
     midiInputs: binary.midiInputs,
     surface,
     instrument,
@@ -60,6 +61,13 @@ export function performanceRack(selection, controls, player, report) {
   const monitor = !selection.sounds.length
   const apcPort = player.midiInputs.find((p) => ['apc', 'apcMk2'].includes(p.module))
   let webMidi
+  function command(code, value) {
+    const packet = rack.command(code, value)
+    if (!packet) return
+    const status = packet >>> 16
+    const length = status >= 248 ? 1 : status >= 192 && status < 224 ? 2 : 3
+    webMidi?.output([status, (packet >>> 8) & 127, packet & 127].slice(0, length), code >>> 16)
+  }
   const blank = new Uint8Array(128),
     notesOut = new Uint8Array(128)
   // The controller can restart the compiled sequencer. Replay physical
@@ -90,7 +98,8 @@ export function performanceRack(selection, controls, player, report) {
       return
     }
     const code = (port.cable << 16) | (status << 8) | n
-    rack.command(code, v)
+    command(code, v)
+    if (![128, 144, 176].includes(status & 240)) return
     if (port.channel && port.channel !== 1 + (status & 15)) return
     const key = code | 0x1000
     if ((status & 240) === 144 && v) pressed.set(key, v)
@@ -127,12 +136,14 @@ export function performanceRack(selection, controls, player, report) {
     for (const hit of held.values()) wanted.set(hit.n, hit.v)
     for (const n of applied.keys())
       if (!wanted.has(n)) {
-        rack.command(n, 0)
+        if (player.direct) command(0x18000 | n, 0)
+        else rack.command(n, 0)
         applied.delete(n)
       }
     for (const [n, v] of wanted)
       if (applied.get(n) !== v) {
-        rack.command(n, v)
+        if (player.direct) command(0x19000 | n, v)
+        else rack.command(n, v)
         applied.set(n, v)
       }
     if (!running && !wanted.size && !pressed.size && selection.sequence) resetRack()
@@ -151,7 +162,7 @@ export function performanceRack(selection, controls, player, report) {
     for (let n = 0; n < 40; n++) {
       const v = data.destinations[n + 36] & 1 ? data.velocity[n + 36] : 0
       if ((applied.get(n) || 0) === v) continue
-      rack.command((apcPort.cable << 16) | ((v ? 144 : 128) << 8) | n, v)
+      command((apcPort.cable << 16) | ((v ? 144 : 128) << 8) | n, v)
       if (v) applied.set(n, v)
       else applied.delete(n)
     }
@@ -196,21 +207,21 @@ export function performanceRack(selection, controls, player, report) {
       if (controls.strict) {
         const velocity = last.subarray(128)
         for (let i = 0; i < 128; i++) notesOut[i] = Number(velocity[i] > 0)
-        webMidi.feedback(data?.panel ?? blank, notesOut, velocity)
+        webMidi.feedback(data?.panel ?? blank, player.direct ? blank : notesOut, velocity)
       } else if (data) webMidi.feedback(data.panel, data.destinations, data.velocity)
     }
     if (controls.strict && monitor) {
       for (let n = 0; n < 128; n++) {
         const v = last[n + 128]
         if ((outputs.get(n) || 0) === v) continue
-        if (outputs.has(n)) panel.note(0, n, 0)
+        if (!selection.bridge && outputs.has(n)) panel.note(0, n, 0)
         if (v) {
-          panel.note(0, n, v)
+          if (!selection.bridge) panel.note(0, n, v)
           outputs.set(n, v)
         } else outputs.delete(n)
       }
     }
-    if (controls.strict ? monitor : !grid) {
+    if (controls.strict ? monitor && !selection.bridge : !grid) {
       const pcm = panel.tick()
       for (let i = 0; i < frames; i++) samples[i] = pcm[i] / 32768
     }
@@ -275,6 +286,7 @@ export function performanceRack(selection, controls, player, report) {
     resetTransport(false)
     panel.quiet()
     rack.reset()
+    webMidi?.reset()
     webMidi?.feedback(blank, blank, blank)
     values.clear()
     pressed.clear()

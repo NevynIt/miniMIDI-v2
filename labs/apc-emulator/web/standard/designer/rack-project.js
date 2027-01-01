@@ -50,7 +50,17 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
  const endpoint=j=>['surface','midiIn'].includes(j.module)||
    plan.nodes.get(j.id).kind==='surface'&&!j.deps.some(l=>l.port==='in');
  const endpoints=jobs.filter(endpoint);
- const addressed=endpoints.length>1||endpoints.some(j=>j.module!=='midiIn');
+ // The first direct MIDI output can also deliver individual MIDI messages.
+ // The velocity window alone cannot represent channels, CCs or a short tap.
+ const first=jobs.find(j=>j.module==='midiOut'||j.module==='oled'||plan.nodes.get(j.id).kind==='leds');
+ const direct=first?.module==='midiOut'&&!first.bypass&&first.deps.length>0&&first.deps.every(l=>{
+   const j=jobs.find(j=>j.id===l.src.id);
+   if(!j||!endpoint(j)||j.bypass||l.feedback)return false;
+   const node=plan.nodes.get(j.id);
+   return j.module==='midiIn'||(node.definition.usbMidi&&!node.values.offset)||
+     (['apc','apcMk2'].includes(j.module)&&node.values.offset===36);
+ });
+ const addressed=direct||endpoints.length>1||endpoints.some(j=>j.module!=='midiIn');
  const code=new Map(),parts=[],lines=[],inputs=[],sinks=[],midiInputs=[];
  const indices=new Map(jobs.map((j,i)=>[j.id,i]));
  const outputValue=l=>`controls[${indices.get(l.src.id)}][${output(l.src,l.output)==='second'?1:0}]`;
@@ -160,6 +170,8 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
   }
   lines.push(sequence.join('\n'));
  }
+ const thru=direct&&midiInputs.map(p=>first.deps.some(l=>l.src.id===p.id)?
+    (['apc','apcMk2'].includes(p.module)?36:0):-1);
  const portBytes=midiInputs.length*388;
  ensure(bytes+stateWords*4+portBytes<65536,'State, MIDI ports and rings exceed the 64 KiB MM2 group.');
  const portCode=midiInputs.length?`
@@ -170,7 +182,19 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
       if(port>=${midiInputs.length}||key>127)return mm::BadCommand;
       static const mm::u8 selected[]={${midiInputs.map(p=>p.channel)}};
       static const mm::u8 control[]={${midiInputs.map(p=>p.cc??255)}};
-      if(selected[port]&&selected[port]!=channel)return mm::Ok;
+      if(kind!=240&&selected[port]&&selected[port]!=channel)return mm::Ok;
+${direct?`      // Emit only from a linked, selected source. MM2 clears result on each call.
+      static const signed char offset[]={${thru}};
+      int status=(code>>8)&255;
+      if(kind==160||kind==192||kind==208||kind==224||status==242||
+         status==248||status==250||status==251||status==252){
+        if(offset[port]==0)result((status<<16)|(key<<8)|value);
+        return mm::Ok;
+      }
+      if(offset[port]>=0 && (kind==128||kind==144||kind==176)){
+        int mapped=key+(kind==176?0:offset[port]);
+        if(mapped<128 && (!offset[port]||key<40))result(((code&0xff00)<<8)|(mapped<<8)|value);
+      }`:''}
       auto& input=ports[port];
       if(kind==144||kind==128){
         unsigned bit=1u<<(channel-1);
@@ -262,5 +286,5 @@ MM_EXPORT(local::Rack)
 `;
  return {name,...(binding?{circuit:binding.project.circuit}:{}),format:'q15',root:'rack',units:[{id:'rack',sources:['rack.cpp'],requires:[]}],
    files,mounts:[],commands:'48 104\n67 98',layout:{instances:jobs.length,kernels:code.size,bytes,
-     state:stateWords*4+portBytes,inputs,midiInputs:addressed?midiInputs:endpoints.map(j=>({id:j.id,module:j.module,cable:0})),sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
+     direct:!!direct,state:stateWords*4+portBytes,inputs,midiInputs:addressed?midiInputs:endpoints.map(j=>({id:j.id,module:j.module,cable:0})),sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
 }
