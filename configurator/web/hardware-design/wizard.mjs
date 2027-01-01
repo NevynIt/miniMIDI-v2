@@ -123,7 +123,8 @@ let catalogue,
   source,
   preview,
   image,
-  running = false
+  running = false,
+  preparing = false
 const frame = element('iframe')
 frame.hidden = true
 frame.title = 'Firmware Designer compiler'
@@ -222,6 +223,7 @@ function summary() {
     }
     if (goals.has('seq')) line('Sequencer', music.tempo + ' BPM')
   }
+  if (step === 2 && catalogue) musicChecks(selection())
   $('estimate').textContent = rows.length ? price(rows) : ''
 }
 function stop() {
@@ -243,7 +245,7 @@ function invalidate() {
   $('compiling').hidden = true
   version++
   stop()
-  running = false
+  running = preparing = false
   plan = preview = image = null
   $('uf2').hidden = $('again').hidden = $('keys').hidden = true
   $('built').textContent = ''
@@ -743,10 +745,73 @@ function selection() {
     bridge: goals.has('bridge'),
   }
 }
+function boardLimits(options) {
+  if (!performanceOption(rows)) return []
+  const active = options.surfaces
+  const warnings = []
+  if (!active.some((k) => k === 'mpkMini3' || k === 'midiKeys') || !options.sounds.length)
+    warnings.push(
+      'To build a performance UF2, select Akai MPK mini mk3 or Generic USB MIDI and at least one sound.',
+    )
+  const virtual = active.filter(
+    (k) => !['apc', 'apcMk2', 'mpkMini3', 'circuitTracks', 'midiKeys'].includes(k),
+  )
+  if (virtual.length)
+    warnings.push(
+      virtual.map((k) => catalogue.surfaces.find((t) => t.key === k).name).join(', ') +
+        ' · simulation only. The WS34641 firmware has no input for these controls.',
+    )
+  if (options.bridge)
+    warnings.push(
+      'The MIDI bridge output is available in the browser. The board sends audio and control feedback to Board Live, without a separate USB MIDI output.',
+    )
+  return warnings
+}
+function musicChecks(options) {
+  const box = $('musicChecks')
+  box.replaceChildren()
+  const sounds = options.sounds.filter((k) => !options.mpkKit || k !== 'sound.kit')
+  if (sounds.length) {
+    const layers = Math.min(sounds.length, options.registers)
+    const start = catalogue.sounds.find((t) => t.key === sounds[0]).name
+    const bank =
+      sounds.length > 16 && options.surfaces.some((k) => k === 'apc' || k === 'apcMk2')
+        ? ' Use Next bank on the APC for programs 17 and above.'
+        : ''
+    box.append(
+      info(
+        sounds.length +
+          (sounds.length === 1 ? ' sound choice · ' : ' sound choices · ') +
+          layers +
+          (layers === 1 ? ' register · starts on ' : ' simultaneous registers · starts on ') +
+          start +
+          '.' +
+          (options.mpkKit
+            ? ' Only Kit is assigned to MPK pads on channel 10. Other percussion stays in the sound list.'
+            : '') +
+          bank,
+        'fine',
+      ),
+    )
+  }
+  if (options.midi.includes('filter')) {
+    const range = catalogue.midi.find((t) => t.key === 'filter')?.range
+    if (range)
+      box.append(
+        info(
+          'MIDI filter passes notes ' +
+            range.join('–') +
+            ' to the sound registers. Deselect it to use the full keyboard range.',
+          'fine',
+        ),
+      )
+  }
+  for (const text of boardLimits(options)) box.append(info(text, 'caution'))
+}
 function enable() {
   for (const id of ['listen', 'compileRack', 'again'])
     $(id).disabled = running || !plan || !!plan.reasons.length
-  $('compileRack').disabled ||= !plan?.canBuild
+  $('compileRack').disabled ||= !plan?.canBuild || preparing
   for (const key of $('keys').children) key.disabled = running
   $('rack').disabled = !plan
   $('project').disabled = !plan?.project
@@ -757,6 +822,8 @@ async function review() {
   const token = version
   $('test').querySelector('h1').textContent = isRecipe(rows) ? recipe.name : 'Play your rack'
   const options = selection()
+  const boardChecks = $('boardChecks')
+  boardChecks.replaceChildren()
   const ready = prepareStage(
     standard,
     options.surfaces.some((k) => k === 'apc' || k === 'apcMk2'),
@@ -784,11 +851,13 @@ async function review() {
           Math.ceil(m.reservedBytes / 1024) +
           ' of ' +
           m.sramBytes / 1024 +
-          ' KiB RAM reserved.',
+          (result.performance
+            ? ' KiB estimated before linking USB and controller code.'
+            : ' KiB RAM reserved.'),
         'fine',
       ),
     )
-    const issues = [...result.reasons, ...result.review, ...result.notes]
+    const issues = [...result.notes]
     if (isRecipe(rows) && hardware.design.extensions?.bench)
       issues.push(hardware.design.extensions.bench.scope)
     if (result.time > 32000 / 48)
@@ -817,6 +886,30 @@ async function review() {
       issues.push('The LCD HAT mapping expects a matching panel. Check the hardware selection.')
     if (hardware.design.extensions?.boardGuide?.transport)
       issues.push(hardware.design.extensions.boardGuide.transport)
+    const blockers = result.reasons.length || result.review.length
+    if (blockers)
+      boardChecks.append(
+        info(
+          'Check the rack before building. ' + [...result.reasons, ...result.review].join(' '),
+          'caution',
+        ),
+      )
+    else if (result.performance) {
+      const margin = 32000 / 48 - result.time
+      boardChecks.append(
+        info(
+          'Rack estimate · ' +
+            result.time.toFixed(1) +
+            ' of 666.7 µs per block. ' +
+            (margin >= 0
+              ? margin.toFixed(1) + ' µs left before controller and USB work.'
+              : 'The rack exceeds the estimated block time.') +
+            ' Actual timing needs a board test.',
+          margin < 0 ? 'caution' : 'fine',
+        ),
+      )
+    }
+    for (const text of boardLimits(options)) boardChecks.append(info(text, 'caution'))
     for (const text of issues) checks.append(info(text, 'caution'))
     $('projectNote').textContent = result.project
       ? 'The firmware project includes your editable rack, settings and hardware YAML.'
@@ -825,7 +918,7 @@ async function review() {
       ? 'Build performance firmware'
       : 'Build test firmware'
     $('scope').textContent = result.performance
-      ? 'WS34641 · Port 6 hosts one MIDI keyboard and a UAC1 sound card. Board Live on port 9 provides audio monitoring and virtual inputs. Launchpad has no physical binding. Open Firmware Designer for installation controls.'
+      ? 'WS34641 · Port 6 hosts one MIDI keyboard and a UAC1 sound card. Board Live on port 9 provides audio monitoring and virtual inputs. Open Firmware Designer for installation controls.'
       : result.canBuild
         ? 'This creates a ' +
           (result.target === 'rp2350' ? 'Pico 2' : 'Pico') +
@@ -833,6 +926,7 @@ async function review() {
         : performanceOption(rows)
           ? 'Return to Music and choose Akai MPK mini mk3 or Generic USB MIDI and a synth. Check the hardware routes and any rack warnings above.'
           : 'No test image for this configuration. Choose a stock Pico or Pico 2 with a valid local rack to build a UF2.'
+    preparing = !!result.performance
     enable()
     const loading = await ready
     if (token !== version || step !== 3) return
@@ -858,7 +952,11 @@ async function review() {
     } catch (e) {
       if (token === version) warn('Live instrument unavailable. ' + e.message)
     } finally {
-      if (token === version) $('compiling').hidden = true
+      if (token === version) {
+        $('compiling').hidden = true
+        preparing = false
+        enable()
+      }
     }
   } catch (e) {
     if (token === version) {
@@ -952,11 +1050,24 @@ async function run(action, note) {
         ' slots · ' +
         image.size.toLocaleString('en-US') +
         ' bytes. Downloading does not install it.'
+      if (data.memory) {
+        const { reserved, sram } = data.memory
+        const linked =
+          'Linked SRAM including USB and runtime · ' +
+          reserved.toLocaleString('en-US') +
+          ' of ' +
+          sram.toLocaleString('en-US') +
+          ' B reserved · ' +
+          (sram - reserved).toLocaleString('en-US') +
+          ' B free.'
+        $('built').textContent += ' ' + linked
+        $('checks').firstElementChild.textContent = linked
+      }
       $('uf2').hidden = false
     } else play()
   } catch (e) {
     if (token === version) {
-      $('result').textContent = 'Try a smaller rack or check the detailed plan in Firmware Designer.'
+      $('result').textContent = e.message
       if (build) $('built').textContent = 'Build failed. ' + e.message
       else warn(e.message)
     }

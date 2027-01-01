@@ -30,6 +30,7 @@ for (const t of Object.values(m.types)) {
       usbMidi: !!t.usbMidi,
       cc: t.parameters.cc?.value,
       parameters: Object.keys(t.parameters),
+      ...(t.key === 'filter' && { range: [t.parameters.low.value, t.parameters.high.value] }),
     })
 }
 function makeRack(options) {
@@ -314,6 +315,7 @@ async function handle({ action, id, data }) {
     const image = await compiler.build(src, ctx.model, info, result.performance, ctx)
     output.uf2 = new Blob([image.music?.uf2 ?? image.uf2], { type: 'application/octet-stream' })
     output.slots = image.slots
+    if (image.music) output.memory = image.music.memory
   }
   return output
 }
