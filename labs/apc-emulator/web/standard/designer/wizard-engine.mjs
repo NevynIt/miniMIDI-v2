@@ -190,8 +190,8 @@ async function plan({ hardware, selection }) {
       (c) =>
         c.profile === 'usbHost' &&
         c.usb?.processor === info.primary &&
-        c.usb.controller === 'native' &&
-        c.usb.connector === 'USB-C 6',
+        ((c.usb.controller === 'native' && c.usb.connector === 'USB-C 6') ||
+         (c.usb.controller === 'pio' && c.usb.connector === 'USB-C 9')),
     )
   if (waveshare) settings.cpus = [{ cpu: 0, mhz: 144 }]
   const model = BlockPlan.calculate(graph, settings)

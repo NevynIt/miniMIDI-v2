@@ -546,10 +546,10 @@ function showShopping() {
         design.components.some((c) => c.id === design.primary && c.profile === 'bench_usbC') &&
         design.components.some(
           (c) =>
-            c.profile === 'usbHost' && c.usb?.controller === 'native' && c.usb.connector === 'USB-C 6',
+            c.profile === 'usbHost' && c.usb?.controller === 'pio' && c.usb.connector === 'USB-C 9',
         ) &&
-        design.components.some((c) => c.usb?.connector === 'USB-C 9' && c.profile === 'usbDevice')
-        ? 'Select Akai MPK mini mk3 or Generic USB MIDI and a synth to build a performance UF2. Connect the keyboard and sound card via hub on port 6. Port 9 is for Board Live.'
+        design.components.some((c) => c.usb?.connector === 'USB-C 6' && c.profile === 'usbDevice')
+        ? 'Select Akai MPK mini mk3 or Generic USB MIDI and a synth to build a performance UF2. Connect the keyboard and sound card via hub on port 9. Port 6 is for Board Live.'
         : stock(rows) && !check.requiresReview && h.processors.length === 1
           ? 'A USB serial test build is available. It runs the local rack. Hardware drivers are separate.'
           : 'Plan and simulate this setup. No board-specific UF2 is available here.',
@@ -817,7 +817,7 @@ function musicChecks(options) {
       )
   }
   if (performanceOption(rows) && options.bridge)
-    box.append(info('USB MIDI · The rack sends its MIDI monitor output to the PC on port 9. MIDI from the PC goes to the first writable MIDI endpoint on the hub. Board Live works independently.', 'fine'))
+    box.append(info('USB MIDI · The rack sends its MIDI monitor output to the PC on port 6. MIDI from the PC goes to the first writable MIDI endpoint on the hub. Board Live works independently.', 'fine'))
   for (const text of boardLimits(options)) box.append(info(text, 'caution'))
 }
 function enable() {
@@ -930,8 +930,8 @@ async function review() {
       ? 'Build performance firmware'
       : 'Build test firmware'
     $('scope').textContent = result.performance
-      ? 'WS34641 · Port 6 hosts one MIDI keyboard and a UAC1 sound card. Board Live on port 9 provides audio monitoring and virtual inputs. Open Firmware Designer for installation controls.' +
-        (options.bridge ? ' USB MIDI on port 9 carries the rack output to the PC. PC MIDI goes to the first writable MIDI endpoint on the hub.' : '')
+      ? 'WS34641 · Port 9 hosts one MIDI keyboard and a UAC1 sound card. Board Live on port 6 provides audio monitoring and virtual inputs. Open Firmware Designer for installation controls.' +
+        (options.bridge ? ' USB MIDI on port 6 carries the rack output to the PC. PC MIDI goes to the first writable MIDI endpoint on the hub.' : '')
       : result.canBuild
         ? 'This creates a ' +
           (result.target === 'rp2350' ? 'Pico 2' : 'Pico') +
@@ -1066,7 +1066,7 @@ async function run(action, note) {
       if (data.memory) {
         if (data.bridge !== undefined)
           $('built').textContent += data.bridge === 1
-            ? ' USB MIDI bridge · direct rack events on port 9.'
+            ? ' USB MIDI bridge · direct rack events on port 6.'
             : data.bridge === 2
               ? ' USB MIDI bridge · processed notes on channel 1 only.'
               : ' USB MIDI bridge off.'

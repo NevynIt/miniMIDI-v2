@@ -268,7 +268,10 @@ def play(ms):
 # Only the SDK I/O calls are mocked. Run the board's CDC parser, frame
 # boundary detection, heartbeat gate, routing and packet generation.
 cdc = deque()
-stub("pio_usb_device_task",lambda *_:0)
+if "pio_usb_device_task" in sym:
+    stub("pio_usb_device_task",lambda *_:0)
+else:
+    assert "pio_usb_host_frame" in sym and "dcd_init" in sym
 stub("tud_task_ext",lambda *_:0)
 stub("tud_cdc_n_connected",lambda *_:serial)
 stub("tud_cdc_n_available",lambda *_:len(cdc))

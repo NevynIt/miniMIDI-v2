@@ -40,6 +40,8 @@ extern "C" const uint16_t *tud_descriptor_string_cb(uint8_t i, uint16_t) {
   out[0] = 0x302 + 2 * n;
   return out;
 }
+#ifndef WS_PIO_HOST
 // The PIO DCD does not provide SOF callbacks. CDC and MIDI use bulk transfers
 // only.
 extern "C" void dcd_sof_enable(uint8_t, bool) {}
+#endif

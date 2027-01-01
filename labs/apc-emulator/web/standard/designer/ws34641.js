@@ -62,7 +62,7 @@ export async function makeBoard(src, firmware, names, tempo) {
   const packed = packBoot({ ...src, commands: '', mounts: [hex(binding)] }, arm)
   if (!!apc !== arm.pool.panel) throw Error('Rebuild for the selected controller.')
   const memory = placement(arm, src.destination)
-  const host = assemble(await asset('ws34641-host.uf2'), 'rp2350', packed.record, 0x20000)
+  const host = assemble(await asset(firmware.pioHost ? 'ws34641-pio-host.uf2' : 'ws34641-host.uf2'), 'rp2350', packed.record, 0x20000)
   if (host.end > firmware.flashBytes) throw Error('Out of Waveshare flash.')
   return { ...host, packed, memory, bridge, mpk: physical, apc: !!apc, tracks: !!tracks, knobs, first }
 }

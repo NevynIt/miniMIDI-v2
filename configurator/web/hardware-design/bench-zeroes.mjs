@@ -229,17 +229,12 @@ export async function makeComputer(b, profiles, parts, advice, boardLive = false
     add('computer', ref('usbDevice'), {
       usb: {
         processor: 'main',
-        controller: 'pio',
-        connector: 'USB-C 9',
-        pins: { dp: 'GP12', dm: 'GP13' },
+        controller: 'native',
+        connector: 'USB-C 6',
       },
     })
-    wire('GP12', 'Port 9 D+ · onboard', 'bus')
-    wire('GP13', 'Port 9 D− · onboard', 'bus')
-    wire('Port 9', 'Optional PC · Board Live', 'bus')
-    notes.push(
-      'Board Live uses PIO USB on GP12 D+ and GP13 D−. GP16 drives the status light. Program through port 6 before attaching the hub. Use one supply path.',
-    )
+    wire('Port 6', 'PC · Board Live', 'bus')
+    notes.push('Native USB device on port 6. PIO host on GP12 D+ and GP13 D−. GP16 drives the status light.')
   }
   const connect = (component, port, type, pins, mode, resource, fixed = false) => {
     const id = component + '_' + port
@@ -290,7 +285,7 @@ export async function makeComputer(b, profiles, parts, advice, boardLive = false
     if (performance) {
       bom.push('USB-C data cable')
       notes.push(
-        'Connect port 9 to the PC for Board Live. Standalone operation can use power alone on port 9.',
+        'Connect port 6 to the PC for Board Live. Attach the hub to port 9 before startup.',
       )
     } else if (!dev) {
       wire('Port 9', 'Power only', 'supply')
@@ -308,7 +303,7 @@ export async function makeComputer(b, profiles, parts, advice, boardLive = false
     )
   }
   if (host) {
-    const pio = dev && !linux
+    const pio = performance || (dev && !linux)
     const pins = pio
       ? { dp: c ? 'GP12' : rp2 ? 'GP6' : 'GP28', dm: c ? 'GP13' : rp2 ? 'GP7' : 'GP29' }
       : null

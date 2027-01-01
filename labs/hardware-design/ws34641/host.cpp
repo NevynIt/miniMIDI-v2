@@ -13,6 +13,11 @@
 
 namespace {
 using namespace standalone;
+#ifdef WS_PIO_HOST
+constexpr Byte hostPort = 1;
+#else
+constexpr Byte hostPort = 0;
+#endif
 using mm::u32;
 using mm::word;
 // The build checks that the linked runtime, stacks and heap fit in 88 KiB.
@@ -430,7 +435,9 @@ void remote(const Byte *msg) {
     resetInput();
 }
 extern "C" __attribute__((noinline)) void servicePC() {
+#ifndef WS_PIO_HOST
   pio_usb_device_task();
+#endif
   tud_task_ext(0, false);
   bridge::service();
   static Byte msg[4], pos = 0;
@@ -484,7 +491,7 @@ int main() {
   if (!openRack())
     return 1;
   tusb_rhport_init_t device{TUSB_ROLE_DEVICE, TUSB_SPEED_FULL};
-  if (!tusb_init(1, &device))
+  if (!tusb_init(1-hostPort, &device))
     return 1;
   watchdog_enable(4000, true);
   beginLight();
@@ -493,14 +500,14 @@ int main() {
   alignas(32) static uint32_t musicStack[4096];
   multicore_launch_core1_with_stack(runRack, musicStack, sizeof musicStack);
   tusb_rhport_init_t host{TUSB_ROLE_HOST, TUSB_SPEED_FULL};
-  if (!tusb_init(0, &host))
+  if (!tusb_init(hostPort, &host))
     return 1;
   u32 lastFrame = ~0u, lastTick = 0, healthy = time_us_32();
   Performance current{};
   for (;;) {
     tuh_task_ext(0, false);
     servicePC();
-    const auto now = time_us_32(), usbFrame = hcd_frame_number(0) & 2047u;
+    const auto now = time_us_32(), usbFrame = hcd_frame_number(hostPort) & 2047u;
     if (usbFrame == lastFrame &&
         now - lastTick < (output.active() ? 2500u : 1000u))
       continue;

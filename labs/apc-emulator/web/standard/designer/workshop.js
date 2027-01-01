@@ -45,7 +45,7 @@ function firmwareWorkshop(host) {
    if(!hardwareText||!hardware||host.model().settings.board!=='rp2350')return false;
    const design=rackYaml.load(hardwareText,{schema:rackYaml.JSON_SCHEMA});
    return design.components.some(c=>c.id===design.primary&&c.profile==='bench_usbC')&&
-     design.components.some(c=>c.profile==='usbHost'&&c.usb?.processor===design.primary&&c.usb.controller==='native'&&c.usb.connector==='USB-C 6');
+     design.components.some(c=>c.profile==='usbHost'&&c.usb?.processor===design.primary&&((c.usb.controller==='native'&&c.usb.connector==='USB-C 6')||(c.usb.controller==='pio'&&c.usb.connector==='USB-C 9')));
  }
  function musicBoard(){
    return wave()&&state.mode==='rack'&&!state.input&&host.model().steps.some(j=>j.run&&['mpkMini3','midiKeys'].includes(j.module))&&host.model().steps.some(j=>j.run&&j.module==='audioOut');
@@ -53,14 +53,15 @@ function firmwareWorkshop(host) {
  function boardPanel(){
    if(!musicBoard())return '';
    const music=firmware?.music;
+   const nativePC=rackYaml.load(hardwareText).components.some(c=>c.profile==='usbHost'&&c.usb?.controller==='pio');
    const live=location.port==='8103'?location.origin.replace(/:8103$/,':8115')+'/hardware-design/board.html':'/minimidi/configurator/hardware-design/board.html';
    return `<section class="fw-card"><h4>WS34641 · Play on the board</h4>
-   <p>Native USB-C 6 hosts one MIDI keyboard and a UAC1 48 kHz stereo output via hub. PIO USB-C 9 connects to the PC on GP12/13. Use one power source. Install through port 6 before moving the cable. The board keeps running without the browser.</p>
+   <p>${nativePC?'PIO USB-C 9':'Native USB-C 6'} hosts one MIDI keyboard and a UAC1 48 kHz stereo output via hub. ${nativePC?'Native USB-C 6':'PIO USB-C 9'} connects to the PC. Use one power source. Install through port 6 before moving the cable. The board keeps running without the browser.</p>
    <p>Memory sets the module and buffer budgets. Build links the selected controller and rack together.</p>
    <div class="fw-tools">
    <a class="nativeLink" href="${live}" target="_blank" rel="noopener">Board Live ↗</a></div>
    ${music?`<p>Ready · ${bytes(music.uf2.length)} UF2 · ${music.mpk?'MPK mini mk3':'USB MIDI keys'}${music.apc?' · virtual APC':''}${music.tracks?' · Circuit Tracks':''}. Other inputs remain in the design. ${music.knobs?'Register and insert control starts at CC '+music.first+'.':''}</p>
-   <p>${music.bridge?'USB MIDI on port 9 · '+(music.bridge===1?'Direct rack events with channel selection.':'Processed notes on channel 1 only.')+' PC MIDI goes to the first writable MIDI endpoint on the hub. Board Live uses a separate serial interface.':'USB MIDI off. Connect a MIDI monitor as the first MIDI or display output to enable the bridge.'}</p>
+   <p>${music.bridge?'USB MIDI on port '+(nativePC?6:9)+' · '+(music.bridge===1?'Direct rack events with channel selection.':'Processed notes on channel 1 only.')+' PC MIDI goes to the first writable MIDI endpoint on the hub. Board Live uses a separate serial interface.':'USB MIDI off. Connect a MIDI monitor as the first MIDI or display output to enable the bridge.'}</p>
    <div class="fw-tools">${button('host','Download performance UF2','hot')}${navigator.serial?button('boot','Restart MM2 in BOOTSEL'):''}${window.showDirectoryPicker?button('drive','Write to BOOTSEL drive'):''}</div>
    <p>Installing replaces the serial receiver. After installation, hold BOOT while connecting port 6 for later updates. If drive access fails, copy the performance UF2 manually.</p>`: '<p>Choose Build below to prepare a performance UF2.</p>'}
    </section>`;
@@ -497,6 +498,7 @@ function firmwareWorkshop(host) {
      case 'host':if(firmware?.music)download('WS34641-Performance.uf2',firmware.music.uf2);return;
      case 'boot':case 'drive':{
        const music=firmware?.music;
+   const nativePC=rackYaml.load(hardwareText).components.some(c=>c.profile==='usbHost'&&c.usb?.controller==='pio');
        if(!music)return;
        const device=await (key==='boot'?navigator.serial.requestPort():window.showDirectoryPicker({mode:'readwrite'}));
        const tools=await import('./ws34641.js');

@@ -85,11 +85,16 @@ export async function build(project,model,hardware,waveshare=false,ctx){
    const usb=hardware?.processors.find(p=>p.id===hardware.primary)?.usb;
    const pc=usb?.ports.find(p=>p.role==='device');
    const path=usb?.modes[0]?.paths.find(p=>p.id===pc?.id);
-   if(pc&&(pc.connector!=='USB-C 9'||path?.controller!=='pio'||path.pins?.dp!=='GP12'||path.pins?.dm!=='GP13'))
+   const host=usb?.ports.find(p=>p.role==='host');
+   const route=usb?.modes[0]?.paths.find(p=>p.id===host?.id);
+   const pioHost=route?.controller==='pio';
+   if(pioHost && (host.connector!=='USB-C 9'||route.pins?.dp!=='GP12'||route.pins?.dm!=='GP13'||pc?.connector!=='USB-C 6'||path?.controller!=='native'))
+     throw Error('Use native device 6 and PIO host 9 on GP12/13.');
+   if(!pioHost&&pc&&(pc.connector!=='USB-C 9'||path?.controller!=='pio'||path.pins?.dp!=='GP12'||path.pins?.dm!=='GP13'))
      throw Error('Board Live needs USB-C 9 on GP12 D+ and GP13 D−. Check Hardware Designer.');
    const tempo=[...ctx.graph.nodes.values()].find(n=>n.module==='sequencer')?.values.tempo||120;
    const {makeBoard}=await import('./ws34641.js');
-   const {packed,...music}=await makeBoard(project,{arm,flashBytes},ctx.types,tempo);
+   const {packed,...music}=await makeBoard(project,{arm,flashBytes,pioHost},ctx.types,tempo);
    return {arm,flashBytes,...packed,music};
  }
  const packed=await makeFirmware(project,arm,waveshare?'ws34641-serial.uf2':undefined);

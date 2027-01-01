@@ -15,7 +15,11 @@
 #define CFG_TUH_TASK_QUEUE_SZ 64
 #ifdef MPK_PC
 #define CFG_TUD_ENABLED 1
+#ifdef WS_PIO_HOST
+#define CFG_TUH_RPI_PIO_USB 1
+#else
 #define CFG_TUD_RPI_PIO_USB 1
+#endif
 #define CFG_TUD_MAX_SPEED OPT_MODE_FULL_SPEED
 #define CFG_TUD_ENDPOINT0_SIZE 64
 #define CFG_TUD_CDC 1

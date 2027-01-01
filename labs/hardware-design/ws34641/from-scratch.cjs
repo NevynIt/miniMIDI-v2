@@ -52,19 +52,19 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     if (bridge) assert.match(await p.innerText('[data-board=usbA]'), /Plan & simulate/)
     assert.doesNotMatch(
       await p.textContent('#shopping'),
-      /Power only|No board-specific UF2|No computer data|PIO host/,
+      /Power only|No board-specific UF2|No computer data|native host/,
     )
     const { load } = await import('../../../configurator/web/vendor/js-yaml.mjs')
     const hw = load((await download(p, '#hardwareYaml')).toString())
     assert.equal(hw.extensions.bench, undefined)
     assert.equal(hw.extensions.boardGuide.requested.length, bridge ? 7 : 6)
     const port = (id) => hw.components.find((c) => c.profile === id).usb
-    assert.equal(port('usbHost').controller, 'native')
-    assert.equal(port('usbHost').connector, 'USB-C 6')
-    assert.equal(port('usbDevice').controller, 'pio')
-    assert.equal(port('usbDevice').connector, 'USB-C 9')
-    assert.deepEqual(port('usbDevice').pins, { dp: 'GP12', dm: 'GP13' })
-    console.log('Goals → WS34641 hardware YAML with native host and PIO device passed')
+    assert.equal(port('usbHost').controller, 'pio')
+    assert.equal(port('usbHost').connector, 'USB-C 9')
+    assert.equal(port('usbDevice').controller, 'native')
+    assert.equal(port('usbDevice').connector, 'USB-C 6')
+    assert.deepEqual(port('usbHost').pins, { dp: 'GP12', dm: 'GP13' })
+    console.log('Goals → WS34641 hardware YAML with PIO host and native device passed')
     await p.click('#next')
     await p.waitForSelector('[data-module="mpkMini3"]')
     await checkNavigation()

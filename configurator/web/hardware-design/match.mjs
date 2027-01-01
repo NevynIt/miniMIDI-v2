@@ -135,7 +135,7 @@ export function notes(rows, wants) {
       hat: 'Check J2 cable, power and role signalling. The SDIO pins require a suitable PIO driver.',
       pi2350: 'Check J2 cable, power and role signalling. The SDIO pins require a suitable PIO driver.',
       usbC: boardLiveTarget(rows, wants)
-        ? 'USB-C 6 hosts one MIDI keyboard and a UAC1 stereo 48 kHz sound card via hub. USB-C 9 connects to Board Live on the computer.'
+        ? 'USB-C 9 hosts one MIDI keyboard and a UAC1 stereo 48 kHz sound card via hub. USB-C 6 connects to Board Live on the computer.'
         : 'This map uses the candidate PIO host. The standalone APC example uses the native host instead.',
       teensy:
         'The SD socket and device are mapped. The independent second native USB controller needs a separate host driver and route.',

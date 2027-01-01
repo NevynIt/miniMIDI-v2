@@ -6,7 +6,28 @@ These are software-tested performance candidates for the two-female-socket 34641
 
 ![Programming and performance connections](Connections.svg)
 
-## Choose a rack
+## Native PC port · current wizard default
+
+Use port **6 beside BOOT** for installation, Board Live and USB MIDI. Port **9** is the PIO host on GP12/13 for the hub, MPK and UAC1 adapter. Attach the hub before startup. The existing Live and Steps YAML fixtures below retain the original opposite roles. Check the hardware section when opening saved projects.
+
+The native PC template reuses the pinned R163 PIO source and the [R112](../../usb-descriptors/r112/README.md) DATA0 stereo OUT transfer sequence through TinyUSB endpoint submission. The private build removes the old test callbacks, accommodates 192-byte PCM frames with a 16-bit encoded length and budgets 12 endpoint entries. R112 measured Alpha. The WS34641 build has software checks only.
+
+Build with a separate output directory and the SDK inputs below.
+
+```sh
+lab=labs/hardware-design/ws34641
+out=$(mktemp -d)
+WS_PIO_HOST=ON bash "$lab/build.sh" "$out"
+cmp "$out/mpk_host.uf2" labs/apc-emulator/web/standard/designer/ws34641-pio-host.uf2
+PIANO_OUT="$out/Rack" node "$lab/from-scratch.cjs"
+python3 "$lab/replay.py" "$out" "$out/Rack.uf2" "$out/Rack.pcm" --live-steps
+```
+
+The two browser builds matched at 202,240 bytes. ARM replay matched 277,056 frames with mocked USB calls. Physical enumeration, sustained transfers and hotplug remain unverified.
+
+## Earlier native-host fixtures
+
+
 
 * **WS34641-Live** connects keys and virtual instruments directly to the two registers. Use this for the first note. APC1 provides Play A/B and the 32-step editor.
 * **WS34641-Steps** preserves the extra Steps and Arpeggiator nodes in the reconstructed Guided Piano rack at 108 BPM. Steps uses overdub and can continue repeating notes after key-up. Panic clears the working performance. Use Live for normal note releases.
@@ -16,7 +37,7 @@ These are software-tested performance candidates for the two-female-socket 34641
 
 New wizard racks with **Make a sequence** start in **Live**. Steps passes the incoming gate and velocity through and leaves its sequence memory intact. APC1 can still record and play its own 32 steps. Check **Record and repeat every note automatically** only for continuous overdub. At 108 BPM a 32-step cycle lasts 4.44 seconds. Panic clears the working loop. Saved racks keep their explicit mode. In Firmware Designer choose **Design → Steps → Mode → Live** to update a previously saved overdub project and then rebuild. Mode 5 is Live. Mode 2 is Overdub. The same generated C++ runs in the browser and the performance image.
 
-## Build and install
+## Build and install the earlier fixtures
 
 1. To start from an [empty wizard](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html), select Play a synth, Make a sequence, Bridge MIDI, Process MIDI, USB host, Computer connection and USB audio out to DAC. Choose Waveshare RP2350-USB-C marked **Performance UF2**. In Music choose APC Key 25 mk2, MPK mini mk3, Launchpad grid and Circuit Tracks. Enable the MPK pad split, set 108 BPM, replace Filter with Arpeggiator and choose the desired sounds and effects. The board selection supplies the USB routes only. Alternatively, open the [full wizard selection](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html?bench=33&surfaces=mpkMini3,launchpad,circuitTracks&mpkKit=1&sounds=sound.piano,sound.fm-bell,sound.chime,sound.gong,sound.drone,sound.koto,sound.halo,sound.kit,sound.kalimba,sound.organ,sound.flute,sound.choir&effects=room,echo,drive&midi=arp&goals=seq,bridge&tempo=108). Keep build 33, choose **Choose music**, confirm the MPK pad split, then open **Try & build**. Choose **Build performance firmware** for a direct UF2 or **Open in Firmware Designer** for the editable plan and installer. In an existing planner session use **Firmware → Build → Open project** with **WS34641-Steps.yaml**.
 2. In Firmware Designer choose **Build · RP2350**. In **WS34641 · Play on the board**, choose **Download performance UF2**. The build preserves track history. To change it use **Memory → Buffers / track**. Projects previously saved with eight buffers retain that choice. Both included projects use sixteen.
@@ -81,11 +102,12 @@ for name in Live Steps Steps-M68; do
 done
 cmp "$out/Steps.pcm" "$out/Steps-M68.pcm"
 node labs/hardware-design/registers-browser.cjs
-node "$lab/from-scratch.cjs" "$out/WS34641-Steps.uf2"
+node "$lab/from-scratch.cjs"
 PIANO_OUT="$out/Direct" node "$lab/from-scratch.cjs"
 NO_BRIDGE=1 PIANO_OUT="$out/Off" node "$lab/from-scratch.cjs"
-python3 "$lab/replay.py" "$out" "$out/Direct.uf2" "$out/Direct.pcm" --live-steps
-python3 "$lab/replay.py" "$out" "$out/Off.uf2" "$out/Off.pcm"
+WS_PIO_HOST=ON bash "$lab/build.sh" "$out/pio-host"
+python3 "$lab/replay.py" "$out/pio-host" "$out/Direct.uf2" "$out/Direct.pcm" --live-steps
+python3 "$lab/replay.py" "$out/pio-host" "$out/Off.uf2" "$out/Off.pcm"
 node "$lab/browser.cjs" "$out/Direct.pcm" "$out/monitor.png"
 ```
 
