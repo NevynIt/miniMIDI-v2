@@ -14,7 +14,7 @@ const RackModel=(()=>{
   const surfaceOut=moduleTypes.surface[2];
   define('surface','Keys','Sources',moduleTypes.surface[1],surfaceOut,{},{optional:['feedback']});
   define('sequencer','Steps','Sources',moduleTypes.sequencer[1],moduleTypes.sequencer[2],
-    {tempo:spec(120,30,300,1,'BPM'),length:spec(16,1,32),gate:spec(75,1,100,1,'%'),mode:spec(2,0,4)},
+    {tempo:spec(120,30,300,1,'BPM'),length:spec(16,1,32),gate:spec(75,1,100,1,'%'),mode:spec(2,0,5)},
     {optional:['record','transport'],stateWords:1028});
   define('midiIn','MIDI input','Sources',{},{out:midi});
   define('audioIn','Audio input','Sources',{},{out:audio});

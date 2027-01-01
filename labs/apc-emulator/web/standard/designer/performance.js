@@ -73,16 +73,9 @@ export function performanceRack(selection, controls, player, report) {
   }
   const blank = new Uint8Array(128),
     notesOut = new Uint8Array(128)
-  // The controller can restart the compiled sequencer. Replay physical
-  // inputs still held across that reset without merging their identities.
-  const pressed = new Map(),
-    values = new Map()
-  function resetRack() {
-    if (player.bank) player.bank.reset()
-    else rack.reset()
-    for (const [command, v] of values) rack.command(command, v)
-    for (const [command, v] of pressed) rack.command(command, v)
-  }
+  // The compiled Steps mode owns recording. Key releases and panel transport
+  // changes must leave synth release tails, inserts and other inputs intact.
+  const pressed = new Map()
   const singleInput = new Map()
   function midi(port, status, n, v) {
     if (!controls.strict) return
@@ -110,18 +103,14 @@ export function performanceRack(selection, controls, player, report) {
     else if ((status & 240) === 128 || (status & 240) === 144) pressed.delete(key)
     else if (n === 120 || n === 123) {
       for (const k of pressed.keys()) if ((k & 0xff0f00) === (key & 0xff0f00)) pressed.delete(k)
-    } else if (n < 120) values.set(code, v)
-    if (selection.sequence && !running && !previousPlay && !held.size && !applied.size && !pressed.size)
-      resetRack()
+    }
   }
   let analyser,
     gain,
     timer,
     next = 0,
     running = false,
-    head = -1,
-    previousPlay = false,
-    wasHeld = false
+    head = -1
   const held = new Map(),
     outputs = new Map(),
     applied = new Map(),
@@ -151,18 +140,11 @@ export function performanceRack(selection, controls, player, report) {
         else rack.command(n, v)
         applied.set(n, v)
       }
-    if (!running && !wanted.size && !pressed.size && selection.sequence) resetRack()
   }
   function surface() {
     return controls.custom ? player.custom : controls.strict ? player.surface : player.instrument
   }
   function fromSurface(data) {
-    const playing = !!data.panel[91]
-    if (selection.sequence && playing !== previousPlay) {
-      resetRack()
-      applied.clear()
-    }
-    previousPlay = playing
     // The generated APC endpoint accepts raw pad indices 0..39 (offset 36).
     for (let n = 0; n < 40; n++) {
       const v = data.destinations[n + 36] & 1 ? data.velocity[n + 36] : 0
@@ -171,8 +153,6 @@ export function performanceRack(selection, controls, player, report) {
       if (v) applied.set(n, v)
       else applied.delete(n)
     }
-    if (selection.sequence && !playing && !pressed.size && !applied.size && wasHeld) resetRack()
-    wasHeld = applied.size > 0
   }
   function loopBlock() {
     const { destinations, velocity, panel: m } = controller.block()
@@ -287,14 +267,12 @@ export function performanceRack(selection, controls, player, report) {
     gain = analyser = null
     next = 0
     surface()?.panic()
-    previousPlay = wasHeld = false
     resetTransport(false)
     panel.quiet()
     if (player.bank) player.bank.reset()
     else rack.reset()
     webMidi?.reset()
     webMidi?.feedback(blank, blank, blank)
-    values.clear()
     pressed.clear()
     singleInput.clear()
     held.clear()
@@ -319,11 +297,6 @@ export function performanceRack(selection, controls, player, report) {
     if (controller) {
       if (on) controller.start()
       else controller.stop()
-    }
-    if (controls.strict && selection.sequence) {
-      resetRack()
-      applied.clear()
-      sync()
     }
   }
   return {

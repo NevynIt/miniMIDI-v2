@@ -181,9 +181,9 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
 
   if (selection.sequence)
     $('stageInfo').textContent +=
-      ' The rack records input at ' +
-      selection.tempo +
-      ' BPM until Stop or Panic. Changing the controller tempo affects the controller only.'
+      selection.overdub
+        ? ' Automatic overdub repeats notes every ' + (480 / selection.tempo).toFixed(2) + ' seconds. Use Panic to clear the loop.'
+        : ' Live input · Use the controller to record a loop. The rack follows your keys without recording them.'
   message('')
   const soundOn = () => !muted && (!!audio.scope() || preferenceValue() === 'on')
   function updateRoute() {

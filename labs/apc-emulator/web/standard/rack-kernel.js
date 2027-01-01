@@ -169,11 +169,19 @@ for(int i=0;i<32;++i)c.out->audio[i]=clip((mix[i]*level)>>15);
     const math={add:'x+y',subtract:'x-y',multiply:'(int)(((long long)x*y)>>10)',min:'x<y?x:y',max:'x>y?x:y'};
     if(t.op) return 'int x=c.p[0], y=c.p[1];\nc.out->value = '+math[key]+';';
     if(t.kind==='generator')return voice(t);
-    if(key==='sequencer') return `// One velocity plane per step. Modes: stop, play, overdub, replace, erase.
+    if(key==='sequencer') return `// One velocity plane per step. Modes: stop, play, overdub, replace, erase, live.
 int step=c.state[1],phase=c.state[0],length=limit(c.p[1]>>10,1,32);
 if(step>=length)step=0;
-int mode=limit(c.p[3]>>10,0,4);
-if(c.b->value)mode=limit(c.b->value>>10,0,4);
+int mode=limit(c.p[3]>>10,0,5);
+if(c.b->value)mode=limit(c.b->value>>10,0,5);
+// Live follows the key gate. The controller can supply an explicit sequence.
+// Park the playhead without recording into or clearing the saved steps.
+if(mode==5){
+  copyNotes(c.a,c.out);
+  c.out->value=0;
+  c.state[0]=c.state[1]=c.state[2]=0;
+  return;
+}
 auto* plane=(unsigned char*)(c.state+4+step*32);
 const bool first=!c.state[2]||step!=c.state[2]-1;
 const bool open=mode>0&&mode<4&&phase<225*(c.p[2]>>10);

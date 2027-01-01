@@ -252,7 +252,11 @@ function initRackEditor(){
     return Object.entries(n.definition.parameters).map(([pin,p])=>{
       const link=compiled.targets.get(n.id+'.'+pin),source=link&&compiled.nodes.get(link.from);
       const full=T[n.module].parameters[pin];
-      return row(num('param:'+pin,pin+(p.unit?' · '+p.unit:''),n.values[pin],p.min,p.max,p.step)+
+      const field=n.module==='sequencer'&&pin==='mode'?
+        select('param:mode','Mode',['Stop','Play','Overdub','Replace','Erase','Live']
+          .map((label,id)=>[id,label]).filter(([id])=>id>=p.min&&id<=p.max),n.values[pin]):
+        num('param:'+pin,pin+(p.unit?' · '+p.unit:''),n.values[pin],p.min,p.max,p.step);
+      return row(field+
         (link?button('pick:'+source.id,'← '+source.label)+'<output data-reading="'+n.id+':'+pin+'">'+fmt(n,pin)+'</output>':
         button('cc:'+pin,'Map CC'))+button('bind:'+pin,'Map pad / knob'))+
         '<details class="param-range"><summary>Live range · '+pin+'</summary>'+
@@ -340,7 +344,7 @@ function initRackEditor(){
       scale:'Root 0 = C. Set minor to 0 for major, 1 for natural minor. Out-of-scale notes move down.',
       arp:'Ascending eighth notes. An optional clock connection enables the internal clock while its source is on.',
       audioMux:'A and B form a stereo stream. Connect Audio DEMUX to recover the two channels.',
-      sequencer:'Record receives routed notes on this track. Play starts the transport. Arming affects all connected record inputs.'
+      sequencer:'Live passes notes through without recording. Overdub records every routed note and repeats it each cycle.'
     })[n.module]||'';
   }
   function designUI(){

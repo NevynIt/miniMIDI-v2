@@ -12,6 +12,10 @@ These are software-tested performance candidates for the two-female-socket 34641
 * **WS34641-Steps** preserves the extra Steps and Arpeggiator nodes in the reconstructed Guided Piano rack at 108 BPM. Steps uses overdub and can continue repeating notes after key-up. Panic clears the working performance. Use Live for normal note releases.
 * **WS34641-Hardware.yaml** is the portable Hardware Designer project. Both firmware projects embed it. They were reconstructed from the visible settings of wizard build 33. Save any local edits separately.
 
+## Live notes and automatic recording
+
+New wizard racks with **Make a sequence** start in **Live**. Steps passes the incoming gate and velocity through and leaves its sequence memory intact. APC1 can still record and play its own 32 steps. Check **Record and repeat every note automatically** only for continuous overdub. At 108 BPM a 32-step cycle lasts 4.44 seconds. Panic clears the working loop. Saved racks keep their explicit mode. In Firmware Designer choose **Design → Steps → Mode → Live** to update a previously saved overdub project and then rebuild. Mode 5 is Live. Mode 2 is Overdub. The same generated C++ runs in the browser and the performance image.
+
 ## Build and install
 
 1. To start from an [empty wizard](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html), select Play a synth, Make a sequence, Bridge MIDI, Process MIDI, USB host, Computer connection and USB audio out to DAC. Choose Waveshare RP2350-USB-C marked **Performance UF2**. In Music choose APC Key 25 mk2, MPK mini mk3, Launchpad grid and Circuit Tracks. Enable the MPK pad split, set 108 BPM, replace Filter with Arpeggiator and choose the desired sounds and effects. The board selection supplies the USB routes only. Alternatively, open the [full wizard selection](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html?bench=33&surfaces=mpkMini3,launchpad,circuitTracks&mpkKit=1&sounds=sound.piano,sound.fm-bell,sound.chime,sound.gong,sound.drone,sound.koto,sound.halo,sound.kit,sound.kalimba,sound.organ,sound.flute,sound.choir&effects=room,echo,drive&midi=arp&goals=seq,bridge&tempo=108). Keep build 33, choose **Choose music**, confirm the MPK pad split, then open **Try & build**. Choose **Build performance firmware** for a direct UF2 or **Open in Firmware Designer** for the editable plan and installer. In an existing planner session use **Firmware → Build → Open project** with **WS34641-Steps.yaml**.
@@ -49,7 +53,7 @@ The build follows the shared module memory and native group decisions in configu
 
 | Full Steps allocation | Reserved bytes | Use |
 |---|---:|---|
-| Modules | 131,072 | 29,232 B package including 168 relocation sites, 15 slots occupied |
+| Modules | 131,072 | 29,288 B package including 168 relocation sites, 15 slots occupied |
 | Buffers | 204,800 | 21,504 B of active rings, 14 tracks with 16 buffers each |
 | State | 80,952 | Linked working state including APC1 |
 | USB and runtime | 90,112 | Driver data, frames, stacks, heap, queues and alignment allowance |
@@ -80,9 +84,8 @@ node labs/hardware-design/registers-browser.cjs
 node "$lab/from-scratch.cjs" "$out/WS34641-Steps.uf2"
 PIANO_OUT="$out/Direct" node "$lab/from-scratch.cjs"
 NO_BRIDGE=1 PIANO_OUT="$out/Off" node "$lab/from-scratch.cjs"
-for name in Direct Off; do
-  python3 "$lab/replay.py" "$out" "$out/$name.uf2" "$out/$name.pcm"
-done
+python3 "$lab/replay.py" "$out" "$out/Direct.uf2" "$out/Direct.pcm" --live-steps
+python3 "$lab/replay.py" "$out" "$out/Off.uf2" "$out/Off.pcm"
 node "$lab/browser.cjs" "$out/Direct.pcm" "$out/monitor.png"
 ```
 
@@ -93,8 +96,10 @@ The optional project.mjs conversion takes the original 16-node build 33 YAML wit
 | Image | Rack group | Browser CRC for 750 blocks | UF2 file |
 |---|---:|---|---:|
 | Live | 28,576 B | a57ad725 | 171,520 B |
-| Steps | 29,232 B | 5b590cbe | 172,544 B |
+| Steps | 29,288 B | 5b590cbe | 172,544 B |
 
 The full wizard selection and Firmware Designer produced identical UF2 bytes. Both saved projects also rebuilt byte for byte. The Cortex-M33 replay used the existing captured speaker descriptor and simulated SDK calls. It rejected a damaged CRC and seven malformed records with recomputed CRCs. It exercised the CDC parser, MPK split, concurrent virtual inputs, APC register change, effect control, startup silence and panic. The card and monitor samples matched over 52,128 frames per image. Moving Steps to slot 68 with 1 KiB units and 32 buffers per track gave the same monitor stream. The separate packaging test exercised correction sites beyond byte 65,535. The browser replay checked fragmented serial input, nonzero Web Audio, returned pad labels, virtual tabs, four widths and disconnect. The installer used simulated idle and busy receivers and volume handles only.
 
-The direct 108 BPM build uses APC Key 25 mk2, MPK mini mk3 with Kit, Circuit Tracks, 19 programs in two registers, Steps, MIDI filter and Drive, Echo and Room. Wizard and Firmware Designer both generated 181,760 bytes with 26,184 bytes outside the reservations. Its 610 µs rack estimate leaves 56.7 µs before controller and USB work. Removing Bridge MIDI produced a CDC-only image of 181,248 bytes. The emulated direct build matched 52,416 audio frames, preserved channel 10, rejected channel 2 on the MPK split, forwarded clock once and retained the physical key through virtual disconnect. Replay also checked PC output without a serial session, endpoint backpressure, removal, reconnection, pedal release and absence of software echo. The USB stack calls at the transfer boundary are simulated. Test enumeration on the target OS, simultaneous traffic, note releases and sustained timing on hardware before performance use.
+The direct 108 BPM build uses APC Key 25 mk2, MPK mini mk3 with Kit, Circuit Tracks, 19 programs in two registers, Steps, MIDI filter and Drive, Echo and Room. Wizard and Firmware Designer both generated 182,272 bytes with 26,184 bytes outside the reservations. Its 610 µs rack estimate leaves 56.7 µs before controller and USB work. Removing Bridge MIDI produced a CDC-only image of 181,248 bytes. The emulated direct build matched 277,056 audio frames, preserved channel 10, rejected channel 2 on the MPK split, forwarded clock once and retained the physical key through virtual disconnect. Replay also checked PC output without a serial session, endpoint backpressure, removal, reconnection, pedal release and absence of software echo. The USB stack calls at the transfer boundary are simulated. Test enumeration on the target OS, simultaneous traffic, note releases and sustained timing on hardware before performance use.
+
+In the direct rack, a 60 ms FM bell note in Overdub started again after 4,444.7 ms. In Live, the compiled WebAssembly rack produced a nonzero attack and release followed by silence through two complete cycles. The emulated Cortex-M33 image stayed silent for 4,500 ms following the release window. Both checks ran without a transport reset between note-off and the end of the observation.

@@ -42,6 +42,11 @@ async function load(id){
  s.set(3,1);s.process();assert(s.notes.every(v=>!v));
  s.set(3,0);s.process();s.set(3,3);s.key(127,101);s.process();
  assert.equal(s.notes[127],101);
+ s.set(3,5);s.key(127,0);s.key(48,106);s.process(300);
+ assert.equal(s.notes[48],106);
+ s.key(48,0);s.process(300);assert(s.notes.every(v=>!v));
+ s.set(3,1);s.process();assert.equal(s.notes[127],101);
+ assert.equal(s.notes[48],0);
 }
 {
  const s=await load('midiChannel');

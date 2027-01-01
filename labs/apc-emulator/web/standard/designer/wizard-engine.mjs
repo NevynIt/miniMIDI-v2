@@ -91,7 +91,12 @@ function makeRack(options) {
     if (pads) link([pads, 'keys'], out, 'in')
     for (const src of notes) link(src, out, 'in')
   }
-  if (sequence) Object.assign(pipe('sequencer', 'record', 'play').values, { tempo, length: 32 })
+  if (sequence)
+    Object.assign(pipe('sequencer', 'record', 'play').values, {
+      tempo,
+      length: 32,
+      mode: options.overdub === true ? 2 : 5,
+    })
   for (const key of midi) pipe(key, key === 'arp' ? 'notes' : 'in')
   if (!sounds.length && (!bridge || sequence || midi.length)) pipe('midiOut')
   if (sounds.length) {

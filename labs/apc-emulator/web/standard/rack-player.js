@@ -154,6 +154,7 @@ function rackPlayer(onFrame=()=>{}){
           }
           switch(n.kind){
             case 'sequencer':
+              if(v.mode===5) send(n,'play',e);
               if(e.track===null&&recording&&running&&head>=0){
                 captured.add(e.path);
                 if(!recorded.has(e.path)) steps.recordNote(e.note,e.velocity,n.track-1);

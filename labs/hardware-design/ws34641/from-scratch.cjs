@@ -11,6 +11,11 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
   const c = await b.newContext({ viewport: { width: 1045, height: 1134 } })
   c.on('page', (p) => p.on('pageerror', (e) => errors.push(e.message)))
   const p = await c.newPage()
+  await p.addInitScript(() => {
+    window.addEventListener('message', (e) => {
+      if (e.data?.result?.bin) window.group = e.data.result
+    })
+  })
   const download = async (page, button) => {
     const [file] = await Promise.all([page.waitForEvent('download'), page.click(button)])
     return fs.readFile(await file.path())
@@ -78,6 +83,8 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     for (const key of sounds.split(' ')) await pick('sound.' + key)
     const effects = direct ? ['drive', 'echo', 'room'] : ['room', 'echo', 'drive', 'filter', 'arp']
     for (const key of effects) await pick(key)
+    assert.equal(await p.isChecked('#rackOverdub'), false)
+    if (!direct) await p.check('#rackOverdub')
     await p.fill('#musical input[min="30"]', '108')
     await p.locator('#mpkKit').evaluate((el) => el.closest('details')?.setAttribute('open', ''))
     await p.check('#mpkKit')
@@ -89,6 +96,7 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
       assert.match(notices, /MIDI filter passes notes 36–96/)
       assert.doesNotMatch(notices, /simulation only/)
     } else {
+      assert.match(notices, /Notes repeat every 4.44 seconds/)
       assert.match(notices, /11 sound choices · 2 simultaneous registers/)
       assert.match(notices, /Launchpad grid · simulation only/)
       assert.doesNotMatch(notices, /MIDI filter passes/)
@@ -100,6 +108,30 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     const saved = await download(p, '#project')
     const project = load(saved.toString())
     assert.deepEqual(load(project.hardware), hw)
+    const steps = project.plan.rack.nodes.find((n) => n.module === 'sequencer')
+    assert.equal(steps.values.mode, direct ? 5 : 2)
+    if (direct) {
+      // Render across two 32-step cycles in the actual compiled wizard rack.
+      const peaks = await p.evaluate(async () => {
+        const { openRack } = await import('./stage-standard.mjs')
+        const rack = await openRack(group)
+        const cable = group.midiInputs.find((m) => m.module === 'mpkMini3' && m.channel === 1).cable
+        rack.command(0x5a000000, 1) // FM bell
+        rack.command((cable << 16) | 0x903c, 110)
+        const peaks = [0, 0, 0]
+        for (let i = 0; i < 14000; ++i) {
+          if (i === 90) rack.command((cable << 16) | 0x803c, 0)
+          const block = rack.block()
+          const k = i < 90 ? 0 : i < 300 ? 1 : 2
+          for (const sample of new Int16Array(block.buffer, block.byteOffset, 32))
+            peaks[k] = Math.max(peaks[k], Math.abs(sample))
+        }
+        rack.end()
+        return peaks
+      })
+      assert(peaks[0] > 0 && peaks[1] > 0 && peaks[2] === 0, 'FM bell attack, release, silence ' + peaks)
+      console.log('FM bell · 60 ms tap, natural release, no replay in two cycles', peaks)
+    }
     assert.equal(project.plan.settings.tracks.length, direct ? 13 : 14)
     assert.equal(project.plan.rack.nodes.length, 14 + Number(!direct) + Number(bridge))
     await p.click('#compileRack')

@@ -104,6 +104,7 @@ const music = {
   effects: [],
   midi: goals.has('monitor') ? ['filter'] : [],
   tempo: 120,
+  overdub: false,
   ...structuredClone(recipe?.music),
 }
 const requestedTempo = Number(params.get('tempo'))
@@ -221,7 +222,7 @@ function summary() {
           .join(key === 'midi' ? ' → ' : ' · ') || (key === 'surfaces' ? 'MIDI input' : ''),
       )
     }
-    if (goals.has('seq')) line('Sequencer', music.tempo + ' BPM')
+    if (goals.has('seq')) line('Sequencer', music.tempo + (music.overdub ? ' BPM · Overdub' : ' BPM · Live'))
   }
   if (step === 2 && catalogue) musicChecks(selection())
   $('estimate').textContent = rows.length ? price(rows) : ''
@@ -707,7 +708,17 @@ function renderMusic() {
       invalidate()
     }
     label.append(input, ' BPM · 30–300')
-    box.append(label)
+    const overdub = element('input')
+    overdub.type = 'checkbox'
+    overdub.id = 'rackOverdub'
+    overdub.checked = music.overdub
+    overdub.onchange = () => {
+      music.overdub = overdub.checked
+      invalidate()
+    }
+    const record = element('label')
+    record.append(overdub, ' Record and repeat every note automatically')
+    box.append(label, record, element('p', 'Leave this off to play live. Use the controller to record a sequence. Turning it on continuously overdubs the 32 steps.'))
   }
   if (goals.has('synth')) {
     group(
@@ -742,6 +753,7 @@ function selection() {
     effects: synth ? music.effects : [],
     tempo: goals.has('seq') ? music.tempo : 120,
     sequence: goals.has('seq'),
+    overdub: goals.has('seq') && music.overdub,
     bridge: goals.has('bridge'),
   }
 }
@@ -766,6 +778,8 @@ function boardLimits(options) {
 function musicChecks(options) {
   const box = $('musicChecks')
   box.replaceChildren()
+  if (options.overdub && options.tempo >= 30 && options.tempo <= 300)
+    box.append(info('Continuous overdub · Notes repeat every ' + (480 / options.tempo).toFixed(2) + ' seconds. Turn off automatic recording for live playing.', 'caution'))
   const sounds = options.sounds.filter((k) => !options.mpkKit || k !== 'sound.kit')
   if (sounds.length) {
     const layers = Math.min(sounds.length, options.registers)

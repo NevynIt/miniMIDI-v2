@@ -756,13 +756,7 @@ function performanceRack(selection, controls, player, report) {
     webMidi?.output([status, packet >>> 8 & 127, packet & 127].slice(0, length), code >>> 16);
   }
   const blank = new Uint8Array(128), notesOut = new Uint8Array(128);
-  const pressed = /* @__PURE__ */ new Map(), values = /* @__PURE__ */ new Map();
-  function resetRack() {
-    if (player.bank) player.bank.reset();
-    else rack.reset();
-    for (const [command2, v] of values) rack.command(command2, v);
-    for (const [command2, v] of pressed) rack.command(command2, v);
-  }
+  const pressed = /* @__PURE__ */ new Map();
   const singleInput = /* @__PURE__ */ new Map();
   function midi(port, status, n, v) {
     if (!controls.strict) return;
@@ -791,11 +785,9 @@ function performanceRack(selection, controls, player, report) {
     else if ((status & 240) === 128 || (status & 240) === 144) pressed.delete(key);
     else if (n === 120 || n === 123) {
       for (const k of pressed.keys()) if ((k & 16715520) === (key & 16715520)) pressed.delete(k);
-    } else if (n < 120) values.set(code, v);
-    if (selection.sequence && !running && !previousPlay && !held.size && !applied.size && !pressed.size)
-      resetRack();
+    }
   }
-  let analyser, gain, timer, next = 0, running = false, head = -1, previousPlay = false, wasHeld = false;
+  let analyser, gain, timer, next = 0, running = false, head = -1;
   const held = /* @__PURE__ */ new Map(), outputs = /* @__PURE__ */ new Map(), applied = /* @__PURE__ */ new Map(), loop = /* @__PURE__ */ new Map();
   const programs2 = () => controls.tone.value === "rack" ? selection.sounds : [controls.tone.value];
   function graph() {
@@ -822,18 +814,11 @@ function performanceRack(selection, controls, player, report) {
         else rack.command(n, v);
         applied.set(n, v);
       }
-    if (!running && !wanted.size && !pressed.size && selection.sequence) resetRack();
   }
   function surface() {
     return controls.custom ? player.custom : controls.strict ? player.surface : player.instrument;
   }
   function fromSurface(data) {
-    const playing = !!data.panel[91];
-    if (selection.sequence && playing !== previousPlay) {
-      resetRack();
-      applied.clear();
-    }
-    previousPlay = playing;
     for (let n = 0; n < 40; n++) {
       const v = data.destinations[n + 36] & 1 ? data.velocity[n + 36] : 0;
       if ((applied.get(n) || 0) === v) continue;
@@ -841,8 +826,6 @@ function performanceRack(selection, controls, player, report) {
       if (v) applied.set(n, v);
       else applied.delete(n);
     }
-    if (selection.sequence && !playing && !pressed.size && !applied.size && wasHeld) resetRack();
-    wasHeld = applied.size > 0;
   }
   function loopBlock() {
     const { destinations, velocity, panel: m } = controller.block();
@@ -959,14 +942,12 @@ function performanceRack(selection, controls, player, report) {
     gain = analyser = null;
     next = 0;
     surface()?.panic();
-    previousPlay = wasHeld = false;
     resetTransport(false);
     panel.quiet();
     if (player.bank) player.bank.reset();
     else rack.reset();
     webMidi?.reset();
     webMidi?.feedback(blank, blank, blank);
-    values.clear();
     pressed.clear();
     singleInput.clear();
     held.clear();
@@ -989,11 +970,6 @@ function performanceRack(selection, controls, player, report) {
     if (controller) {
       if (on) controller.start();
       else controller.stop();
-    }
-    if (controls.strict && selection.sequence) {
-      resetRack();
-      applied.clear();
-      sync();
     }
   }
   return {

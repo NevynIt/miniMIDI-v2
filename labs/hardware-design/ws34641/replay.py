@@ -385,6 +385,15 @@ def lamp(n):
         if (pc[i+4]&15)==n//8:
             return pc[i+8+n%8]
 assert lamp(25)&128 and not lamp(24)&128
+if "--live-steps" in sys.argv:
+    # The current APC program is FM bell. Monitor the USB card and PC past
+    # a full 32-step cycle at 108 BPM, without issuing Panic or reinitializing.
+    send([0,144,60,110])
+    assert play(60)>0
+    send([0,128,60,0])
+    assert play(120)>0
+    assert play(4500)==0
+    print("FM bell on ARM · attack, release and silence past step 32")
 send([0,176,70,0,0,176,71,112,0,176,72,100])
 play(48)
 assert lamp(24)&128 and lamp(0)&128
