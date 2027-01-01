@@ -1,0 +1,349 @@
+kind: hardware-design
+version: 1
+name: Two-slot Base · Compute, UI and Audio
+primary: main
+stack:
+  base: baseTwo
+  bays:
+    - - compute
+      - ui
+    - - audio
+    - []
+    - []
+  sd: true
+components:
+  - id: main
+    profile: baseTwo
+    revision: 2
+  - id: storage
+    profile: sd
+    revision: 1
+  - id: bays
+    profile: rootMux
+    revision: 1
+  - id: bay1h1-compute
+    profile: compute
+    revision: 1
+  - id: bay1h1-D0
+    profile: lane
+    revision: 1
+  - id: bay1h1-D1
+    profile: lane
+    revision: 1
+  - id: bay1h1-D2
+    profile: lane
+    revision: 1
+  - id: bay1h1-D3
+    profile: lane
+    revision: 1
+  - id: bay1h2-mux
+    profile: mux
+    revision: 1
+  - id: bay1h2-id
+    profile: eeprom
+    revision: 1
+  - id: bay1h2-keys
+    profile: ui
+    revision: 1
+  - id: bay1h2-screen
+    profile: oled
+    revision: 1
+  - id: bay2h1-mux
+    profile: mux
+    revision: 1
+  - id: bay2h1-id
+    profile: eeprom
+    revision: 1
+  - id: bay2h1-codec
+    profile: codec
+    revision: 1
+buses:
+  - id: cards
+    type: spi
+    controller: main
+  - id: root
+    type: i2c
+    controller: main
+  - id: bay1
+    type: i2c
+    controller: main
+    via:
+      connection: bays-switch
+      channel: 0
+  - id: bay1h1Local
+    type: i2c
+    controller: main
+    via:
+      connection: bay1h1-compute-switch
+      channel: 0
+  - id: MCU_D0
+    type: tdm
+    controller: main
+  - id: MCU_D1
+    type: tdm
+    controller: main
+  - id: MCU_D2
+    type: tdm
+    controller: main
+  - id: MCU_D3
+    type: tdm
+    controller: main
+  - id: bay1h2Local
+    type: i2c
+    controller: main
+    via:
+      connection: bay1h2-mux-switch
+      channel: 0
+  - id: bay2
+    type: i2c
+    controller: main
+    via:
+      connection: bays-switch
+      channel: 1
+  - id: bay2h1Local
+    type: i2c
+    controller: main
+    via:
+      connection: bay2h1-mux-switch
+      channel: 0
+  - id: stream
+    type: tdm
+    controller: main
+connections:
+  - id: storage-card
+    bus: cards
+    component: storage
+    port: card
+    pins:
+      sck: GP18
+      mosi: GP19
+      miso: GP16
+      cs: GP17
+  - id: bays-switch
+    bus: root
+    component: bays
+    port: switch
+    pins:
+      sda: GP28
+      scl: GP29
+  - id: bay1h1-compute-switch
+    bus: bay1
+    component: bay1h1-compute
+    port: switch
+    pins:
+      sda: GP28
+      scl: GP29
+    address: 112
+  - id: bay1h1-compute-descriptor
+    bus: bay1h1Local
+    component: bay1h1-compute
+    port: descriptor
+    pins:
+      sda: GP28
+      scl: GP29
+  - id: bay1h1-D0-audio
+    bus: MCU_D0
+    component: bay1h1-D0
+    port: audio
+    pins:
+      bclk: GP20
+      fs: GP21
+      data: GP24
+    clock: follower
+  - id: bay1h1-D1-audio
+    bus: MCU_D1
+    component: bay1h1-D1
+    port: audio
+    pins:
+      bclk: GP20
+      fs: GP21
+      data: GP25
+    clock: follower
+  - id: bay1h1-D2-audio
+    bus: MCU_D2
+    component: bay1h1-D2
+    port: audio
+    pins:
+      bclk: GP20
+      fs: GP21
+      data: GP26
+    clock: follower
+  - id: bay1h1-D3-audio
+    bus: MCU_D3
+    component: bay1h1-D3
+    port: audio
+    pins:
+      bclk: GP20
+      fs: GP21
+      data: GP27
+    clock: follower
+  - id: bay1h2-mux-switch
+    bus: bay1
+    component: bay1h2-mux
+    port: switch
+    pins:
+      sda: GP28
+      scl: GP29
+    address: 113
+  - id: bay1h2-id-descriptor
+    bus: bay1h2Local
+    component: bay1h2-id
+    port: descriptor
+    pins:
+      sda: GP28
+      scl: GP29
+  - id: bay1h2-keys-buttons
+    bus: bay1h2Local
+    component: bay1h2-keys
+    port: buttons
+    pins:
+      sda: GP28
+      scl: GP29
+  - id: bay1h2-screen-display
+    bus: bay1h2Local
+    component: bay1h2-screen
+    port: display
+    pins:
+      sda: GP28
+      scl: GP29
+  - id: bay2h1-mux-switch
+    bus: bay2
+    component: bay2h1-mux
+    port: switch
+    pins:
+      sda: GP28
+      scl: GP29
+    address: 112
+  - id: bay2h1-id-descriptor
+    bus: bay2h1Local
+    component: bay2h1-id
+    port: descriptor
+    pins:
+      sda: GP28
+      scl: GP29
+  - id: bay2h1-codec-control
+    bus: bay2h1Local
+    component: bay2h1-codec
+    port: control
+    pins:
+      sda: GP28
+      scl: GP29
+  - id: bay2h1-codec-audio
+    bus: stream
+    component: bay2h1-codec
+    port: audio
+    pins:
+      bclk: GP20
+      fs: GP21
+      din: GP22
+      dout: GP23
+locks:
+  - connection: storage-card
+    signal: sck
+  - connection: storage-card
+    signal: mosi
+  - connection: storage-card
+    signal: miso
+  - connection: storage-card
+    signal: cs
+  - connection: bays-switch
+    signal: sda
+  - connection: bays-switch
+    signal: scl
+  - connection: bay1h1-compute-switch
+    signal: sda
+  - connection: bay1h1-compute-switch
+    signal: scl
+  - connection: bay1h1-compute-descriptor
+    signal: sda
+  - connection: bay1h1-compute-descriptor
+    signal: scl
+  - connection: bay1h1-D0-audio
+    signal: bclk
+  - connection: bay1h1-D0-audio
+    signal: fs
+  - connection: bay1h1-D0-audio
+    signal: data
+  - connection: bay1h1-D1-audio
+    signal: bclk
+  - connection: bay1h1-D1-audio
+    signal: fs
+  - connection: bay1h1-D1-audio
+    signal: data
+  - connection: bay1h1-D2-audio
+    signal: bclk
+  - connection: bay1h1-D2-audio
+    signal: fs
+  - connection: bay1h1-D2-audio
+    signal: data
+  - connection: bay1h1-D3-audio
+    signal: bclk
+  - connection: bay1h1-D3-audio
+    signal: fs
+  - connection: bay1h1-D3-audio
+    signal: data
+  - connection: bay1h2-mux-switch
+    signal: sda
+  - connection: bay1h2-mux-switch
+    signal: scl
+  - connection: bay1h2-id-descriptor
+    signal: sda
+  - connection: bay1h2-id-descriptor
+    signal: scl
+  - connection: bay1h2-keys-buttons
+    signal: sda
+  - connection: bay1h2-keys-buttons
+    signal: scl
+  - connection: bay1h2-screen-display
+    signal: sda
+  - connection: bay1h2-screen-display
+    signal: scl
+  - connection: bay2h1-mux-switch
+    signal: sda
+  - connection: bay2h1-mux-switch
+    signal: scl
+  - connection: bay2h1-id-descriptor
+    signal: sda
+  - connection: bay2h1-id-descriptor
+    signal: scl
+  - connection: bay2h1-codec-control
+    signal: sda
+  - connection: bay2h1-codec-control
+    signal: scl
+  - connection: bay2h1-codec-audio
+    signal: bclk
+  - connection: bay2h1-codec-audio
+    signal: fs
+  - connection: bay2h1-codec-audio
+    signal: din
+  - connection: bay2h1-codec-audio
+    signal: dout
+groups:
+  - id: bay1h1
+    name: Bay 1 · 1 · Compute
+    groups: []
+    ports: []
+    components:
+      - bay1h1-compute
+      - bay1h1-D0
+      - bay1h1-D1
+      - bay1h1-D2
+      - bay1h1-D3
+  - id: bay1h2
+    name: Bay 1 · 2 · UI
+    groups: []
+    ports: []
+    components:
+      - bay1h2-mux
+      - bay1h2-id
+      - bay1h2-keys
+      - bay1h2-screen
+  - id: bay2h1
+    name: Bay 2 · 1 · Audio
+    groups: []
+    ports: []
+    components:
+      - bay2h1-mux
+      - bay2h1-id
+      - bay2h1-codec
+assembly: []

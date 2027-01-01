@@ -1,0 +1,55 @@
+kind: hardware-design
+version: 1
+name: Pico · OLED, microSD and DAC
+primary: main
+components:
+  - id: main
+    profile: pico
+    revision: 3
+  - id: screen
+    profile: oled
+    revision: 1
+  - id: storage
+    profile: sd
+    revision: 1
+  - id: output
+    profile: dac
+    revision: 1
+buses:
+  - id: displayBus
+    type: i2c
+    controller: main
+  - id: cards
+    type: spi
+    controller: main
+  - id: playback
+    type: i2s
+    controller: main
+connections:
+  - id: displayLink
+    bus: displayBus
+    component: screen
+    port: display
+    pins:
+      sda: GP6
+      scl: GP7
+  - id: reader
+    bus: cards
+    component: storage
+    port: card
+    pins:
+      sck: GP2
+      mosi: GP3
+      miso: GP4
+      cs: GP5
+  - id: audioOut
+    bus: playback
+    component: output
+    port: playback
+    pins:
+      bclk: GP10
+      lrclk: GP11
+      din: GP12
+groups: []
+assembly: []
+locks: []

@@ -1,0 +1,13 @@
+kind: hardware-profile
+version: 1
+id: usbDevice
+revision: 1
+name: USB Device
+type: peripheral
+source: miniMIDI Hardware Designer • USB connector template
+ports: []
+usbPort:
+  role: device
+  connector: USB-C
+  vbus: input
+  power: Check upstream VBUS and the board supply path.

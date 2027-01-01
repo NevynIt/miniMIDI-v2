@@ -1,0 +1,13 @@
+kind: hardware-profile
+version: 1
+id: peer
+revision: 1
+name: TDM peer
+type: board
+source: firmware/breadboard-builds.md#L114
+ports:
+  - {id: link, bus: tdm, role: peer, signals: [bclk, fs, data]}
+wiring:
+  pins: [GP10, GP11, GP13]
+  reserved: []
+  routes: []

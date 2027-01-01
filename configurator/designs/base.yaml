@@ -1,0 +1,115 @@
+kind: hardware-design
+version: 1
+name: Four-slot Base • Audio and UI
+primary: main
+components:
+- {id: main, profile: base, revision: 2}
+- {id: bays, profile: rootMux, revision: 1}
+- {id: audioMux, profile: mux, revision: 1}
+- {id: audioID, profile: eeprom, revision: 1}
+- {id: sound, profile: codec, revision: 1}
+- {id: panelMux, profile: mux, revision: 1}
+- {id: panelID, profile: eeprom, revision: 1}
+- {id: keys, profile: ui, revision: 1}
+- {id: screen, profile: oled, revision: 1}
+- {id: storage, profile: sd, revision: 1}
+buses:
+- {id: root, type: i2c, controller: main}
+- id: audioBranch
+  type: i2c
+  controller: main
+  via: {connection: baySelect, channel: 0}
+- id: audioLocal
+  type: i2c
+  controller: main
+  via: {connection: audioSelect, channel: 0}
+- {id: stream, type: tdm, controller: main}
+- id: panelBranch
+  type: i2c
+  controller: main
+  via: {connection: baySelect, channel: 1}
+- id: panelLocal
+  type: i2c
+  controller: main
+  via: {connection: panelSelect, channel: 0}
+- {id: cards, type: spi, controller: main}
+connections:
+- id: baySelect
+  bus: root
+  component: bays
+  port: switch
+  pins: {sda: GP28, scl: GP29}
+- id: audioSelect
+  bus: audioBranch
+  component: audioMux
+  port: switch
+  pins: {sda: GP28, scl: GP29}
+  address: 112
+- id: audioRead
+  bus: audioLocal
+  component: audioID
+  port: descriptor
+  pins: {sda: GP28, scl: GP29}
+- id: control
+  bus: audioLocal
+  component: sound
+  port: control
+  pins: {sda: GP28, scl: GP29}
+- id: pcm
+  bus: stream
+  component: sound
+  port: audio
+  pins: {bclk: GP20, fs: GP21, din: GP22, dout: GP23}
+- id: panelSelect
+  bus: panelBranch
+  component: panelMux
+  port: switch
+  pins: {sda: GP28, scl: GP29}
+  address: 112
+- id: panelRead
+  bus: panelLocal
+  component: panelID
+  port: descriptor
+  pins: {sda: GP28, scl: GP29}
+- id: buttons
+  bus: panelLocal
+  component: keys
+  port: buttons
+  pins: {sda: GP28, scl: GP29}
+- id: display
+  bus: panelLocal
+  component: screen
+  port: display
+  pins: {sda: GP28, scl: GP29}
+- id: reader
+  bus: cards
+  component: storage
+  port: card
+  pins: {sck: GP18, mosi: GP19, miso: GP16, cs: GP17}
+groups: []
+assembly: []
+locks:
+- {connection: baySelect, signal: sda}
+- {connection: baySelect, signal: scl}
+- {connection: audioSelect, signal: sda}
+- {connection: audioSelect, signal: scl}
+- {connection: audioRead, signal: sda}
+- {connection: audioRead, signal: scl}
+- {connection: control, signal: sda}
+- {connection: control, signal: scl}
+- {connection: pcm, signal: bclk}
+- {connection: pcm, signal: fs}
+- {connection: pcm, signal: din}
+- {connection: pcm, signal: dout}
+- {connection: panelSelect, signal: sda}
+- {connection: panelSelect, signal: scl}
+- {connection: panelRead, signal: sda}
+- {connection: panelRead, signal: scl}
+- {connection: buttons, signal: sda}
+- {connection: buttons, signal: scl}
+- {connection: display, signal: sda}
+- {connection: display, signal: scl}
+- {connection: reader, signal: sck}
+- {connection: reader, signal: mosi}
+- {connection: reader, signal: miso}
+- {connection: reader, signal: cs}

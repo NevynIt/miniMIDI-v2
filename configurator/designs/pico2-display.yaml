@@ -1,0 +1,26 @@
+kind: hardware-design
+version: 1
+name: Pico 2 · OLED
+primary: main
+components:
+  - id: main
+    profile: pico2
+    revision: 3
+  - id: screen
+    profile: oled
+    revision: 1
+buses:
+  - id: displayBus
+    type: i2c
+    controller: main
+connections:
+  - id: displayLink
+    bus: displayBus
+    component: screen
+    port: display
+    pins:
+      sda: GP6
+      scl: GP7
+groups: []
+assembly: []
+locks: []

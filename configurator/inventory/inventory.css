@@ -1,0 +1,35 @@
+.board-inventory {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.board-inventory :is(input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  font-size: 16px;
+}
+.board-inventory summary {
+  cursor: pointer;
+  padding: 12px 4px;
+  min-height: 44px;
+  color: #075d54;
+  font-weight: 600;
+  border-top: 1px solid #dce4ec;
+}
+.board-inventory dl {
+  margin: 8px 0;
+  padding: 8px;
+  background: #f3f7fa;
+}
+.board-inventory dt { font-weight: 600; }
+.board-inventory dd { margin: 0 0 6px; }
+.board-inventory button {
+  max-width: 100%;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+.board-inventory [tabindex]:not(:empty) {
+  background: #e4f3ef;
+  padding: 12px;
+}

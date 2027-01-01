@@ -1,0 +1,12 @@
+kind: hardware-profile
+version: 1
+id: lane
+revision: 1
+name: miniMIDI TDM data lane
+type: peripheral
+source: docs/product-guide/miniMIDI-v2.md#what-the-base-manages
+ports:
+- id: audio
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]

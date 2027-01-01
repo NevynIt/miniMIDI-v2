@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151a">
+  <link rel="icon" href="data:,">
+  <title>Native modules · miniMIDI</title>
+  <link rel="stylesheet" href="lab.css">
+  <script src="../model.js"></script>
+  <script src="../chains.js"></script>
+  <script src="../rack-model.js"></script>
+  <script src="../rack-voices.js"></script>
+  <script src="../rack-sdk.js"></script>
+  <script src="../rack-kernel.js"></script>
+  <script src="../usb/launch.js"></script>
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="../../../" aria-label="miniMIDI Labs">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI
+  </a>
+  <a href="../planner.html?plan=cpp">Firmware planner</a>
+  <a href="../planner.html?plan=build" id="toBuild">Firmware Designer</a>
+  <a href="../inventory.html" target="_blank" rel="noopener">Module report</a>
+  <a href="#guide">C++ guide</a>
+</header>
+<main>
+  <button id="sendBuild" class="primary" hidden>Use this project in Firmware Designer</button>
+  <div class="top">
+    <div><h1>Native modules</h1><p>Build a C++17 project locally, hear the WebAssembly output and check it on a Pico.</p></div>
+    <div class="row"><a class="jump" href="#compile">Build ↓</a><button id="open">Open project</button><input id="import" type="file" accept=".json" hidden>
+      <button id="save">Save project</button></div>
+  </div>
+<div class="shelf">
+    <details id="catalogue">
+      <summary>Module library <span id="catalogueCount" class="tag"></span></summary>
+      <div class="selectors">
+        <label>Find a module<input id="search" type="search" placeholder="Name or ID"></label>
+        <label>Family<select id="category"><option value="">All families</option></select></label>
+        <label>Module<select id="selection"></select></label>
+        <div class="row"><button id="hearModule" hidden>▶ Preset</button><button id="openModule">Open C++</button></div>
+      </div>
+      <p id="moduleInfo"></p>
+      <p id="moduleSize"></p>
+    </details>
+    <details id="sampler">
+      <summary>Sampler <span class="tag">SoundFont · Decent Sampler · Circuit</span></summary>
+      <div class="row">
+        <button id="timgm">TimGM6mb · 136 presets</button>
+        <button id="refSF">SF2 tone</button>
+        <button id="refDS">Decent Sampler tone</button>
+        <button id="chooseFiles">Open files or ZIP</button><button id="chooseFolder">Open folder</button>
+        <input hidden type="file" id="sampleFiles" multiple accept=".wav,.dspreset,.sf2,.ncs,.cpb,.zip">
+        <input hidden type="file" id="sampleFolder" webkitdirectory multiple>
+      </div>
+      <p>Open a PCM16 SoundFont (.sf2), a Decent Sampler folder (.dspreset and WAVs), or a Circuit Tracks or Rhythm Pack. For Circuit, select the entire folder or ZIP to hear projects with their own samples. Files stay on this device.</p>
+      <div class="row">
+        <label id="packLabel" hidden>Pack<select id="samplePack"></select></label>
+        <label id="pathLabel" hidden>Source<select id="samplePath"></select></label>
+      </div>
+      <div class="selectors" id="audition" hidden>
+        <label><span id="programLabel">Bank / program</span><select id="program"></select></label>
+        <label>MIDI note<input id="sampleNote" type="number" min="0" max="127" value="60"></label>
+        <label>Velocity<input id="sampleVelocity" type="number" min="1" max="127" value="110"></label>
+      </div>
+      <p id="sampleStatus" role="status">Compare the same note in two players. The TimGM bank loads on demand (5.7 MiB).</p>
+      <div class="row" id="sampleActions" hidden>
+        <button id="auditionMini">▶ miniMIDI</button>
+        <button id="auditionFluid">▶ FluidSynth</button>
+        <button id="stopSample">Stop playback</button>
+        <button id="asKit" hidden>Play as kit</button>
+        <button id="saveIndex" hidden>Save index</button>
+        <label id="compactChoice" hidden><input type="checkbox" id="compactScene"> Compact samples · 8-bit log, lower fidelity</label>
+        <button id="makeScene" class="primary" hidden>Use Circuit player</button>
+        <button id="makeClip">Open rendered clip</button>
+        <button id="makeRegion">Open source region</button>
+      </div>
+      <details id="keyboard" hidden>
+        <summary>Play keys · miniMIDI</summary>
+        <div class="row">
+          <button id="keysDown" aria-label="Previous 16 notes">−16</button>
+          <strong id="keyRange"></strong>
+          <button id="keysUp" aria-label="Next 16 notes">+16</button>
+          <button id="keyMIDI">Connect MIDI</button>
+          <select hidden id="keyInput" aria-label="Sampler MIDI input"></select>
+        </div>
+        <div id="sampleKeys" aria-label="MIDI notes"></div>
+        <p id="keyStatus"></p>
+        <p>Hold pads to play chords or connect a MIDI keyboard in a compatible browser. Close this panel to silence the keys.</p>
+      </details>
+      <div class="plots" id="plots" hidden>
+        <div id="miniPlot" hidden><strong>miniMIDI</strong><canvas width="600" height="80" aria-label="miniMIDI audio"></canvas><p></p></div>
+        <div id="fluidPlot" hidden><strong>FluidSynth</strong><canvas width="600" height="80" aria-label="FluidSynth audio"></canvas><p></p></div>
+      </div>
+      <p id="clipHint" hidden>Build a four-voice Pico project from 500 ms of miniMIDI output or the first matching attack region. A region keeps up to 24,000 mono frames, original tuning and any complete sustain loop. Layers and effects stay in the browser.</p>
+      <details>
+        <summary>Playback and credits</summary>
+        <p>miniMIDI uses the DSP-VM sampler with mMedia indexing. The Decent Sampler reader supports loose WAV regions and reports skipped features. FluidSynth 2.4.6 renders SF2 independently. The meters show raw levels. Listening uses a peak limit.</p>
+        <p>Play as kit maps each numbered WAV to its MIDI note, from 0 to 127. Save index writes an MMI1 map that points to the original files. Keep those files with the index. For a Circuit kit, keep the PCM folder beside it. The Pico code buttons export a single sound.</p>
+        <p>Circuit opens the original PCM WAVs, Tracks synth banks (.cpb) and saved scenes (.ncs). Note 60 at velocity 127 plays a WAV at its original pitch and level. The Tracks synth is an approximation. Project previews omit mixer settings, external instruments, automation and effects. Rhythm may have conflicting sample defaults. <a href="sampler/CIRCUIT-NOTICE.txt">Circuit player credits</a></p>
+        <p>TimGM6mb by Tim Brechbill and David Bolton · <a href="sampler/NOTICE.txt">Credits</a> · <a href="sampler/GPL-2.txt">GPL 2</a>.
+        <a href="sampler/LICENSE.js-synthesizer.txt">js-synthesizer license</a> · <a href="sampler/LICENSE.fluidsynth.txt">FluidSynth license</a> · <a href="https://github.com/jet2jet/fluidsynth-emscripten">FluidSynth build sources</a> · <a href="https://github.com/FluidSynth/fluidsynth/tree/v2.4.6">FluidSynth 2.4.6 sources</a>.</p>
+      </details>
+    </details>
+  </div>
+  <div class="layout">
+    <section class="source">
+      <div class="row spread">
+        <h2 id="project">Project</h2>
+        <div class="row" aria-label="Load example"><button id="song">Four notes</button><button id="gain">Gain</button><button id="instrument">APC · A + B</button><a href="../usb/">Play over USB</a></div>
+      </div>
+      <p class="about" id="about">Loading the project files…</p>
+      <div class="files row" id="tabs" aria-label="Source files"></div>
+      <div class="editor">
+        <pre id="numbers" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" aria-label="C++ source"></textarea>
+      </div>
+      <div class="row spread foot"><span id="fileStatus"></span><button id="remove" class="linklike">Remove file</button></div>
+      <details>
+        <summary>Source files and data</summary>
+        <div class="row add">
+          <label>New file<input id="filename" placeholder="envelope.cpp" spellcheck="false"></label>
+          <label>Unit<select id="unit"></select></label>
+          <button id="add">Add file</button>
+        </div>
+        <p>Use a .cpp, .hpp or .h name. Edit <b>Project</b> to split sources into units and declare dependencies.</p>
+        <div id="mounts"></div>
+        <p>The host supplies two read-only files of up to 2 KiB each at load time. Saving a project includes both files.</p>
+      </details>
+      <details id="links"><summary>Link order and imported symbols</summary>
+        <div id="map"></div>
+      </details>
+    </section>
+    <div class="right">
+      <section id="compile">
+        <div class="row spread"><h2>Build</h2><span class="tag">Clang + LLD</span></div>
+        <div class="pair">
+          <label>Processor<select id="target"><option value="rp2350">RP2350</option><option value="rp2040">RP2040</option></select></label>
+          <label>Audio format<select id="format"><option value="q15">Q15 · fixed</option><option value="f32">Float32</option><option value="f16">Float16</option></select></label>
+        </div>
+        <details id="memory"><summary>Memory placement</summary>
+          <label>First module slot (2 KiB each)<select id="base"></select></label>
+          <p>The 64 KiB code pool has 32 consecutive slots. Each group can start in any slot with enough room. Move it after building to see the new entry point. The receiver adjusts local addresses once at load time.</p>
+        </details>
+        <button id="build" class="primary">Build &amp; run</button>
+        <p id="adjusted" role="status" data-state="error" hidden></p>
+        <p id="status" role="status">Two builds, one source. The toolchain loads on the first run.</p>
+        <div id="size" hidden>
+          <div class="row spread"><strong id="bytes"></strong><span id="slots"></span></div>
+          <div id="pool" aria-label="Code pool"></div>
+          <p id="breakdown"></p>
+          <div class="row"><button class="linklike" id="group">Group .mmg ↓</button><button class="linklike" id="elf">Arm ELF ↓</button><button class="linklike" id="wasm">WASM ↓</button><button id="apcPreview" hidden>Play build on APC</button></div>
+        </div>
+      </section>
+      <section>
+        <div class="row spread"><h2>Output</h2><span class="tag">Audio 1 · 48 kHz</span></div>
+        <div class="scope">
+          <svg id="wave" role="img" aria-label="Audio waveform" viewBox="0 0 600 144" preserveAspectRatio="none"><path id="signal" stroke="currentColor" fill="none" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>
+          <span id="empty">Build to render the first half second</span>
+        </div>
+        <div class="row spread"><button id="listen" disabled>▶ Listen</button><span id="digest"></span></div>
+        <p id="events"></p>
+        <details><summary>Test sequence and CC</summary>
+          <p>Each run starts with init and service, then sends the selected commands before rendering 750 blocks of 32 frames. Edit or clear the commands to test a different group.</p>
+          <label>Commands, one pair per line<textarea spellcheck="false" rows="2" id="commands"></textarea></label>
+          <button id="retry" disabled>Run again</button>
+          <pre id="trace"></pre>
+        </details>
+      </section>
+      <section>
+        <div class="row spread"><h2>Test on device</h2><span class="tag" id="serial">Web Serial</span></div>
+        <p id="board">Connect a board running the MM2 receiver.</p>
+        <div class="row"><button id="connect">Connect</button><button id="stop" hidden>Stop group</button></div>
+        <label class="trust"><input type="checkbox" id="trust">I trust this code to run with full board access.</label>
+        <button id="transfer" disabled>Load in RAM &amp; compare</button>
+        <p id="measured" role="status"></p>
+        <a href="#receiver">Prepare a board →</a>
+      </section>
+    </div>
+  </div>
+  <article id="guide">
+    <h2>Writing a module</h2>
+    <p>Start with Gain for a two-file signal path or Four notes for a player with a score, a sequencer and a sampler. Open a file to change it. <b>Save project</b> downloads the sources, settings, test commands and data as a single JSON file.</p>
+    <details><summary>Rack modules and sample playback</summary>
+      <p>Open any module from the library. Use <b>Preset</b> to audition a built-in synth before opening it. Edit its algorithm in <code>module.cpp</code>. The planner uses the same Q15 kernel. <code>bridge.hpp</code> adapts the chosen audio format and calls that kernel once per block. The test host supplies a ramp on audio 0 and silence on audio 2. The two outputs use audio 1 and 3. MIDI A and B share input and output windows 0 and 1. Supply new input snapshots each block when embedding this adapter.</p>
+      <p>Use Test sequence and CC to drive held notes. For example, enter <code>60 104</code> and <code>67 90</code> on separate lines to hear a fifth. Use commands 0–127 for A and 128–255 for B. A zero velocity releases that note. Sending a note selects the command snapshot for its bus. Commands 256–259 set the controls listed in the source. Command 260 sets the first input value and 261 sets the second. Values and controls use Q10, so seven semitones is <code>256 7168</code> for Transpose.</p>
+      <p>The generator patches play up to four notes. Display and I/O kernels produce data for an adapter. Use the first-block readout to inspect notes, text, LED levels and values. The standalone render does not drive hardware. Four notes demonstrates service-time PCM reads. The sampler can also freeze a local note into a C++ clip with a pitch table. Only export material you can reuse.</p>
+    </details>
+    <details open><summary>A minimal root</summary>
+      <p>Include <a href="module.hpp">module.hpp</a>, which includes <a href="abi.hpp">abi.hpp</a>. Derive from <code>mm::Module</code> and export exactly one root. The following module passes the input ramp through at unity gain.</p>
+      <pre><code>#include "module.hpp"
+
+struct Thru : mm::Module&lt;Thru&gt; {
+  int process() {
+    auto in = audio&lt;0&gt;();
+    auto out = audio&lt;1&gt;();
+    for (mm::u32 i = 0; i &lt; mm::frames; ++i)
+      out[i] = in[i];
+    return mm::Ok;
+  }
+};
+MM_EXPORT(Thru)</code></pre>
+      <button id="starter">Open Thru as a project</button>
+      <p>Use <code>constexpr</code> tables and typed helpers. Clang runs in freestanding C++17 mode. The supplied headers and your own files are available. The toolchain provides basic memory routines and compiler arithmetic helpers. There is no standard library, RTTI, exception handling or dynamic global initialization.</p>
+    </details>
+    <details><summary>Lifecycle, files and hardware</summary>
+      <dl>
+        <dt>int init()</dt><dd>Initialize instance state and validate inputs. A failure prevents playback.</dd>
+        <dt>int service()</dt><dd>Prepare data between audio calls. In these two callbacks, <code>file&lt;0&gt;().read(offset, count)</code> returns a view into a mounted file. Check for null. A missing file has size zero.</dd>
+        <dt>int process()</dt><dd>Read prepared data and write the output window. Avoid I/O and waits. The SDK denies file views here. Use <code>block()</code> for the current block number.</dd>
+        <dt>int command(mm::i32 code, mm::i32 value)</dt><dd>Handle a control between blocks. Gain uses code 7 for 0–100 percent. Four notes uses 7 for MIDI trim 0–127 and 1 for play or stop (1 or 0).</dd>
+        <dt>int stop()</dt><dd>Release voices and clear outputs. Each callback returns zero for success. Defaults do nothing except the default command handler, which reports an unsupported command.</dd>
+      </dl>
+      <p>Each call creates a fresh C++ facade. Keep persistent values in <code>word&lt;0&gt;()</code> through <code>word&lt;255&gt;()</code>. The HAL offers a latched <code>micros()</code> value, <code>buttons()</code> and an output mask via <code>leds(mask)</code>. Here buttons stay zero and LEDs return to the host. A hardware timestamp differs from WebAssembly's zero, so time-dependent output can differ. The receiver drives no audio or display pins.</p>
+    </details>
+    <details><summary>Buffers, formats and control values</summary>
+      <p>Use <code>mm::audioCount</code> (4) and <code>mm::midiCount</code> (2) as compile-time bounds. <code>audio(n)</code> and <code>midi(n)</code> also accept a variable index. Check for an empty view or null before entering the loop. Each MIDI window contains the held velocities of 128 keys. The probe reads audio window 1 and MIDI window 0 after each block.</p>
+      <p>Each audio window holds <code>mm::frames</code> samples at <code>mm::rate</code>. <code>mm::Sample</code> selects signed Q15, float or binary16 storage. Use <code>mm::to_float</code> and <code>mm::from_float</code> explicitly. Keep Q15 inputs within [−1, 1). Choose <code>mm::clip_sample</code> for saturation. Each Arm build uses software floating point. Four notes keeps PCM16 arithmetic internally in all formats.</p>
+      <p>Four signed 32-bit controls are available through <code>control&lt;N&gt;()</code>. The first starts at 50. Units are defined by the module. This MM2 study has a different frame layout from the rack editor's single-source modules.</p>
+    </details>
+    <details><summary>Libraries and replaceable groups</summary>
+      <p>Put shared declarations in a header. Add each .cpp file to one unit in Project. List providers by ID in the caller's <code>requires</code>. The browser compiles each file, checks the actual symbols and links all reachable units once. The downloadable .mmg file carries the image and a list of words to adjust when the group loads at another address. The ELF shows the original link. A group file holds code and constants. Keep the project for its test commands and mounted files. Look under Link order for the resulting imports.</p>
+      <p>All units connected by direct calls are replaced together. Between independently replaceable groups use buffers or commands. The test receiver hosts one group at a time. Stop before replacing it. The next upload overwrites the previous image.</p>
+    </details>
+    <details id="receiver"><summary>Prepare the RAM receiver</summary>
+      <p>Choose the matching image for a dedicated test board. Connect that board alone in BOOTSEL mode and run the matching command with picotool.</p>
+      <p><a download href="mm2-rp2040.elf">RP2040 · Pico / YD</a></p>
+      <pre>picotool load -v -x mm2-rp2040.elf</pre>
+      <p><a download href="mm2-rp2350.elf">RP2350 · WeAct</a></p>
+      <pre>picotool load -v -x mm2-rp2350.elf</pre>
+      <p>Return here in a browser with Web Serial. Choose Connect, select the receiver, build for that processor, review the source and load it. Use the current receiver with MM2G support. One test runs 750 blocks in a burst, compares the digital output checksum and stops. It measures processing time without audio peripherals. A reset loses the receiver and its group.</p>
+      <p>Use only trusted code. This is native execution, with access to the board's peripherals and memory. The supplied examples leave flash untouched. Keep the physical BOOTSEL button accessible.</p>
+    </details>
+    <p><a href="runtime-NOTICE.txt">Runtime license</a> · <a href="../toolchain/NOTICE.txt">Toolchain notices</a> · <a href="receiver-notices.txt">Receiver notices</a></p>
+  </article>
+</main>
+</body>
+</html>

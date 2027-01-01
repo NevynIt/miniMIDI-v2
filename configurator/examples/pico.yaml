@@ -1,0 +1,51 @@
+kind: hardware-profile
+version: 1
+id: pico
+revision: 3
+name: Raspberry Pi Pico
+type: board
+source: https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf • firmware/breadboard-builds.md#L42-L48 • https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico
+ports:
+- id: i2c1
+  bus: i2c
+  role: controller
+  native:
+    sda: [GP6, GP2, GP10, GP14, GP18, GP22, GP26]
+    scl: [GP7, GP3, GP11, GP15, GP19, GP27]
+- id: i2c0
+  bus: i2c
+  role: controller
+  native:
+    sda: [GP0, GP4, GP8, GP12, GP16, GP20, GP28]
+    scl: [GP1, GP5, GP9, GP13, GP17, GP21]
+wiring:
+  pio: [i2c, spi, sdio, i2s, tdm]
+  pins: [GP2, GP3, GP4, GP5, GP6, GP7, GP10, GP11, GP12, GP13, GP0, GP1, GP8, GP9, GP14, GP15, GP16, GP17, GP18, GP19, GP20, GP21, GP22, GP26, GP27, GP28]
+  reserved: []
+  routes:
+  - id: card
+    bus: spi
+    mode: native
+    resource: spi0
+    pins: {sck: GP2, mosi: GP3, miso: GP4}
+  - id: audio
+    bus: i2s
+    mode: pio
+    resource: audioTX
+    pins: {bclk: GP10, lrclk: GP11, din: GP12}
+  - id: link
+    bus: tdm
+    mode: pio
+    resource: tdmTX
+    pins: {bclk: GP10, fs: GP11, data: GP12}
+    peerPins: {bclk: GP10, fs: GP11, data: GP13}
+  - id: wideCard
+    bus: sdio
+    mode: pio
+    resource: sdioPIO
+    pins: {clk: GP16, cmd: GP17, d0: GP18, d1: GP19, d2: GP20, d3: GP21}
+usb:
+  add:
+    native: [device, host]
+    socket: Onboard Micro-USB
+    pio: [device, host]

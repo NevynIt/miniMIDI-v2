@@ -1,0 +1,72 @@
+kind: hardware-design
+version: 1
+name: Pico 2 · Display, storage, audio and USB
+primary: main
+components:
+  - id: main
+    profile: pico2
+    revision: 3
+  - id: screen
+    profile: oled
+    revision: 1
+  - id: storage
+    profile: sdio
+    revision: 1
+  - id: output
+    profile: dac
+    revision: 1
+  - id: computer
+    profile: usbDevice
+    revision: 1
+    usb:
+      processor: main
+      controller: native
+  - id: keyboard
+    profile: usbHost
+    revision: 1
+    usb:
+      processor: main
+      controller: pio
+      pins:
+        dp: GP14
+        dm: GP15
+buses:
+  - id: displayBus
+    type: i2c
+    controller: main
+  - id: wide
+    type: sdio
+    controller: main
+  - id: playback
+    type: i2s
+    controller: main
+connections:
+  - id: displayLink
+    bus: displayBus
+    component: screen
+    port: display
+    pins:
+      sda: GP6
+      scl: GP7
+  - id: reader
+    bus: wide
+    component: storage
+    port: card
+    pins:
+      clk: GP16
+      cmd: GP17
+      d0: GP18
+      d1: GP19
+      d2: GP20
+      d3: GP21
+  - id: audioOut
+    bus: playback
+    component: output
+    port: playback
+    pins:
+      bclk: GP10
+      lrclk: GP11
+      din: GP12
+groups: []
+assembly: []
+locks: []

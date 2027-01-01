@@ -1,0 +1,969 @@
+kind: hardware-design
+version: 1
+name: Wired R9 · Recorded bench check · 29 Dec 2026
+primary: alpha
+components:
+  - id: alpha
+    profile: weactR9
+    revision: 1
+  - id: screen
+    profile: oled
+    revision: 1
+  - id: charlie
+    profile: ydR9
+    revision: 1
+buses:
+  - id: displayBus
+    type: i2c
+    controller: alpha
+  - id: tdmBus
+    type: tdm
+    controller: alpha
+connections:
+  - id: displayLink
+    bus: displayBus
+    component: screen
+    port: display
+    pins:
+      sda: GP36
+      scl: GP37
+  - id: alphaToCharlie
+    bus: tdmBus
+    component: charlie
+    port: receive
+    clock: follower
+    pins:
+      bclk: GP8
+      fs: GP9
+      data: GP4
+    peerPins:
+      bclk: GP8
+      fs: GP9
+      data: GP4
+  - id: charlieToAlpha
+    bus: tdmBus
+    component: charlie
+    port: send
+    clock: follower
+    pins:
+      bclk: GP8
+      fs: GP9
+      data: GP5
+    peerPins:
+      bclk: GP8
+      fs: GP9
+      data: GP5
+groups: []
+assembly:
+  - connection: displayLink
+    signal: sda
+    endpoint: '["displayBus","alpha","weactR9","GP36","screen","oled","display",null,"sda"]'
+    colour: ''
+    connected: true
+    verification: verified
+  - connection: displayLink
+    signal: scl
+    endpoint: '["displayBus","alpha","weactR9","GP37","screen","oled","display",null,"scl"]'
+    colour: ''
+    connected: true
+    verification: verified
+  - connection: alphaToCharlie
+    signal: bclk
+    endpoint: '["tdmBus","alpha","weactR9","GP8","charlie","ydR9","receive","GP8","bclk",["tdm",null,"follower"]]'
+    colour: ''
+    connected: true
+    verification: verified
+  - connection: alphaToCharlie
+    signal: fs
+    endpoint: '["tdmBus","alpha","weactR9","GP9","charlie","ydR9","receive","GP9","fs",["tdm",null,"follower"]]'
+    colour: ''
+    connected: true
+    verification: verified
+  - connection: alphaToCharlie
+    signal: data
+    endpoint: '["tdmBus","alpha","weactR9","GP4","charlie","ydR9","receive","GP4","data",["tdm",null,"follower"]]'
+    colour: ''
+    connected: true
+    verification: verified
+  - connection: charlieToAlpha
+    signal: bclk
+    endpoint: '["tdmBus","alpha","weactR9","GP8","charlie","ydR9","send","GP8","bclk",["tdm",null,"follower"]]'
+    colour: ''
+    connected: true
+    verification: verified
+  - connection: charlieToAlpha
+    signal: fs
+    endpoint: '["tdmBus","alpha","weactR9","GP9","charlie","ydR9","send","GP9","fs",["tdm",null,"follower"]]'
+    colour: ''
+    connected: true
+    verification: verified
+  - connection: charlieToAlpha
+    signal: data
+    endpoint: '["tdmBus","alpha","weactR9","GP5","charlie","ydR9","send","GP5","data",["tdm",null,"follower"]]'
+    colour: ''
+    connected: true
+    verification: verified
+locks: []
+extensions:
+  verification:
+    version: 1
+    records:
+      - test: oled
+        component: screen
+        result: acknowledged
+        detail: OLED acknowledged the writes at 0x3C. Check the image separately.
+        source: report
+        at: 2026-12-29T09:13:08.231Z
+        route: '["screen","oled",1,null,null,"alpha",1,["displayLink","displayBus","display",null,null,null,["[\"displayBus\",\"alpha\",\"weactR9\",\"GP37\",\"screen\",\"oled\",\"display\",null,\"scl\"]","[\"displayBus\",\"alpha\",\"weactR9\",\"GP36\",\"screen\",\"oled\",\"display\",null,\"sda\"]"]]]'
+      - test: tdm
+        component: charlie
+        result: passed
+        detail: Alpha received 128/128 frames, 0 errors. Charlie received 128/128 frames, 0 errors.
+        source: report
+        at: 2026-12-29T09:13:08.334Z
+        route: '["charlie","ydR9",1,null,null,"alpha",1,["alphaToCharlie","tdmBus","receive","follower",null,{"bclk":"GP8","fs":"GP9","data":"GP4"},["[\"tdmBus\",\"alpha\",\"weactR9\",\"GP8\",\"charlie\",\"ydR9\",\"receive\",\"GP8\",\"bclk\",[\"tdm\",null,\"follower\"]]","[\"tdmBus\",\"alpha\",\"weactR9\",\"GP4\",\"charlie\",\"ydR9\",\"receive\",\"GP4\",\"data\",[\"tdm\",null,\"follower\"]]","[\"tdmBus\",\"alpha\",\"weactR9\",\"GP9\",\"charlie\",\"ydR9\",\"receive\",\"GP9\",\"fs\",[\"tdm\",null,\"follower\"]]"]],["charlieToAlpha","tdmBus","send","follower",null,{"bclk":"GP8","fs":"GP9","data":"GP5"},["[\"tdmBus\",\"alpha\",\"weactR9\",\"GP8\",\"charlie\",\"ydR9\",\"send\",\"GP8\",\"bclk\",[\"tdm\",null,\"follower\"]]","[\"tdmBus\",\"alpha\",\"weactR9\",\"GP5\",\"charlie\",\"ydR9\",\"send\",\"GP5\",\"data\",[\"tdm\",null,\"follower\"]]","[\"tdmBus\",\"alpha\",\"weactR9\",\"GP9\",\"charlie\",\"ydR9\",\"send\",\"GP9\",\"fs\",[\"tdm\",null,\"follower\"]]"]]]'
+      - component: screen
+        test: manual
+        source: operator
+        result: passed
+        detail: The display lit up and went dark on command. The camera confirmed both changes in the display area.
+        at: 2026-12-29T09:08:34.380Z
+        disabled: false
+        route: '["screen","oled",1,null,null,"alpha",1,["displayLink","displayBus","display",null,null,null,["[\"displayBus\",\"alpha\",\"weactR9\",\"GP37\",\"screen\",\"oled\",\"display\",null,\"scl\"]","[\"displayBus\",\"alpha\",\"weactR9\",\"GP36\",\"screen\",\"oled\",\"display\",null,\"sda\"]"]]]'
+  portable:
+    version: 3
+    profiles:
+      - kind: hardware-profile
+        version: 1
+        id: weactR9
+        revision: 1
+        name: Alpha · WeAct RP2350B
+        type: board
+        source: labs/environment/BENCH.md#board-and-peripheral-map • labs/probe-hub/wiring/lines.json
+        ports:
+          - id: i2c0
+            bus: i2c
+            role: controller
+            native:
+              sda:
+                - GP36
+              scl:
+                - GP37
+        wiring:
+          pins:
+            - GP4
+            - GP5
+            - GP8
+            - GP9
+            - GP36
+            - GP37
+          reserved:
+            - GP0
+            - GP1
+            - GP2
+            - GP3
+            - GP6
+            - GP7
+            - GP10
+            - GP11
+            - GP12
+            - GP13
+            - GP14
+            - GP15
+            - GP16
+            - GP17
+            - GP18
+            - GP19
+            - GP20
+            - GP21
+            - GP22
+            - GP23
+            - GP24
+            - GP25
+            - GP26
+            - GP27
+            - GP28
+            - GP29
+            - GP30
+            - GP31
+            - GP32
+            - GP33
+            - GP34
+            - GP35
+            - GP38
+            - GP39
+            - GP40
+            - GP41
+            - GP42
+            - GP43
+            - GP44
+            - GP45
+            - GP46
+            - GP47
+          routes:
+            - id: send
+              bus: tdm
+              mode: pio
+              resource: tdmTX
+              pins:
+                bclk: GP8
+                fs: GP9
+                data: GP4
+              peerPins:
+                bclk: GP8
+                fs: GP9
+                data: GP4
+            - id: receive
+              bus: tdm
+              mode: pio
+              resource: tdmRX
+              pins:
+                bclk: GP8
+                fs: GP9
+                data: GP5
+              peerPins:
+                bclk: GP8
+                fs: GP9
+                data: GP5
+      - kind: hardware-profile
+        version: 1
+        id: oled
+        revision: 1
+        name: I²C OLED
+        type: peripheral
+        source: labs/probe-hub/r113/oled.hpp
+        ports:
+          - id: display
+            bus: i2c
+            role: device
+            address:
+              fixed: 60
+      - kind: hardware-profile
+        version: 1
+        id: ydR9
+        revision: 1
+        name: Charlie · YD-RP2040
+        type: board
+        source: labs/environment/BENCH.md#board-and-peripheral-map • labs/probe-hub/wiring/lines.json
+        ports:
+          - id: receive
+            bus: tdm
+            role: peer
+            signals:
+              - bclk
+              - fs
+              - data
+          - id: send
+            bus: tdm
+            role: peer
+            signals:
+              - bclk
+              - fs
+              - data
+        wiring:
+          pins:
+            - GP4
+            - GP5
+            - GP8
+            - GP9
+          reserved:
+            - GP0
+            - GP1
+            - GP2
+            - GP3
+            - GP6
+            - GP7
+            - GP10
+            - GP11
+            - GP12
+            - GP13
+            - GP14
+            - GP15
+            - GP16
+            - GP17
+            - GP18
+            - GP19
+            - GP20
+            - GP21
+            - GP22
+            - GP23
+            - GP24
+            - GP25
+            - GP26
+            - GP27
+            - GP28
+            - GP29
+          routes: []
+    positions: []
+    bindings: {}
+    boards: {}
+    processors:
+      - id: alpha
+        host: alpha
+        board: null
+        ref: null
+        platform: RP2350B
+        resources:
+          cores: 2
+          nominalClockHz: 150000000
+          sramBytes: 532480
+          pioBlocks: 3
+          stateMachinesPerBlock: 4
+          instructionsPerBlock: 32
+          dmaChannels: 16
+          spiControllers: 2
+          i2cControllers: 2
+        memory: []
+        usb: null
+        gpio:
+          - pin: GP0
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP1
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP2
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP3
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP4
+            pad: null
+            net: null
+            state: assigned
+            reserved: false
+            users:
+              - connection: alphaToCharlie
+                signal: data
+          - pin: GP5
+            pad: null
+            net: null
+            state: assigned
+            reserved: false
+            users:
+              - connection: charlieToAlpha
+                signal: data
+          - pin: GP6
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP7
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP8
+            pad: null
+            net: null
+            state: shared
+            reserved: false
+            users:
+              - connection: alphaToCharlie
+                signal: bclk
+              - connection: charlieToAlpha
+                signal: bclk
+          - pin: GP9
+            pad: null
+            net: null
+            state: shared
+            reserved: false
+            users:
+              - connection: alphaToCharlie
+                signal: fs
+              - connection: charlieToAlpha
+                signal: fs
+          - pin: GP10
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP11
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP12
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP13
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP14
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP15
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP16
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP17
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP18
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP19
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP20
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP21
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP22
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP23
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP24
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP25
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP26
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP27
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP28
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP29
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP30
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP31
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP32
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP33
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP34
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP35
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP36
+            pad: null
+            net: null
+            state: assigned
+            reserved: false
+            users:
+              - connection: displayLink
+                signal: sda
+          - pin: GP37
+            pad: null
+            net: null
+            state: assigned
+            reserved: false
+            users:
+              - connection: displayLink
+                signal: scl
+          - pin: GP38
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP39
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP40
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP41
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP42
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP43
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP44
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP45
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP46
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP47
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+      - id: charlie
+        host: charlie
+        board: null
+        ref: null
+        platform: RP2040
+        resources:
+          cores: 2
+          nominalClockHz: 125000000
+          sramBytes: 270336
+          pioBlocks: 2
+          stateMachinesPerBlock: 4
+          instructionsPerBlock: 32
+          dmaChannels: 12
+          spiControllers: 2
+          i2cControllers: 2
+        memory: []
+        usb: null
+        gpio:
+          - pin: GP0
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP1
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP2
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP3
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP4
+            pad: null
+            net: null
+            state: assigned
+            reserved: false
+            users:
+              - connection: alphaToCharlie
+                signal: data
+          - pin: GP5
+            pad: null
+            net: null
+            state: assigned
+            reserved: false
+            users:
+              - connection: charlieToAlpha
+                signal: data
+          - pin: GP6
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP7
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP8
+            pad: null
+            net: null
+            state: shared
+            reserved: false
+            users:
+              - connection: alphaToCharlie
+                signal: bclk
+              - connection: charlieToAlpha
+                signal: bclk
+          - pin: GP9
+            pad: null
+            net: null
+            state: shared
+            reserved: false
+            users:
+              - connection: alphaToCharlie
+                signal: fs
+              - connection: charlieToAlpha
+                signal: fs
+          - pin: GP10
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP11
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP12
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP13
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP14
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP15
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP16
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP17
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP18
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP19
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP20
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP21
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP22
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP23
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP24
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP25
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP26
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP27
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP28
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+          - pin: GP29
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+    paths:
+      - connection: displayLink
+        controller: alpha
+        protocol: i2c
+        role: device
+        address: 60
+        via: ''
+        route:
+          connection: displayLink
+          mode: native
+          resource: i2c0
+      - connection: alphaToCharlie
+        controller: alpha
+        protocol: tdm
+        role: follower
+        address: null
+        via: ''
+        route:
+          connection: alphaToCharlie
+          mode: pio
+          resource: tdmTX
+          clockResource: alpha BCLK/FS GP8/GP9
+          dataResource: alpha data GP4
+      - connection: charlieToAlpha
+        controller: alpha
+        protocol: tdm
+        role: follower
+        address: null
+        via: ''
+        route:
+          connection: charlieToAlpha
+          mode: pio
+          resource: tdmRX
+          clockResource: alpha BCLK/FS GP8/GP9
+          dataResource: alpha data GP5
+    services: []
+    headerColumns:
+      - contact
+      - sourceNet
+      - targetNet
+    headers: []
+    partColumns:
+      - value
+      - footprint
+      - doNotPopulate
+      - padNetPairs
+    clocks:
+      - driver: alpha
+        bclk: GP8
+        fs: GP9
+        links:
+          - alphaToCharlie
+          - charlieToAlpha
+    reservations:
+      - alpha reserves GP0
+      - alpha reserves GP1
+      - alpha reserves GP2
+      - alpha reserves GP3
+      - alpha reserves GP6
+      - alpha reserves GP7
+      - alpha reserves GP10
+      - alpha reserves GP11
+      - alpha reserves GP12
+      - alpha reserves GP13
+      - alpha reserves GP14
+      - alpha reserves GP15
+      - alpha reserves GP16
+      - alpha reserves GP17
+      - alpha reserves GP18
+      - alpha reserves GP19
+      - alpha reserves GP20
+      - alpha reserves GP21
+      - alpha reserves GP22
+      - alpha reserves GP23
+      - alpha reserves GP24
+      - alpha reserves GP25
+      - alpha reserves GP26
+      - alpha reserves GP27
+      - alpha reserves GP28
+      - alpha reserves GP29
+      - alpha reserves GP30
+      - alpha reserves GP31
+      - alpha reserves GP32
+      - alpha reserves GP33
+      - alpha reserves GP34
+      - alpha reserves GP35
+      - alpha reserves GP38
+      - alpha reserves GP39
+      - alpha reserves GP40
+      - alpha reserves GP41
+      - alpha reserves GP42
+      - alpha reserves GP43
+      - alpha reserves GP44
+      - alpha reserves GP45
+      - alpha reserves GP46
+      - alpha reserves GP47
+      - charlie reserves GP0
+      - charlie reserves GP1
+      - charlie reserves GP2
+      - charlie reserves GP3
+      - charlie reserves GP6
+      - charlie reserves GP7
+      - charlie reserves GP10
+      - charlie reserves GP11
+      - charlie reserves GP12
+      - charlie reserves GP13
+      - charlie reserves GP14
+      - charlie reserves GP15
+      - charlie reserves GP16
+      - charlie reserves GP17
+      - charlie reserves GP18
+      - charlie reserves GP19
+      - charlie reserves GP20
+      - charlie reserves GP21
+      - charlie reserves GP22
+      - charlie reserves GP23
+      - charlie reserves GP24
+      - charlie reserves GP25
+      - charlie reserves GP26
+      - charlie reserves GP27
+      - charlie reserves GP28
+      - charlie reserves GP29
+      - displayBus uses alpha.i2c0
+    review: []
+    deferred:
+      - displayBus DMA and IRQ allocation
+      - tdmBus slot allocation and clock timing
+      - Clock PIO · alpha BCLK/FS GP8/GP9
+      - Data PIO · alpha data GP4
+      - tdmBus requires PIO for tdmTX (state machines and instruction space)
+      - tdmBus DMA and IRQ allocation
+      - Data PIO · alpha data GP5
+      - tdmBus requires PIO for tdmRX (state machines and instruction space)
+      - Allocate CPU work, memory, PIO state machines, IRQs and DMA channels.
+      - Schedule TDM slots and output enables independently of the shared clock.
+      - Confirm fitted options, USB roles, storage media, power and actual performance.
+    evidence: Design data only. Header pairs use matching contact numbers. Component presence, fitting and signal integrity are unverified.

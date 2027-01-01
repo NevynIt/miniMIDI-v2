@@ -1,0 +1,12 @@
+kind: hardware-profile
+version: 1
+id: pixel
+revision: 1
+name: miniMIDI LED panel data
+type: peripheral
+source: docs/product-guide/miniMIDI-v2.md#what-the-base-manages
+ports:
+- id: input
+  bus: gpio
+  role: device
+  signals: [data]

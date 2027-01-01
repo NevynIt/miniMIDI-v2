@@ -1,0 +1,814 @@
+import { labels, items, kit, coverage, missing, modules } from './match.mjs'
+import { builds, boards, makeBench } from './bench.mjs'
+import { makeDesign, problem } from './design.mjs'
+import { readDesign } from '../files.mjs'
+import { firmwareInput } from '../model/hardware.mjs'
+import { sendDesign, standard } from './transfer.mjs'
+
+const $ = (id) => document.getElementById(id)
+function element(tag, text, css) {
+  const el = document.createElement(tag)
+  if (text) el.textContent = text
+  if (css) el.className = css
+  return el
+}
+function button(text, fn, selected) {
+  const b = element('button', text)
+  b.onclick = fn
+  if (selected !== undefined) b.setAttribute('aria-pressed', String(selected))
+  return b
+}
+const info = (text, css) => element('p', text, css)
+const names = (rows) =>
+  rows.map((r) => (r.qty === 1 ? '' : r.qty + ' × ') + items.get(r.code).name).join(' + ')
+const usd = (cents) => '$' + (cents / 100).toFixed(2)
+function price(rows) {
+  if (isRecipe(rows)) return 'From the parts bin'
+  const { total, unpriced } = coverage(rows)
+  return unpriced ? (total ? usd(total) + ' + unpriced parts' : 'Price pending') : usd(total)
+}
+function download(file, name) {
+  const link = element('a')
+  link.href = URL.createObjectURL(file)
+  link.download = 'miniMIDI-' + name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+function warn(text = '') {
+  $('alert').textContent = text
+  if (text) $('alert').scrollIntoView({ block: 'nearest' })
+}
+function missed() {
+  warn('Allow a new tab or download the YAML and open it in the designer.')
+}
+const sections = ['goals', 'hardware', 'music', 'test']
+const steps = ['Goals', 'Board', 'Music', 'Try & build']
+const purposes = {
+  synth: ['Play a synth', 'Choose instruments and layer their sounds.'],
+  seq: ['Make a sequence', 'Record notes and repeat them in time.'],
+  bridge: ['Bridge MIDI', 'Route notes between instruments or computers.'],
+  monitor: ['Process MIDI', 'Filter notes or add an arpeggiator.'],
+}
+const params = new URLSearchParams(location.search)
+const recipe = builds.find((b) => b.number === params.get('bench'))
+if (recipe)
+  items.set(recipe.code, {
+    ...recipe,
+    name: recipe.number + ' · ' + recipe.name + ' · ' + boards[recipe.board],
+    price: null,
+    url: 'bench.html?build=' + recipe.number,
+    note: recipe.trial,
+  })
+const isRecipe = (rs) => recipe && rs.length === 1 && rs[0].code === recipe.code
+const requested =
+  recipe?.goals ?? (params.get('goals') || '').split(',').filter((k) => Object.hasOwn(labels, k))
+const goals = new Set(requested)
+const initial = recipe
+  ? [kit(recipe.code)]
+  : (params.get('items') || '').split(',').map((s) => {
+      const [code, n] = s.split('-')
+      return { code, qty: Number(n) }
+    })
+let imported = !problem(initial) ? initial : null
+if (!Object.keys(purposes).some((k) => goals.has(k))) {
+  const fallback = imported && !coverage(imported).features.has('synth') ? 'seq' : 'synth'
+  goals.add(goals.has('duo') ? 'bridge' : fallback)
+}
+let mount =
+  imported && ['Perfboard', 'Custom carrier PCB'].includes(params.get('mount'))
+    ? params.get('mount')
+    : 'Separate boards'
+const music = {
+  surfaces: [],
+  sounds: ['sound.piano'],
+  effects: [],
+  midi: goals.has('monitor') ? ['filter'] : [],
+  tempo: 120,
+  ...structuredClone(recipe?.music),
+}
+let step = 0,
+  unlocked = 0,
+  rows = [],
+  hardware,
+  plan,
+  planId,
+  stopEditor,
+  edited = false,
+  version = 0
+let catalogue,
+  audio,
+  source,
+  preview,
+  image,
+  running = false
+const frame = element('iframe')
+frame.hidden = true
+frame.title = 'Firmware Designer compiler'
+frame.src = new URL('designer/wizard-engine.html', standard)
+let serial = 0
+const calls = new Map()
+window.addEventListener('message', (e) => {
+  if (
+    e.source !== frame.contentWindow ||
+    e.origin !== standard.origin ||
+    e.data?.kind !== 'wizard-result'
+  )
+    return
+  const { id, result, error } = e.data
+  if (id === 0) {
+    catalogue = result
+    clearTimeout(startup)
+    if (step === 2) renderMusic()
+    return
+  }
+  const receive = calls.get(id)
+  if (!receive) return
+  calls.delete(id)
+  clearTimeout(receive.timer)
+  if (error) receive.reject(Error(error))
+  else receive.resolve(result)
+})
+function request(action, data) {
+  const id = ++serial
+  const response = new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => {
+        calls.delete(id)
+        reject(Error('The compiler took too long. Retry with fewer layers.'))
+      },
+      action === 'plan' ? 15000 : 210000,
+    )
+    calls.set(id, { resolve, reject, timer })
+    frame.contentWindow.postMessage({ kind: 'wizard-command', action, id, data }, standard.origin)
+  })
+  return { id, response }
+}
+const startup = setTimeout(
+  () =>
+    warn(
+      'The firmware catalogue is unavailable. You can still choose hardware and download its YAML. Reload to reconnect.',
+    ),
+  15000,
+)
+document.body.append(frame)
+
+function summary() {
+  const box = $('summary')
+  box.replaceChildren()
+  function line(title, text) {
+    if (!text) return
+    const row = element('div')
+    row.append(element('strong', title), info(text))
+    box.append(row)
+  }
+  line('Goals', [...goals].map((k) => labels[k]).join(' · '))
+  if (rows.length) line('Hardware', names(rows) + (edited ? ' · edited' : ''))
+  if (step >= 2 && catalogue) {
+    for (const [key, name] of [
+      ['surfaces', 'Surfaces'],
+      ['midi', 'MIDI tools'],
+      ['sounds', 'Sound layers'],
+      ['effects', 'Effects'],
+    ]) {
+      if (!goals.has('synth') && ['sounds', 'effects'].includes(key)) continue
+      line(
+        name,
+        music[key].map((id) => catalogue[key].find((t) => t.key === id).name).join(' → ') ||
+          (key === 'surfaces' ? 'MIDI input' : ''),
+      )
+    }
+    if (goals.has('seq')) line('Sequencer', music.tempo + ' BPM')
+  }
+  $('estimate').textContent = rows.length ? price(rows) : ''
+}
+function stop() {
+  source?.stop()
+  source = null
+}
+function invalidate() {
+  version++
+  stop()
+  running = false
+  plan = preview = image = null
+  $('uf2').hidden = $('again').hidden = $('keys').hidden = true
+  $('built').textContent = ''
+  $('signal').setAttribute('d', '')
+  unlocked = Math.min(unlocked, step)
+  navigation()
+}
+function navigation() {
+  $('steps').replaceChildren(
+    ...steps.map((label, i) => {
+      const li = element('li')
+      const b = button(i + 1 + ' ' + label, () => show(i))
+      b.disabled = i > unlocked
+      if (step === i) b.setAttribute('aria-current', 'step')
+      li.append(b)
+      return li
+    }),
+  )
+  $('back').hidden = !step
+  $('next').hidden = step === 3
+  $('next').textContent = ['Choose hardware →', 'Choose music →', 'Review rack →'][step] || ''
+  $('next').disabled =
+    step === 0
+      ? !Object.keys(purposes).some((k) => goals.has(k))
+      : step === 1
+        ? !hardware
+        : !catalogue || (goals.has('synth') && !music.sounds.length) || !validTempo()
+  summary()
+}
+function show(index) {
+  warn()
+  if (index !== step) stop()
+  step = index
+  unlocked = Math.max(unlocked, index)
+  sections.forEach((id, i) => {
+    $(id).hidden = step !== i
+  })
+  if (step === 1) {
+    renderOptions()
+    if (hardware) showShopping()
+  }
+  if (step === 2) renderMusic()
+  if (step === 3) review()
+  navigation()
+  $(sections[step]).querySelector('h1').focus({ preventScroll: true })
+  window.scrollTo(0, 0)
+}
+$('next').onclick = () => show(step + 1)
+$('back').onclick = () => show(step - 1)
+$('restart').onclick = () => location.assign('wizard.html')
+for (const [key, label] of Object.entries(labels)) {
+  const main = purposes[key]
+  const b = button(
+    main?.[0] || label,
+    () => {
+      if (goals.has(key)) goals.delete(key)
+      else goals.add(key)
+      b.setAttribute('aria-pressed', String(goals.has(key)))
+      if (key === 'monitor') {
+        if (goals.has(key) && !music.midi.length) music.midi.push('filter')
+        else if (!goals.has(key) && music.midi.length === 1 && music.midi[0] === 'filter')
+          music.midi = []
+      }
+      stopEditor?.()
+      imported = null
+      rows = []
+      hardware = null
+      edited = false
+      invalidate()
+    },
+    goals.has(key),
+  )
+  if (main) b.append(element('span', main[1]))
+  b.dataset.goal = key
+  const common = ['host', 'pc', 'duo', 'hub', 'usb', 'audio', 'screen', 'strip']
+  $(main ? 'uses' : common.includes(key) ? 'extras' : 'additional').append(b)
+  if (goals.has(key) && !main && !common.includes(key)) $('more').open = true
+}
+const candidates = () => {
+  const wants = [...goals]
+  const fits = (rs) => !problem(rs) && !missing(rs, wants).length
+  const count = Number($('quantity').value)
+  const simple = [...items.keys()]
+    .filter((code) => code !== recipe?.code)
+    .map((code) => [goals.has('bank') && modules.includes(code) ? { code, qty: count } : kit(code)])
+    .filter(fits)
+  const preferences = goals.has('bridge')
+    ? ['usbA', 'usbC', 'picoUsb', 'feather', 'fruit', 'duo']
+    : ['pico2', 'pico', 'hat', 'fruit', 'round', 'strip']
+  function rank(rs) {
+    if (rs.length === 1 && preferences.includes(rs[0].code)) return preferences.indexOf(rs[0].code)
+    const c = coverage(rs)
+    return 100 + c.total + 1e6 * Number(!!c.unpriced)
+  }
+  if (recipe && imported) return [imported]
+  const choices = simple.sort((a, b) => rank(a) - rank(b))
+  if (!choices.length || goals.has('duo') || goals.has('tdm')) {
+    const pairs = []
+    const codes = [...items.keys()]
+      .filter((code) => code !== recipe?.code)
+      .filter((code) => !simple.some((s) => s[0].code === code) && code !== 'duo')
+    for (const [i, left] of codes.entries())
+      for (const right of codes.slice(i)) {
+        const pair = right === left ? [{ code: left, qty: 2 }] : [kit(left), kit(right)]
+        if (fits(pair)) pairs.push(pair)
+      }
+    choices.push(...pairs.sort((a, b) => rank(a) - rank(b)))
+  }
+  if (imported) choices.unshift(imported)
+  return [...new Map(choices.map((rs) => [names(rs), rs])).values()]
+}
+function stock(rs) {
+  return (
+    rs.length === 1 &&
+    rs[0].qty === 1 &&
+    ['pico', 'pico2', 'picoH', 'picoAudio', 'picoUsb', 'playback'].includes(rs[0].code)
+  )
+}
+const qty = $('quantity')
+qty.replaceChildren(...Array.from({ length: 10 }, (_, i) => new Option(String(i + 1), i + 1)))
+qty.value = imported?.length === 1 ? imported[0].qty : 2
+$('mount').value = mount
+function changeAssembly() {
+  stopEditor?.()
+  imported =
+    rows.length === 1 && modules.includes(rows[0].code)
+      ? [{ code: rows[0].code, qty: Number(qty.value) }]
+      : null
+  hardware = null
+  rows = []
+  edited = false
+  mount = $('mount').value
+  invalidate()
+  renderOptions()
+}
+qty.onchange = $('mount').onchange = changeAssembly
+function renderOptions() {
+  $('assembly').hidden = !goals.has('bank')
+  const options = candidates()
+  $('suggestions').replaceChildren()
+  $('matches').replaceChildren(...options.map((rs, i) => new Option(names(rs) + ' · ' + price(rs), i)))
+  $('others').hidden = options.length < 2
+  $('matches').onchange = () => choose(options[$('matches').selectedIndex])
+  if (!options.length) {
+    $('suggestions').append(
+      info(
+        'No single product or pair covers these choices. Go back and remove an optional feature.',
+        'caution',
+      ),
+    )
+    $('shopping').replaceChildren()
+    $('edits').textContent = ''
+    $('hardwareYaml').disabled = $('edit').disabled = true
+    return
+  }
+  const selected = options.findIndex((rs) => names(rs) === names(rows))
+  const active = selected < 0 ? 0 : selected
+  $('matches').selectedIndex = active
+  for (const [i, rs] of options.entries()) {
+    if (i >= 4 && i !== active) continue
+    const b = button(names(rs), () => choose(rs), i === active)
+    b.append(
+      element('span', price(rs) + ' · ' + (stock(rs) ? 'Stock USB test image' : 'Plan & simulate')),
+    )
+    b.dataset.board = rs.map((r) => r.code).join('-')
+    $('suggestions').append(b)
+  }
+  if (!hardware && selected < 0) choose(options[active])
+}
+async function choose(next) {
+  if (hardware && names(rows) === names(next)) return
+  stopEditor?.()
+  warn()
+  rows = next
+  hardware = null
+  edited = false
+  invalidate()
+  const token = version
+  renderOptions()
+  $('shopping').replaceChildren(info('Checking GPIO and USB assignments…'))
+  $('hardwareYaml').disabled = $('edit').disabled = true
+  $('edits').textContent = ''
+  try {
+    const result = isRecipe(rows) ? await makeBench(recipe) : await makeDesign(rows, [...goals], mount)
+    if (token !== version) return
+    hardware = result
+    showShopping()
+  } catch (e) {
+    if (token === version) warn(e.message)
+  }
+}
+function showShopping() {
+  const { design, check } = hardware
+  const h = check.hardware
+  const box = $('shopping')
+  box.replaceChildren(element('h2', 'What to buy'))
+  const bin = isRecipe(rows)
+  if (bin) {
+    box.replaceChildren(element('h2', 'From the parts bin'))
+    const details = design.extensions?.bench
+    if (details) box.append(info(details.bom.join(' · ')), info(details.scope, 'fine'))
+  }
+  const ul = element('ul')
+  for (const row of rows) {
+    const item = items.get(row.code),
+      li = element('li'),
+      line = element('div', '', 'stat'),
+      link = element('a', names([row]) + ' ↗')
+    link.href = item.url
+    link.target = '_blank'
+    link.rel = 'noreferrer'
+    line.append(link, element('b', price([row])))
+    li.append(line)
+    for (const part of item.parts || []) {
+      const sub = element('div', '', 'stat fine')
+      const a = element('a', part.name + ' ↗')
+      a.href = part.url
+      a.target = '_blank'
+      a.rel = 'noreferrer'
+      sub.append(a, element('span', usd(part.cents * row.qty)))
+      li.append(sub)
+    }
+    li.append(info(item.note))
+    ul.append(li)
+  }
+  const gaps = missing(rows, [...goals])
+  if (gaps.length)
+    box.append(
+      info(
+        'Your Board Finder selection is missing ' +
+          gaps.map((k) => labels[k]).join(', ') +
+          '. Choose a matching option before buying.',
+        'caution',
+      ),
+    )
+  box.append(
+    ul,
+    info(
+      bin
+        ? 'Open the build name for the original wire list. Check any edits in Hardware Designer.'
+        : 'USD for listed parts only. Allow for power, cables, shipping and any controller you do not already own.',
+      'fine',
+    ),
+  )
+  const f = coverage(rows).features
+  const extras = []
+  if (goals.has('sd')) extras.push('microSD card')
+  if (goals.has('usb')) extras.push('compatible USB audio adapter')
+  if ((goals.has('expand') || (goals.has('bridge') && f.has('host'))) && !f.has('hub'))
+    extras.push('powered hub for multiple USB instruments')
+  if (goals.has('synth') && !f.has('audio') && !f.has('dac') && !(bin && recipe.fit.includes('usb')))
+    extras.push('an audio destination for standalone playback')
+  if (extras.length) box.append(info('Also budget for ' + extras.join(', ') + '.'))
+  if (mount !== 'Separate boards')
+    box.append(info(mount + ' · allow for mounting hardware, sockets and wiring.', 'fine'))
+  if (design.extensions?.boardGuide?.transport)
+    box.append(info(design.extensions.boardGuide.transport, 'caution'))
+  box.append(
+    info(
+      stock(rows) && !check.requiresReview && h.processors.length === 1
+        ? 'A USB serial test build is available. It runs the local rack. Hardware drivers are separate.'
+        : 'Plan and simulate this setup. No board-specific UF2 is available here.',
+      'caution',
+    ),
+  )
+  box.append(
+    info(
+      design.name +
+        ' · ' +
+        h.processors.length +
+        ' CPU(s) · ' +
+        h.processors.reduce((sum, c) => sum + c.gpio.length, 0) +
+        ' GPIOs in the profile.',
+      'fine',
+    ),
+  )
+  const advice = design.extensions?.boardGuide?.review || []
+  if (advice.length) {
+    const details = element('details')
+    details.append(element('summary', bin ? 'Assembly notes' : 'What to check before buying'))
+    for (const text of advice) details.append(info(text, 'fine'))
+    box.append(details)
+  }
+  for (const msg of h.review) box.append(info(msg, 'caution'))
+  $('hardwareYaml').disabled = $('edit').disabled = false
+  $('edits').textContent = edited
+    ? 'Hardware edits applied. Prices refer to the original selection.'
+    : 'Ready to continue. To change the wiring, open Hardware Designer and choose Use in wizard.'
+  navigation()
+}
+$('hardwareYaml').onclick = $('finalHardware').onclick = () => download(hardware.file, 'hardware.yaml')
+$('edit').onclick = () => {
+  stopEditor?.()
+  const original = hardware
+  $('edits').textContent =
+    'Use “Use in wizard” in the other tab to bring your edits back. You can also continue with the current design.'
+  stopEditor = sendDesign(original.file, 'guide-design', missed, async (file) => {
+    try {
+      const design = await readDesign(file)
+      const check = firmwareInput(design)
+      if (original !== hardware) return
+      if (
+        design.primary !== original.design.primary ||
+        design.components.find((c) => c.id === design.primary)?.profile !==
+          original.design.components.find((c) => c.id === design.primary)?.profile
+      )
+        throw Error('The primary board changed. Select that board in the wizard first.')
+      if (!check.hardware.processors.some((p) => p.id === design.primary))
+        throw Error('The primary processor is missing.')
+      hardware = { file, design, check }
+      edited = true
+      step = 1
+      invalidate()
+      show(1)
+    } catch (e) {
+      warn(e.message)
+    }
+  })
+}
+function validTempo() {
+  return !goals.has('seq') || (Number.isInteger(music.tempo) && music.tempo >= 30 && music.tempo <= 300)
+}
+function renderMusic() {
+  const box = $('musical')
+  box.replaceChildren()
+  if (!catalogue) {
+    box.append(info('Opening the Firmware Designer catalogue…'))
+    return
+  }
+  function group(key, title, description) {
+    box.append(element('h2', title), info(description))
+    const picked = info('', 'chosen')
+    box.append(picked)
+    const all = element('div')
+    const chips = element('div', '', 'chips')
+    const buttons = new Map()
+    function update() {
+      for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(music[key].includes(id)))
+      const chosen = music[key].map((id) => catalogue[key].find((t) => t.key === id).name)
+      picked.textContent =
+        chosen.join(key === 'sounds' || key === 'surfaces' ? ' + ' : ' → ') ||
+        (key === 'sounds'
+          ? 'Pick at least one sound.'
+          : key === 'surfaces'
+            ? 'Standard MIDI input'
+            : '')
+    }
+    for (const t of catalogue[key]) {
+      const b = button(t.name, () => {
+        const entries = music[key],
+          i = entries.indexOf(t.key)
+        if (i < 0) entries.push(t.key)
+        else entries.splice(i, 1)
+        invalidate()
+        update()
+      })
+      b.dataset.module = t.key
+      if (key === 'sounds') {
+        const family = t.family || 'Other'
+        let list = [...all.children].find((el) => el.dataset.family === family)
+        if (!list) {
+          list = element('details')
+          list.dataset.family = family
+          list.append(element('summary', family), element('div', '', 'chips'))
+          all.append(list)
+        }
+        if (music.sounds.includes(t.key)) list.open = true
+        list.lastChild.append(b)
+      } else chips.append(b)
+      buttons.set(t.key, b)
+    }
+    if (key === 'sounds') {
+      const search = element('input')
+      search.type = 'search'
+      search.placeholder = 'Find a sound'
+      search.setAttribute('aria-label', 'Find a sound')
+      search.oninput = () => {
+        const term = search.value.trim().toLowerCase()
+        for (const b of buttons.values()) b.hidden = !b.textContent.toLowerCase().includes(term)
+        for (const list of all.children) {
+          list.hidden = ![...list.lastChild.children].some((b) => !b.hidden)
+          if (!list.hidden && term) list.open = true
+        }
+      }
+      box.append(search, all)
+    } else box.append(chips)
+    update()
+  }
+  group(
+    'surfaces',
+    'What will you play?',
+    'Select one or more controllers or keep standard MIDI. The simulation feeds test notes into the selected mappings. Physical ports and LED feedback need drivers.',
+  )
+  if (goals.has('seq')) {
+    const label = element('label', 'Sequencer tempo ')
+    const input = element('input')
+    input.type = 'number'
+    input.min = 30
+    input.max = 300
+    input.value = music.tempo
+    input.oninput = () => {
+      music.tempo = Number(input.value)
+      invalidate()
+    }
+    label.append(input, ' BPM · 30–300')
+    box.append(label)
+  }
+  if (goals.has('synth')) {
+    group(
+      'sounds',
+      'Choose your sound',
+      'Pick one sound or combine several as layers. Open a family or search by name.',
+    )
+    group(
+      'effects',
+      'Add effects',
+      'Effects run in the order you select them. Click again to remove one.',
+    )
+  }
+  group(
+    'midi',
+    'Shape the notes',
+    'These tools change the notes before the sound. A bridge also sends the original notes to a separate output.',
+  )
+  navigation()
+}
+function selection() {
+  const synth = goals.has('synth')
+  return {
+    ...music,
+    sounds: synth ? music.sounds : [],
+    effects: synth ? music.effects : [],
+    tempo: goals.has('seq') ? music.tempo : 120,
+    sequence: goals.has('seq'),
+    bridge: goals.has('bridge'),
+  }
+}
+function enable() {
+  for (const id of ['listen', 'compileRack', 'again'])
+    $(id).disabled = running || !plan || !!plan.reasons.length
+  $('compileRack').disabled ||= !plan?.canBuild
+  for (const key of $('keys').children) key.disabled = running
+  $('rack').disabled = !plan
+  $('project').disabled = !plan?.project
+  $('openFW').disabled = !plan
+}
+async function review() {
+  invalidate()
+  const token = version
+  enable()
+  $('checks').replaceChildren()
+  $('route').textContent = 'Checking the rack with Firmware Designer…'
+  $('result').textContent = $('scope').textContent = $('projectNote').textContent = ''
+  try {
+    const { id, response } = request('plan', { selection: selection(), hardware: hardware.file })
+    const result = await response
+    if (token !== version) return
+    plan = result
+    planId = id
+    $('route').textContent = 'Rack modules · ' + result.chain.join(' · ')
+    $('result').textContent =
+      'Run a half-second phrase locally. MIDI-only racks show output notes instead of playing audio.'
+    const m = result.memory
+    const checks = $('checks')
+    checks.append(
+      info(
+        'Estimated processing time ' +
+          Math.ceil(result.time) +
+          ' of 667 µs per block · ' +
+          Math.ceil(m.reservedBytes / 1024) +
+          ' of ' +
+          m.sramBytes / 1024 +
+          ' KiB RAM reserved.',
+        'fine',
+      ),
+    )
+    const issues = [...result.reasons, ...result.review, ...result.notes]
+    if (isRecipe(rows) && hardware.design.extensions?.bench)
+      issues.push(hardware.design.extensions.bench.scope)
+    if (result.time > 32000 / 48)
+      issues.push('One core may miss the audio deadline. Try removing a sound layer or effect.')
+    if (result.reasons.length)
+      issues.push('Simplify the rack or open Firmware Designer to adjust the allocation.')
+    const features = coverage(rows).features
+    for (const key of missing(rows, [...goals]))
+      issues.push('Missing hardware feature · ' + labels[key])
+    if (
+      music.surfaces.some((k) => ['apc', 'apcMk2', 'launchpad', 'p85'].includes(k)) &&
+      !features.has('host')
+    )
+      issues.push(
+        'For a directly connected USB controller, select USB host in Goals. A computer can route MIDI separately.',
+      )
+    if (music.surfaces.includes('lcd') && !rows.some((r) => ['hat', 'linux2'].includes(r.code)))
+      issues.push('The LCD HAT mapping expects a matching panel. Check the hardware selection.')
+    if (hardware.design.extensions?.boardGuide?.transport)
+      issues.push(hardware.design.extensions.boardGuide.transport)
+    for (const text of issues) checks.append(info(text, 'caution'))
+    $('projectNote').textContent = result.project
+      ? 'The firmware project includes your editable rack, settings and hardware YAML.'
+      : 'Simulation uses a Pico 2 reference budget. Open the musical rack separately in Firmware Designer. This processor has no firmware target.'
+    $('scope').textContent = result.canBuild
+      ? 'This creates a ' +
+        (result.target === 'rp2350' ? 'Pico 2' : 'Pico') +
+        ' USB serial test image of the local rack. USB MIDI routing, physical surfaces, audio hardware and remote processors require separate firmware support.'
+      : 'No test image for this configuration. Choose a stock Pico or Pico 2 with a valid local rack to build a UF2.'
+    enable()
+  } catch (e) {
+    if (token === version) {
+      $('route').textContent = 'Could not prepare this rack.'
+      warn(e.message)
+    }
+  }
+}
+function play() {
+  stop()
+  if (!preview?.peak || !audio) return
+  const buffer = audio.createBuffer(1, preview.audio.length, 48000)
+  buffer.copyToChannel(preview.audio, 0)
+  source = audio.createBufferSource()
+  source.buffer = buffer
+  const gain = audio.createGain()
+  gain.gain.value = 0.35
+  gain.gain.setTargetAtTime(0, audio.currentTime + 0.455, 0.01)
+  source.connect(gain)
+  gain.connect(audio.destination)
+  source.start()
+}
+function display(result) {
+  preview = result
+  const path = []
+  const samples = result.audio
+  for (let x = 0; x < 640; x++) {
+    const start = Math.floor((x * samples.length) / 640),
+      end = Math.floor(((x + 1) * samples.length) / 640)
+    let min = 0,
+      max = 0
+    for (let n = start; n < end; n++) {
+      min = Math.min(min, samples[n])
+      max = Math.max(max, samples[n])
+    }
+    path.push('M' + x + ' ' + Math.round(47 - 44 * max) + 'V' + Math.round(47 - 44 * min))
+  }
+  $('keys').hidden = false
+  $('trace').hidden = !result.peak
+  $('signal').setAttribute('d', path.join(''))
+  $('again').hidden = !result.peak || !audio
+  const notes = result.midi.map(
+    (n) =>
+      ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][n % 12] +
+      (Math.floor(n / 12) - 1),
+  )
+  $('result').textContent = [
+    '750 blocks simulated',
+    result.peak ? 'Audio peak ' + Math.round(result.peak * 1000) / 10 + '%' : 'Silent audio',
+    notes.length ? 'First MIDI block · ' + notes.join(' + ') : '',
+    result.peak && !audio ? 'Press Run in browser to listen.' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+async function run(action, note) {
+  if (running || !plan) return
+  const token = version
+  running = true
+  enable()
+  warn()
+  stop()
+  const build = action === 'build'
+  if (build) {
+    image = null
+    $('uf2').hidden = true
+    $('built').textContent = 'Preparing the test image…'
+  }
+  $('result').textContent =
+    action === 'note'
+      ? 'Playing a note…'
+      : build
+        ? 'Checking the WebAssembly replay and linking the board image…'
+        : 'Compiling the rack to WebAssembly…'
+  try {
+    if (!build && goals.has('synth') && window.AudioContext) {
+      audio ??= new AudioContext()
+      await audio.resume()
+    }
+    if (token !== version) return
+    const data = await request(action, { plan: planId, note }).response
+    if (token !== version) return
+    display(data)
+    if (build) {
+      image = data.uf2
+      $('built').textContent =
+        'UF2 ready · ' +
+        data.slots +
+        ' slots · ' +
+        image.size.toLocaleString('en-US') +
+        ' bytes. Downloading does not install it.'
+      $('uf2').hidden = false
+    } else play()
+  } catch (e) {
+    if (token === version) {
+      $('result').textContent = 'Try a smaller rack or check the detailed plan in Firmware Designer.'
+      if (build) $('built').textContent = 'Build failed. ' + e.message
+      else warn(e.message)
+    }
+  } finally {
+    if (token === version) {
+      running = false
+      enable()
+    }
+  }
+}
+for (const [index, key] of ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C⁺'].entries()) {
+  $('keys').append(button(key, () => run('note', [48, 50, 52, 53, 55, 57, 59, 60][index])))
+}
+$('listen').onclick = () => run('play')
+$('again').onclick = play
+$('compileRack').onclick = () => run('build')
+$('uf2').onclick = () => download(image, plan.target + '-rack-test.uf2')
+$('rack').onclick = () => download(plan.rack, 'rack.yaml')
+$('project').onclick = () => download(plan.project, 'firmware.yaml')
+$('openFW').onclick = () => sendDesign(plan.project || plan.rack, 'designer-rack', missed)
+show(imported ? 1 : 0)

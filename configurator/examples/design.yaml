@@ -1,0 +1,12 @@
+kind: hardware-design
+version: 1
+name: Pico display
+primary: main
+components:
+  - {id: main, profile: pico, revision: 3}
+  - {id: screen, profile: oled, revision: 1}
+buses: []
+connections: []
+groups: []
+assembly: []
+locks: []

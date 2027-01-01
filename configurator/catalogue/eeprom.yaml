@@ -1,0 +1,12 @@
+kind: hardware-profile
+version: 1
+id: eeprom
+revision: 1
+name: AT24C02C descriptor
+type: peripheral
+source: docs/product-guide/miniMIDI-v2.md#L121-L153 • hardware/ui/bom.csv
+ports:
+- id: descriptor
+  bus: i2c
+  role: device
+  address: {fixed: 80}

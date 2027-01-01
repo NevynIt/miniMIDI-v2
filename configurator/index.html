@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hardware Designer · miniMIDI</title>
+  <link rel="stylesheet" href="./app.css" />
+  <link rel="stylesheet" href="./wiring.css" />
+  <link rel="stylesheet" href="./assembly.css" />
+  <link rel="stylesheet" href="./ports/ports.css" />
+  <link rel="stylesheet" href="./verification/panel.css" />
+  <header>
+    <a href="../" aria-label="miniMIDI Labs" class="brand"
+      ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect width="30" height="30" rx="8" fill="#58e1bc" />
+        <path
+          d="M6 17v-4m6 10V7m6 13V10m6 7v-4"
+          stroke="#142737"
+          stroke-width="3"
+          stroke-linecap="round"
+        /></svg
+      >miniMIDI</a
+    >
+    <h1>Hardware Designer</h1>
+    <a href="./hardware-design/wizard.html" target="_blank" rel="noopener" style="color:#81f1cf">Setup wizard ↗</a>
+    <a href="./hardware-design/" target="_blank" rel="noopener" style="color:#81f1cf;margin-right:10px">Board guide ↗</a>
+    <button id="open">Open design</button><button id="save">Save design</button>
+  </header>
+  <div id="notice" role="alert"></div>
+  <nav class="sections" aria-label="Design sections">
+    <a href="#library">Library</a>
+    <a href="#references">Designs</a>
+    <a href="#diagram">Blocks</a>
+    <a href="#ports">Port diagram</a>
+    <a href="#pin-audit">GPIO</a>
+    <a href="#wiring">Wiring</a>
+    <a href="#groups">Groups</a>
+    <a href="#checklist">Checklist</a>
+    <a href="#verify">Verify</a>
+    <a href="#handoff">Handoff</a>
+    <a href="#project">YAML</a>
+  </nav>
+  <div id="port-workbench">
+    <details class="panel" id="ports" hidden>
+      <summary><h2>Port diagram</h2><span id="port-title"></span></summary>
+      <details id="pd-stack" hidden>
+        <summary>Choose a board</summary>
+        <div id="pd-bays"></div>
+      </details>
+      <div class="pd-tools">
+        <div class="pd-tabs" role="group" aria-label="Drawing style">
+          <button id="pd-overview">Overview</button><button id="pd-wires">Wires &amp; pins</button>
+        </div>
+        <select id="pd-layer" aria-label="Connections to show"></select>
+        <select id="pd-target" aria-label="Focus on"></select>
+        <button id="pd-expand">Expand all</button>
+        <button id="pd-fold">Group all</button>
+        <button id="pd-compute" hidden>Compute</button>
+        <button id="pd-usb" hidden>USB ports</button>
+        <button id="pd-wide">Full screen</button>
+      </div>
+      <div id="pd-workers" hidden>
+        <div class="pd-tools" role="group" aria-label="Compute connections">
+          <button id="pd-tdm">Shared TDM</button>
+          <button id="pd-debug">Debug &amp; reset</button>
+        </div>
+        <div class="pd-tools" id="worker-focus" aria-label="Choose processors to trace"></div>
+        <small id="compute-info"></small>
+      </div>
+      <div id="pd-bus-path" hidden></div>
+      <div id="usb-controls" hidden></div>
+      <div id="pd-board">
+        <svg id="pd-map" role="group" aria-label="Interactive hardware connections" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="pd-nothing" hidden>No connections in this view.</div>
+        <div class="pd-zoom">
+          <button id="pd-less" aria-label="Zoom out">−</button><button id="pd-more" aria-label="Zoom in">+</button>
+          <button id="pd-fit">Fit all</button><button id="pd-undo" disabled>Undo</button><button id="pd-reset">Auto layout</button>
+        </div>
+      </div>
+      <div class="pd-legend-row"><div class="pd-tools" id="pd-legend"></div>
+        <div class="pd-tools" id="pd-shortcuts">
+          <button id="pd-clock">Trace clock</button><button id="pd-codec">Follow codec</button><button id="pd-cards">Card readers</button>
+        </div>
+      </div>
+      <div id="pd-detail">
+        <div><strong id="pd-count"></strong><small id="pd-info" aria-live="polite"></small></div>
+        <select id="pd-path" aria-label="Trace participant" hidden></select>
+        <button id="pd-go" hidden>Show in Wiring</button>
+        <button id="pd-frame" hidden>Frame</button><button id="pd-clear" hidden>Clear</button>
+      </div>
+      <div id="usb-panel" hidden>
+        <div id="usb-routes"></div>
+        <div id="usb-editor"></div>
+        <details class="pd-index" id="usb-guide">
+          <summary>What the Firmware Designer needs</summary>
+          <p>Save the design to pass the connectors, power paths, pins and switch positions to the firmware planner. A preview never changes the saved setting.</p>
+          <ul>
+            <li><b>Device</b> — Choose what the computer sees. Plan serial control, MIDI ports in each direction, audio streams and channels, and optional access to storage.</li>
+            <li><b>Host</b> — Choose the drivers to include for audio, MIDI, keyboards, mice, touchpads, storage and hubs.</li>
+            <li><b>Detect at boot</b> — Check each permitted jumper position separately. A service that needs a disconnected port cannot be required in that position.</li>
+          </ul>
+          <p>Hardware Designer checks wiring. Driver support, bus power, bandwidth and processor budgets still need verification.</p>
+          <a href="./model/usb.md" download>Download the USB file guide and firmware requirements</a>
+        </details>
+      </div>
+      <details class="pd-index" id="pd-index">
+        <summary id="pd-index-title">Find a connection</summary>
+        <input id="pd-query" type="search" placeholder="Find GP20, codec, a device or a bus" aria-label="Filter visible connections" />
+        <div id="pd-results"></div>
+      </details>
+    </details>
+    <details class="panel" id="pin-audit" hidden>
+      <summary><h2>GPIO &amp; PCB inventory</h2><span id="pin-totals"></span></summary>
+      <div class="pd-tools">
+        <select id="pin-cpu" aria-label="Processor"></select>
+        <select id="pin-state" aria-label="GPIO status"></select>
+        <input id="pin-find" type="search" placeholder="Search net, GPIO, part or pad" aria-label="Search GPIO and PCB" />
+        <button id="pin-map">Map these pins</button>
+      </div>
+      <div id="pin-summary"></div>
+      <div id="pin-rows"></div>
+      <details id="part-audit" class="pd-index">
+        <summary>All board positions and PCB parts</summary>
+        <select id="part-board" aria-label="PCB position"></select>
+        <div id="part-rows"></div>
+      </details>
+    </details>
+  </div>
+  <main>
+    <aside id="library">
+      <details class="panel">
+        <summary><h2>Component library</h2></summary>
+        <details id="builder" class="kit">
+          <summary>Build a miniMIDI stack</summary>
+          <p>Choose a Base and add boards from the Base outwards. Each bay has four positions.</p>
+          <label for="stack-base">Base model</label>
+          <select id="stack-base">
+            <option value="base">Four-slot Base</option>
+            <option value="baseTwo">Two-slot Base</option>
+            <option value="compact">Compact Base</option>
+          </select>
+          <button id="stack-parts">Base parts</button>
+          <label><input id="stack-sd" type="checkbox" checked /> Include SPI microSD</label>
+          <div id="stack-bays"></div>
+          <div id="stack-preview" role="status"></div>
+          <button id="stack-build" disabled>Create wired design</button>
+          <button id="stack-restore" disabled>Recall design layout</button>
+          <small>Rebuilding starts a new design. Save any manual edits first. Check power and clearance separately.</small>
+        </details>
+        <details id="internals" class="kit">
+          <summary>Board internals</summary>
+          <div id="inventory"></div>
+        </details>
+        <p id="step"></p>
+        <div id="parts"></div>
+        <div class="tools">
+          <button id="load">Import YAML or ZIP</button
+          ><button id="export">Save library ZIP</button>
+        </div>
+        <a href="./standard.zip" download>Download standard library</a>
+        <p>
+          Download a copy to keep your library changes.
+        </p>
+      </details>
+      <details class="panel" id="references">
+        <summary><h2>Reference designs</h2></summary>
+        <div id="design-list" aria-live="polite"></div>
+      </details>
+    </aside>
+    <section id="diagram">
+      <details class="panel">
+        <summary><h2>Design &amp; components<small id="current-design"></small></h2></summary>
+        <label for="name">Design name</label>
+        <input id="name" value="Untitled design" />
+        <div class="line">
+          <span id="status"></span>
+        </div>
+        <div id="blocks"></div>
+        <div id="checks" aria-live="polite"></div>
+        <div id="selection"></div>
+      </details>
+      <details class="panel">
+        <summary><h2>Wiring · Buses &amp; pins</h2></summary>
+        <div id="wiring"></div>
+      </details>
+      <details class="panel">
+        <summary><h2>Reusable groups</h2></summary>
+        <div class="assembly" id="groups"></div>
+      </details>
+      <details class="panel">
+        <summary><h2>Wiring checklist</h2></summary>
+        <div class="assembly" id="checklist"></div>
+      </details>
+      <details class="panel">
+        <summary><h2>Verify hardware</h2></summary>
+        <div class="assembly" id="verify"></div>
+      </details>
+      <details class="panel">
+        <summary><h2>Firmware handoff</h2></summary>
+        <div class="assembly" id="handoff"></div>
+      </details>
+    </section>
+    <article>
+      <details class="panel">
+        <summary><h2>YAML editor</h2></summary>
+        <nav aria-label="YAML source">
+          <button id="project">Design</button
+          ><button id="profile">Profile</button>
+        </nav>
+        <label for="instance">Selected instance</label>
+        <select id="instance"></select>
+        <label for="source" id="caption"></label>
+        <p id="help"></p>
+        <div id="preview" aria-live="polite"></div>
+        <div id="error" role="alert"></div>
+        <textarea
+          id="source"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+        ></textarea>
+        <div class="tools">
+          <button id="raw">Save raw YAML</button
+          ><button id="restore">Open raw YAML</button
+          ><button id="reset">Revert invalid text</button>
+        </div>
+        <div id="pending"></div>
+      </details>
+    </article>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</html>

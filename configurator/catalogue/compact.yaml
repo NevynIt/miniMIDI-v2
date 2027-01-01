@@ -1,0 +1,50 @@
+kind: hardware-profile
+version: 1
+id: compact
+revision: 2
+name: miniMIDI Compact Base
+type: board
+source: hardware/base-dual-face/interface/gpio_map.csv
+ports:
+- id: i2c0
+  bus: i2c
+  role: controller
+  native:
+    sda: [GP4]
+    scl: [GP5]
+- id: i2c1
+  bus: i2c
+  role: controller
+  native:
+    sda: [GP10]
+    scl: [GP11]
+wiring:
+  tdm: {bclk: GP20, fs: GP21, data: [GP24, GP25, GP26, GP27]}
+  oneSwitchAtATime: true
+  terminals: [GP2, GP6]
+  pins: [GP0, GP1, GP2, GP3, GP4, GP5, GP6, GP7, GP8, GP9, GP10, GP11, GP12, GP13, GP14, GP15, GP16, GP17, GP18, GP19, GP20, GP21, GP22, GP23, GP24, GP25, GP26, GP27,
+    GP28, GP29]
+  reserved: [GP0, GP1, GP2, GP3, GP6, GP7, GP8, GP9, GP12, GP13, GP14, GP15, GP24, GP25, GP26, GP27, GP28, GP29]
+  routes:
+  - id: onboard
+    bus: spi
+    mode: native
+    resource: spi0
+    pins: {sck: GP18, mosi: GP19, miso: GP16, cs: GP17}
+  - id: audio
+    bus: tdm
+    mode: pio
+    resource: codecIO
+    pins: {bclk: GP20, fs: GP21, din: GP22, dout: GP23}
+usb:
+  ports:
+  - id: J1
+    role: device
+    connector: USB-C
+    vbus: input
+    sense: GP13
+    power: Check CC1 and CC2 before enabling stack power.
+  modes:
+  - id: fixed
+    paths:
+    - {id: J1, controller: native}

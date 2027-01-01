@@ -1,0 +1,19 @@
+kind: hardware-design
+version: 1
+name: Two boards
+primary: main
+components:
+  - {id: main, profile: pico, revision: 3}
+  - {id: worker, profile: peer, revision: 1}
+buses: [{id: audio, type: tdm, controller: main}]
+connections:
+  - id: link
+    bus: audio
+    component: worker
+    port: link
+    pins: {bclk: GP10, fs: GP11, data: GP12}
+    peerPins: {bclk: GP10, fs: GP11, data: GP13}
+    clock: follower
+groups: []
+assembly: []
+locks: []

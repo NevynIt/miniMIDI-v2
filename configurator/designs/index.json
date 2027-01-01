@@ -1,0 +1,122 @@
+[
+  {
+    "file": "pico-display.yaml",
+    "family": "Raspberry Pi Pico",
+    "name": "Pico · OLED",
+    "description": "Connect one I²C display on GP6 and GP7."
+  },
+  {
+    "file": "pico-display-spi.yaml",
+    "family": "Raspberry Pi Pico",
+    "name": "Pico · OLED and microSD · SPI",
+    "description": "Use the display on I²C1 and the card on SPI0, GP2–GP5."
+  },
+  {
+    "file": "pico-display-sdio.yaml",
+    "family": "Raspberry Pi Pico",
+    "name": "Pico · OLED and microSD · SDIO",
+    "description": "Use GP16–GP21 for a four-bit card reader and GP6–GP7 for the display."
+  },
+  {
+    "file": "pico-playback.yaml",
+    "family": "Raspberry Pi Pico",
+    "name": "Pico · OLED, microSD and DAC",
+    "description": "Add I²S playback on GP10–GP12 to the display and SPI card reader."
+  },
+  {
+    "file": "alternative.yaml",
+    "family": "Raspberry Pi Pico",
+    "name": "Pico • Alternate I²C",
+    "description": "Connect an OLED on GP8 and GP9 to use I²C0."
+  },
+  {
+    "file": "isolated.yaml",
+    "family": "Raspberry Pi Pico",
+    "name": "Pico • Twin displays",
+    "description": "Put two displays with address 0x3C on separate I²C switch channels."
+  },
+  {
+    "file": "pico2-display.yaml",
+    "family": "Raspberry Pi Pico 2",
+    "name": "Pico 2 · OLED",
+    "description": "Use an I²C display on GP6 and GP7."
+  },
+  {
+    "file": "pico-oled-spi.yaml",
+    "family": "Raspberry Pi Pico 2",
+    "name": "Pico 2 · OLED and microSD · SPI · I²C1",
+    "description": "Use SPI0 on GP2–GP5 for the card reader."
+  },
+  {
+    "file": "pico-oled-sdio.yaml",
+    "family": "Raspberry Pi Pico 2",
+    "name": "Pico 2 · OLED and microSD · SDIO · I²C1",
+    "description": "Use GP16–GP21 for a four-bit card reader."
+  },
+  {
+    "file": "sdio.yaml",
+    "family": "Raspberry Pi Pico 2",
+    "name": "Pico 2 • Four-bit microSD",
+    "description": "Connect a four-bit card reader on GP16–GP21."
+  },
+  {
+    "file": "usb.yaml",
+    "family": "Raspberry Pi Pico 2",
+    "name": "Pico 2 • USB Device and Host",
+    "description": "Connect a computer to the built-in USB port and a Host socket to GP4 and GP5."
+  },
+  {
+    "file": "pico2-audio-usb.yaml",
+    "family": "Raspberry Pi Pico 2",
+    "name": "Pico 2 · Display, storage, audio and USB",
+    "description": "Combine an OLED, four-bit SDIO, I²S DAC, native USB Device and PIO Host on GP14–GP15."
+  },
+  {
+    "file": "compute.yaml",
+    "family": "miniMIDI",
+    "name": "Two-slot Base · Compute, UI and Audio",
+    "description": "Two-slot Base with an SD reader, four processors on Compute, a display and a codec."
+  },
+  {
+    "file": "twin-stack.yaml",
+    "family": "miniMIDI",
+    "name": "Two-slot Base · Processing, UI, Audio and LED",
+    "description": "Two stacks with a local card reader on Processing and one on the Base."
+  },
+  {
+    "file": "compute-pair.yaml",
+    "family": "miniMIDI",
+    "name": "Two-slot Base · Dual Compute, UI, Audio and LED",
+    "description": "Eight Compute processors share the TDM bus. Audio and LED occupy the second stack."
+  },
+  {
+    "file": "base.yaml",
+    "family": "miniMIDI",
+    "name": "Four-slot Base • Audio and UI",
+    "description": "Connect Audio in bay 1, UI in bay 2 and a card on SPI."
+  },
+  {
+    "file": "baseTwo.yaml",
+    "family": "miniMIDI",
+    "name": "Two-slot Base • Audio and UI",
+    "description": "Connect Audio in bay 1, UI in bay 2 and a card on SPI."
+  },
+  {
+    "file": "compact.yaml",
+    "family": "miniMIDI",
+    "name": "Compact Base • Audio and UI",
+    "description": "Use the Audio board on top and the UI board underneath, with SPI storage."
+  },
+  {
+    "file": "discovery.yaml",
+    "family": "miniMIDI",
+    "name": "Four-slot Base • Discovery and MCU lanes",
+    "description": "Connect Processing, LED, Wireless Processing and TRS MIDI through the stack switches."
+  },
+  {
+    "file": "wired-r9.yaml",
+    "family": "Wired R9",
+    "name": "Wired R9 · Alpha, OLED and Charlie",
+    "description": "Check Alpha’s local OLED and two TDM data lanes with Charlie. Confirm the jumpers manually."
+  }
+]

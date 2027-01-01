@@ -1,0 +1,12 @@
+kind: hardware-profile
+version: 1
+id: ui
+revision: 1
+name: miniMIDI UI button expander
+type: peripheral
+source: docs/product-guide/miniMIDI-v2.md#L121-L153 • hardware/ui/pin_connections.csv
+ports:
+- id: buttons
+  bus: i2c
+  role: device
+  address: {fixed: 32}

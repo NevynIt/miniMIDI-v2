@@ -1,0 +1,55 @@
+kind: hardware-profile
+version: 1
+id: cv
+revision: 3
+name: miniMIDI Eurorack CV
+type: board
+source: hardware/eurorack-cv/03_Stack_and_TDM.kicad_sch • docs/product-guide/miniMIDI-v2.md#L121-L153
+ports:
+- id: switch
+  bus: i2c
+  role: device
+  address:
+    choices: [112, 113, 115, 119]
+    method: Stack height straps (000, 001, 011, 111)
+  channels: 4
+- id: descriptor
+  bus: i2c
+  role: device
+  address: {fixed: 80}
+- id: lane0
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+- id: lane1
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+- id: lane2
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+- id: lane3
+  bus: tdm
+  role: peer
+  signals: [bclk, fs, data]
+wiring:
+  pins: [GP0, GP1, GP2, GP3, GP4, GP5, GP6, GP7, GP8, GP9, GP10, GP11, GP12, GP13, GP14, GP15, GP16, GP17, GP18, GP19, GP20, GP21, GP22, GP23, GP24, GP25, GP26, GP27, GP28, GP29]
+  reserved: [GP0, GP1, GP2, GP3, GP4, GP5, GP6, GP7, GP14, GP15, GP16, GP17, GP18, GP19, GP20, GP21, GP22, GP23, GP24, GP25, GP26, GP27, GP28, GP29]
+  routes: []
+extensions:
+  backplane:
+    clock: [GP12, GP13]
+    receive: [GP8, GP9, GP10, GP11]
+usb:
+  ports:
+  - id: J7
+    role: device
+    connector: 2 mm service header
+    vbus: input
+    sense: GP25
+    power: Check the external breakout and USB supply.
+  modes:
+  - id: fixed
+    paths:
+    - {id: J7, controller: native}

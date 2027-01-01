@@ -1,0 +1,16 @@
+kind: hardware-profile
+version: 1
+id: codec
+revision: 1
+name: Audio TLV320AIC3101
+type: peripheral
+source: hardware/audio/pin_connections.csv • https://www.ti.com/lit/ds/symlink/tlv320aic3101.pdf#page=40
+ports:
+- id: control
+  bus: i2c
+  role: device
+  address: {fixed: 24}
+- id: audio
+  bus: tdm
+  role: codec
+  signals: [bclk, fs, din, dout]

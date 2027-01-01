@@ -1,0 +1,13 @@
+kind: hardware-profile
+version: 1
+id: usbHost
+revision: 1
+name: USB Host
+type: peripheral
+source: miniMIDI Hardware Designer • USB connector template
+ports: []
+usbPort:
+  role: host
+  connector: USB-C
+  vbus: output
+  power: Provide a protected 5 V source for the peripheral.

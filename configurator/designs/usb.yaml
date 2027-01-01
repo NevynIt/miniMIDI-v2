@@ -1,0 +1,19 @@
+kind: hardware-design
+version: 1
+name: Pico 2 • USB Device and Host
+primary: main
+components:
+- {id: main, profile: pico2, revision: 3}
+- id: computer
+  profile: usbDevice
+  revision: 1
+  usb: {processor: main, controller: native}
+- id: keyboard
+  profile: usbHost
+  revision: 1
+  usb: {processor: main, controller: pio, pins: {dp: GP4, dm: GP5}}
+buses: []
+connections: []
+groups: []
+assembly: []
+locks: []

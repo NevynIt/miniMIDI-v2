@@ -1,0 +1,46 @@
+Use,Candidate,USD 2027-01-01,Notes,Primary listing
+Bridge,Waveshare RP2350-USB-A,4.99,USB-C to USB-A. The vendor calls for R13 removal for host hot-plug.,https://www.waveshare.com/product/rp2350-usb-a.htm
+Bridge,Waveshare RP2350-USB-C,5.49,Check the PIO pull-up and cable. The two ports share power.,https://www.waveshare.com/rp2350-usb-c.htm?sku=34641
+Bridge,Feather RP2040 USB Host,17.50,USB-A and switchable 5 V. A good starting point to avoid rework.,https://www.adafruit.com/product/5723
+Bridge,Teensy 4.1,,Independent hardware host and device. Add the host header and cable.,https://www.pjrc.com/store/teensy41.html
+Bridge,Duo · two XIAO RP2350s,9.80,Two computers. Modules only. Internal link and power paths still need design.,https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html
+Instrument,RP2350-PiZero + LCD HAT,23.98,Local display and joystick. Add storage and a sound destination. Verify USB roles.,https://www.waveshare.com/rp2350-pizero.htm
+Instrument,Pi Zero 2 W + LCD HAT,28.99,"Linux, before headers. Budget storage, hub and audio. One OTG data port.",https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/
+Instrument,Adafruit Fruit Jam,39.95,"Two USB-A sockets on one hub, PSRAM, headphones and microSD slot. Listed out of stock.",https://www.adafruit.com/product/6200
+Instrument,M5Stack Tab5,60.00,"GT911 display variant only. Confirm touch revision, USB roles and battery option. Listed out of stock.",https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4
+Instrument,Waveshare ESP32-P4-NANO,,"Audio, Ethernet and USB-A. USB-C connects to a serial converter.",https://docs.waveshare.com/ESP32-P4-NANO
+Controller,Seeed XIAO RP2350,4.90,Small wired controller for a custom panel.,https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html
+Controller,Seeed XIAO ESP32-S3,7.49,Wi-Fi and BLE. Wireless MIDI needs its own firmware support.,https://www.seeedstudio.com/XIAO-ESP32S3-p-5627.html
+Controller,XIAO nRF52840 Sense,15.90,Map tilt to a musical parameter. USB device only.,https://www.seeedstudio.com/Seeed-XIAO-BLE-Sense-nRF52840-p-5253.html
+Controller,XIAO RP2350 + OLED base,19.80,"Grove, display, button and card slot. Check header assembly.",https://www.seeedstudio.com/Seeeduino-XIAO-Expansion-board-p-4746.html
+Controller,XIAO RP2350 + Round Display,22.90,Touch and storage. Check pin sharing and graphics support.,https://www.seeedstudio.com/1-28-Round-Touch-Display-for-Seeed-Studio-XIAO-ESP32.html
+Controller,RP2350 Touch LCD 1.28,18.99,Touch and motion control. Up to $23.99 depending on case.,https://www.waveshare.com/rp2350-touch-lcd-1.28.htm
+Controller,Waveshare RP2350-GEEK,9.99,Display MIDI messages routed to this device. Built-in screen and card slot.,https://www.waveshare.com/rp2350-geek.htm
+Touch,XIAO RP2350 + MPR121,12.85,Twelve separate pads. Add electrodes and wiring.,https://www.adafruit.com/product/1982
+Touch,XIAO RP2350 + Trill Bar,23.90,Up to five fingers on a 101.6 mm strip. Wire I²C.,https://shop.bela.io/collections/trill/products/trill-bar
+Touch,QT Py RP2040 + Trill Bar,28.95,Add a Qwiic cable with plugs at both ends. Test contact size as a timbre control.,https://www.adafruit.com/product/4900
+Module,Waveshare RP2040-Zero,3.99,Delta and Probe Hub used this board. Bare module. Keep USB and BOOT accessible.,https://www.waveshare.com/rp2040-zero.htm
+Module,Waveshare RP2040-Zero-M,4.99,Header variant for sockets or perfboard. Upper-end estimate.,https://www.waveshare.com/rp2040-zero.htm
+Module,Waveshare RP2350-Zero,4.79,Bare RP2350A module. Verify the carrier footprint and underside.,https://www.waveshare.com/product/rp2350-zero.htm
+Module,Waveshare RP2350-Zero-M,5.79,Header variant for sockets or perfboard. Upper-end estimate.,https://www.waveshare.com/product/rp2350-zero.htm
+Bridge,Waveshare RP2040-PiZero,9.99,Headless. Stock LCD HAT keys conflict with USB and SD.,https://www.waveshare.com/product/rp2040-pizero.htm
+Bridge,Waveshare RP2350-PiZero,9.99,Bare board with microSD slot. Verify J2 before host use.,https://www.waveshare.com/rp2350-pizero.htm
+Instrument,Raspberry Pi Zero,,Linux reuse option. One OTG data port. Allow for a hub and USB audio.,https://www.raspberrypi.com/products/raspberry-pi-zero/
+Module,Raspberry Pi Pico,4.00,Stock RP2040 target. Add peripherals in Hardware Designer.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Module,Raspberry Pi Pico 2,5.00,Stock RP2350A target. Add peripherals in Hardware Designer.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Bridge,Pico 2 + USB host socket,,PIO host on GP4 and GP5. Supply the external socket.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Instrument,"Pico 2 + OLED, SDIO, I²S DAC and USB",,Editable reference with external DAC and PIO host socket on GP14 and GP15.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Instrument,"Pico + OLED, SPI card and I²S DAC",,Editable playback wiring. Budget all three peripherals.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Module,WeAct RP2350B,,Alpha has run native rack tests. The R9 profile covers bench signals.,../../apc-emulator/standard/inventory.html#pico
+Module,YD-RP2040,,Charlie has run native rack tests. Bravo uses another YD. The profile follows Charlie.,../../apc-emulator/standard/inventory.html#pico
+Instrument,Wired R9 · WeAct + YD + OLED,,Alpha and Charlie with two TDM lanes. Check the physical jumpers.,../../apc-emulator/standard/inventory.html#pico
+Module,Seeed XIAO RP2040,,Eleven header GPIOs. D3 is GP29. Check the board definition.,https://wiki.seeedstudio.com/XIAO-RP2040/
+Module,Seeed XIAO RP2040 Plus,,Side headers mapped. Check the underside pads before extending.,https://wiki.seeedstudio.com/XIAO-RP2040/
+Module,Waveshare RP2040-Plus,,Common breadboard pin subset. Confirm the fitted flash.,https://www.waveshare.com/wiki/RP2040-Plus
+Module,Waveshare RP2350-Plus,,Common breadboard pin subset. Confirm the fitted flash.,https://www.waveshare.com/wiki/RP2350-Plus
+Module,Raspberry Pi Pico H,5.00,Header version of the RP2040 Pico. Common breadboard map.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Module,Raspberry Pi Pico W / WH,,WH has fitted headers. Common pin subset only. Allow for wireless firmware.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Module,Raspberry Pi Pico 2 W,,Header GPIO subset. Budget wireless services separately.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Bridge,XIAO RP2350 + PIO host socket,4.90,Module price only. Add a powered socket on D6 and D7.,https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html
+Bridge,RP2040-Zero + PIO host socket,3.99,Module price only. Add a powered socket on GP14 and GP15.,https://www.waveshare.com/rp2040-zero.htm
+Touch,Bela Trill Flex,19.00,Replaceable flexible electrodes. Sensor and base only. Add a microcontroller.,https://shop.bela.io/products/trill-flex

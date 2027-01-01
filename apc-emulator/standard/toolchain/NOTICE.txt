@@ -1,0 +1,29 @@
+The optional browser compiler packages microbit-clang-wasm 21.11.0-alpha.1.
+https://github.com/carlosperate/microbit-clang-wasm
+
+See LICENSES for upstream attribution and LLVM-LICENSE.txt for the compiler.
+The four LLVM WebAssembly modules are compressed with gzip. The JavaScript
+bundle is unchanged. This distribution omits the micro:bit sysroot and
+supplies no standard libraries. Only the freestanding kernel is compiled.
+
+The wasm32 target uses the LLVM compiler from @yowasp/clang
+22.0.0-git20695-13 (https://github.com/YoWASP/clang).
+The file wasm32-llvm.core.wasm.gz contains its compressed LLVM component.
+It shares the three identical adapters and the loader above. LLVM is
+distributed under Apache 2.0 with LLVM exceptions (LLVM-LICENSE.txt).
+The YoWASP sysroot is omitted.
+
+JavaScript derived from YoWASP/clang and @yowasp/runtime
+Copyright (c) Catherine (whitequark) and Carlos Pereira Atencio
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

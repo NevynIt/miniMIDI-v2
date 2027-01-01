@@ -1,0 +1,10 @@
+{
+  "name": "Gain",
+  "format": "q15",
+  "root": "gain",
+  "units": [
+    { "id": "gain", "sources": ["gain.cpp"], "requires": ["scale"] },
+    { "id": "scale", "sources": ["scale.cpp"], "requires": [] }
+  ],
+  "files": ["gain.cpp", "scale.cpp", "scale.hpp"]
+}

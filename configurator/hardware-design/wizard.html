@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Setup wizard · miniMIDI Labs</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="wizard.css">
+<header><nav aria-label="Labs">
+<a class="brand" href="../../" aria-label="miniMIDI Labs"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#58e1bc"/><path d="M6 17v-4m6 10V7m6 13V10m6 7v-4" stroke="#142737" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a>
+<a href="bench.html">Breadboard builds</a>
+<a href="./">Board finder</a><a href="../" target="_blank" rel="noopener">Hardware Designer ↗</a>
+</nav></header>
+<main>
+<div class="intro"><small>Setup wizard</small><button id="restart">Start over</button></div>
+<ol id="steps" aria-label="Setup progress"></ol>
+<div id="alert" role="alert"></div>
+<div class="workspace">
+<div class="pane">
+<section id="goals">
+<h1 tabindex="-1">What would you like to do?</h1>
+<p>Pick one or more. You can listen in the browser before buying anything.</p>
+<div id="uses" class="grid"></div>
+<h2>What should be on the board?</h2>
+<p>Optional. Choose the connections and controls that matter to you.</p>
+<div id="extras" class="chips"></div>
+<details id="more"><summary>More options · sensors, storage and wireless</summary><div id="additional" class="chips"></div></details>
+</section>
+<section id="hardware" hidden>
+<h1 tabindex="-1">Choose your hardware</h1>
+<p>The wizard prepares the GPIO map and hardware YAML for you.</p>
+<div id="assembly" hidden>
+<label>Copies of a single module <select id="quantity"></select></label>
+<label>Assembly <select id="mount"><option>Separate boards</option><option>Perfboard</option><option>Custom carrier PCB</option></select></label>
+<p class="fine">Kits and pairs keep their listed quantities. For mixed banks, use the <a href="./?build=bank">Board Finder</a>.</p>
+</div>
+<div id="suggestions" class="grid"></div>
+<label id="others">All matching options <select id="matches"></select></label>
+<div id="shopping"></div>
+<div class="actions"><button id="edit">Review in Hardware Designer ↗</button><button id="hardwareYaml">Hardware YAML ↓</button></div>
+<p id="edits" class="fine"></p>
+</section>
+<section id="music" hidden>
+<h1 tabindex="-1">Make it yours</h1>
+<p>Choose how you play. The wizard connects the modules in your rack.</p>
+<div id="musical"></div>
+</section>
+<section id="test" hidden>
+<h1 tabindex="-1">Try your rack</h1>
+<p id="route"></p>
+<div id="lab">
+<div class="actions"><button class="primary" id="listen">▶ Run in browser</button><button id="again" hidden>Replay</button></div>
+<svg id="trace" viewBox="0 0 640 94" role="img" aria-label="Audio waveform from the compiled rack"><path stroke="#58707f" d="M0 47H640"/><path id="signal" fill="none" stroke="#61edc7" stroke-width="2"/></svg>
+<div id="result" role="status"></div>
+<div id="keys" hidden aria-label="Test a note"></div>
+</div>
+<div id="checks"></div>
+<h2>Save or keep editing</h2>
+<div class="actions"><button id="openFW">Open in Firmware Designer ↗</button><button id="project">Firmware project ↓</button><button id="rack">Rack YAML ↓</button><button id="finalHardware">Hardware YAML ↓</button></div>
+<p class="fine" id="projectNote"></p>
+<h2>Board firmware</h2>
+<p id="scope"></p>
+<div class="actions"><button id="compileRack" class="primary">Build test firmware</button><button id="uf2" hidden>Download UF2 ↓</button></div>
+<p id="built" role="status"></p>
+</section>
+<div class="bottom"><button id="back">← Back</button><button class="primary" id="next">Choose hardware →</button></div>
+</div>
+<aside aria-label="Your instrument"><small>Your instrument</small>
+<div id="summary"></div>
+<p id="estimate"></p>
+<a href="./#research" target="_blank" rel="noopener">Prices and research ↗</a>
+</aside>
+</div>
+<footer>Everything runs in your browser. The wizard never connects to or installs software on a device.</footer>
+</main>
+<script type="module" src="wizard.mjs"></script>
+</html>

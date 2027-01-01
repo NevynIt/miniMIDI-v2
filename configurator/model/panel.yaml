@@ -1,0 +1,51 @@
+kind: hardware-design
+version: 1
+name: Panel
+primary: main
+components:
+  - id: main
+    profile: pico
+    revision: 1
+  - id: screen
+    profile: oled
+    revision: 1
+buses:
+  - id: displayBus
+    type: i2c
+    controller: main
+connections:
+  - id: screenLink
+    bus: displayBus
+    component: screen
+    port: display
+    pins:
+      sda: GP6
+      scl: GP7
+locks:
+  - connection: screenLink
+    signal: scl
+groups:
+  - id: display
+    name: Display
+    components:
+      - main
+      - screen
+    groups: []
+    ports:
+      - id: ext
+        bus: displayBus
+  - id: panel
+    name: Panel
+    components: []
+    groups:
+      - display
+    ports:
+      - id: expansion
+        bus: displayBus
+assembly:
+  - connection: screenLink
+    signal: sda
+    endpoint: '["displayBus","main","pico","GP6","screen","oled","display",null,"sda"]'
+    colour: blue
+    connected: true
+    verification: unverified

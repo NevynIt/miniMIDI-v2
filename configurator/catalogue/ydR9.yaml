@@ -1,0 +1,20 @@
+kind: hardware-profile
+version: 1
+id: ydR9
+revision: 1
+name: Charlie · YD-RP2040
+type: board
+source: labs/environment/BENCH.md#board-and-peripheral-map • labs/probe-hub/wiring/lines.json
+ports:
+  - id: receive
+    bus: tdm
+    role: peer
+    signals: [bclk, fs, data]
+  - id: send
+    bus: tdm
+    role: peer
+    signals: [bclk, fs, data]
+wiring:
+  pins: [GP4, GP5, GP8, GP9]
+  reserved: [GP0, GP1, GP2, GP3, GP6, GP7, GP10, GP11, GP12, GP13, GP14, GP15, GP16, GP17, GP18, GP19, GP20, GP21, GP22, GP23, GP24, GP25, GP26, GP27, GP28, GP29]
+  routes: []
