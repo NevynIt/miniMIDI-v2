@@ -1,5 +1,5 @@
 #pragma once
-#include "standalone.hpp"
+#include "speaker-profile.hpp"
 #include "tusb.h"
 
 // Called by the TinyUSB owner only. A single stereo OUT transfer can be in
@@ -88,7 +88,7 @@ public:
     state = State::absent;
     busy = false;
   }
-  void send(const Packet *src, uint32_t now) {
+  void send(const AudioPacket *src, uint32_t now) {
     if (!active())
       return;
     if (busy) {

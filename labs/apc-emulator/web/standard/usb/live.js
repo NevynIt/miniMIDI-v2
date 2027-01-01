@@ -1,3 +1,4 @@
+import {playPCM} from './playback.js';
 import {simulator,pico,frames,rate} from './io.js';
 import {ports} from './ports.js';
 import {batch,mountPanel} from './panel.js';
@@ -70,26 +71,12 @@ function playPacket(bytes,at,started){
  const pcm=new Int16Array(bytes.buffer,bytes.byteOffset+392,frames);
  cost=Math.max(cost,new DataView(bytes.buffer,bytes.byteOffset).getUint32(4,true));
  const canPlay=context?.state==='running'&&!muted;
- const buffer=canPlay?context.createBuffer(1,frames,rate):null;
- const channel=buffer?.getChannelData(0);
- for(let i=0;i<frames;i++){
-   peak=Math.max(peak,Math.abs(pcm[i]));
-   if(channel)channel[i]=pcm[i]/32768;
- }
- const t=now();
- if(!next||next<t||next>t+.1){
-   if(next&&next<t&&canPlay)drops++;
-   next=t+(remote ? .018 : .012);
- }
- if(buffer){
-   const src=context.createBufferSource();
-   // Touch browsers can defer JS timers on the first finger down. Refill
-   // from completed audio blocks too, even when those blocks were silent.
-   src.onended=pump;
-   src.buffer=buffer;src.connect(gain);src.start(next);
-   if(at!=null)showTiming(at,started);
- }
- next+=frames/rate;
+ const played=playPCM(pcm,rate,canPlay?context:null,gain,next,now,remote ? .018 : .012,pump);
+ peak=Math.max(peak,played.peak);
+ if(played.late)drops++;
+ next=played.start;
+ if(canPlay&&at!=null)showTiming(at,started);
+ next=played.next;
  const m=bytes.slice(8,136);
  midi.feedback(m,bytes.subarray(136,264),bytes.subarray(264,392));
  panel.paint(m,!last);last=m;

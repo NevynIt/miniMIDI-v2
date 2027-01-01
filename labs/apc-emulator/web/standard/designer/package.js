@@ -46,7 +46,7 @@ export function packBoot(project,image) {
  return {record,payload,destination,first:(destination-slotStart)/2048+1,slots:Math.ceil(payload.length/2048)};
 }
 
-export function assemble(template,target,record){
+export function assemble(template,target,record,offset=0x10000){
  const info=targets[target];
  require(info&&record[40+view(record).getUint32(8,true)-24]===(target==='rp2040'?1:2),'Wrong boot group for processor.');
  require(template.length>0&&template.length%512===0,'Invalid UF2 template.');
@@ -76,9 +76,9 @@ export function assemble(template,target,record){
  }
  return {uf2,core:count*256,used:(count+extra)*256,end:offset+extra*256};
 }
-export async function makeFirmware(project,image){
+export async function makeFirmware(project,image,receiver){
  const packed=packBoot(project,image);
- const response=await fetch(new URL(targets[image.target].file,import.meta.url));
+ const response=await fetch(new URL(receiver||targets[image.target].file,import.meta.url));
  require(response.ok,'Could not load the USB receiver for this board.');
  const template=new Uint8Array(await response.arrayBuffer());
  return {...packed,...assemble(template,image.target,packed.record)};

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="510" viewBox="0 0 1040 510" role="img" aria-labelledby="name description">
+<title id="name">Waveshare RP2350-USB-C 34641 connections</title>
+<desc id="description">Program using the port beside BOOT. Then disconnect and place the hub on that same port and connect the computer to the opposite end.</desc>
+<style>
+text{font-family:system-ui,sans-serif;fill:#edf5fd;font-size:17px}
+.big{font-weight:700;font-size:23px}
+.small{font-size:15px;fill:#bbcedd}
+.label{fill:#63e6c6;font-weight:650;font-size:16px;letter-spacing:1.3px}
+.box{stroke:#496073;stroke-width:1.6;fill:#1b2735}
+.path{stroke:#66dcc0;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+</style>
+<rect width="1040" height="510" rx="18" fill="#101821"/>
+<text x="32" y="46" class="big">Waveshare RP2350-USB-C · 34641</text>
+<text x="32" y="91" class="label">1   INSTALL</text>
+<path class="path" d="M197 143H415"/>
+<g text-anchor="middle">
+<rect x="32" y="114" width="165" height="58" rx="10" class="box"/><text x="114" y="149">PC · UF2</text>
+<text x="305" y="132" class="small">USB data</text>
+<rect x="415" y="104" width="315" height="78" rx="12" fill="#194337"/>
+<text x="476" y="138" class="big">6</text><text x="476" y="162" class="small">BOOT</text>
+<text x="579" y="149">RP2350</text><text x="688" y="149" class="big">9</text>
+<text x="842" y="150" class="small">Leave port 9 empty</text>
+</g>
+<path d="M32 211H1008" stroke="#385064"/>
+<text x="32" y="245" class="label">2   PLAY</text>
+<path class="path" d="M198 299H229V352H256M198 405H229V352M358 352H415M730 352H820"/>
+<g text-anchor="middle">
+<rect x="32" y="268" width="166" height="62" rx="10" class="box"/><text x="115" y="295">MPK mini mk3</text><text x="115" y="317" class="small">Keys 1 · Pads 10</text>
+<rect x="32" y="374" width="166" height="62" rx="10" class="box"/><text x="115" y="400">USB audio</text><text x="115" y="422" class="small">UAC1 · 48 kHz</text>
+<rect x="256" y="320" width="102" height="64" rx="10" class="box"/><text x="307" y="358">Hub</text>
+<rect x="415" y="313" width="315" height="78" rx="12" fill="#194337"/>
+<text x="476" y="348" class="big">6</text><text x="476" y="373" class="small">BOOT</text>
+<text x="579" y="358">RP2350</text><text x="688" y="358" class="big">9</text>
+<text x="476" y="300" class="small">Native host</text><text x="688" y="300" class="small">PIO device</text>
+<rect x="820" y="313" width="185" height="78" rx="12" class="box"/><text x="912" y="346">PC · Board Live</text><text x="912" y="370" class="small">MIDI + audio</text>
+</g>
+<text x="32" y="480" class="small">Disconnect before changing roles. Use one supply path and a compatible hub that cannot feed power back to the board.</text>
+</svg>

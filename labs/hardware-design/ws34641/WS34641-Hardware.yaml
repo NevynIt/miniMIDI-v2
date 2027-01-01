@@ -1,0 +1,227 @@
+kind: hardware-design
+version: 1
+name: WS34641 · MPK mini mk3 + USB audio + Board Live
+primary: main
+components:
+  - id: main
+    profile: bench_usbC
+    revision: 2
+  - id: host
+    profile: usbHost
+    revision: 1
+    usb:
+      processor: main
+      controller: native
+      connector: USB-C 6
+      power: Check CC, cable role and protected VBUS. Prevent reverse current before connecting.
+  - id: computer
+    profile: usbDevice
+    revision: 1
+    usb:
+      processor: main
+      controller: pio
+      connector: USB-C 9
+      pins:
+        dp: GP12
+        dm: GP13
+buses: []
+connections: []
+groups: []
+assembly: []
+locks: []
+extensions:
+  bench:
+    version: 1
+    number: '33'
+    trial: Play the physical MPK and a virtual controller together. Listen to the same rack on USB and in Board Live.
+    bom:
+      - Waveshare RP2350-USB-C 34641
+      - Compatible USB hub
+      - Akai MPK mini mk3
+      - UAC1 stereo USB playback adapter
+      - USB data cable
+    wires:
+      - from: Port 6
+        to: USB hub
+        kind: bus
+      - from: Hub
+        to: MPK mini mk3
+        kind: bus
+      - from: Hub
+        to: USB audio OUT
+        kind: bus
+      - from: Port 9
+        to: PC · GP12/13
+        kind: bus
+    notes:
+      - Port 6 beside BOOT hosts the hub. Program the board on this port before attaching the hub.
+      - Port 9 uses GP12 D+ and GP13 D− on PIO0 SM0–2 and DMA0 for the PC monitor. GP16 is the PIO1 status light.
+      - Use one supply path. Check available current and prevent USB backfeed. The PC may supply power through port 9.
+      - Full-speed UAC1 stereo PCM16, 48 kHz, adaptive or synchronous OUT without feedback. One MIDI keyboard, cable 0.
+      - Use MPK channel 1 for keys and channel 10 for Kit. Set K1–K5 to absolute CC 70–74.
+    scope: Dual USB performance image. Physical compatibility and sustained timing require a bench check.
+  boardGuide:
+    review:
+      - Port 6 beside BOOT hosts the hub. Program the board on this port before attaching the hub.
+      - Port 9 uses GP12 D+ and GP13 D− on PIO0 SM0–2 and DMA0 for the PC monitor. GP16 is the PIO1 status light.
+      - Use one supply path. Check available current and prevent USB backfeed. The PC may supply power through port 9.
+      - Full-speed UAC1 stereo PCM16, 48 kHz, adaptive or synchronous OUT without feedback. One MIDI keyboard, cable 0.
+      - Use MPK channel 1 for keys and channel 10 for Kit. Set K1–K5 to absolute CC 70–74.
+  portable:
+    version: 3
+    profiles:
+      - kind: hardware-profile
+        version: 1
+        id: bench_usbC
+        name: Waveshare RP2350-USB-C
+        source: https://github.com/waveshareteam/RP2350-USB-C/blob/main/hardware/schematics/RP2350-USB-C.pdf • labs/apc-emulator/usb-host/README.md
+        ports: []
+        type: board
+        revision: 2
+        wiring:
+          pins:
+            - GP12
+            - GP13
+            - GP16
+          reserved:
+            - GP16
+          routes: []
+        usb:
+          add:
+            native:
+              - device
+              - host
+            pio:
+              - device
+              - host
+      - kind: hardware-profile
+        version: 1
+        id: usbHost
+        revision: 1
+        name: USB Host
+        type: peripheral
+        source: miniMIDI Hardware Designer • USB connector template
+        ports: []
+        usbPort:
+          role: host
+          connector: USB-C
+          vbus: output
+          power: Provide a protected 5 V source for the peripheral.
+      - kind: hardware-profile
+        version: 1
+        id: usbDevice
+        revision: 1
+        name: USB Device
+        type: peripheral
+        source: miniMIDI Hardware Designer • USB connector template
+        ports: []
+        usbPort:
+          role: device
+          connector: USB-C
+          vbus: input
+          power: Check upstream VBUS and the board supply path.
+    positions: []
+    bindings: {}
+    boards: {}
+    processors:
+      - id: main
+        host: main
+        board: null
+        ref: null
+        platform: RP2350A
+        resources:
+          cores: 2
+          nominalClockHz: 150000000
+          sramBytes: 532480
+          pioBlocks: 3
+          stateMachinesPerBlock: 4
+          instructionsPerBlock: 32
+          dmaChannels: 16
+          spiControllers: 2
+          i2cControllers: 2
+        memory: []
+        usb:
+          processor: main
+          policy: fixed
+          requiredModes:
+            - fixed
+          ports:
+            - role: host
+              connector: USB-C 6
+              vbus: output
+              power: Check CC, cable role and protected VBUS. Prevent reverse current before connecting.
+              id: host
+              component: host
+            - role: device
+              connector: USB-C 9
+              vbus: input
+              power: Check upstream VBUS and the board supply path.
+              id: computer
+              component: computer
+          modes:
+            - id: fixed
+              paths:
+                - id: host
+                  controller: native
+                - id: computer
+                  controller: pio
+                  pins:
+                    dp: GP12
+                    dm: GP13
+          signals:
+            - pin: GP12
+              connection: USB.computer
+              signal: D+
+            - pin: GP13
+              connection: USB.computer
+              signal: D−
+        gpio:
+          - pin: GP12
+            pad: null
+            net: null
+            state: assigned
+            reserved: false
+            users:
+              - connection: USB.computer
+                signal: D+
+          - pin: GP13
+            pad: null
+            net: null
+            state: assigned
+            reserved: false
+            users:
+              - connection: USB.computer
+                signal: D−
+          - pin: GP16
+            pad: null
+            net: null
+            state: reserved
+            reserved: true
+            users: []
+    paths: []
+    services: []
+    headerColumns:
+      - contact
+      - sourceNet
+      - targetNet
+    headers: []
+    partColumns:
+      - value
+      - footprint
+      - doNotPopulate
+      - padNetPairs
+    clocks: []
+    reservations:
+      - main reserves GP16
+      - main · USB fixed · host host · Native USB
+      - main.GP12 carries computer D+
+      - main.GP13 carries computer D−
+      - main · USB fixed · computer device · PIO · GP12 / GP13
+    review: []
+    deferred:
+      - main · USB fixed · computer USB PIO program, state machines and timing
+      - main · Check USB drivers, bandwidth, power and recovery for each required mode.
+      - Allocate CPU work, memory, PIO state machines, IRQs and DMA channels.
+      - Schedule TDM slots and output enables independently of the shared clock.
+      - Confirm fitted options, USB roles, storage media, power and actual performance.
+    evidence: Design data only. Header pairs use matching contact numbers. Component presence, fitting and signal integrity are unverified.

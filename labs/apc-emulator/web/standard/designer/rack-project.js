@@ -308,6 +308,6 @@ ${binding?'    circuitCall(mm::Stop);':''}
 MM_EXPORT(local::Rack)
 `;
  return {name,...(binding?{circuit:binding.project.circuit}:{}),format:'q15',root:'rack',units:[{id:'rack',sources:['rack.cpp'],requires:[]}],
-   files,mounts:[],commands:'48 104\n67 98',layout:{instances:jobs.length,kernels:code.size,bytes,
+   files,mounts:[],commands:'48 104\n67 98',layout:{audioOutputs:audio,instances:jobs.length,kernels:code.size,bytes,
      bank:bank?.layout,direct:!!direct,state:stateWords*4+portBytes,inputs,midiInputs:addressed?midiInputs:endpoints.map(j=>({id:j.id,module:j.module,cable:0})),sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
 }

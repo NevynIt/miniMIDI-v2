@@ -1014,6 +1014,28 @@ function performanceRack(selection, controls, player, report) {
   };
 }
 
+// usb/playback.js
+function playPCM(pcm, rate2, context2, gain, next, now, lead, pump) {
+  const buffer = context2?.createBuffer(1, pcm.length, rate2);
+  const channel = buffer?.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < pcm.length; i++) {
+    peak = Math.max(peak, Math.abs(pcm[i]));
+    if (channel) channel[i] = pcm[i] / 32768;
+  }
+  const t = now();
+  const late = !!(buffer && next && next < t);
+  if (!next || next < t || next > t + 0.1) next = t + lead;
+  if (buffer) {
+    const src = context2.createBufferSource();
+    if (pump) src.onended = pump;
+    src.buffer = buffer;
+    src.connect(gain);
+    src.start(next);
+  }
+  return { peak, late, start: next, next: next + pcm.length / rate2 };
+}
+
 // usb/ports.js
 function ports($, send, report, options = {}) {
   const { extra = [], apc = true, reset = () => send(1, [144, 81, 127]), connect = "Connect APC" } = options;
@@ -1164,6 +1186,7 @@ export {
   mountPanel,
   openRack,
   performanceRack,
+  playPCM,
   ports,
   preparePlayer,
   surfaceProgram

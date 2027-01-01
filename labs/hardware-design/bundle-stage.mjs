@@ -7,6 +7,7 @@ const standard = fileURLToPath(new URL('../apc-emulator/web/standard/', import.m
 const output = new URL('../../configurator/web/hardware-design/stage-standard.mjs', import.meta.url)
 const entry = `export {openRack,preparePlayer,performanceRack} from './designer/performance.js'
 export {lamp,lamps} from './usb/io.js'
+export {playPCM} from './usb/playback.js'
 export {ports} from './usb/ports.js'
 export {mountPanel} from './usb/panel.js'
 export {surfaceProgram} from './usb/session.js'`

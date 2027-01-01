@@ -17,6 +17,10 @@ Open the [setup wizard](https://ai.dweomyr.it/minimidi/configurator/hardware-des
 
 The [wizard](../../configurator/web/hardware-design/wizard.mjs) uses the same product catalogue, matcher, hardware writer and reader as the finder. Add a product with its sourced routes and update the survey, product records and model tests together. The [compiler frame](../apc-emulator/web/standard/designer/wizard-engine.mjs) reads RackModel types and accepts compatible surface outputs, note-driven generators and single-input audio or MIDI effects. New port layouts need a wiring rule in that frame. Both paths use the existing BlockPlan and Firmware Designer compiler. On unsupported processors only the musical rack transfers, using a labelled RP2350 reference for simulation. Keep the hardware YAML separately.
 
+## Board Live
+
+[Connect the board](https://ai.dweomyr.it/minimidi/configurator/hardware-design/board.html) to use the computer as a virtual MIDI controller and audio monitor. The [WS34641 performance release](ws34641/README.md) includes editable hardware and two rack projects, the native USB host, PIO CDC and an optional APC1 controller on the RP2350. Choose **Download performance UF2** in Firmware Designer. USB serial tests remain available separately.
+
 ## Live instrument
 
 Choose **Play** on a catalogue card or wiring sheet to keep the board, mounting and headers. **Try & build** opens the same playground. Firmware Designer compiles the chosen C++ group once per plan. The simulator calls its MM2 entry point in WebAssembly and Web Audio plays its 32-frame Q15 blocks at 48 kHz. Opening another controller leaves the running group intact.

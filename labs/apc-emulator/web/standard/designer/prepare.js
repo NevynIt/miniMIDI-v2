@@ -61,13 +61,13 @@ export async function run(project,wasm=null){
  for(const v of result.audio)peak=Math.max(peak,Math.abs(v));
  return {wasm,...result,peak};
 }
-export async function build(project,model,hardware){
+export async function build(project,model,hardware,waveshare=false){
  const target=model.settings.board;
  if(hardware&&processor(hardware)!==target)throw Error('The main processor in the hardware design does not match the selected target.');
  if(hardware?.requiresReview)throw Error('Open Hardware Designer to resolve the reported hardware issues before preparing this target.');
  const arm=await compile(project,target);
- const packed=await makeFirmware(project,arm);
- const flashBytes=flashLimit(target,hardware);
+ const packed=await makeFirmware(project,arm,waveshare?'ws34641-serial.uf2':undefined);
+ const flashBytes=Math.min(flashLimit(target,hardware),waveshare?2097152:Infinity);
  if(packed.end>flashBytes)throw Error('Flash needs '+packed.end+' bytes including the boot offset. Selected board has '+flashBytes+'.');
  const cpu=model.arenas.find(p=>p.cpu===0);
  const reserve=Math.min(64,cpu?.moduleKiB??64)*1024;

@@ -5,6 +5,7 @@
 #include "pico/multicore.h"
 #include "pico/stdlib.h"
 #include "pico/util/queue.h"
+#include "standalone.hpp"
 #include "speaker.hpp"
 #include "status.hpp"
 #include "tusb.h"

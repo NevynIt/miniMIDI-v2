@@ -41,15 +41,38 @@ function firmwareWorkshop(host) {
  function context(){
    return {model:host.model(),graph:host.plan(),name:host.rack().name,types:RackModel.types,study:ArmStudy,header:globalThis.miniMidiHeader};
  }
+ function wave(){
+   if(!hardwareText||!hardware||host.model().settings.board!=='rp2350')return false;
+   const design=rackYaml.load(hardwareText,{schema:rackYaml.JSON_SCHEMA});
+   return design.components.some(c=>c.id===design.primary&&c.profile==='bench_usbC')&&
+     design.components.some(c=>c.profile==='usbHost'&&c.usb?.processor===design.primary&&c.usb.controller==='native'&&c.usb.connector==='USB-C 6');
+ }
+ function musicBoard(){
+   return wave()&&state.mode==='rack'&&!state.input&&host.model().steps.some(j=>j.run&&['mpkMini3','midiKeys'].includes(j.module))&&host.model().steps.some(j=>j.run&&j.module==='audioOut');
+ }
+ function boardPanel(){
+   if(!musicBoard())return '';
+   const music=firmware?.music;
+   const live=location.port==='8103'?location.origin.replace(/:8103$/,':8115')+'/hardware-design/board.html':'/minimidi/configurator/hardware-design/board.html';
+   return `<section class="fw-card"><h4>WS34641 · Play on the board</h4>
+   <p>Native USB-C 6 hosts one MIDI keyboard and a UAC1 48 kHz stereo output via hub. PIO USB-C 9 connects to the PC on GP12/13. Use one power source. Install through port 6 before moving the cable. The board keeps running without the browser.</p>
+   <p>Each MM2 group has 64 KiB for code, state and buffers. M1 gives the rack the full window. The APC controller has a separate group.</p>
+   <div class="fw-tools">${host.model().tracks.some(t=>t.slots>8)?button('shorten','Limit tracks to 8 buffers'):''}
+   <a class="nativeLink" href="${live}" target="_blank" rel="noopener">Board Live ↗</a></div>
+   ${music?`<p>Ready · ${bytes(music.uf2.length)} UF2 · ${music.mpk?'MPK mini mk3':'USB MIDI keys'}${music.apc?' · virtual APC':''}${music.tracks?' · Circuit Tracks':''}. Other inputs remain in the design. ${music.knobs?'Register and insert control starts at CC '+music.first+'.':''}</p>
+   <div class="fw-tools">${button('host','Download performance UF2','hot')}${navigator.serial?button('boot','Restart MM2 in BOOTSEL'):''}${window.showDirectoryPicker?button('drive','Write to BOOTSEL drive'):''}</div>
+   <p>Installing replaces the serial receiver. After installation, hold BOOT while connecting port 6 for later updates. If drive access fails, copy the performance UF2 manually.</p>`: '<p>Choose Build below to prepare a performance UF2 and a separate serial test image.</p>'}
+   </section>`;
+ }
  function boards(){
    const chip=host.model().settings.board;
-   const opts=[['rp2040','Pico · RP2040'],['rp2350','Pico 2 · RP2350']];
-   return `<div class="fw-top"><div><h3>Firmware Designer</h3><span>${esc(hardware?.name||'Stock board')} · USB serial</span></div>
+   const opts=[['rp2040','Pico · RP2040'],['rp2350',wave()?'WS34641 · RP2350':'Pico 2 · RP2350']];
+   return `<div class="fw-top"><div><h3>Firmware Designer</h3><span>${esc(hardware?.name||'Stock board')} · ${musicBoard()?'USB host + PC':'USB serial'}</span></div>
      <label>Build target<select id="fwTarget" aria-label="Build target">${opts.map(([id,n])=>menu(id,n,chip)).join('')}</select></label></div>
      <div class="fw-tools">${pick('fwHardware','Hardware YAML','.yaml,.yml')+pick('fwOpen','Open project','.yaml,.yml,.json')+button('save','Save project')}</div>
      ${hardware?details(hardware.processors.length+' processor'+(hardware.processors.length===1?'':'s')+' · '+(hardware.requiresReview?'Needs review':'Hardware input'),rows(hardware.processors.map(p=>[p.id,p.platform+' · '+((p.resources?.sramBytes||0)/1024)+' KiB SRAM']))+
        hardware.review.map(r=>`<p>${esc(r)}</p>`).join('')+hardware.verification.filter(v=>v.result==='failed').map(v=>`<p>${esc(v.id||v.component)} failed verification.</p>`).join('')+
-       '<p>Only the main processor is packaged. Attached devices and remote processors stay in the hardware plan.</p>'+button('detach','Use stock board')):''}`;
+       '<p>Only the main processor is packaged. Check the selected image for physical I/O support.</p>'+button('detach','Use stock board')):''}`;
  }
  const list=Object.values(RackModel.types);
  const tools=()=>MediaTools.map(([title,text,scope])=>`<li><strong>${esc(title)}</strong><span>${esc(text)}</span><b>${esc(scope)}</b></li>`).join('');
@@ -148,7 +171,7 @@ function firmwareWorkshop(host) {
       ${details('Test notes and MIDI CC',`<p>One pair per line. Use 0–127 for a note, 128 + controller number for a connected CC. Follow it with a value from 0 to 127. Use 0 to release a key. The test plays all commands before block one.</p>
          <label>Commands<textarea id="fwEvents" rows="3" maxlength="1600">${esc(state.events??'48 104\n67 98')}</textarea></label>`)}
       ${active.some(j=>j.bus)&&active.every(j=>j.cpu===0)?`<label><input id="fwLoopback" type="checkbox" ${state.loopback?'checked':''}> Loop back TDM channels in memory for this test</label>`:''}
-      <p>The local build links the current settings and active routes in one Q15 group. It calls each node in order on one core. Live swaps, hardware drivers and TDM transport remain in the plan.</p>
+      <p>The local build links the selected routes and program choices in one Q15 group. It calls each node in order on one core. ${musicBoard()?'The performance image adds the hub, MIDI, audio and PC drivers.':'The serial test image leaves physical I/O to a board integration.'}</p>
       <div class="fw-tools"><button data-rack="tab:Design">Edit routing</button><button data-plan="view:Inventory">Full inventory</button><button data-plan="view:Memory">Plan memory</button></div>
 
       ${m.settings.requests.length?`<p class="fw-warning">Unlinked service requests · ${esc(m.settings.requests.join(', '))}</p>`:''}`;
@@ -182,7 +205,7 @@ function firmwareWorkshop(host) {
      detail=`<h4>Linked group · ${bytes(f.payload.length)}</h4>
        ${bars([['Code',a.code],['Constants',a.rodata],['Data',a.data+a.zero],['Layout',extra]])}
        ${rows([['First address',hx(f.destination)],['Placement records',f.arm.fixups.length],['Unused in slots',bytes(slots*2048-f.payload.length)],['Frame in receiver','5,960 B']])}
-       <h4>Flash · ${bytes(f.end)} / ${bytes(f.flashBytes)}</h4><p>${bytes(f.used)} programmed · ${bytes(f.flashBytes-f.end)} left after the image</p>
+       <h4>${f.music?'Serial test · ':''}Flash · ${bytes(f.end)} / ${bytes(f.flashBytes)}</h4><p>${bytes(f.used)} programmed · ${bytes(f.flashBytes-f.end)} left after the image</p>
        ${bars([['Receiver',f.core],['Gap',65536-f.core],['Boot record',f.end-65536],['Free',f.flashBytes-f.end]])}
        ${project.circuit?`<p>Scene media · ${bytes(project.circuit.media.length/2)} read directly from flash, included in the boot record.</p>`:''}
        <p>The boot record starts at 0x10010000. It contains the linked group, test commands, input and mounts. The gap stays untouched.</p>`;
@@ -215,20 +238,20 @@ function firmwareWorkshop(host) {
      ${ready&&project.root==='instrument'&&project.format==='q15'?button('apcPlay','Play build on APC','hot'):''}
      ${plot}
      ${firmware?`<p>${esc(project.name)} · ${firmware.arm.target.toUpperCase()} · USB serial test firmware. Silent at startup. Run <code>preview</code> over USB to check the digital output. No automatic installation.</p>
-         <div class="fw-tools">${button('uf2','Download UF2','hot')+(project.circuit?'':button('group','MM2 group'))+button('elf','ELF')}</div>
+         <div class="fw-tools">${button('uf2',wave()?'Download serial test UF2':'Download UF2',wave()?'':'hot')+(project.circuit?'':button('group','MM2 group'))+button('elf','ELF')}</div>
          ${navigator.serial?`<div class="fw-tools">${project.circuit?'':button('test','Test in RAM','',testing)}${button('verify','Check installed UF2','',testing)}
           ${button('capture','Capture from Pico','',testing)}
           ${testing?button('cancelCapture','Cancel capture'):''}
           ${take?button('hearDevice','▶ Pico output')+button('wav','Download WAV'):''}</div>
           <p>Use a trusted, idle MM2 board. ${project.circuit?'Install the scene UF2 before testing.':'A RAM test replaces the temporary group.'} Checking flash runs the installed preset. Capture reads the first audio output of the installed preset, one block at a time. This can take longer than playback. These tests leave flash unchanged.</p>`:'<p>Open in a browser with Web Serial to compare against your board.</p>'}
-         ${details('Installation and recovery','<p>For a stock Pico or Pico 2 only. Installing a UF2 replaces the firmware in flash. Use a matching board and trusted code. Hold BOOTSEL while connecting it and copy the UF2. The receiver accepts id, preview and bootsel over USB serial. Preview reports the checksum, total and peak microseconds and late blocks. It does not drive an audio jack.</p>')}`:''}
+         ${wave()?'<p>Serial tests use the separate WS34641 receiver on port 6. The performance image uses Board Live instead.</p>':details('Installation and recovery','<p>For a stock Pico or Pico 2 only. Installing a UF2 replaces the firmware in flash. Use a matching board and trusted code. Hold BOOTSEL while connecting it and copy the UF2. The receiver accepts id, preview and bootsel over USB serial. Preview reports the checksum, total and peak microseconds and late blocks. It does not drive an audio jack.</p>')}`:''}
      ${project?`<div class="fw-tools">${button('source','C++ project')+(ready&&!project.circuit?button('wasm','WebAssembly'):'')}</div>`:''}
      </section>`;
  }
  function render(){
    const signature=JSON.stringify([host.rack(),host.model().settings]);
    if(signature!==key){invalidate();comparison=[];checking++;key=signature}
-   return `<div id="fwWorkshop">${boards()}<div class="fw-tools"><a href="usb/" class="nativeLink">APC Live · USB &amp; simulator</a> ${button('apc','Open APC instrument')}</div><div class="fw-grid"><div><section class="fw-card">${choose()}</section>${results()}</div><div>${readiness()}${memory()}</div></div></div>`;
+   return `<div id="fwWorkshop">${boards()}<div class="fw-tools"><a href="usb/" class="nativeLink">APC Live · USB &amp; simulator</a> ${button('apc','Open APC instrument')}</div><div class="fw-grid"><div><section class="fw-card">${choose()}</section>${boardPanel()}${results()}</div><div>${readiness()}${memory()}</div></div></div>`;
  }
  function paint(){
    const box=$('fwWorkshop');
@@ -264,10 +287,15 @@ function firmwareWorkshop(host) {
      trial=result;
      if(listen){status='Browser replay ready.';play();return}
      status='Linking '+ctx.model.settings.board.toUpperCase()+' and packaging USB firmware…';paint();
-     const image=await build.build(src,ctx.model,hardware);
+     const image=await build.build(src,ctx.model,hardware,wave());
+     if(token!==revision)return;
+     if(musicBoard()){
+       const tempo=[...ctx.graph.nodes.values()].find(n=>n.module==='sequencer')?.values.tempo||120;
+       image.music=await (await import('./ws34641.js')).makeBoard(src,image,RackModel.types,tempo);
+     }
      if(token!==revision)return;
      if(image.arm.target!==host.model().settings.board)throw Error('The board changed. Rebuild before downloading.');
-     firmware=image;status='Firmware ready · '+bytes(image.uf2.length)+' UF2 file.';
+     firmware=image;status=image.music?'Performance UF2 ready above. USB serial test tools below.':'Firmware ready · '+bytes(image.uf2.length)+' UF2 file.';
    }catch(e){if(token===revision)notice=e.message}
    finally{if(token===revision){busy=false;paint()}}
  }
@@ -460,6 +488,28 @@ function firmwareWorkshop(host) {
        const settings=BlockPlan.fresh();settings.board=host.model().settings.board;
        host.open({format:'miniMIDI.block-plan',version:1,rack:r,frames:32,rate:48000,settings});
        delete state.events;state.loopback=false;state.input=src.id;select('rack');return;
+     }
+     case 'shorten':{
+       const data=BlockPlan.exportPlan(host.model(),host.rack());
+       const settings=structuredClone(data.settings);
+       for(const t of settings.tracks)if(t.slots>8){
+         if(t.future>=8)throw Error('Adjust Future in Memory before reducing buffers.');
+         t.slots=8;
+       }
+       const check=BlockPlan.calculate(host.plan(),BlockPlan.validate(settings));
+       if(check.reasons.length)throw Error(check.reasons.join(' '));
+       host.open({...data,settings});host.show();return;
+     }
+     case 'host':if(firmware?.music)download('WS34641-Performance.uf2',firmware.music.uf2);return;
+     case 'boot':case 'drive':{
+       const music=firmware?.music;
+       if(!music)return;
+       const device=await (key==='boot'?navigator.serial.requestPort():window.showDirectoryPicker({mode:'readwrite'}));
+       const tools=await import('./ws34641.js');
+       if(music!==firmware?.music)return;
+       const ok=key==='boot'?await tools.requestBoot(device):await tools.writeDrive(device,music.uf2);
+       if(ok)status=key==='boot'?'Wait for the RP2350 drive, then copy or write the performance UF2.':'File sent. Check the drive disappears and the board restarts.';
+       paint();return;
      }
      case 'save':return save();
      case 'mode':return select(arg);
