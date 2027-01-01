@@ -1,3 +1,4 @@
+import {validatePool} from './shared.js';
 // Validation happens before fetching the toolchain or writing its virtual files.
 export const slotStart = 0x20010000, slotEnd = 0x20020000;
 export const formats = {q15: 1, f32: 2, f16: 3};
@@ -11,7 +12,11 @@ export function validateProject(project, target) {
   const {format, files, units, root, base = slotStart} = project;
   if (typeof format !== 'string' || !Object.hasOwn(formats, format))
     throw Error('Choose an audio format of q15, f32 or f16.');
-  if (!Number.isInteger(base) || base < slotStart || base >= slotEnd || base % 2048)
+  if (project.pool) {
+    if (!['rp2350','wasm32'].includes(target) || root !== 'rack' || base !== slotStart)
+      throw Error('Expected a local RP2350 rack.');
+    validatePool(project.pool, project.destination ?? base);
+  } else if (!Number.isInteger(base) || base < slotStart || base >= slotEnd || base % 2048)
     throw Error('Use a 2 KiB aligned base in [0x20010000, 0x20020000).');
   if (!files || typeof files !== 'object' || Array.isArray(files)) throw Error('Missing project files.');
   for (const [file, text] of Object.entries(files)) {

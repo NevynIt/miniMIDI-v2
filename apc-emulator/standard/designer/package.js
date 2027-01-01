@@ -1,3 +1,4 @@
+import {placement} from '../native/shared.js';
 
 // Embed one MM2 group in a stock Pico flash receiver. Preserve the SDK's RP2350
 // family-specific preamble, renumber only blocks belonging to the target family.
@@ -43,7 +44,7 @@ export function packBoot(project,image) {
  record.set(ramp(image.format),pos);
  if(media)record.set(media,pos+128);
  data.setUint32(28,crc32(record.subarray(32),crc32(record.subarray(0,28))),true);
- return {record,payload,destination,first:(destination-slotStart)/2048+1,slots:Math.ceil(payload.length/2048)};
+ return {record,payload,destination,first:(destination-slotStart)/(image.pool?.unit??2048)+1,slots:image.pool?placement(image,destination).slots:Math.ceil(payload.length/2048)};
 }
 
 export function assemble(template,target,record,offset=0x10000){
@@ -77,6 +78,7 @@ export function assemble(template,target,record,offset=0x10000){
  return {uf2,core:count*256,used:(count+extra)*256,end:offset+extra*256};
 }
 export async function makeFirmware(project,image,receiver){
+ require(!image.pool,'Shared racks require the performance runtime.');
  const packed=packBoot(project,image);
  const response=await fetch(new URL(receiver||targets[image.target].file,import.meta.url));
  require(response.ok,'Could not load the USB receiver for this board.');

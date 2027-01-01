@@ -39,7 +39,6 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
     stateWords+=api.stateWords?.(j.module)??model.types?.[j.module]?.stateWords??plan.nodes.get(j.id).definition.stateWords??64;
     return start;
  });
- ensure(bytes+stateWords*4<65536,'State and rings exceed the 64 KiB MM2 group. Shorten tracks in Memory.');
  const files={'minimidi.hpp':api.header,'tables.hpp':header};
  if(binding){
    ensure(jobs.some(j=>j.id===binding.id&&j.module==='audioIn')&&binding.project?.circuit,'Choose an active Circuit audio input.');
@@ -193,7 +192,6 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
  const thru=direct&&midiInputs.map(p=>first.deps.some(l=>l.src.id===p.id)?
     (['apc','apcMk2'].includes(p.module)?36:0):-1);
  const portBytes=midiInputs.length*388;
- ensure(bytes+stateWords*4+portBytes<65536,'State, MIDI ports and rings exceed the 64 KiB MM2 group.');
  const portCode=midiInputs.length?`
     // Same command packing as the APC Live module. Each input keeps its
     // own velocity plane and a channel mask per pitch for overlapping keys.
@@ -248,7 +246,11 @@ ${parts.join('\n')}
 namespace local {
 using minimidi::Window;
 static int states[${stateWords}],controls[${jobs.length}][2],cc[${inputs.length||1}];
-alignas(4) static mm::u8 ring[${bytes||1}],keys[128];
+#ifdef MM_SHARED
+[[gnu::section(".mm_ring")]]
+#endif
+alignas(4) static mm::u8 ring[${bytes||1}];
+static mm::u8 keys[128];
 static Window a,b,out,second;
 ${bank?.source??''}
 ${midiInputs.length?`struct Input{mm::u8 notes[128];unsigned short held[128];int value;};

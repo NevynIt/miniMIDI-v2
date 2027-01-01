@@ -155,6 +155,9 @@ window.addEventListener('message', (e) => {
         if (keys.length) music[field] = keys
       }
     }
+    if (params.get('mpkKit') === '1' && music.surfaces.includes('mpkMini3') && goals.has('synth')) {
+      midiOptions.ports.mpkMini3 = { channel: 0, cc: 70, kit: true }
+    }
     clearTimeout(startup)
     if (step === 2) renderMusic()
     enterPlayer()
@@ -229,10 +232,7 @@ let direct = recipe && params.get('play') === '1'
 function enterPlayer() {
   if (direct && step === 1 && isRecipe(rows) && hardware && catalogue) {
     direct = false
-    if (params.get('mpkKit') === '1' && music.surfaces.includes('mpkMini3') && goals.has('synth')) {
-      midiOptions.ports.mpkMini3 = { channel: 0, cc: 70, kit: true }
-      renderMusic()
-    }
+    if (midiOptions.ports.mpkMini3?.kit) renderMusic()
     show(3)
   }
 }
@@ -432,7 +432,7 @@ async function choose(next) {
   $('edits').textContent = ''
   try {
     const result = isRecipe(rows)
-      ? await makeBench(recipe, sideHeaders)
+      ? await makeBench(recipe, sideHeaders, { boardLive: recipe.number === '33' })
       : await makeDesign(rows, [...goals], mount)
     if (token !== version) return
     hardware = result
@@ -517,9 +517,12 @@ function showShopping() {
     box.append(info(design.extensions.boardGuide.transport, 'caution'))
   box.append(
     info(
-      stock(rows) && !check.requiresReview && h.processors.length === 1
-        ? 'A USB serial test build is available. It runs the local rack. Hardware drivers are separate.'
-        : 'Plan and simulate this setup. No board-specific UF2 is available here.',
+      design.components.some((c) => c.profile === 'bench_usbC') &&
+        design.components.some((c) => c.usb?.connector === 'USB-C 9' && c.profile === 'usbDevice')
+        ? 'Select MPK mini mk3 or MIDI keys and a synth to build a performance UF2. Connect the keyboard and sound card via hub on port 6. Port 9 is for Board Live.'
+        : stock(rows) && !check.requiresReview && h.processors.length === 1
+          ? 'A USB serial test build is available. It runs the local rack. Hardware drivers are separate.'
+          : 'Plan and simulate this setup. No board-specific UF2 is available here.',
       'caution',
     ),
   )
@@ -789,11 +792,16 @@ async function review() {
     $('projectNote').textContent = result.project
       ? 'The firmware project includes your editable rack, settings and hardware YAML.'
       : 'Simulation uses a Pico 2 reference budget. Open the musical rack separately in Firmware Designer. This processor has no firmware target.'
-    $('scope').textContent = result.canBuild
-      ? 'This creates a ' +
-        (result.target === 'rp2350' ? 'Pico 2' : 'Pico') +
-        ' USB serial test image of the local rack. USB MIDI routing, physical surfaces, audio hardware and remote processors require separate firmware support.'
-      : 'No test image for this configuration. Choose a stock Pico or Pico 2 with a valid local rack to build a UF2.'
+    $('compileRack').textContent = result.performance
+      ? 'Build performance firmware'
+      : 'Build test firmware'
+    $('scope').textContent = result.performance
+      ? 'WS34641 · Port 6 hosts one MIDI keyboard and a UAC1 sound card. Board Live on port 9 provides audio monitoring and virtual inputs. Launchpad has no physical binding. Open Firmware Designer for installation controls.'
+      : result.canBuild
+        ? 'This creates a ' +
+          (result.target === 'rp2350' ? 'Pico 2' : 'Pico') +
+          ' USB serial test image of the local rack. USB MIDI routing, physical surfaces, audio hardware and remote processors require separate firmware support.'
+        : 'No test image for this configuration. Choose a stock Pico or Pico 2 with a valid local rack to build a UF2.'
     enable()
     const loading = await ready
     if (token !== version || step !== 3) return
@@ -888,7 +896,7 @@ async function run(action, note) {
   if (build) {
     image = null
     $('uf2').hidden = true
-    $('built').textContent = 'Preparing the test image…'
+    $('built').textContent = 'Preparing firmware…'
   }
   $('result').textContent =
     action === 'note'
@@ -934,7 +942,8 @@ for (const [index, key] of ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C⁺'].entries()
 $('listen').onclick = () => run('play')
 $('again').onclick = play
 $('compileRack').onclick = () => run('build')
-$('uf2').onclick = () => download(image, plan.target + '-rack-test.uf2')
+$('uf2').onclick = () =>
+  download(image, plan.performance ? 'WS34641-Performance.uf2' : plan.target + '-rack-test.uf2')
 $('rack').onclick = () => download(plan.rack, 'rack.yaml')
 $('project').onclick = () => download(plan.project, 'firmware.yaml')
 $('openFW').onclick = () => sendDesign(plan.project || plan.rack, 'designer-rack', missed)

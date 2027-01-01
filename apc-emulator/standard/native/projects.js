@@ -27,7 +27,7 @@ export function check(project,target){
   if(typeof project?.name!=='string'||!project.name.trim()||project.name.length>96) throw Error('Enter a project name of 1–96 characters.');
   files(project);
   validateProject(project,target);
-  if(project.destination!==undefined)validateProject({...project,base:project.destination},target);
+  if(!project.pool&&project.destination!==undefined)validateProject({...project,base:project.destination},target);
 }
 export function compile(project,target){
   return new Promise((resolve,reject)=>{

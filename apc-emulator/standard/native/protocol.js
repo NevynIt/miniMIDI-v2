@@ -100,6 +100,7 @@ export class Connection{
     ensure(FORMAT[format]&&files.length<=2&&files.every(b=>b.length<=2048),'Check format or file sizes.');
     const dest=image.destination??base;
     ensure(format===image.format,'Image and buffer formats differ.');
+    ensure(!image.pool,'Shared racks need the matching performance runtime.');
     const expected=previewPlacement(image,dest);
     this.placement=null;
     await this.ok('cancel');

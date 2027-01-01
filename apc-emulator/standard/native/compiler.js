@@ -1,3 +1,4 @@
+import {script} from './shared.js';
 // Adapted from rack-build.js. Each request gets a fresh virtual filesystem.
 // The two LLVM backends cache their compiler modules independently.
 import {validateProject, resolveImports, formats, cpu} from './link-project.js';
@@ -55,7 +56,7 @@ export async function compileProject(project, target, readAsset = fetchAsset) {
     for (const file of providers.get(id).sources) {
       const object = 'unit' + objects.size + '.o';
       await compile('project/' + file, object, ['-I.', '-Iproject', '-include', 'entry.hpp',
-        '-DMM_FORMAT=' + formats[project.format]]);
+        ...(project.pool&&!wasm?['-DMM_SHARED']:[]), '-DMM_FORMAT=' + formats[project.format]]);
       objects.set(object, {id, file});
       sources.push({id, file, bytes: (await session.readFile(object)).length});
     }
@@ -69,14 +70,16 @@ export async function compileProject(project, target, readAsset = fetchAsset) {
   if (await session.exec(['llvm-nm', '-P', '-A', '--extern-only', '--no-demangle', ...inputs], {stdout, stderr}))
     throw failed('Could not inspect object symbols.');
   const dependencies = resolveImports(table, objects, providers, project.root, wasm);
+  if(project.pool&&!wasm)await session.writeFile('shared.ld',script);
+  const panel=project.pool?.panel;
   const link = wasm ?
-    ['wasm-ld', '--no-entry', '--export=mm_run', '--export-memory', '--export=__heap_base',
-      '--stack-first', '-z', 'stack-size=65536', '--initial-heap=65536', project.circuit?'--max-memory=8650752':'--max-memory=196608', '--Map=module.map'] :
-    ['ld.lld', '--emit-relocs', '--nmagic', '-Ttext=0x' + base.toString(16), '--entry=mm_run'];
+    ['wasm-ld', '--no-entry', '--export=mm_run', ...(panel?['--export=mm_panel']:[]), '--export-memory', '--export=__heap_base',
+      '--stack-first', '-z', 'stack-size=65536', '--initial-heap=65536', project.circuit?'--max-memory=8650752':project.pool?'--max-memory=720896':'--max-memory=196608', '--Map=module.map'] :
+    ['ld.lld', '--emit-relocs', '--nmagic', ...(project.pool?['-Tshared.ld']:['-Ttext=0x' + base.toString(16)]), ...(panel?['--undefined=mm_panel']:[]), '--entry=mm_run'];
   if (await session.exec([...link, '--gc-sections', '--fatal-warnings', '--no-demangle', '-o', 'module', ...inputs], {stderr}))
     throw failed('Link failed.');
   const linked = await session.readFile('module');
   const image = wasm ? await wasmImage(linked, decoder.decode(await session.readFile('module.map'))) :
-    armImage(linked, base);
+    armImage(linked, base, project.pool);
   return {ok: true, target, format: project.format, order, sources, dependencies, log, ...image};
 }

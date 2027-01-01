@@ -1,0 +1,1498 @@
+format: miniMIDI.firmware-project
+version: 1
+plan:
+  format: miniMIDI.block-plan
+  version: 1
+  rack:
+    format: miniMIDI.rack
+    version: 1
+    name: Guided Piano
+    nodes:
+      - id: n1
+        module: apcMk2
+        label: ''
+        'on': true
+        switchable: false
+        choices:
+          - apcMk2
+        values:
+          cc: 48
+          offset: 36
+      - id: n2
+        module: mpkMini3
+        label: MPK keys
+        'on': true
+        switchable: false
+        choices:
+          - mpkMini3
+        values:
+          cc: 70
+          offset: 0
+          channel: 1
+      - id: n3
+        module: mpkMini3
+        label: MPK pads
+        'on': true
+        switchable: false
+        choices:
+          - mpkMini3
+        values:
+          cc: 70
+          offset: 0
+          channel: 10
+      - id: n4
+        module: launchpad
+        label: ''
+        'on': true
+        switchable: false
+        choices:
+          - launchpad
+        values:
+          cc: 1
+          offset: 0
+      - id: n5
+        module: circuitTracks
+        label: ''
+        'on': true
+        switchable: false
+        choices:
+          - circuitTracks
+        values:
+          cc: 1
+          offset: 0
+          channel: 0
+      - id: n6
+        module: midiOut
+        label: ''
+        'on': true
+        switchable: false
+        choices:
+          - midiOut
+        values: {}
+      - id: n7
+        module: sequencer
+        label: ''
+        'on': true
+        switchable: false
+        choices:
+          - sequencer
+        values:
+          tempo: 108
+          length: 32
+          gate: 75
+          mode: 2
+        track: 1
+      - id: n8
+        module: arp
+        label: ''
+        'on': true
+        switchable: false
+        choices:
+          - arp
+        values:
+          bpm: 120
+      - id: n9
+        module: sound.piano
+        label: Register 1
+        'on': true
+        switchable: true
+        choices:
+          - sound.piano
+          - sound.fm-bell
+          - sound.chime
+          - sound.gong
+          - sound.drone
+          - sound.koto
+          - sound.halo
+          - sound.kalimba
+          - sound.organ
+          - sound.flute
+          - sound.choir
+        values:
+          level: 30
+      - id: n10
+        module: sound.fm-bell
+        label: Register 2
+        'on': false
+        switchable: true
+        choices:
+          - sound.piano
+          - sound.fm-bell
+          - sound.chime
+          - sound.gong
+          - sound.drone
+          - sound.koto
+          - sound.halo
+          - sound.kalimba
+          - sound.organ
+          - sound.flute
+          - sound.choir
+        values:
+          level: 30
+      - id: n11
+        module: sound.kit
+        label: ''
+        'on': true
+        switchable: false
+        choices:
+          - sound.kit
+        values:
+          level: 30
+      - id: n12
+        module: audioChannel
+        label: ''
+        'on': true
+        switchable: false
+        choices:
+          - audioChannel
+        values:
+          level: 80
+          auxLevel: 80
+          mute: 0
+          auxMute: 0
+      - id: n13
+        module: room
+        label: ''
+        'on': false
+        switchable: true
+        choices:
+          - room
+        values:
+          mix: 35
+          amount: 55
+          time: 180
+      - id: n14
+        module: echo
+        label: ''
+        'on': false
+        switchable: true
+        choices:
+          - echo
+        values:
+          mix: 35
+          amount: 55
+          time: 180
+      - id: n15
+        module: drive
+        label: ''
+        'on': false
+        switchable: true
+        choices:
+          - drive
+        values:
+          mix: 100
+          amount: 25
+          time: 180
+      - id: n16
+        module: audioOut
+        label: ''
+        'on': true
+        switchable: false
+        choices:
+          - audioOut
+        values: {}
+    cables:
+      - id: c1
+        from: n3
+        out: keys
+        to: n6
+        in: in
+        'on': true
+        switchable: false
+      - id: c2
+        from: n1
+        out: keys
+        to: n6
+        in: in
+        'on': true
+        switchable: false
+      - id: c3
+        from: n2
+        out: keys
+        to: n6
+        in: in
+        'on': true
+        switchable: false
+      - id: c4
+        from: n4
+        out: keys
+        to: n6
+        in: in
+        'on': true
+        switchable: false
+      - id: c5
+        from: n5
+        out: keys
+        to: n6
+        in: in
+        'on': true
+        switchable: false
+      - id: c6
+        from: n1
+        out: keys
+        to: n7
+        in: record
+        'on': true
+        switchable: false
+      - id: c7
+        from: n2
+        out: keys
+        to: n7
+        in: record
+        'on': true
+        switchable: false
+      - id: c8
+        from: n4
+        out: keys
+        to: n7
+        in: record
+        'on': true
+        switchable: false
+      - id: c9
+        from: n5
+        out: keys
+        to: n7
+        in: record
+        'on': true
+        switchable: false
+      - id: c10
+        from: n7
+        out: play
+        to: n8
+        in: notes
+        'on': true
+        switchable: false
+      - id: c11
+        from: n8
+        out: out
+        to: n9
+        in: notes
+        'on': true
+        switchable: false
+      - id: c12
+        from: n8
+        out: out
+        to: n10
+        in: notes
+        'on': true
+        switchable: false
+      - id: c13
+        from: n3
+        out: keys
+        to: n11
+        in: notes
+        'on': true
+        switchable: false
+      - id: c14
+        from: n9
+        out: sound
+        to: n12
+        in: in
+        'on': true
+        switchable: false
+      - id: c15
+        from: n10
+        out: sound
+        to: n12
+        in: in
+        'on': true
+        switchable: false
+      - id: c16
+        from: n11
+        out: sound
+        to: n12
+        in: in
+        'on': true
+        switchable: false
+      - id: c17
+        from: n12
+        out: out
+        to: n13
+        in: in
+        'on': true
+        switchable: false
+      - id: c18
+        from: n13
+        out: out
+        to: n14
+        in: in
+        'on': true
+        switchable: false
+      - id: c19
+        from: n14
+        out: out
+        to: n15
+        in: in
+        'on': true
+        switchable: false
+      - id: c20
+        from: n15
+        out: out
+        to: n16
+        in: in
+        'on': true
+        switchable: false
+    pages:
+      - name: Play
+        controls:
+          - target: n9
+            action: toggle
+            position: 9
+            label: Register 1
+          - target: n10
+            action: toggle
+            position: 10
+            label: Register 2
+          - target: n13
+            action: toggle
+            position: 33
+            label: Room
+          - target: n14
+            action: toggle
+            position: 34
+            label: Echo
+          - target: n15
+            action: toggle
+            position: 35
+            label: Drive
+      - name: Register 1 · 1
+        controls:
+          - target: n9
+            action: select
+            position: 1
+            choice: sound.piano
+            label: Piano
+          - target: n9
+            action: select
+            position: 2
+            choice: sound.fm-bell
+            label: FM bell
+          - target: n9
+            action: select
+            position: 3
+            choice: sound.chime
+            label: Chime
+          - target: n9
+            action: select
+            position: 4
+            choice: sound.gong
+            label: Gong
+          - target: n9
+            action: select
+            position: 5
+            choice: sound.drone
+            label: Drone
+          - target: n9
+            action: select
+            position: 6
+            choice: sound.koto
+            label: Koto
+          - target: n9
+            action: select
+            position: 7
+            choice: sound.halo
+            label: Halo
+          - target: n9
+            action: select
+            position: 8
+            choice: sound.kalimba
+            label: Kalimba
+          - target: n9
+            action: select
+            position: 9
+            choice: sound.organ
+            label: Organ
+          - target: n9
+            action: select
+            position: 10
+            choice: sound.flute
+            label: Flute
+          - target: n9
+            action: select
+            position: 11
+            choice: sound.choir
+            label: Choir
+      - name: Register 2 · 1
+        controls:
+          - target: n10
+            action: select
+            position: 1
+            choice: sound.piano
+            label: Piano
+          - target: n10
+            action: select
+            position: 2
+            choice: sound.fm-bell
+            label: FM bell
+          - target: n10
+            action: select
+            position: 3
+            choice: sound.chime
+            label: Chime
+          - target: n10
+            action: select
+            position: 4
+            choice: sound.gong
+            label: Gong
+          - target: n10
+            action: select
+            position: 5
+            choice: sound.drone
+            label: Drone
+          - target: n10
+            action: select
+            position: 6
+            choice: sound.koto
+            label: Koto
+          - target: n10
+            action: select
+            position: 7
+            choice: sound.halo
+            label: Halo
+          - target: n10
+            action: select
+            position: 8
+            choice: sound.kalimba
+            label: Kalimba
+          - target: n10
+            action: select
+            position: 9
+            choice: sound.organ
+            label: Organ
+          - target: n10
+            action: select
+            position: 10
+            choice: sound.flute
+            label: Flute
+          - target: n10
+            action: select
+            position: 11
+            choice: sound.choir
+            label: Choir
+  frames: 32
+  rate: 48000
+  settings:
+    jobs:
+      - id: n1
+        module: apcMk2
+        cpu: 0
+        core: 0
+        us: 12
+        basis: Estimate
+      - id: n2
+        module: mpkMini3
+        cpu: 0
+        core: 0
+        us: 12
+        basis: Estimate
+      - id: n3
+        module: mpkMini3
+        cpu: 0
+        core: 0
+        us: 12
+        basis: Estimate
+      - id: n4
+        module: launchpad
+        cpu: 0
+        core: 0
+        us: 12
+        basis: Estimate
+      - id: n5
+        module: circuitTracks
+        cpu: 0
+        core: 0
+        us: 12
+        basis: Estimate
+      - id: n11
+        module: sound.kit
+        cpu: 0
+        core: 1
+        us: 100
+        basis: Estimate
+      - id: n6
+        module: midiOut
+        cpu: 0
+        core: 0
+        us: 8
+        basis: Estimate
+      - id: n7
+        module: sequencer
+        cpu: 0
+        core: 0
+        us: 25
+        basis: Estimate
+      - id: n8
+        module: arp
+        cpu: 0
+        core: 0
+        us: 8
+        basis: Estimate
+      - id: n9
+        module: sound.piano
+        cpu: 0
+        core: 1
+        us: 100
+        basis: Estimate
+        reserve: true
+      - id: n10
+        module: sound.fm-bell
+        cpu: 0
+        core: 1
+        us: 100
+        basis: Estimate
+        reserve: true
+      - id: n12
+        module: audioChannel
+        cpu: 0
+        core: 1
+        us: 8
+        basis: Estimate
+      - id: n13
+        module: room
+        cpu: 0
+        core: 1
+        us: 135
+        basis: Estimate
+      - id: n14
+        module: echo
+        cpu: 0
+        core: 1
+        us: 42
+        basis: Estimate
+      - id: n15
+        module: drive
+        cpu: 0
+        core: 1
+        us: 26
+        basis: Estimate
+      - id: n16
+        module: audioOut
+        cpu: 0
+        core: 1
+        us: 10
+        basis: Estimate
+    tracks:
+      - from: n3
+        port: keys
+        cpu: 0
+        type: midi
+        id: 1
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n1
+        port: keys
+        cpu: 0
+        type: midi
+        id: 2
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n2
+        port: keys
+        cpu: 0
+        type: midi
+        id: 3
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n4
+        port: keys
+        cpu: 0
+        type: midi
+        id: 4
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n5
+        port: keys
+        cpu: 0
+        type: midi
+        id: 5
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n7
+        port: play
+        cpu: 0
+        type: midi
+        id: 6
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n8
+        port: out
+        cpu: 0
+        type: midi
+        id: 7
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n9
+        port: sound
+        cpu: 0
+        type: audio
+        id: 8
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n10
+        port: sound
+        cpu: 0
+        type: audio
+        id: 9
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n11
+        port: sound
+        cpu: 0
+        type: audio
+        id: 10
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n12
+        port: out
+        cpu: 0
+        type: audio
+        id: 11
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n13
+        port: out
+        cpu: 0
+        type: audio
+        id: 12
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n14
+        port: out
+        cpu: 0
+        type: audio
+        id: 13
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+      - from: n15
+        port: out
+        cpu: 0
+        type: audio
+        id: 14
+        slots: 16
+        future: 4
+        ahead: 0
+        cells: 1
+        alias: ''
+    cpus:
+      - cpu: 0
+        format: Q15
+        kib: 200
+        moduleKiB: 128
+        unitKiB: 2
+        otherKiB: 0
+        irq0: 55
+        irq1: 10
+        mhz: 144
+        cpi: 1.5
+    lead: 2
+    goal: 95
+    sources: []
+    requests: []
+    board: rp2350
+    wasm: false
+  memory:
+    - cpu: 0
+      sramBytes: 532480
+      reservedBytes: 372320
+      bufferBytes: 204800
+      buffersUsed: 14784
+      moduleBytes: 131072
+      slotBytes: 2048
+      slots: 64
+      moduleSlotsNeeded: 15
+      pendingSizes: 0
+      freeSlots: 49
+      largestFreeRun: 49
+      fits: true
+      otherBytes: 0
+      instanceBytes: 292
+      privateBytes: 36448
+      placed: true
+      extendedState:
+        - node: n7
+          bytes: 3856
+        - node: n13
+          bytes: 11776
+        - node: n14
+          bytes: 16144
+      displayBuffers: []
+      allocations:
+        - instances:
+            - n1
+          module: apcMk2
+          imageBytes: 136
+          reserveLargest: false
+          requiredBytes: 136
+          firstSlot: 1
+          slots: 1
+          offset: 0
+        - instances:
+            - n2
+            - n3
+          module: mpkMini3
+          imageBytes: 136
+          reserveLargest: false
+          requiredBytes: 136
+          firstSlot: 2
+          slots: 1
+          offset: 2048
+        - instances:
+            - n4
+          module: launchpad
+          imageBytes: 136
+          reserveLargest: false
+          requiredBytes: 136
+          firstSlot: 3
+          slots: 1
+          offset: 4096
+        - instances:
+            - n5
+          module: circuitTracks
+          imageBytes: 136
+          reserveLargest: false
+          requiredBytes: 136
+          firstSlot: 4
+          slots: 1
+          offset: 6144
+        - instances:
+            - n11
+          module: sound.kit
+          imageBytes: 1548
+          reserveLargest: false
+          requiredBytes: 1548
+          firstSlot: 5
+          slots: 1
+          offset: 8192
+        - instances:
+            - n6
+          module: midiOut
+          imageBytes: 44
+          reserveLargest: false
+          requiredBytes: 44
+          firstSlot: 6
+          slots: 1
+          offset: 10240
+        - instances:
+            - n7
+          module: sequencer
+          imageBytes: 344
+          reserveLargest: false
+          requiredBytes: 344
+          firstSlot: 7
+          slots: 1
+          offset: 12288
+        - instances:
+            - n8
+          module: arp
+          imageBytes: 164
+          reserveLargest: false
+          requiredBytes: 164
+          firstSlot: 8
+          slots: 1
+          offset: 14336
+        - instances:
+            - n9
+          module: sound.piano
+          imageBytes: 1568
+          reserveLargest: true
+          requiredBytes: 1796
+          firstSlot: 9
+          slots: 1
+          offset: 16384
+        - instances:
+            - n10
+          module: sound.fm-bell
+          imageBytes: 1556
+          reserveLargest: true
+          requiredBytes: 1796
+          firstSlot: 10
+          slots: 1
+          offset: 18432
+        - instances:
+            - n12
+          module: audioChannel
+          imageBytes: 164
+          reserveLargest: false
+          requiredBytes: 164
+          firstSlot: 11
+          slots: 1
+          offset: 20480
+        - instances:
+            - n13
+          module: room
+          imageBytes: 436
+          reserveLargest: false
+          requiredBytes: 436
+          firstSlot: 12
+          slots: 1
+          offset: 22528
+        - instances:
+            - n14
+          module: echo
+          imageBytes: 268
+          reserveLargest: false
+          requiredBytes: 268
+          firstSlot: 13
+          slots: 1
+          offset: 24576
+        - instances:
+            - n15
+          module: drive
+          imageBytes: 160
+          reserveLargest: false
+          requiredBytes: 160
+          firstSlot: 14
+          slots: 1
+          offset: 26624
+        - instances:
+            - n16
+          module: audioOut
+          imageBytes: 40
+          reserveLargest: false
+          requiredBytes: 40
+          firstSlot: 15
+          slots: 1
+          offset: 28672
+  buffers:
+    - cpu: 0
+      id: 1
+      links:
+        - c1
+        - c13
+      offset: 0
+      stride: 64
+      slots: 16
+      bytes: 1024
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 2
+      links:
+        - c2
+        - c6
+      offset: 1024
+      stride: 64
+      slots: 16
+      bytes: 1024
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 3
+      links:
+        - c3
+        - c7
+      offset: 2048
+      stride: 64
+      slots: 16
+      bytes: 1024
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 4
+      links:
+        - c4
+        - c8
+      offset: 3072
+      stride: 64
+      slots: 16
+      bytes: 1024
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 5
+      links:
+        - c5
+        - c9
+      offset: 4096
+      stride: 64
+      slots: 16
+      bytes: 1024
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 6
+      links:
+        - c10
+      offset: 5120
+      stride: 64
+      slots: 16
+      bytes: 1024
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 7
+      links:
+        - c11
+        - c12
+      offset: 6144
+      stride: 64
+      slots: 16
+      bytes: 1024
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 8
+      links:
+        - c14
+      offset: 7168
+      stride: 64
+      slots: 16
+      bytes: 1024
+      channels: 1
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 9
+      links:
+        - c15
+      offset: 8192
+      stride: 64
+      slots: 16
+      bytes: 1024
+      channels: 1
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 10
+      links:
+        - c16
+      offset: 9216
+      stride: 64
+      slots: 16
+      bytes: 1024
+      channels: 1
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 11
+      links:
+        - c17
+      offset: 10240
+      stride: 64
+      slots: 16
+      bytes: 1024
+      channels: 1
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 12
+      links:
+        - c18
+      offset: 11264
+      stride: 64
+      slots: 16
+      bytes: 1024
+      channels: 1
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 13
+      links:
+        - c19
+      offset: 12288
+      stride: 64
+      slots: 16
+      bytes: 1024
+      channels: 1
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+    - cpu: 0
+      id: 14
+      links:
+        - c20
+      offset: 13312
+      stride: 64
+      slots: 16
+      bytes: 1024
+      channels: 1
+      descriptorBytes: 32
+      payload: 1024
+      past: 11
+  schedule:
+    - node: n1
+      phase: 0
+      startUs: 55
+      endUs: 67
+      read: []
+      write:
+        - cpu: 0
+          id: 2
+          ahead: 0
+    - node: n2
+      phase: 0
+      startUs: 67
+      endUs: 79
+      read: []
+      write:
+        - cpu: 0
+          id: 3
+          ahead: 0
+    - node: n3
+      phase: 0
+      startUs: 79
+      endUs: 91
+      read: []
+      write:
+        - cpu: 0
+          id: 1
+          ahead: 0
+    - node: n4
+      phase: 0
+      startUs: 91
+      endUs: 103
+      read: []
+      write:
+        - cpu: 0
+          id: 4
+          ahead: 0
+    - node: n5
+      phase: 0
+      startUs: 103
+      endUs: 115
+      read: []
+      write:
+        - cpu: 0
+          id: 5
+          ahead: 0
+    - node: n11
+      phase: 0
+      startUs: 91
+      endUs: 191
+      read:
+        - id: 1
+          cpu: 0
+          age: 0
+      write:
+        - cpu: 0
+          id: 10
+          ahead: 0
+    - node: n6
+      phase: 0
+      startUs: 115
+      endUs: 123
+      read:
+        - id: 1
+          cpu: 0
+          age: 0
+        - id: 2
+          cpu: 0
+          age: 0
+        - id: 3
+          cpu: 0
+          age: 0
+        - id: 4
+          cpu: 0
+          age: 0
+        - id: 5
+          cpu: 0
+          age: 0
+      write: []
+    - node: n7
+      phase: 0
+      startUs: 123
+      endUs: 148
+      read:
+        - id: 2
+          cpu: 0
+          age: 0
+        - id: 3
+          cpu: 0
+          age: 0
+        - id: 4
+          cpu: 0
+          age: 0
+        - id: 5
+          cpu: 0
+          age: 0
+      write:
+        - cpu: 0
+          id: 6
+          ahead: 0
+    - node: n8
+      phase: 0
+      startUs: 148
+      endUs: 156
+      read:
+        - id: 6
+          cpu: 0
+          age: 0
+      write:
+        - cpu: 0
+          id: 7
+          ahead: 0
+    - node: n9
+      phase: 0
+      startUs: 191
+      endUs: 291
+      read:
+        - id: 7
+          cpu: 0
+          age: 0
+      write:
+        - cpu: 0
+          id: 8
+          ahead: 0
+    - node: n10
+      phase: 0
+      startUs: 291
+      endUs: 391
+      read:
+        - id: 7
+          cpu: 0
+          age: 0
+      write:
+        - cpu: 0
+          id: 9
+          ahead: 0
+    - node: n12
+      phase: 0
+      startUs: 391
+      endUs: 399
+      read:
+        - id: 8
+          cpu: 0
+          age: 0
+        - id: 9
+          cpu: 0
+          age: 0
+        - id: 10
+          cpu: 0
+          age: 0
+      write:
+        - cpu: 0
+          id: 11
+          ahead: 0
+    - node: n13
+      phase: 0
+      startUs: 399
+      endUs: 534
+      read:
+        - id: 11
+          cpu: 0
+          age: 0
+      write:
+        - cpu: 0
+          id: 12
+          ahead: 0
+    - node: n14
+      phase: 0
+      startUs: 534
+      endUs: 576
+      read:
+        - id: 12
+          cpu: 0
+          age: 0
+      write:
+        - cpu: 0
+          id: 13
+          ahead: 0
+    - node: n15
+      phase: 0
+      startUs: 576
+      endUs: 602
+      read:
+        - id: 13
+          cpu: 0
+          age: 0
+      write:
+        - cpu: 0
+          id: 14
+          ahead: 0
+    - node: n16
+      phase: 0
+      startUs: 602
+      endUs: 612
+      read:
+        - id: 14
+          cpu: 0
+          age: 0
+      write: []
+  conflicts: []
+  timingWarnings: []
+input:
+  mode: rack
+  slot: 1
+  id: apcMk2
+  events: |-
+    12 100
+    19 86
+hardware: |
+  kind: hardware-design
+  version: 1
+  name: WS34641 · MPK mini mk3 + USB audio + Board Live
+  primary: main
+  components:
+    - id: main
+      profile: bench_usbC
+      revision: 2
+    - id: host
+      profile: usbHost
+      revision: 1
+      usb:
+        processor: main
+        controller: native
+        connector: USB-C 6
+        power: Check CC, cable role and protected VBUS. Prevent reverse current before connecting.
+    - id: computer
+      profile: usbDevice
+      revision: 1
+      usb:
+        processor: main
+        controller: pio
+        connector: USB-C 9
+        pins:
+          dp: GP12
+          dm: GP13
+  buses: []
+  connections: []
+  groups: []
+  assembly: []
+  locks: []
+  extensions:
+    bench:
+      version: 1
+      number: '33'
+      trial: Play the physical MPK and a virtual controller together. Listen to the same rack on USB and in Board Live.
+      bom:
+        - Waveshare RP2350-USB-C 34641
+        - Compatible USB hub
+        - Akai MPK mini mk3
+        - UAC1 stereo USB playback adapter
+        - USB data cable
+      wires:
+        - from: Port 6
+          to: USB hub
+          kind: bus
+        - from: Hub
+          to: MPK mini mk3
+          kind: bus
+        - from: Hub
+          to: USB audio OUT
+          kind: bus
+        - from: Port 9
+          to: PC · GP12/13
+          kind: bus
+      notes:
+        - Port 6 beside BOOT hosts the hub. Program the board on this port before attaching the hub.
+        - Port 9 uses GP12 D+ and GP13 D− on PIO0 SM0–2 and DMA0 for the PC monitor. GP16 is the PIO1 status light.
+        - Use one supply path. Check available current and prevent USB backfeed. The PC may supply power through port 9.
+        - Full-speed UAC1 stereo PCM16, 48 kHz, adaptive or synchronous OUT without feedback. One MIDI keyboard, cable 0.
+        - Use MPK channel 1 for keys and channel 10 for Kit. Set K1–K5 to absolute CC 70–74.
+      scope: Dual USB performance image. Physical compatibility and sustained timing require a bench check.
+    boardGuide:
+      review:
+        - Port 6 beside BOOT hosts the hub. Program the board on this port before attaching the hub.
+        - Port 9 uses GP12 D+ and GP13 D− on PIO0 SM0–2 and DMA0 for the PC monitor. GP16 is the PIO1 status light.
+        - Use one supply path. Check available current and prevent USB backfeed. The PC may supply power through port 9.
+        - Full-speed UAC1 stereo PCM16, 48 kHz, adaptive or synchronous OUT without feedback. One MIDI keyboard, cable 0.
+        - Use MPK channel 1 for keys and channel 10 for Kit. Set K1–K5 to absolute CC 70–74.
+    portable:
+      version: 3
+      profiles:
+        - kind: hardware-profile
+          version: 1
+          id: bench_usbC
+          name: Waveshare RP2350-USB-C
+          source: https://github.com/waveshareteam/RP2350-USB-C/blob/main/hardware/schematics/RP2350-USB-C.pdf • labs/apc-emulator/usb-host/README.md
+          ports: []
+          type: board
+          revision: 2
+          wiring:
+            pins:
+              - GP12
+              - GP13
+              - GP16
+            reserved:
+              - GP16
+            routes: []
+          usb:
+            add:
+              native:
+                - device
+                - host
+              pio:
+                - device
+                - host
+        - kind: hardware-profile
+          version: 1
+          id: usbHost
+          revision: 1
+          name: USB Host
+          type: peripheral
+          source: miniMIDI Hardware Designer • USB connector template
+          ports: []
+          usbPort:
+            role: host
+            connector: USB-C
+            vbus: output
+            power: Provide a protected 5 V source for the peripheral.
+        - kind: hardware-profile
+          version: 1
+          id: usbDevice
+          revision: 1
+          name: USB Device
+          type: peripheral
+          source: miniMIDI Hardware Designer • USB connector template
+          ports: []
+          usbPort:
+            role: device
+            connector: USB-C
+            vbus: input
+            power: Check upstream VBUS and the board supply path.
+      positions: []
+      bindings: {}
+      boards: {}
+      processors:
+        - id: main
+          host: main
+          board: null
+          ref: null
+          platform: RP2350A
+          resources:
+            cores: 2
+            nominalClockHz: 150000000
+            sramBytes: 532480
+            pioBlocks: 3
+            stateMachinesPerBlock: 4
+            instructionsPerBlock: 32
+            dmaChannels: 16
+            spiControllers: 2
+            i2cControllers: 2
+          memory: []
+          usb:
+            processor: main
+            policy: fixed
+            requiredModes:
+              - fixed
+            ports:
+              - role: host
+                connector: USB-C 6
+                vbus: output
+                power: Check CC, cable role and protected VBUS. Prevent reverse current before connecting.
+                id: host
+                component: host
+              - role: device
+                connector: USB-C 9
+                vbus: input
+                power: Check upstream VBUS and the board supply path.
+                id: computer
+                component: computer
+            modes:
+              - id: fixed
+                paths:
+                  - id: host
+                    controller: native
+                  - id: computer
+                    controller: pio
+                    pins:
+                      dp: GP12
+                      dm: GP13
+            signals:
+              - pin: GP12
+                connection: USB.computer
+                signal: D+
+              - pin: GP13
+                connection: USB.computer
+                signal: D−
+          gpio:
+            - pin: GP12
+              pad: null
+              net: null
+              state: assigned
+              reserved: false
+              users:
+                - connection: USB.computer
+                  signal: D+
+            - pin: GP13
+              pad: null
+              net: null
+              state: assigned
+              reserved: false
+              users:
+                - connection: USB.computer
+                  signal: D−
+            - pin: GP16
+              pad: null
+              net: null
+              state: reserved
+              reserved: true
+              users: []
+      paths: []
+      services: []
+      headerColumns:
+        - contact
+        - sourceNet
+        - targetNet
+      headers: []
+      partColumns:
+        - value
+        - footprint
+        - doNotPopulate
+        - padNetPairs
+      clocks: []
+      reservations:
+        - main reserves GP16
+        - main · USB fixed · host host · Native USB
+        - main.GP12 carries computer D+
+        - main.GP13 carries computer D−
+        - main · USB fixed · computer device · PIO · GP12 / GP13
+      review: []
+      deferred:
+        - main · USB fixed · computer USB PIO program, state machines and timing
+        - main · Check USB drivers, bandwidth, power and recovery for each required mode.
+        - Allocate CPU work, memory, PIO state machines, IRQs and DMA channels.
+        - Schedule TDM slots and output enables independently of the shared clock.
+        - Confirm fitted options, USB roles, storage media, power and actual performance.
+      evidence: Design data only. Header pairs use matching contact numbers. Component presence, fitting and signal integrity are unverified.

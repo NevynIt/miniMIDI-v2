@@ -334,10 +334,10 @@ export const baseNote =
 export const supplyNote =
   'Use a separate protected 5 V supply with its return bonded to main GND. Never link external +5 V to USB VBUS or a processor supply pin. Keep signal drivers off while either side is unpowered.'
 let library
-export async function makeBench(b, sides = false) {
+export async function makeBench(b, sides = false, { boardLive = false } = {}) {
   if (sides && b.board !== 'zero') throw Error('Side headers require an RP2040-Zero')
   const profiles = structuredClone(await (library ??= standardLibrary()))
-  if (computers[b.board]) return makeComputer(b, profiles, parts, advice)
+  if (computers[b.board]) return makeComputer(b, profiles, parts, advice, boardLive)
   const a = b.board === 'weact'
   const has = (k) => b.fit.includes(k)
   const localLine = has('line') && b.board === 'zero'
