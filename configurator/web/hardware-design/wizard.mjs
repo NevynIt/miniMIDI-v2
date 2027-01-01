@@ -1,6 +1,6 @@
 import { mappingEditor } from './stage-midi.mjs'
 import { estimate, limits } from './build-cost.mjs'
-import { labels, items, kit, coverage, missing, modules } from './match.mjs'
+import { boardLiveTarget, labels, items, kit, coverage, missing, modules } from './match.mjs'
 import { readSelection, boardSuffix } from './board-options.mjs'
 import { boards, makeBench } from './bench.mjs'
 import { makeDesign, problem } from './design.mjs'
@@ -203,7 +203,7 @@ function summary() {
     row.append(element('strong', title), info(text))
     box.append(row)
   }
-  line('Goals', [...goals].map((k) => labels[k]).join(' · '))
+  line('Goals', [...goals].map((k) => purposes[k]?.[0] ?? labels[k]).join(' · '))
   if (rows.length) line('Hardware', names(rows) + (edited ? ' · edited' : ''))
   if (step >= 2 && catalogue) {
     for (const [key, name] of [
@@ -326,6 +326,8 @@ for (const [key, label] of Object.entries(labels)) {
   $(main ? 'uses' : common.includes(key) ? 'extras' : 'additional').append(b)
   if (goals.has(key) && !main && !common.includes(key)) $('more').open = true
 }
+const performanceOption = (rs) =>
+  isRecipe(rs) ? recipe.number === '33' : boardLiveTarget(rs, [...goals])
 const candidates = () => {
   const wants = [...goals]
   const fits = (rs) => !problem(rs) && !missing(rs, wants).length
@@ -338,6 +340,7 @@ const candidates = () => {
     ? ['usbA', 'usbC', 'picoUsb', 'feather', 'fruit', 'duo']
     : ['pico2', 'pico', 'hat', 'fruit', 'round', 'strip']
   function rank(rs) {
+    if (performanceOption(rs)) return -1
     if (rs.length === 1 && preferences.includes(rs[0].code)) return preferences.indexOf(rs[0].code)
     const c = coverage(rs)
     return 100 + c.total + 1e6 * Number(!!c.unpriced)
@@ -410,7 +413,16 @@ function renderOptions() {
     if (i >= 4 && i !== active) continue
     const b = button(names(rs), () => choose(rs), i === active)
     b.append(
-      element('span', price(rs) + ' · ' + (stock(rs) ? 'Stock USB test image' : 'Plan & simulate')),
+      element(
+        'span',
+        price(rs) +
+          ' · ' +
+          (performanceOption(rs)
+            ? 'Performance UF2'
+            : stock(rs)
+              ? 'Stock USB test image'
+              : 'Plan & simulate'),
+      ),
     )
     b.dataset.board = rs.map((r) => r.code).join('-')
     $('suggestions').append(b)
@@ -503,12 +515,22 @@ function showShopping() {
   if (goals.has('sd')) extras.push('microSD card')
   if (goals.has('usb')) extras.push('compatible USB audio adapter')
   if (
-    (goals.has('expand') || (goals.has('bridge') && f.has('host'))) &&
+    (performanceOption(rows) || goals.has('expand') || (goals.has('bridge') && f.has('host'))) &&
     !f.has('hub') &&
     !(bin && recipe.fit.includes('hub'))
   )
-    extras.push('powered hub for multiple USB instruments')
-  if (goals.has('synth') && !f.has('audio') && !f.has('dac') && !(bin && recipe.fit.includes('usb')))
+    extras.push(
+      performanceOption(rows)
+        ? 'external hub for the keyboard and sound card'
+        : 'powered hub for multiple USB instruments',
+    )
+  if (
+    goals.has('synth') &&
+    !goals.has('usb') &&
+    !f.has('audio') &&
+    !f.has('dac') &&
+    !(bin && recipe.fit.includes('usb'))
+  )
     extras.push('an audio destination for standalone playback')
   if (extras.length) box.append(info('Also budget for ' + extras.join(', ') + '.'))
   if (mount !== 'Separate boards')
@@ -517,7 +539,12 @@ function showShopping() {
     box.append(info(design.extensions.boardGuide.transport, 'caution'))
   box.append(
     info(
-      design.components.some((c) => c.profile === 'bench_usbC') &&
+      !check.requiresReview &&
+        design.components.some((c) => c.id === design.primary && c.profile === 'bench_usbC') &&
+        design.components.some(
+          (c) =>
+            c.profile === 'usbHost' && c.usb?.controller === 'native' && c.usb.connector === 'USB-C 6',
+        ) &&
         design.components.some((c) => c.usb?.connector === 'USB-C 9' && c.profile === 'usbDevice')
         ? 'Select MPK mini mk3 or MIDI keys and a synth to build a performance UF2. Connect the keyboard and sound card via hub on port 6. Port 9 is for Board Live.'
         : stock(rows) && !check.requiresReview && h.processors.length === 1
@@ -662,7 +689,9 @@ function renderMusic() {
   group(
     'surfaces',
     'What will you play?',
-    'Choose one or more surfaces. With USB host, connect a real controller in Try & build using Web MIDI. Keep standard MIDI for one unnamed input.',
+    performanceOption(rows)
+      ? 'For the performance UF2 choose MPK mini mk3 or USB MIDI keys and a sound. Add APC Key 25 mk2 or Circuit Tracks for virtual controls in Board Live.'
+      : 'Choose one or more surfaces. With USB host, connect a real controller in Try & build using Web MIDI. Keep standard MIDI for one unnamed input.',
   )
   if (goals.has('seq')) {
     const label = element('label', 'Sequencer tempo ')
@@ -801,7 +830,9 @@ async function review() {
         ? 'This creates a ' +
           (result.target === 'rp2350' ? 'Pico 2' : 'Pico') +
           ' USB serial test image of the local rack. USB MIDI routing, physical surfaces, audio hardware and remote processors require separate firmware support.'
-        : 'No test image for this configuration. Choose a stock Pico or Pico 2 with a valid local rack to build a UF2.'
+        : performanceOption(rows)
+          ? 'Return to Music and choose MPK mini mk3 or USB MIDI keys and a synth. Check the hardware routes and any rack warnings above.'
+          : 'No test image for this configuration. Choose a stock Pico or Pico 2 with a valid local rack to build a UF2.'
     enable()
     const loading = await ready
     if (token !== version || step !== 3) return

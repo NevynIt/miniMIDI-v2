@@ -1,0 +1,92 @@
+// Start at Goals with no saved links. No Web Serial or MIDI permissions.
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const fs = require('node:fs/promises')
+const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
+;(async () => {
+  const b = await chromium.launch({ args: ['--disable-audio-output', '--no-sandbox'] })
+  const errors = []
+  const c = await b.newContext({ viewport: { width: 1045, height: 1134 } })
+  c.on('page', (p) => p.on('pageerror', (e) => errors.push(e.message)))
+  const p = await c.newPage()
+  const download = async (page, button) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click(button)])
+    return fs.readFile(await file.path())
+  }
+  try {
+    p.setDefaultTimeout(15000)
+    await p.goto(base + '/hardware-design/wizard.html')
+    for (const key of ['bridge', 'seq', 'monitor', 'host', 'pc', 'usb'])
+      await p.click('[data-goal="' + key + '"]')
+    await p.click('#next')
+    await p.waitForSelector('#edit:enabled')
+    const board = p.locator('#suggestions button').first()
+    assert.equal(await board.getAttribute('data-board'), 'usbC')
+    assert.equal(await board.getAttribute('aria-pressed'), 'true')
+    assert.match(await board.innerText(), /Performance UF2/)
+    assert.match(await p.innerText('[data-board=usbA]'), /Plan & simulate/)
+    assert.doesNotMatch(
+      await p.textContent('#shopping'),
+      /Power only|No board-specific UF2|No computer data|PIO host/,
+    )
+    const { load } = await import('../../../configurator/web/vendor/js-yaml.mjs')
+    const hw = load((await download(p, '#hardwareYaml')).toString())
+    assert.equal(hw.extensions.bench, undefined)
+    assert.equal(hw.extensions.boardGuide.requested.length, 7)
+    const port = (id) => hw.components.find((c) => c.profile === id).usb
+    assert.equal(port('usbHost').controller, 'native')
+    assert.equal(port('usbHost').connector, 'USB-C 6')
+    assert.equal(port('usbDevice').controller, 'pio')
+    assert.equal(port('usbDevice').connector, 'USB-C 9')
+    assert.deepEqual(port('usbDevice').pins, { dp: 'GP12', dm: 'GP13' })
+    console.log('Goals → WS34641 hardware YAML with native host and PIO device passed')
+    await p.click('#next')
+    const pick = async (key) => {
+      const button = p.locator('[data-module="' + key + '"]')
+      if (key.startsWith('sound.')) await button.evaluate((el) => (el.closest('details').open = true))
+      await button.click()
+    }
+    for (const key of ['apcMk2', 'mpkMini3', 'launchpad', 'circuitTracks']) await pick(key)
+    for (const key of [
+      'fm-bell',
+      'chime',
+      'gong',
+      'drone',
+      'koto',
+      'halo',
+      'kit',
+      'kalimba',
+      'organ',
+      'flute',
+      'choir',
+    ])
+      await pick('sound.' + key)
+    for (const key of ['room', 'echo', 'drive', 'filter', 'arp']) await pick(key)
+    await p.fill('#musical input[min="30"]', '108')
+    await p.locator('#mpkKit').evaluate((el) => el.closest('details')?.setAttribute('open', ''))
+    await p.check('#mpkKit')
+    await p.click('#next')
+    await p.waitForSelector('#compileRack:enabled')
+    assert.equal(await p.textContent('#compileRack'), 'Build performance firmware')
+    const project = load((await download(p, '#project')).toString())
+    assert.deepEqual(load(project.hardware), hw)
+    assert.equal(project.plan.settings.tracks.length, 14)
+    assert.equal(project.plan.rack.nodes.length, 16)
+    await p.click('#compileRack')
+    await p.waitForSelector('#uf2:visible', { timeout: 100000 })
+    const uf2 = await download(p, '#uf2')
+    const [f] = await Promise.all([p.waitForEvent('popup'), p.click('#openFW')])
+    await f.waitForSelector('.fw-top:has-text("WS34641")')
+    await f.click('[data-fw=build]')
+    await f.waitForSelector('[data-fw=host]', { timeout: 100000 })
+    assert(uf2.equals(await download(f, '[data-fw=host]')))
+    if (process.argv[2]) assert(uf2.equals(await fs.readFile(process.argv[2])))
+    console.log('Full rack UF2 matches Firmware Designer', uf2.length)
+    assert.deepEqual(errors, [])
+  } catch (e) {
+    console.error((await p.innerText('body')).slice(-1600))
+    throw e
+  } finally {
+    await b.close()
+  }
+})()

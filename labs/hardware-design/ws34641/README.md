@@ -14,7 +14,7 @@ These are software-tested performance candidates for the two-female-socket 34641
 
 ## Build and install
 
-1. Open the [full wizard selection](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html?bench=33&surfaces=mpkMini3,launchpad,circuitTracks&mpkKit=1&sounds=sound.piano,sound.fm-bell,sound.chime,sound.gong,sound.drone,sound.koto,sound.halo,sound.kit,sound.kalimba,sound.organ,sound.flute,sound.choir&effects=room,echo,drive&midi=arp&goals=seq,bridge&tempo=108). Keep build 33, choose **Choose music**, confirm the MPK pad split, then open **Try & build**. Choose **Build performance firmware** for a direct UF2 or **Open in Firmware Designer** for the editable plan and installer. In an existing planner session use **Firmware → Build → Open project** with **WS34641-Steps.yaml**.
+1. To start from an [empty wizard](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html), select Play a synth, Make a sequence, Bridge MIDI, Process MIDI, USB host, Computer connection and USB audio out to DAC. Choose Waveshare RP2350-USB-C marked **Performance UF2**. In Music choose APC Key 25 mk2, MPK mini mk3, Launchpad grid and Circuit Tracks. Enable the MPK pad split, set 108 BPM, replace Filter with Arpeggiator and choose the desired sounds and effects. The board selection supplies the USB routes only. Alternatively, open the [full wizard selection](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html?bench=33&surfaces=mpkMini3,launchpad,circuitTracks&mpkKit=1&sounds=sound.piano,sound.fm-bell,sound.chime,sound.gong,sound.drone,sound.koto,sound.halo,sound.kit,sound.kalimba,sound.organ,sound.flute,sound.choir&effects=room,echo,drive&midi=arp&goals=seq,bridge&tempo=108). Keep build 33, choose **Choose music**, confirm the MPK pad split, then open **Try & build**. Choose **Build performance firmware** for a direct UF2 or **Open in Firmware Designer** for the editable plan and installer. In an existing planner session use **Firmware → Build → Open project** with **WS34641-Steps.yaml**.
 2. In Firmware Designer choose **Build · RP2350**. In **WS34641 · Play on the board**, choose **Download performance UF2**. The build preserves track history. To change it use **Memory → Buffers / track**. Projects previously saved with eight buffers retain that choice. Both included projects use sixteen.
 3. With the hub disconnected, plug port 6 beside the buttons into the computer. For an idle MM2 receiver use **Restart MM2 in BOOTSEL** and select the serial port. Otherwise hold BOOT while connecting port 6, then release BOOT.
 4. Copy one performance UF2 to the RP2350 volume. In supported browsers **Write to BOOTSEL drive** can write it directly after checking INFO_UF2.TXT. A browser or OS can block access to a drive root or interrupt the write as the drive disappears. The file manager is the fallback. Installation replaces the current flash firmware including the MM2 serial receiver. The performance image uses the ROM BOOT button procedure for subsequent updates.
@@ -65,6 +65,7 @@ for name in Live Steps Steps-M68; do
 done
 cmp "$out/Steps.pcm" "$out/Steps-M68.pcm"
 node labs/hardware-design/registers-browser.cjs
+node "$lab/from-scratch.cjs" "$out/WS34641-Steps.uf2"
 node "$lab/browser.cjs" "$out/Live.pcm" "$out/monitor.png"
 ```
 

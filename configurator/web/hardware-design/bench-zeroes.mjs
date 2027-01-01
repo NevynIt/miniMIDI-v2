@@ -287,7 +287,12 @@ export async function makeComputer(b, profiles, parts, advice, boardLive = false
     notes.push(
       'Assumes Waveshare SKU 34641. Native port 6 is beside the buttons. The sockets share VSYS. Use a single suitable supply and avoid power backfeed.',
     )
-    if (!dev) {
+    if (performance) {
+      bom.push('USB-C data cable')
+      notes.push(
+        'Connect port 9 to the PC for Board Live. Standalone operation can use power alone on port 9.',
+      )
+    } else if (!dev) {
       wire('Port 9', 'Power only', 'supply')
       bom.push('USB-C power supply')
       notes.push(
