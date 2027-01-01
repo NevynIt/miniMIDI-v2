@@ -383,3 +383,27 @@ summary {
   display: block;
   margin: 10px 0;
 }
+
+#piCheck {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid #a1cdc6;
+  border-radius: 12px;
+  background: #f1faf8;
+  overflow-wrap: anywhere;
+}
+#piCheck h2, #piCheck p:empty, #checkResults:empty {
+  margin: 0;
+}
+#checkResults {
+  list-style: none;
+  padding: 0;
+}
+#checkResults li {
+  border-inline-start: 3px solid #b66a24;
+  padding-inline-start: .75rem;
+  margin-top: .75rem;
+}
+#checkResults li[data-ok="true"] { border-color: #087564; }
+#checkResults strong { display: block; }
+#checkLoader li { margin: .5rem 0; }

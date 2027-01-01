@@ -2,7 +2,7 @@
 
 [Board Live](https://ai.dweomyr.it/minimidi/configurator/hardware-design/board.html) · [Firmware Designer](https://ai.dweomyr.it/minimidi/apc-emulator/standard/planner.html?plan=build) · [Waveshare connector map](https://docs.waveshare.com/RP2350-USB-C#onboard-resources)
 
-These are software-tested performance candidates for the two-female-socket 34641. No physical enumeration, listening, power, latency or sustained timing results are available.
+For the **RP2040-PiZero**, see [wizard checks, installation, MIDI assignment and replay](PiZero.md). The boards share the performance runtime. The two-female-socket 34641 uses different pins and memory settings. A user reported hearing audio on a WS34641 with a USB sound card. Sound quality, the PC monitor and current multi-device firmware need physical verification.
 
 ![Programming and performance connections](Connections.svg)
 
@@ -10,9 +10,9 @@ These are software-tested performance candidates for the two-female-socket 34641
 
 Use port **6 beside BOOT** for installation, Board Live and USB MIDI. Port **9** is the PIO host on GP12/13 for the hub, MPK and UAC1 adapter. Attach the hub before startup. The existing Live and Steps YAML fixtures below retain the original opposite roles. Check the hardware section when opening saved projects.
 
-The MPK mini mk3 preset uses channel 1, CC 1–8. K1 and K2 choose registers. K3, K4 and K5 switch Drive, Echo and Room at 64. K6–K8 remain available for assignments and MIDI forwarding. Pads use note mode on channel 10. Previously saved projects preserve their own CC settings. The native PC build drains pending PIO transfer completions before submitting the next audio packet. Listen separately to the USB card and PC monitor to isolate audible gaps.
+The reference MPK mini mk3 preset uses channel 1, CC 1–8 and pad notes on channel 10. Assign knobs per source in **Firmware → Build → Rack → MIDI controls**. The firmware now takes CC assignments from the rack. Recreate any previously implicit knob actions when rebuilding an older project. Board Live assigns each USB MIDI input cable separately. See [the common routing notes](PiZero.md#build-the-instrument). The native PC build drains pending PIO transfer completions before submitting the next audio packet. Listen separately to the USB card and PC monitor to isolate audible gaps.
 
-The native PC template reuses the pinned R163 PIO source and the [R112](../../usb-descriptors/r112/README.md) DATA0 stereo OUT transfer sequence through TinyUSB endpoint submission. The private build removes the old test callbacks, accommodates 192-byte PCM frames with a 16-bit encoded length and budgets 12 endpoint entries. R112 measured Alpha. The WS34641 build has software checks only.
+The native PC template reuses the pinned R163 PIO source and the [R112](../../usb-descriptors/r112/README.md) DATA0 stereo OUT transfer sequence through TinyUSB endpoint submission. The private build removes the old test callbacks, accommodates 192-byte PCM frames with a 16-bit encoded length and budgets 24 endpoint entries. R112 measured Alpha. The WS34641 build has software checks only.
 
 Build with a separate output directory and the SDK inputs below.
 
@@ -22,10 +22,10 @@ out=$(mktemp -d)
 WS_PIO_HOST=ON bash "$lab/build.sh" "$out"
 cmp "$out/mpk_host.uf2" labs/apc-emulator/web/standard/designer/ws34641-pio-host.uf2
 PIANO_OUT="$out/Rack" node "$lab/from-scratch.cjs"
-python3 "$lab/replay.py" "$out" "$out/Rack.uf2" "$out/Rack.pcm" --live-steps
+python3 "$lab/replay.py" "$out" "$out/Rack.uf2" "$out/Rack.pcm"
 ```
 
-The two browser builds matched at 202,240 bytes. ARM replay matched 277,056 frames with mocked USB calls. Physical enumeration, sustained transfers and hotplug remain unverified.
+The wizard and Firmware Designer generated identical UF2 files. The current native-device replay matched 47,808 frames with mocked USB calls. Physical enumeration, sustained transfers and hotplug remain unverified.
 
 ## Earlier native-host fixtures
 
@@ -48,7 +48,7 @@ New wizard racks with **Make a sequence** start in **Live**. Steps passes the in
 5. After the volume disappears disconnect the PC. With power off, connect a full-speed compatible hub to port 6 and the MPK and audio adapter to the hub. Connect the PC with a data cable to port 9. Both sockets share VSYS. Check the power budget and use a single supply path with no reverse current from the hub. A hub requiring negotiated Type-C host role may stay off. For standalone use, supply power through port 9 instead of the PC.
 6. Open Board Live in a desktop browser with Web Serial. Choose **Connect board → miniMIDI Rack WS34641 → Enable sound**. Start at low volume. Mute the PC monitor to listen to the card alone. Closing the page leaves local processing active while power remains available.
 
-The USB host accepts the first MIDI input, cable 0. Use channel 1 for keys and channel 10 for Kit. Set K1–K5 to absolute CC 70–74 in the MPK preset for this example. K1 selects register 1, K2 selects register 2 including off, K3–K5 switch Room, Echo and Drive at value 64. Program changes select a solo sound. Custom firmware CC bindings take precedence over this knob bank. The shipped racks contain eleven sounds. Launchpad stays in the editable plan without a hardware binding in this image.
+The earlier binary fixtures use the first MIDI input and cable 0. Their original K1–K5 controls used CC 70–74. Newly built images use explicit CC modules. Match the knob numbers to the controller preset. Launchpad remains a simulation choice.
 
 Board Live offers an embedded APC plus detachable APC, MPK and Circuit Tracks controller tabs according to firmware capabilities. Multiple APC views share the same controller. Tap Solo or Layer before a program, or Chain before combining inserts. The instrument, LEDs, register assignments and audio are computed on the RP2350. Board Live shares the APC Live panel, PCM playback and Virtual Rig transport. Each detached instrument exchanges MIDI with the main tab. Circuit Tracks runs in controller mode.
 
@@ -60,13 +60,13 @@ Select **Bridge MIDI** in Goals. The wizard wires the surfaces to **MIDI monitor
 
 * **Direct rack events** preserve selected channels and short taps. The MPK split passes keys on 1 and pads on 10. Notes outside the local filter still reach the PC. The direct MM2 path handles notes, controller changes, pressure, program changes, pitch bend, song position, clock, start, continue and stop. The virtual APC contributes notes from the compiled panel. The upstream rack does not carry SysEx.
 * **Processed notes** follow changes in the first velocity window on channel 1. This applies when the sink depends on a processor or a surface without direct event mapping, including the Launchpad in the older Live and Steps projects. Omit Launchpad for the direct MPK, APC and Circuit Tracks configuration.
-* **Bridge off** leaves only the Board Live serial interface on port 9.
+* **Bridge off** leaves the Board Live serial interface on the PC port.
 
-On the PC select **miniMIDI Rack WS34641** as a MIDI input. The USB MIDI class works independently of the browser and the Board Live audio monitor. In the opposite direction, MIDI sent to this port goes to cable 0 of the first writable USB MIDI interface on the hub. This return path bypasses the synth and has no software echo. A controller can expose an output endpoint without making any sound. There is no automatic routing to every instrument on the hub. Disable any unwanted MIDI thru in the PC application. Board Live shows the bridge mode, presence of a writable endpoint and any queue overflow.
+On the PC select **miniMIDI Rack WS34641** as a MIDI input. The USB MIDI class works independently of the browser and the Board Live audio monitor. In the opposite direction, MIDI sent to PC port 1 goes to cable 0 of the first writable USB MIDI interface on the hub. This return path bypasses the synth and has no software echo. A controller can expose an output endpoint without making any sound. There is no automatic routing to every instrument on the hub. Disable any unwanted MIDI thru in the PC application. Board Live shows the bridge mode, presence of a writable endpoint and any queue overflow.
 
 ## Architecture and replay
 
-The native USB controller hosts the hub. PIO0 SM0–2, DMA0 and GP12/13 provide the CDC and optional MIDI device interfaces following R177. GP16 and PIO1 drive the LED. The system clock is 144 MHz. Core 0 services both USB ports. Core 1 runs the linked Firmware Designer Q15 rack and, if selected, the existing Standard APC1 program as a separate controller feeding the APC MIDI input. The rack consumes 32-frame blocks. A four-packet queue carries 48-frame stereo packets. The PC monitor drops packets when busy. Its audio never drives the host clock.
+In the earlier native-host fixtures the native USB controller hosts the hub. PIO0 SM0–2, DMA0 and GP12/13 provide the CDC and optional MIDI device interfaces following R177. GP16 and PIO1 drive the LED. The system clock is 144 MHz. Core 0 services both USB ports. Core 1 runs the linked Firmware Designer Q15 rack and, if selected, the existing Standard APC1 program as a separate controller feeding the APC MIDI input. The rack consumes 32-frame blocks. A four-packet queue carries 48-frame stereo packets. The PC monitor drops packets when busy. Its audio never drives the host clock.
 
 ### Memory and replacement
 
@@ -87,7 +87,7 @@ The single boot record at flash offset 0x20000 contains the MM2S group and cable
 
 The high nibble of binding byte 10 selects CDC alone (0), direct MIDI (1) or window notes (2). The low nibble remains the audio output count. Core 0 loads and validates the binding before USB enumeration. Core 1 publishes MIDI into a bounded 256-event queue without waiting for the PC. A stalled queue triggers note and sustain release on the affected channels after service resumes. The return path retries a busy endpoint and discards any pending retry on removal. MMR1 status byte 6 carries the mode in bits 3–4, a writable hub port in bit 5 and a sticky overrun in bit 6.
 
-MMR1 uses a CDC byte stream. PC to board messages carry 0xF5, bus, MIDI status and two data bytes. Buses 0–1 feed APC1, 2 feeds MPK, 3 feeds Tracks and 4 feeds generic keys. Bus 13 with status 0xFE maintains the session, 14 releases virtual input and 15 resets the performance. Only note and CC messages and keyboard program selection are supported. Each 128-byte return packet contains the MMR1 magic, sequence, capability flags, USB status, label address, eight rotating panel bytes, a sixteen-byte caption and 48 signed little-endian mono samples. The browser decodes the available controls. An existing MM2 diagnostic or unrelated CDC image needs a compatible runtime to use this page.
+MMR1 uses a CDC byte stream. PC to board messages carry 0xF5, bus, MIDI status and two data bytes. Buses 0–1 feed APC1, 2 feeds MPK, 3 feeds Tracks and 4 feeds generic keys, 5 feeds MicroFreak and 6 feeds pads. Buses 11 and 12 configure the USB interface cable and rack input. Bus 13 with status 0xFE maintains the session, 14 releases virtual input and 15 resets the performance. Label 127 carries a rotating interface description for Board Live. Each 128-byte return packet contains the MMR1 magic, sequence, capability flags, USB status, label address, eight rotating panel bytes, a sixteen-byte caption and 48 signed little-endian mono samples. The browser decodes the available controls. An existing MM2 diagnostic or unrelated CDC image needs a compatible runtime to use this page.
 
 From the repository root, set PICO_SDK_PATH, PICO_TINYUSB_PATH (the APC host revision dae3f9a366bfcddbf9dcf1b48d7500286a849539) and R163_ARCHIVE (the pinned R177 base inputs/rp/dependencies.tar.gz). Build with the Pico SDK, Arm GCC, CMake and Ninja. Serve the synchronized configurator and APC web trees on ports 8115 and 8103. Use Node 22, Playwright Chromium and Python 3 with Unicorn 2.
 

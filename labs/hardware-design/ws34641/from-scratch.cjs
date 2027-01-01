@@ -3,6 +3,7 @@ const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs/promises')
 const direct = !!process.env.PIANO_OUT
+const zero = !!process.env.PIZERO
 const bridge = !process.env.NO_BRIDGE
 const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
 ;(async () => {
@@ -23,8 +24,17 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
   try {
     p.setDefaultTimeout(15000)
     await p.goto(base + '/hardware-design/wizard.html')
-    for (const key of ['bridge', 'seq', 'monitor', 'host', 'pc', 'usb'])
-      if (key !== 'bridge' || bridge) await p.click('[data-goal="' + key + '"]')
+    for (const key of [
+      'bridge',
+      'seq',
+      'monitor',
+      'host',
+      'pc',
+      'usb',
+      ...(zero ? ['sd', 'stream', 'expand'] : []),
+    ])
+      if (key !== 'bridge' || bridge)
+        await p.locator('[data-goal="' + key + '"]').evaluate((el) => el.click())
     await p.click('#next')
     await p.waitForSelector('#edit:enabled')
     const checkNavigation = async () => {
@@ -45,11 +55,12 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
       await p.setViewportSize({ width: 1045, height: 960 })
     }
     await checkNavigation()
-    const board = p.locator('#suggestions button').first()
-    assert.equal(await board.getAttribute('data-board'), 'usbC')
+    const board = zero ? p.locator('[data-board=pi2040]') : p.locator('#suggestions button').first()
+    if (zero) await board.click()
+    assert.equal(await board.getAttribute('data-board'), zero ? 'pi2040' : 'usbC')
     assert.equal(await board.getAttribute('aria-pressed'), 'true')
     assert.match(await board.innerText(), /Performance UF2/)
-    if (bridge) assert.match(await p.innerText('[data-board=usbA]'), /Plan & simulate/)
+    if (bridge && !zero) assert.match(await p.innerText('[data-board=usbA]'), /Plan & simulate/)
     assert.doesNotMatch(
       await p.textContent('#shopping'),
       /Power only|No board-specific UF2|No computer data|native host/,
@@ -57,24 +68,28 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     const { load } = await import('../../../configurator/web/vendor/js-yaml.mjs')
     const hw = load((await download(p, '#hardwareYaml')).toString())
     assert.equal(hw.extensions.bench, undefined)
-    assert.equal(hw.extensions.boardGuide.requested.length, bridge ? 7 : 6)
+    assert.equal(hw.extensions.boardGuide.requested.length, (bridge ? 7 : 6) + (zero ? 3 : 0))
     const port = (id) => hw.components.find((c) => c.profile === id).usb
     assert.equal(port('usbHost').controller, 'pio')
-    assert.equal(port('usbHost').connector, 'USB-C 9')
+    assert.equal(port('usbHost').connector, zero ? 'USB-C' : 'USB-C 9')
     assert.equal(port('usbDevice').controller, 'native')
-    assert.equal(port('usbDevice').connector, 'USB-C 6')
-    assert.deepEqual(port('usbHost').pins, { dp: 'GP12', dm: 'GP13' })
-    console.log('Goals → WS34641 hardware YAML with PIO host and native device passed')
+    assert.equal(port('usbDevice').connector, zero ? 'USB-C' : 'USB-C 6')
+    assert.deepEqual(
+      port('usbHost').pins,
+      zero ? { dp: 'GP6', dm: 'GP7' } : { dp: 'GP12', dm: 'GP13' },
+    )
+    console.log('Goals → ' + hw.name + ' hardware YAML with PIO host and native device passed')
     await p.click('#next')
     await p.waitForSelector('[data-module="mpkMini3"]')
     await checkNavigation()
     const pick = async (key) => {
       const button = p.locator('[data-module="' + key + '"]')
-      if (key.startsWith('sound.')) await button.evaluate((el) => (el.closest('details').open = true))
+      if (key.startsWith('sound.'))
+        await button.evaluate((el) => (el.closest('details').open = true))
       await button.click()
     }
     const surfaces = direct
-      ? ['apcMk2', 'mpkMini3', 'circuitTracks']
+      ? ['apcMk2', 'mpkMini3', 'circuitTracks', ...(zero ? ['microFreak', 'midiKeys'] : [])]
       : ['apcMk2', 'mpkMini3', 'launchpad', 'circuitTracks']
     for (const key of surfaces) await pick(key)
     const sounds = direct
@@ -89,10 +104,16 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     await p.locator('#mpkKit').evaluate((el) => el.closest('details')?.setAttribute('open', ''))
     await p.check('#mpkKit')
     assert.equal(await p.inputValue('#registerCount'), '2')
+    if (zero && direct) await p.selectOption('#registerCount', '3')
     const notices = await p.innerText('#musicChecks')
     if (bridge) assert.match(notices, /MIDI monitor output to the PC/)
     if (direct) {
-      assert.match(notices, /19 sound choices · 2 simultaneous registers/)
+      assert.match(
+        notices,
+        zero
+          ? /19 sound choices · 3 simultaneous registers/
+          : /19 sound choices · 2 simultaneous registers/,
+      )
       assert.match(notices, /MIDI filter passes notes 36–96/)
       assert.doesNotMatch(notices, /simulation only/)
     } else {
@@ -129,19 +150,29 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
         rack.end()
         return peaks
       })
-      assert(peaks[0] > 0 && peaks[1] > 0 && peaks[2] === 0, 'FM bell attack, release, silence ' + peaks)
+      assert(
+        peaks[0] > 0 && peaks[1] > 0 && peaks[2] === 0,
+        'FM bell attack, release, silence ' + peaks,
+      )
       console.log('FM bell · 60 ms tap, natural release, no replay in two cycles', peaks)
     }
-    assert.equal(project.plan.settings.tracks.length, direct ? 13 : 14)
-    assert.equal(project.plan.rack.nodes.length, 14 + Number(!direct) + Number(bridge))
+    assert.equal(project.plan.settings.tracks.length, direct ? (zero ? 16 : 13) : 14)
+    assert.equal(
+      project.plan.rack.nodes.length,
+      14 + Number(!direct) + Number(bridge) + (zero && direct ? 3 : 0),
+    )
     await p.click('#compileRack')
     await p.waitForSelector('#uf2:visible', { timeout: 100000 })
+    if (zero) console.log(await p.innerText('#checks'))
     assert.match(await p.innerText('#built'), /Linked SRAM.*B free/)
     const mode = !bridge ? /USB MIDI bridge off/ : direct ? /direct rack events/ : /processed notes/
+    if (zero) console.log(await p.innerText('#checks'))
     assert.match(await p.innerText('#built'), mode)
     const uf2 = await download(p, '#uf2')
     const [f] = await Promise.all([p.waitForEvent('popup'), p.click('#openFW')])
-    await f.waitForSelector('.fw-top:has-text("WS34641")')
+    await f.waitForSelector(
+      zero ? '.fw-top:has-text("RP2040-PiZero")' : '.fw-top:has-text("WS34641")',
+    )
     await f.click('[data-fw=build]')
     await f.waitForSelector('[data-fw=host]', { timeout: 100000 })
     assert(uf2.equals(await download(f, '[data-fw=host]')))

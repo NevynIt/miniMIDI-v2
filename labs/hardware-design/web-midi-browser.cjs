@@ -83,12 +83,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
       .locator('select')
       .first()
     await channel.selectOption('3')
-    await click('.midiEditor summary')
-    const knobs = p.locator('.midiEditor details select')
-    assert.equal(await knobs.count(), 24)
-    await knobs.nth(0).selectOption('23')
-    await knobs.nth(1).selectOption('2')
-    await knobs.nth(2).selectOption('sound.piano|level')
+    assert.equal(await p.locator('.midiEditor details select').count(), 0)
     await click('#next')
     await p.waitForSelector('#stage:visible')
     assert.equal(await p.evaluate(() => accessCount), 0)
@@ -143,13 +138,10 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
       'module: microFreak',
       'module: circuitTracks',
       'channel: 3',
-      'module: cc',
-      'cc: 23',
-      'in: level',
     ])
       assert(yaml.includes(s), s)
     // The actual generated C++ mix must isolate note release by cable, honor
-    // the channel filter and drive an editable volume CC, even without the UI.
+    // the channel filter and leave unassigned CCs free. See ws34641/controls.cjs.
     const result = await p.evaluate(async () => {
       const { openRack } = await import('./stage-standard.mjs')
       const rack = await openRack(group)
@@ -175,14 +167,14 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
       return { ignored, low, high }
     })
     assert.equal(result.ignored, 0)
-    assert(result.high > 0 && result.high > result.low, result)
+    assert(result.high > 0 && result.low > 0, result)
     console.log(
-      'APC keys, panel, LED output, four additional controllers, channel and CC in generated firmware',
+      'APC keys, panel, LED output, four additional controllers, channel filtering in generated firmware',
       result,
     )
     await click('#back')
     assert.equal(await channel.inputValue(), '3')
-    assert.equal(await knobs.nth(2).inputValue(), 'sound.piano|level')
+    assert(!yaml.includes('module: cc'))
     await open('25&surfaces=mpkMini3,microFreak,circuitTracks&mpkKit=1&view=32')
     await seen('instrument', 'Kit')
     assert.deepEqual(
@@ -201,11 +193,7 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
         .locator('.midiEditor fieldset')
         .filter({ hasText: 'Akai MPK' })
         .screenshot({ path: process.env.MPK_IMAGE })
-    await click('.midiEditor summary')
-    for (let i = 0; i < 8; i++) assert.equal(await knobs.nth(i * 3).inputValue(), String(1 + i))
-    await knobs.nth(1).selectOption('1')
-    await knobs.nth(2).selectOption('sound.piano|level')
-    await knobs.nth(5).selectOption('sound.kit|level')
+    assert.equal(await p.locator('.midiEditor details select').count(), 0)
     await click('#next')
     await p.waitForSelector('#stage:visible')
     await click('#web-midi')
@@ -222,9 +210,9 @@ const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardwa
     await send('a', 137, 36, 0)
     const [mpk] = await Promise.all([p.waitForEvent('download'), click('#rack')])
     const data = await fs.readFile(await mpk.path(), 'utf8')
-    for (const entry of ['MPK keys', 'MPK pads', 'channel: 10', 'cc: 2', 'module: sound.kit'])
+    for (const entry of ['MPK keys', 'MPK pads', 'channel: 10', 'module: sound.kit'])
       assert(data.includes(entry), entry)
-    console.log('MPK mini mk3 single input, two channel routes, Kit and MPC knob mapping passed')
+    console.log('MPK mini mk3 single input, two channel routes, Kit without implicit CC mappings passed')
     await open('26')
     await click('#web-midi')
     await p.selectOption('[data-input=midiIn]', 'g')

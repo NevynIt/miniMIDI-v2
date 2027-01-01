@@ -385,7 +385,7 @@ export async function makeDesign(rows, wants = [], mount = 'Separate boards') {
     })),
     review: notes(rows, wants),
   }
-  if (boardLiveTarget(rows, wants)) {
+  if (codes[0] === 'usbC' && boardLiveTarget(rows, wants)) {
     // Reuse only the Board Live wiring. Keep the user's own goals, parts,
     // mounting preference and rack instead of importing a preset.
     const { builds, makeBench } = await import('./bench.mjs')

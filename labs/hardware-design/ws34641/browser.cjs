@@ -1,4 +1,4 @@
-// Feed the Cortex-M33 replay through an isolated Web Serial stream.
+// Feed an Arm replay through an isolated Web Serial stream.
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -77,11 +77,20 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     await p.locator('#apc .pad[aria-label="FM bell"]').waitFor()
     await p.waitForTimeout(500)
     assert.match(await p.innerText('#bridge'), /Rack events → PC · PC → hub MIDI output/)
+    if (process.env.PIZERO) {
+      await p.waitForSelector('#usbRoutes article:nth-child(7)')
+      const last = p.locator('#usbRoutes article').filter({ hasText: 'Hub port 7' })
+      await last.locator('select').nth(1).selectOption('3')
+      await p.waitForFunction(() => out.some((e) => e[1] === 12 && e[3] === 97 && e[4] === 3))
+    }
     if (process.argv[3]) await p.screenshot({ path: process.argv[3] })
     await p.locator('#apc .pad').nth(9).click()
     await p.waitForFunction(() => out.some((e) => e[1] === 1 && e[3] === 25))
     const open = async (model) => {
-      const [tab] = await Promise.all([ctx.waitForEvent('page'), p.click('[data-model=' + model + ']')])
+      const [tab] = await Promise.all([
+        ctx.waitForEvent('page'),
+        p.click('[data-model=' + model + ']'),
+      ])
       await tab.waitForFunction(() =>
         document.querySelector('#connection')?.textContent.includes('Connected'),
       )

@@ -8,6 +8,7 @@ const output = new URL('../../configurator/web/hardware-design/stage-standard.mj
 const entry = `export {openRack,preparePlayer,performanceRack} from './designer/performance.js'
 export {lamp,lamps} from './usb/io.js'
 export {playPCM} from './usb/playback.js'
+export {Connection} from './native/protocol.js'
 export {ports} from './usb/ports.js'
 export {mountPanel} from './usb/panel.js'
 export {surfaceProgram} from './usb/session.js'`

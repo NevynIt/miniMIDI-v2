@@ -188,3 +188,20 @@ li {
     margin: 0;
   }
 }
+#usbRoutes article {
+  padding: .8rem 0;
+  border-top: 1px solid #485360;
+}
+#usbRoutes label {
+  display: inline-grid;
+  gap: .3rem;
+  margin: .6rem 1rem 0 0;
+}
+#usbRoutes select {
+  color: inherit;
+  background: #19212c;
+  border: 1px solid #566575;
+  border-radius: .4rem;
+  padding: .55rem;
+  font: inherit;
+}

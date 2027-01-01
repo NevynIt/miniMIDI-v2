@@ -1,3 +1,4 @@
+import { hardwareCheck } from './check.mjs'
 import { mappingEditor } from './stage-midi.mjs'
 import { estimate, limits } from './build-cost.mjs'
 import { boardLiveTarget, labels, items, kit, coverage, missing, modules } from './match.mjs'
@@ -10,6 +11,7 @@ import { sendDesign, standard } from './transfer.mjs'
 import { prepareStage, preparePlayer, createStage } from './stage.mjs'
 
 let live
+const showCheck = hardwareCheck()
 const $ = (id) => document.getElementById(id)
 function element(tag, text, css) {
   const el = document.createElement(tag)
@@ -222,7 +224,8 @@ function summary() {
           .join(key === 'midi' ? ' → ' : ' · ') || (key === 'surfaces' ? 'MIDI input' : ''),
       )
     }
-    if (goals.has('seq')) line('Sequencer', music.tempo + (music.overdub ? ' BPM · Overdub' : ' BPM · Live'))
+    if (goals.has('seq'))
+      line('Sequencer', music.tempo + (music.overdub ? ' BPM · Overdub' : ' BPM · Live'))
   }
   if (step === 2 && catalogue) musicChecks(selection())
   $('estimate').textContent = rows.length ? price(rows) : ''
@@ -279,6 +282,7 @@ function navigation() {
 function show(index) {
   warn()
   if (index !== step) {
+    showCheck(false)
     stop()
     if (step === 3) invalidate()
     if (index !== 1) direct = false
@@ -329,6 +333,7 @@ for (const [key, label] of Object.entries(labels)) {
   $(main ? 'uses' : common.includes(key) ? 'extras' : 'additional').append(b)
   if (goals.has(key) && !main && !common.includes(key)) $('more').open = true
 }
+const piZero = () => rows.length === 1 && rows[0].code === 'pi2040'
 const performanceOption = (rs) =>
   isRecipe(rs) ? recipe.number === '33' : boardLiveTarget(rs, [...goals])
 const candidates = () => {
@@ -391,10 +396,13 @@ function changeAssembly() {
 }
 qty.onchange = $('mount').onchange = changeAssembly
 function renderOptions() {
+  showCheck(false)
   $('assembly').hidden = !goals.has('bank')
   const options = candidates()
   $('suggestions').replaceChildren()
-  $('matches').replaceChildren(...options.map((rs, i) => new Option(names(rs) + ' · ' + price(rs), i)))
+  $('matches').replaceChildren(
+    ...options.map((rs, i) => new Option(names(rs) + ' · ' + price(rs), i)),
+  )
   $('others').hidden = options.length < 2
   $('matches').onchange = () => choose(options[$('matches').selectedIndex])
   if (!options.length) {
@@ -458,6 +466,7 @@ async function choose(next) {
   }
 }
 function showShopping() {
+  showCheck(piZero() && !edited)
   const { design, check } = hardware
   const h = check.hardware
   const box = $('shopping')
@@ -524,7 +533,9 @@ function showShopping() {
   )
     extras.push(
       performanceOption(rows)
-        ? 'external hub for the keyboard and sound card'
+        ? piZero()
+          ? 'external hub if using multiple USB devices'
+          : 'external hub for the keyboard and sound card'
         : 'powered hub for multiple USB instruments',
     )
   if (
@@ -542,17 +553,23 @@ function showShopping() {
     box.append(info(design.extensions.boardGuide.transport, 'caution'))
   box.append(
     info(
-      !check.requiresReview &&
-        design.components.some((c) => c.id === design.primary && c.profile === 'bench_usbC') &&
-        design.components.some(
-          (c) =>
-            c.profile === 'usbHost' && c.usb?.controller === 'pio' && c.usb.connector === 'USB-C 9',
-        ) &&
-        design.components.some((c) => c.usb?.connector === 'USB-C 6' && c.profile === 'usbDevice')
-        ? 'Select Akai MPK mini mk3 or Generic USB MIDI and a synth to build a performance UF2. Connect the keyboard and sound card via hub on port 9. Port 6 is for Board Live.'
-        : stock(rows) && !check.requiresReview && h.processors.length === 1
-          ? 'A USB serial test build is available. It runs the local rack. Hardware drivers are separate.'
-          : 'Plan and simulate this setup. No board-specific UF2 is available here.',
+      !check.requiresReview && piZero() && performanceOption(rows)
+        ? 'Choose a MIDI instrument and a sound. Use J1 for installation, Board Live and stereo audio to the computer. Connect MIDI instruments directly or through a hub on J2. The USB DAC is optional. The microSD slot is mapped separately from the synth sounds.'
+        : !check.requiresReview &&
+            design.components.some((c) => c.id === design.primary && c.profile === 'bench_usbC') &&
+            design.components.some(
+              (c) =>
+                c.profile === 'usbHost' &&
+                c.usb?.controller === 'pio' &&
+                c.usb.connector === 'USB-C 9',
+            ) &&
+            design.components.some(
+              (c) => c.usb?.connector === 'USB-C 6' && c.profile === 'usbDevice',
+            )
+          ? 'Choose a MIDI instrument and a sound. Connect the hub to port 9. Port 6 is for Board Live.'
+          : stock(rows) && !check.requiresReview && h.processors.length === 1
+            ? 'A USB serial test build is available. It runs the local rack. Hardware drivers are separate.'
+            : 'Plan and simulate this setup. No board-specific UF2 is available here.',
       'caution',
     ),
   )
@@ -581,7 +598,8 @@ function showShopping() {
     : 'Ready to continue. To change the wiring, open Hardware Designer and choose Use in wizard.'
   navigation()
 }
-$('hardwareYaml').onclick = $('finalHardware').onclick = () => download(hardware.file, 'hardware.yaml')
+$('hardwareYaml').onclick = $('finalHardware').onclick = () =>
+  download(hardware.file, 'hardware.yaml')
 $('edit').onclick = () => {
   stopEditor?.()
   const original = hardware
@@ -611,7 +629,9 @@ $('edit').onclick = () => {
   })
 }
 function validTempo() {
-  return !goals.has('seq') || (Number.isInteger(music.tempo) && music.tempo >= 30 && music.tempo <= 300)
+  return (
+    !goals.has('seq') || (Number.isInteger(music.tempo) && music.tempo >= 30 && music.tempo <= 300)
+  )
 }
 function hasHost() {
   const actual = hardware?.check.hardware.processors.some((p) =>
@@ -620,7 +640,7 @@ function hasHost() {
   return actual || (!edited && coverage(rows).features.has('host'))
 }
 let mappings
-const midiOptions = { ports: {}, bindings: [] }
+const midiOptions = { ports: {} }
 function renderMusic() {
   const box = $('musical')
   box.replaceChildren()
@@ -693,7 +713,7 @@ function renderMusic() {
     'surfaces',
     'What will you play?',
     performanceOption(rows)
-      ? 'For the performance UF2 choose Akai MPK mini mk3 or Generic USB MIDI and a sound. Add APC Key 25 mk2 or Novation Circuit Tracks for virtual controls in Board Live.'
+      ? 'Select the MIDI instruments you want to use. Map connected ports to these profiles in Board Live. For a performance UF2 include at least one instrument and one sound.'
       : 'Choose one or more surfaces. With USB host, connect a real controller in Try & build using Web MIDI. Keep standard MIDI for one unnamed input.',
   )
   if (goals.has('seq')) {
@@ -718,7 +738,14 @@ function renderMusic() {
     }
     const record = element('label')
     record.append(overdub, ' Record and repeat every note automatically')
-    box.append(label, record, element('p', 'Leave this off to play live. Use the controller to record a sequence. Turning it on continuously overdubs the 32 steps.'))
+    box.append(
+      label,
+      record,
+      element(
+        'p',
+        'Leave this off to play live. Use the controller to record a sequence. Turning it on continuously overdubs the 32 steps.',
+      ),
+    )
   }
   if (goals.has('synth')) {
     group(
@@ -761,17 +788,17 @@ function boardLimits(options) {
   if (!performanceOption(rows)) return []
   const active = options.surfaces
   const warnings = []
-  if (!active.some((k) => k === 'mpkMini3' || k === 'midiKeys') || !options.sounds.length)
+  const supported = (k) =>
+    ['apc', 'apcMk2', 'mpkMini3', 'circuitTracks', 'midiKeys', 'pads8', 'microFreak'].includes(k)
+  if (!active.some(supported) || !options.sounds.length)
     warnings.push(
-      'To build a performance UF2, select Akai MPK mini mk3 or Generic USB MIDI and at least one sound.',
+      'To build a performance UF2, select a supported MIDI instrument and at least one sound.',
     )
-  const virtual = active.filter(
-    (k) => !['apc', 'apcMk2', 'mpkMini3', 'circuitTracks', 'midiKeys'].includes(k),
-  )
+  const virtual = active.filter((k) => !supported(k))
   if (virtual.length)
     warnings.push(
       virtual.map((k) => catalogue.surfaces.find((t) => t.key === k).name).join(', ') +
-        ' · simulation only. The WS34641 firmware has no input for these controls.',
+        ' · simulation only. This firmware has no input for these controls.',
     )
   return warnings
 }
@@ -779,7 +806,14 @@ function musicChecks(options) {
   const box = $('musicChecks')
   box.replaceChildren()
   if (options.overdub && options.tempo >= 30 && options.tempo <= 300)
-    box.append(info('Continuous overdub · Notes repeat every ' + (480 / options.tempo).toFixed(2) + ' seconds. Turn off automatic recording for live playing.', 'caution'))
+    box.append(
+      info(
+        'Continuous overdub · Notes repeat every ' +
+          (480 / options.tempo).toFixed(2) +
+          ' seconds. Turn off automatic recording for live playing.',
+        'caution',
+      ),
+    )
   const sounds = options.sounds.filter((k) => !options.mpkKit || k !== 'sound.kit')
   if (sounds.length) {
     const layers = Math.min(sounds.length, options.registers)
@@ -817,7 +851,14 @@ function musicChecks(options) {
       )
   }
   if (performanceOption(rows) && options.bridge)
-    box.append(info('USB MIDI · The rack sends its MIDI monitor output to the PC on port 6. MIDI from the PC goes to the first writable MIDI endpoint on the hub. Board Live works independently.', 'fine'))
+    box.append(
+      info(
+        'USB MIDI · The rack sends its MIDI monitor output to the PC on ' +
+          (piZero() ? 'J1' : 'port 6') +
+          '. The first MIDI port carries the rack. Each USB MIDI interface also has a direct port. Assign inputs in Board Live.',
+        'fine',
+      ),
+    )
   for (const text of boardLimits(options)) box.append(info(text, 'caution'))
 }
 function enable() {
@@ -873,7 +914,9 @@ async function review() {
     if (isRecipe(rows) && hardware.design.extensions?.bench)
       issues.push(hardware.design.extensions.bench.scope)
     if (result.time > 32000 / 48)
-      issues.push('One core may miss the audio deadline. Try fewer simultaneous registers or effects.')
+      issues.push(
+        'One core may miss the audio deadline. Try fewer simultaneous registers or effects.',
+      )
     if (result.reasons.length)
       issues.push('Simplify the rack or open Firmware Designer to adjust the allocation.')
     const features = coverage(rows).features
@@ -930,14 +973,21 @@ async function review() {
       ? 'Build performance firmware'
       : 'Build test firmware'
     $('scope').textContent = result.performance
-      ? 'WS34641 · Port 9 hosts one MIDI keyboard and a UAC1 sound card. Board Live on port 6 provides audio monitoring and virtual inputs. Open Firmware Designer for installation controls.' +
-        (options.bridge ? ' USB MIDI on port 6 carries the rack output to the PC. PC MIDI goes to the first writable MIDI endpoint on the hub.' : '')
+      ? (piZero()
+          ? 'RP2040-PiZero · J2 supports a hub with up to seven devices, including an optional 48 kHz UAC1 output. Use J1 for stereo USB recording, Board Live monitoring and virtual inputs. The synth rack does not import microSD samples automatically.'
+          : 'WS34641 · Port 9 supports a hub with up to seven devices, including an optional UAC1 sound card. Board Live on port 6 provides audio monitoring and virtual inputs.') +
+        ' Open Firmware Designer for installation controls.' +
+        (options.bridge
+          ? ' USB MIDI on ' +
+            (piZero() ? 'J1' : 'port 6') +
+            ' carries the rack output to the PC. Use the direct MIDI ports to reach individual instruments.'
+          : '')
       : result.canBuild
         ? 'This creates a ' +
           (result.target === 'rp2350' ? 'Pico 2' : 'Pico') +
           ' USB serial test image of the local rack. USB MIDI routing, physical surfaces, audio hardware and remote processors require separate firmware support.'
         : performanceOption(rows)
-          ? 'Return to Music and choose Akai MPK mini mk3 or Generic USB MIDI and a synth. Check the hardware routes and any rack warnings above.'
+          ? 'Return to Music and choose a MIDI instrument and a sound. Check the hardware routes and any rack warnings above.'
           : 'No test image for this configuration. Choose a stock Pico or Pico 2 with a valid local rack to build a UF2.'
     preparing = !!result.performance
     enable()
@@ -1065,11 +1115,12 @@ async function run(action, note) {
         ' bytes. Downloading does not install it.'
       if (data.memory) {
         if (data.bridge !== undefined)
-          $('built').textContent += data.bridge === 1
-            ? ' USB MIDI bridge · direct rack events on port 6.'
-            : data.bridge === 2
-              ? ' USB MIDI bridge · processed notes on channel 1 only.'
-              : ' USB MIDI bridge off.'
+          $('built').textContent +=
+            data.bridge === 1
+              ? ' USB MIDI bridge · direct rack events on ' + (piZero() ? 'J1' : 'port 6') + '.'
+              : data.bridge === 2
+                ? ' USB MIDI bridge · processed notes on channel 1 only.'
+                : ' USB MIDI bridge off.'
         const { reserved, sram } = data.memory
         const linked =
           'Linked SRAM including USB and runtime · ' +
@@ -1104,7 +1155,12 @@ $('listen').onclick = () => run('play')
 $('again').onclick = play
 $('compileRack').onclick = () => run('build')
 $('uf2').onclick = () =>
-  download(image, plan.performance ? 'WS34641-Performance.uf2' : plan.target + '-rack-test.uf2')
+  download(
+    image,
+    plan.performance
+      ? (piZero() ? 'RP2040-PiZero' : 'WS34641') + '-Performance.uf2'
+      : plan.target + '-rack-test.uf2',
+  )
 $('rack').onclick = () => download(plan.rack, 'rack.yaml')
 $('project').onclick = () => download(plan.project, 'firmware.yaml')
 $('openFW').onclick = () => sendDesign(plan.project || plan.rack, 'designer-rack', missed)

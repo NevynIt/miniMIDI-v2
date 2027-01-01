@@ -76,8 +76,8 @@ export class Connection{
     }finally{clearTimeout(timeout);this.busy=false}
   }
   async ok(cmd){ensure(await this.ask(cmd)==='OK','Expected an acknowledgement.')}
-  async identify(){
-    const reply=await this.ask('id');
+  async identify(reply){
+    reply ??= await this.ask('id');
     const m=/^MM2 (rp2040|rp2350) ([0-9a-f]{16}) ([0-9a-f]{8}) ([01]) ([01])$/i.exec(reply);
     ensure(m&&parseInt(m[3],16)===ABI,'This port needs the miniMIDI MM2 receiver.');
     return this.board={target:m[1],uid:m[2],installed:m[4]==='1',live:m[5]==='1'};

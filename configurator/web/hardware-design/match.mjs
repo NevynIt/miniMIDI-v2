@@ -120,7 +120,7 @@ export const missing = (rows, wants) => {
 export function boardLiveTarget(rows, wants) {
   return (
     rows.length === 1 &&
-    rows[0].code === 'usbC' &&
+    ['usbC', 'pi2040'].includes(rows[0].code) &&
     rows[0].qty === 1 &&
     wants.includes('synth') &&
     (wants.includes('usb') || wants.includes('host')) &&

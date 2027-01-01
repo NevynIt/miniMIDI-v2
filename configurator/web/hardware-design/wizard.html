@@ -25,7 +25,8 @@
 <h2>What should be on the board?</h2>
 <p>Optional. Choose the connections and controls that matter to you.</p>
 <div id="extras" class="chips"></div>
-<details id="more"><summary>More options · sensors, storage and wireless</summary><div id="additional" class="chips"></div></details>
+<details id="more"><summary>More options · sensors, storage and wireless</summary><div id="additional" class="chips"></div>
+<p class="fine"><strong>External hub</strong> lets several USB devices share one host socket. <strong>Module bank</strong> groups processor boards on a carrier or perfboard. A single PiZero with a USB hub only needs External hub.</p></details>
 </section>
 <section id="hardware" hidden>
 <h1 tabindex="-1">Choose your hardware</h1>
@@ -37,6 +38,22 @@
 </div>
 <div id="suggestions" class="grid"></div>
 <label id="others">All matching options <select id="matches"></select></label>
+<div id="piCheck" hidden>
+<h2>Check your RP2040-PiZero</h2>
+<p class="fine">Connect the computer to J1 and the hub or keyboard to J2. Disconnect other serial sessions first. The read-only SD check may briefly pause audio.</p>
+<div class="actions"><button id="checkHardware" class="primary">Check connected hardware</button><button id="stopCheck" hidden>Stop listening</button></div>
+<p id="checkStatus" role="status"></p>
+<ul id="checkResults"></ul>
+<div id="checkLoader" hidden>
+<p>Keep MM2 in flash and run the USB and SD drivers in RAM for this session.</p>
+<ol>
+<li><a download href="rp2040-pizero-check.uf2">Download RAM check UF2 ↓</a></li>
+<li><button id="checkBoot">Restart MM2 in BOOTSEL</button></li>
+<li>Copy the file to <strong>RPI-RP2</strong>. After the drive disappears, click <strong>Check connected hardware</strong> again and choose <strong>miniMIDI PiZero RAM check</strong>.</li>
+</ol>
+<p class="fine">Power cycling restores MM2. The check reads one sector and never changes your samples.</p>
+</div>
+</div>
 <div id="shopping"></div>
 <div class="actions"><button id="edit">Review in Hardware Designer ↗</button><button id="hardwareYaml">Hardware YAML ↓</button></div>
 <p id="edits" class="fine"></p>
