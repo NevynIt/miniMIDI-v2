@@ -102,6 +102,19 @@ printf 'Static GitLab project in %s\n' "$dest"
 
 Keep the hidden configuration files and `SHA256SUMS` alongside `public/`. Preview with `python3 -m http.server 8080 --bind 127.0.0.1 --directory "$dest/public"` and run the same gallery checks. Hosted demo links resolve relative to the project root. A downloaded APC player opens the public miniMIDI gallery from its logo.
 
+## Browser design tools and Circuit playback
+
+The public build serves Hardware Designer, the Board Finder, setup wizard,
+breadboard builds and the APC Standard workbench with Firmware Designer. The
+wizard's compiler, project transfers, WebAssembly and UF2 downloads use static
+files under the gallery path. The full Circuit Tracks player includes its
+original demo and opens Packs from the listener’s computer.
+
+[design.py](design.py) exports tracked web files from the reviewed checkout. It
+keeps path-relative navigation and resolves the Standard planner alias to an
+ordinary HTML file for static hosting. The public copy leaves the shared bench,
+webcam, MIDI Room and authenticated Contracts routes in Labs.
+
 ## Page directory
 
 The public build generates `directory.html` from the HTML files it packages. The

@@ -21,10 +21,10 @@ for asset in core.js APC-Live.html; do
     test -s "labs/apc-emulator/web/live/$asset" || { echo "Run make -C labs/apc-emulator live first" >&2; exit 1; }
 done
 cp -R labs/virtual-rig/web "$out/virtual-rig"
-# The dependency explorer and the live Standard hardware workbench stay in Labs.
+# The static Standard workbench is exported separately from the Labs-only routes.
 mkdir "$out/apc-emulator"
 tar --exclude='./firmware' --exclude='./contracts' --exclude='./standard' -C labs/apc-emulator/web -cf - . | tar -C "$out/apc-emulator" -xf -
-sed -i -e '/href="\.\/firmware\//d' -e '/href="\.\/standard\//d' "$out/apc-emulator/index.html"
+sed -i '/href="\.\/firmware\//d' "$out/apc-emulator/index.html"
 cp labs/apc-emulator/GRIDPICO-LICENSE "$out/apc-emulator/GRIDPICO-LICENSE.txt"
 cp labs/virtual-rig/docs/GRIDPICO-LICENSE "$out/virtual-rig/GRIDPICO-LICENSE.txt"
 
@@ -110,6 +110,7 @@ cp docs/showcase/index.html docs/showcase/sets{,-it}.png docs/showcase/*.jpg "$o
 cp labs/sequencer/web/fonts/{Space.woff2,Space-LICENSE.txt} "$out/"
 python3 docs/showcase/extras.py "$out"
 python3 docs/showcase/standalone.py "$out"
+python3 docs/showcase/design.py "$out"
 python3 docs/showcase/navigation.py "$out"
 python3 docs/showcase/landings.py --public "$out"
 python3 docs/showcase/directory.py --public "$out" "$out/directory.html"

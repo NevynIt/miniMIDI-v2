@@ -23,7 +23,7 @@ GROUPS = (
     ("Play and perform", "Suona ed esegui", {
         "studio": "Studio", "crossing-1.5": "Crossing 1.5 Studio",
         "apc-emulator": "APC Emulator", "sequencer": "Sequencer",
-        "usb-descriptors": "USB & Studio",
+        "usb-descriptors": "USB & Studio", "circuit-tracks": "Circuit Tracks Player",
     }),
     ("Make sounds and patches", "Crea suoni e collegamenti", {
         "dsp-vm": "DSP-VM", "patchbay": "Patchbay", "lua-runtime": "Lua Runtime",
@@ -78,17 +78,17 @@ LABS_FEATURED = (
     ("apc-emulator/standard/usb/", "APC Live · USB & Web MIDI", "APC Live · Lettore Web MIDI",
      "Play the instrument in the browser or connect an APC controller.",
      "Suona nel browser o collega un controller APC."),
-    ("configurator/", "Hardware Designer", "Hardware Designer",
-     "Choose boards, assign roles and inspect a design.",
-     "Scegli le schede, assegna i ruoli e verifica il progetto."),
+    ("configurator/hardware-design/wizard.html", "Setup wizard", "Configurazione guidata",
+     "Choose a musical goal, test a rack and generate a Pico or Pico 2 UF2.",
+     "Scegli un obiettivo musicale, prova un rack e genera un file UF2 per Pico o Pico 2."),
 )
 PUBLIC_FEATURED = (
     ("studio/", "miniMIDI Studio", "miniMIDI Studio",
      "Play the built-in sets and edit the instruments, sequence and routing.",
      "Suona i brani inclusi e modifica strumenti, sequenza e collegamenti."),
-    ("sequencer/circuit.html", "Circuit Tracks · Night Shift", "Circuit Tracks · Night Shift",
-     "Open a local Circuit Tracks session or Pack in the browser.",
-     "Apri una sessione o un Pack Circuit Tracks dal computer."),
+    ("circuit-tracks/", "Circuit Tracks Player", "Lettore Circuit Tracks",
+     "Playlist, individual projects and the built-in Signal Steps demo.",
+     "Playlist, singoli progetti e il brano demo Signal Steps."),
     ("crossing-1.5/", "Crossing 1.5 Studio", "Crossing 1.5 Studio",
      "General MIDI, scene editing and stereo tape.",
      "General MIDI, modifica delle scene e registratore stereo."),

@@ -56,6 +56,10 @@ SEQUENCER_ROUNDS = {"clock": 206, "edit": 262, "keep": 244, "player": 243, "sram
 
 # Short descriptions for generated pages and views that share one HTML source.
 DESCRIPTIONS = {
+    "configurator/": "Choose boards, assign roles and inspect a design.",
+    "configurator/hardware-design/": "Compare boards and components and open an editable hardware design.",
+    "configurator/hardware-design/bench.html": "Explore 30 breadboard builds, with wiring diagrams and portable projects.",
+    "sequencer/circuit.html": "Open a local Circuit Tracks session or Pack in the browser.",
     "apc-emulator/set.html": "Play the sampled APC set and browse its songs on a virtual card.",
     "atlas.html": "Explore the firmware modules, their interfaces and the relationships between them.",
     "dsp-vm/capacity.html": "See how instruments and effects share the available processing and audio buses.",
@@ -167,6 +171,8 @@ def source_paths(routes, revision, private):
         if module == "virtual-rig" and relative in {"index.html", "apc.html", "mixer.html",
                                                     "patchbay.html", "sequencer.html", "synth.html"}:
             candidates += [f"{lab}/src/shell.html"]
+        if module == "circuit-tracks":
+            candidates.insert(0, f"labs/usb-descriptors/r198/site/{relative}")
         if module == "configurator":
             candidates.insert(0, f"configurator/web/{relative}")
         if module == "studio":
