@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EXTENSIONS = {
     ".bin", ".cpp", ".css", ".csv", ".elf", ".gz", ".hpp", ".html",
     ".js", ".json", ".md", ".mjs", ".pcm", ".sf2", ".txt", ".uf2",
-    ".wasm", ".xlsx", ".yaml", ".zip",
+    ".wasm", ".webp", ".xlsx", ".yaml", ".zip",
 }
 
 

@@ -58,7 +58,8 @@ SEQUENCER_ROUNDS = {"clock": 206, "edit": 262, "keep": 244, "player": 243, "sram
 DESCRIPTIONS = {
     "configurator/": "Choose boards, assign roles and inspect a design.",
     "configurator/hardware-design/": "Compare boards and components and open an editable hardware design.",
-    "configurator/hardware-design/bench.html": "Explore 30 breadboard builds, with wiring diagrams and portable projects.",
+    "configurator/hardware-design/shop.html": "Browse the illustrated gallery of all 50 builds and filter by board, musical goal or price.",
+    "configurator/hardware-design/bench.html": "Explore 50 breadboard builds, with wiring diagrams and portable projects.",
     "sequencer/circuit.html": "Open a local Circuit Tracks session or Pack in the browser.",
     "apc-emulator/set.html": "Play the sampled APC set and browse its songs on a virtual card.",
     "atlas.html": "Explore the firmware modules, their interfaces and the relationships between them.",

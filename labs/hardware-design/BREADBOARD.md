@@ -4,6 +4,8 @@
 
 ## Illustrated catalogue
 
+[Download the offline collection](https://nevynit.github.io/miniMIDI-v2/configurator/hardware-design/miniMIDI-Breadboard.zip) for the gallery, diagrams, printable guides and editable projects. Extract the ZIP and open catalogue.html.
+
 [Browse the catalogue](https://ai.dweomyr.it/minimidi/configurator/hardware-design/shop.html) or open [Zero line outputs with side headers](https://ai.dweomyr.it/minimidi/configurator/hardware-design/shop.html?f=sides&f=line). The board list accepts alternatives. Other filters must all match. Each count shows how many builds match that choice under the remaining constraints. Search, filters, mount and order are encoded in the URL. Module artwork is illustrative. Use the signal list and assembly SVG for connections.
 
 [Open the music gallery](https://ai.dweomyr.it/minimidi/configurator/hardware-design/shop.html?art=music&view=gallery). **Artwork** switches all 50 projects between component illustrations and generated musical covers. **View** independently switches between detailed cards and a gallery. The default is Hardware with Cards. The browser remembers both choices when storage is available. Explicit URL choices take priority.
