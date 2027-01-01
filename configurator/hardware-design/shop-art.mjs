@@ -26,6 +26,9 @@ const chip = (x, y) =>
   dot(-10, -10, 1.5, silver) +
   '</g>'
 const boardStyle = {
+  pico: [56, 126, '#23845c', 'PICO', 20],
+  pico2: [56, 126, '#21684e', 'PICO 2', 20],
+  z2350: [68, 84, '#1c478e', '2350', 9],
   zero: [68, 84, '#2060aa', '2040', 9],
   yd: [57, 124, '#303f52', 'YD 2040', 20],
   weact: [112, 110, '#263947', '2350B', 15],
@@ -53,7 +56,7 @@ function pcbArt(key, x, y, scale) {
       const y = 6 + ((h - 12) * i) / (count - 1)
       return ring(6, y) + ring(w - 6, y) + (key === 'weact' ? ring(12, y) + ring(w - 12, y) : '')
     })
-    if (key === 'zero') s += repeat(5, (i) => ring(15 + i * 9.5, h - 6))
+    if (key === 'zero' || key === 'z2350') s += repeat(5, (i) => ring(15 + i * 9.5, h - 6))
     s += jack(w / 2 - 11, -5) + chip(w / 2, h * 0.51) + words(w / 2, h * 0.51 + 5, label, 7)
     for (const a of [w / 2 - 14, w / 2 + 14])
       s += rect(a - 5, 14, 10, 9, 1, silver) + dot(a, 18, 3, ink)
@@ -95,8 +98,17 @@ function accessory(k) {
           ? dot(46, 39, 7, silver) + dot(46, 39, 4, ink)
           : rect(34, 24, 23, 16, 2, mint) + dot(40, 32, 4, ink) + dot(51, 32, 4, ink))
       )
-    case 'oled':
     case 'hat':
+      return (
+        base +
+        rect(14, 4, 33, 32, 3, ink) +
+        rect(17, 7, 27, 26, 2, '#0f988e') +
+        dot(7, 20, 6, silver) +
+        dot(7, 20, 4, ink) +
+        repeat(3, (i) => dot(53, 10 + 10 * i, 3.5, gold)) +
+        repeat(5, (i) => rect(20 + 4.5 * i, 15 + (i % 3) * 3, 3, 8, 1, mint))
+      )
+    case 'oled':
       return (
         base +
         rect(4, 4, 52, 32, 3, ink) +
@@ -154,7 +166,7 @@ export function illustration(b) {
     b.board,
     columns === 2 ? 102 : 120,
     104,
-    b.board === 'zero' ? 1.5 : b.board === 'yd' ? 1.12 : 1.15,
+    ['zero', 'z2350'].includes(b.board) ? 1.5 : ['yd', 'pico', 'pico2'].includes(b.board) ? 1.12 : 1.15,
   )
   parts.forEach((k, i) => {
     const x = columns === 2 ? 230 + (i % 2) * 71 : 274
@@ -162,4 +174,25 @@ export function illustration(b) {
     image += `<g transform="translate(${x} ${y}) rotate(6) scale(${columns === 2 ? 0.86 : 1}) translate(-30 -20)">${accessory(k)}</g>`
   })
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 204" aria-hidden="true">${image}</svg>`
+}
+
+// Each sheet holds nine landscape covers in build-number order.
+// Inset the viewport slightly to hide seams at fractional pixel sizes.
+export function musicCover(b) {
+  const i = Number(b.number) - 1
+  const scene = document.createElement('span')
+  scene.className = 'scene'
+  const pos = [0.6, 50, 99.4]
+  scene.style.backgroundImage = 'url("covers/music-' + (1 + Math.floor(i / 9)) + '.webp")'
+  scene.style.backgroundPosition = pos[i % 3] + '% ' + pos[Math.floor(i / 3) % 3] + '%'
+  scene.style.backgroundSize = '308% 308%'
+  return scene
+}
+
+export function partIcon(key) {
+  const board = key === 'peer' ? 'yd' : key
+  const shape = Object.hasOwn(boardStyle, board)
+    ? pcbArt(board, 36, 36, 58 / Math.max(...boardStyle[board].slice(0, 2)))
+    : '<g transform="translate(6 16)">' + accessory(key) + '</g>'
+  return '<svg viewBox="0 0 72 72" aria-hidden="true">' + shape + '</svg>'
 }

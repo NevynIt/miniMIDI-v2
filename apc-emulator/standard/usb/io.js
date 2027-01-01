@@ -14,14 +14,21 @@ export async function simulator(bytes){
  call(OP.init);call(OP.service);
  call(OP.command,0x415043);
  check(words[6]===0x41504331,'This project does not implement the APC instrument protocol.');
- return {name:'Browser · WASM',
+ // Allow another MM2 group to consume the instrument's MIDI output at
+ // its native 32-frame boundary. These views expire on the next block.
+ const feedback={audio:new Int16Array(memory.buffer,start+192,32),panel:mem.subarray(576,704),destinations:mem.subarray(704,832),velocity:mem.subarray(448,576)};
+ function block(events){
+   if(events)for(let i=0;i<events.length;i+=4)
+     call(OP.command,(events[i]<<16)|(events[i+1]<<8)|events[i+2],events[i+3]);
+   call(OP.process);words[3]++;
+   return feedback;
+ }
+ return {name:'Browser · WASM',block,
    tick(events){
-     for(let i=0;i<events.length;i+=4)
-       call(OP.command,(events[i]<<16)|(events[i+1]<<8)|events[i+2],events[i+3]);
      const bytes=new Uint8Array(1416);
      bytes.set([65,80,67,49]);
      for(let n=0;n<16;n++){
-       call(OP.process);words[3]++;
+       block(n?null:events);
        bytes.set(mem.subarray(192,256),392+n*64);
      }
      bytes.set(mem.subarray(576,832),8);

@@ -1,4 +1,4 @@
-import { boards } from './bench.mjs'
+import { boards, microUSB } from './bench.mjs'
 const colors = {
   signal: '#087662',
   input: '#7548af',
@@ -21,13 +21,11 @@ export function drawing(b, wires) {
     text(
       523,
       28,
-      b.number <= '30'
-        ? 'USB device → PC'
-        : b.fit.includes('pc')
-          ? b.fit.includes('host')
-            ? 'Device + host'
-            : 'USB device → PC'
-          : 'USB host',
+      b.features.includes('pc')
+        ? b.fit.includes('host')
+          ? 'Device + host'
+          : 'USB device → PC'
+        : 'USB host',
       13,
       '#086f62',
       'end',
@@ -50,7 +48,7 @@ export function drawing(b, wires) {
 }
 // Jumper landing points. No module dimensions, package mirroring or header order inferred.
 export function landing(b, wires) {
-  if (!['01', '02', '19'].includes(b.number)) return null
+  if (b.board !== 'zero' || !['01', '02', '19'].includes(b.number)) return null
   const a = b.fit.includes('keys'),
     d = b.fit.includes('line')
   const rows = []
@@ -111,7 +109,7 @@ export function landing(b, wires) {
 // Front, USB at top. Coordinates follow R9g Probe column 29..35, row 1..9,
 // translated to E2..K10. This is a new socket for a separate, loose Zero.
 export function carrier(b, wires) {
-  if (!['01', '02', '19'].includes(b.number)) return null
+  if (b.board !== 'zero' || !['01', '02', '19'].includes(b.number)) return null
   const keys = b.fit.includes('keys'),
     lineOut = b.fit.includes('line')
   const coords = { GP0: 'K2', GP1: 'K3', GND: 'E3', '3V3': 'E4', GP10: 'I10', GP11: 'H10', GP12: 'G10' }
@@ -297,7 +295,12 @@ export function assembly(b, wires, base, sides = false) {
       groups.get(key).push(w)
     }
   }
-  if (!wires.length) direct.push({ from: 'USB-C', to: 'Computer · data cable', kind: 'bus' })
+  if (!wires.length)
+    direct.push({
+      from: microUSB(b.board) ? 'Micro-USB' : 'USB-C',
+      to: 'Computer · data cable',
+      kind: 'bus',
+    })
   let row = socket ? 12 : 1
   for (const [key, leads] of groups) {
     const pin = leads[0].from

@@ -1,3 +1,4 @@
+import { example } from '../native/projects.js'
 // The compiler runs on the same origin as its workers. The parent only supplies
 // catalogue keys and Hardware Designer files. Never accept C++ or build settings.
 import { preview } from '../native/test-group.js'
@@ -21,7 +22,15 @@ for (const t of Object.values(m.types)) {
           : t.group === 'MIDI' && (single('midi') || t.key === 'arp')
             ? 'midi'
             : null
-  if (group) choices[group].push({ key: t.key, name: t.name, family: t.patch?.engine || '' })
+  if (group)
+    choices[group].push({
+      key: t.key,
+      name: t.name,
+      family: t.patch?.engine || '',
+      usbMidi: !!t.usbMidi,
+      cc: t.parameters.cc?.value,
+      parameters: Object.keys(t.parameters),
+    })
 }
 function makeRack(options) {
   const { surfaces, sounds, effects, midi, sequence, bridge, tempo } = options
@@ -42,13 +51,34 @@ function makeRack(options) {
   )
   const add = (key) => m.add(rack, key)
   const link = ([from, pin], to, input) => m.wire(rack, from.id, pin, to.id, input)
+  let pads
+  if (
+    options.mpkKit &&
+    (!surfaces.includes('mpkMini3') || !sounds.includes('sound.kit') || sounds.length < 2)
+  )
+    throw Error('Choose MPK mini mk3, Kit and a melodic sound.')
   let notes = surfaces.map((key) => {
     const node = add(key)
+    if (m.types[key].usbMidi) {
+      const params = options.ports?.[key]
+      if (params) {
+        node.values.channel = params.channel
+        node.values.cc = params.cc
+      }
+    }
+    if (key === 'mpkMini3' && options.mpkKit) {
+      node.label = 'MPK keys'
+      node.values.channel = 1
+      pads = add(key)
+      pads.label = 'MPK pads'
+      pads.values.channel = 10
+    }
     // APC pad indices start at zero. Put the middle pads in the piano register.
     if (key === 'apc' || key === 'apcMk2') node.values.offset = 36
     return [node, m.types[key].outputs.keys ? 'keys' : 'out']
   })
-  if (!notes.length) notes = [[add('midiIn'), 'out']]
+  if (!notes.length)
+    notes = options.bindings?.length ? [[add('midiKeys'), 'keys']] : [[add('midiIn'), 'out']]
   const pipe = (key, input = 'in', output = 'out') => {
     const node = add(key)
     for (const src of notes) link(src, node, input)
@@ -57,16 +87,18 @@ function makeRack(options) {
   }
   if (bridge) {
     const out = add('midiOut')
+    if (pads) link([pads, 'keys'], out, 'in')
     for (const src of notes) link(src, out, 'in')
   }
-  if (sequence) pipe('sequencer', 'record', 'play').values.tempo = tempo
+  if (sequence) Object.assign(pipe('sequencer', 'record', 'play').values, { tempo, length: 32 })
   for (const key of midi) pipe(key, key === 'arp' ? 'notes' : 'in')
   if (!sounds.length && (!bridge || sequence || midi.length)) pipe('midiOut')
   if (sounds.length) {
     const layers = sounds.map((key) => {
       const node = add(key)
       node.values.level = Math.max(1, Math.floor(90 / sounds.length))
-      for (const src of notes) link(src, node, 'notes')
+      if (pads && key === 'sound.kit') link([pads, 'keys'], node, 'notes')
+      else for (const src of notes) link(src, node, 'notes')
       return [node, 'sound']
     })
     let signal = layers[0]
@@ -79,6 +111,22 @@ function makeRack(options) {
       const node = add(key)
       link(signal, node, 'in')
       signal = [node, 'out']
+    }
+  }
+  // Reuse ordinary editable CC nodes and parameter cables, also when the
+  // project is reopened in Firmware Designer or compiled for ARM.
+  if (options.bindings) {
+    if (!Array.isArray(options.bindings) || options.bindings.length > 8)
+      throw Error('Use up to eight controls.')
+    for (const { module, pin, channel, cc } of options.bindings) {
+      const target = rack.nodes.find((n) => n.module === module)
+      if (!target || ![...sounds, ...effects].includes(module))
+        throw Error('Choose a sound or effect for the control.')
+      const spec = m.types[module].parameters[pin]
+      if (!spec || !Number.isFinite(spec.min)) throw Error('Choose a listed parameter.')
+      const control = add('cc')
+      Object.assign(control, { cc, channel, min: spec.min, max: spec.max })
+      link([control, 'value'], target, pin)
     }
   }
   return rack
@@ -124,10 +172,36 @@ async function plan({ hardware, selection }) {
     stock,
     review: info.review,
     target,
-    chain: rack.nodes.map((n) => m.types[n.module].name),
+    chain: rack.nodes.map((n) =>
+      n.module === 'mpkMini3' && selection.mpkKit ? n.label : m.types[n.module].name,
+    ),
     canBuild: stock && !!target && !info.requiresReview && !reasons.length,
   }
-  return { ctx, input, info, result, grid }
+  return { ctx, input, info, result, grid, selection }
+}
+// A live performance runs the same local project as the half-second test.
+// Requests only name an existing plan. Never accept source code from the parent.
+let instrument
+async function compileLive(session) {
+  const { ctx } = session
+  const src = await compiler.source(ctx, session.input)
+  const bin = await compiler.compileWasm(src)
+  if (current !== session) throw Error('The active plan changed.')
+  return { src, bin }
+}
+async function compiled(session) {
+  if (session.result.reasons.length) throw Error(session.result.reasons.join(' '))
+  // One source and one WebAssembly compilation per plan, even when the
+  // diagnostic, the live player and an ARM build are requested concurrently.
+  session.build ??= compileLive(session).catch((error) => {
+    session.build = null
+    throw error
+  })
+  return session.build
+}
+async function compileInstrument() {
+  const project = await example('instrument')
+  return compiler.compileWasm(project)
 }
 let current, latest
 async function handle({ action, id, data }) {
@@ -141,21 +215,38 @@ async function handle({ action, id, data }) {
   }
   if (!current || current.id !== data.plan) throw Error('Review your choices again before compiling.')
   const session = current
-  const { ctx, input, info, result } = session
+  const { ctx, info, result } = session
+  if (action === 'live') {
+    const { src, bin } = await compiled(session)
+    const result = {
+      bin,
+      grid: session.grid,
+      format: src.format,
+      tempo: session.selection.tempo,
+      midiInputs: src.layout.midiInputs,
+      direct: src.layout.direct,
+    }
+    instrument ??= compileInstrument().catch((error) => {
+      instrument = null
+      throw error
+    })
+    result.panel = await instrument
+    if (current !== session) throw Error('The active plan changed.')
+    return result
+  }
   if (!['play', 'build', 'note'].includes(action) || result.reasons.length)
     throw Error('Check the rack before compiling.')
   if (action === 'build' && !result.canBuild) throw Error('This hardware has no matching test image.')
-  let replay, src
+  const { src, bin } = await compiled(session)
+  let replay
   if (action === 'note') {
-    if (!session.wasm || !Number.isInteger(data.note) || data.note < 48 || data.note > 60)
+    if (!Number.isInteger(data.note) || data.note < 48 || data.note > 60)
       throw Error('Run the rack before playing a note.')
     // Same isolated MM2 replay, with one new key in place of the test chord.
-    replay = await preview(session.wasm, 'q15', [], [[data.note - (session.grid ? 36 : 0), 100]])
+    replay = await preview(bin, src.format, [], [[data.note - (session.grid ? 36 : 0), 100]])
     replay.peak = replay.audio.reduce((a, b) => Math.max(a, Math.abs(b)), 0)
   } else {
-    src = await compiler.source(ctx, input)
-    replay = await compiler.run(src)
-    session.wasm = replay.wasm
+    replay = await compiler.run(src, bin)
   }
   const midi = Array.from(replay.first.bytes.slice(128)).flatMap((velocity, n) => (velocity ? [n] : []))
   const output = { audio: replay.audio, peak: replay.peak, crc: replay.burst.crc, midi }

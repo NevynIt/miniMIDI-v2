@@ -6,10 +6,11 @@
 <title>Setup wizard · miniMIDI Labs</title>
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="wizard.css">
+<link rel="stylesheet" href="stage.css">
 <header><nav aria-label="Labs">
 <a class="brand" href="../../" aria-label="miniMIDI Labs"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#58e1bc"/><path d="M6 17v-4m6 10V7m6 13V10m6 7v-4" stroke="#142737" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a>
 <a href="shop.html">Build catalogue</a><a href="bench.html">Wiring guides</a>
-<a href="./">Board finder</a><a href="../" target="_blank" rel="noopener">Hardware Designer ↗</a>
+<a href="./">Board finder</a><a href="webtracks/" target="_blank" rel="noopener">Web Tracks ↗</a><a href="../" target="_blank" rel="noopener">Hardware Designer ↗</a>
 </nav></header>
 <main>
 <div class="intro"><small>Setup wizard</small><button id="restart">Start over</button></div>
@@ -46,10 +47,91 @@
 <div id="musical"></div>
 </section>
 <section id="test" hidden>
-<h1 tabindex="-1">Try your rack</h1>
+<h1 tabindex="-1">Play your rack</h1>
+<p id="compiling" role="status" hidden>Compiling your C++ project with Firmware Designer…</p>
+<div id="stage" aria-label="Browser instrument" role="region" hidden>
+<div class="desk">
+<div class="strip">
+<div class="meter"><b id="instrument"></b><span id="notes">Ready</span></div>
+<canvas id="scopeLive" width="320" height="90" aria-label="Live audio waveform"></canvas>
+<button id="sound">Enable sound</button><button id="panic">Panic</button>
+<button id="expand" aria-label="Expand instrument" title="Expand instrument">⛶</button>
+</div>
+<div id="satellites" hidden>
+<h3>Open a MIDI device</h3>
+<p id="linkHint"></p>
+<div id="launchers"></div>
+<div id="connected"></div>
+</div>
+<output id="web-traffic"></output>
+<div id="web-host" hidden>
+<button id="web-midi">Connect Web MIDI</button>
+<div id="web-ports" hidden>
+<div id="web-apc"><label>APC keys<select id="web-keys"></select></label><label>APC panel<select id="web-panel"></select></label><label>APC LEDs<select id="web-lights"></select></label></div>
+<div id="web-extra"></div>
+<label>MIDI output<select id="web-notes"></select></label>
+<p id="web-midiStatus" role="status"></p>
+<p>Choose separate inputs. Direct bridge routes preserve MIDI channels. Other racks send the first note window. Keep output off if the receiving device echoes notes. Changing ports stops held notes.</p>
+</div></div>
+
+<button id="advanced" aria-expanded="false">Show instrument controls</button>
+<div class="transport">
+<button id="playLoop">▶ Play loop</button><button id="overdub" aria-pressed="false">● Rec</button>
+<select id="groove" aria-label="Loop"></select>
+<label class="tempo"><input id="bpm" type="number" min="45" max="200" inputmode="numeric" aria-label="Tempo in BPM"> BPM</label>
+<button id="tap">Tap</button>
+</div>
+<div class="profile"><select id="limits" aria-label="Playback limits"></select><span id="budget"></span></div>
+<div id="apcPanel" hidden>
+<div id="apcTabs" role="group" aria-label="APC Live pages"></div>
+<div class="apcStatus"><strong id="apcSlot"></strong><span id="apcUsage"></span></div>
+<div id="apcMount"></div>
+<div class="apcStatus"><label><input id="apcLabels" type="checkbox"> Labels</label>
+<span id="apcBpm"></span>
+<button id="apcChord" aria-pressed="false">Hold chord</button></div>
+<div id="apcHint"></div>
+<details class="apcFiles"><summary>Change APC firmware</summary>
+<p><a id="apcEditor" target="_blank" rel="noopener">Open the APC C++ editor ↗</a>. Build, download WASM and load your own APC1 build here. Choose Editor build to hear it directly or Editor → rack to send MIDI Out 1 to your rack. Load only your own builds.</p>
+<input id="apcBuild" type="file" accept=".wasm" aria-label="Load APC instrument WASM">
+</details>
+</div>
+<div class="station">
+<div class="surface">
+<div id="views"></div>
+<div id="beats" aria-hidden="true"></div>
+<div id="pads" aria-label="Performance pads"></div>
+<div class="playbar">
+<button id="down" aria-label="Octave down">−</button><b id="octave"></b><button id="up" aria-label="Octave up">+</button>
+<select id="rootKey" aria-label="Root note"></select>
+<select id="scaleName" aria-label="Scale"><option>Major</option><option>Minor</option><option>Dorian</option><option>Mixolydian</option></select>
+<button id="pedal" aria-pressed="false">Hold</button>
+</div>
+<div id="piano" aria-label="Two octave keyboard"></div>
+<div id="hint"></div>
+</div>
+<div class="console">
+<label id="toneLabel" for="tone"></label>
+<select id="tone"></select>
+<div class="mix"><label>Level<input id="volume" type="range" value="74"></label>
+<label>Velocity<input id="velocity" type="range" min="1" max="127" value="94"></label>
+</div>
+<div class="divide"><button id="clickTrack" aria-pressed="false">Click</button><button id="editRack">Edit music</button></div>
+<div id="midiControls"></div>
+<div class="caption">Loop mixer</div>
+<div class="divide" id="tracks"></div>
+<div class="divide"><button id="clearTrack">Clear part</button><button id="undo">Undo</button></div>
+<div class="divide"><button id="capture">Record audio</button><button id="take" hidden>Audio ↓</button></div>
+<div class="divide"><button id="loadSong">Open song</button><button id="saveSong">Save song ↓</button><input id="songFile" type="file" accept=".json,application/json" hidden></div>
+</div>
+</div>
+<div role="status" id="stageMessage"></div>
+</div>
+<p class="fine" id="stageInfo"></p>
+</div>
+<h2>Firmware check</h2>
 <p id="route"></p>
 <div id="lab">
-<div class="actions"><button class="primary" id="listen">▶ Run in browser</button><button id="again" hidden>Replay</button></div>
+<div class="actions"><button class="primary" id="listen">Run compiled test</button><button id="again" hidden>Replay</button></div>
 <svg id="trace" viewBox="0 0 640 94" role="img" aria-label="Audio waveform from the compiled rack"><path stroke="#58707f" d="M0 47H640"/><path id="signal" fill="none" stroke="#61edc7" stroke-width="2"/></svg>
 <div id="result" role="status"></div>
 <div id="keys" hidden aria-label="Test a note"></div>
@@ -71,7 +153,7 @@
 <a href="./#research" target="_blank" rel="noopener">Prices and research ↗</a>
 </aside>
 </div>
-<footer>Everything runs in your browser. The wizard never connects to or installs software on a device.</footer>
+<footer>Compilation runs in your browser. Web MIDI connects only on request. The wizard never installs firmware.</footer>
 </main>
 <script type="module" src="wizard.mjs"></script>
 </html>

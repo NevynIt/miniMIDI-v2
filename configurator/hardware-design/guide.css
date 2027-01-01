@@ -93,3 +93,6 @@ button:disabled{opacity:.52;cursor:default}
 @media(max-width:740px){.hero svg{display:none}.controls label{grid-template-columns:48px minmax(0,1fr)}.line strong{width:100%}#build{padding:14px}.exports button{width:100%}.quick b{width:100%}#workflow ol{padding-left:19px}}
 #pairs select{min-width:0;width:min(100%,520px)}
 #parts>button{margin:0 6px 12px 0}
+.board-picker{margin:14px 0;padding:12px 14px;background:#edf5f5;border-radius:12px;clear:both;color:#385463;font-size:13px;line-height:1.45}
+.board-picker label{display:block;color:#193544;font-size:14px}
+.board-picker select{display:block;width:100%;margin:5px 0 7px;min-width:0;font-size:15px;font-weight:600}

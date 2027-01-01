@@ -1,6 +1,7 @@
-import { builds, boards } from './bench.mjs'
+import { boardPicker, selectBoard, buildFolder } from './board-options.mjs'
+import { builds, referenceBoards, boards } from './bench.mjs'
 import { estimate, money } from './build-cost.mjs'
-import { illustration } from './shop-art.mjs'
+import { illustration, musicCover } from './shop-art.mjs'
 
 const $ = (id) => document.getElementById(id)
 const node = (tag, message, cls) => {
@@ -31,7 +32,7 @@ const groups = [
       os: 'Linux',
     },
   ],
-  ['Board · match any', boards],
+  ['Board · match any', referenceBoards],
   [
     'Audio',
     {
@@ -51,7 +52,7 @@ const groups = [
     { keys: 'Buttons', dial: 'Encoder', oled: 'OLED', hat: 'LCD HAT', apc: 'APC controller' },
   ],
 ]
-const boardKey = (k) => Object.hasOwn(boards, k)
+const boardKey = (k) => Object.hasOwn(referenceBoards, k)
 const labels = Object.assign({}, ...groups.map((g) => g[1]))
 const page = new URL(location.href)
 const offline = page.protocol === 'file:'
@@ -118,45 +119,62 @@ for (const key of modes) {
   }
 }
 
-// Each generated sheet holds nine landscape covers in build-number order.
-// Inset the viewport slightly to hide seams at fractional pixel sizes.
-function artwork(el, entry) {
-  const { b, image } = entry
-  el.dataset.board = b.board
-  if (choice('art') === 'hardware') {
-    el.innerHTML = image
-    return
-  }
-  const i = Number(b.number) - 1
-  const scene = node('div', '', 'scene')
-  scene.style.backgroundImage = 'url("covers/music-' + (1 + Math.floor(i / 9)) + '.webp")'
-  const pos = [0.6, 50, 99.4]
-  scene.style.backgroundPosition = pos[i % 3] + '% ' + pos[Math.floor(i / 3) % 3] + '%'
-  el.append(scene)
+function artwork(el, entry, mode = choice('art')) {
+  el.dataset.board = entry.b.board
+  if (mode === 'hardware') el.innerHTML = entry.image
+  else el.replaceChildren(musicCover(entry.b))
 }
 let results = []
 let index = 0
 const viewer = $('viewer')
-function display(at) {
+function display(at, board) {
   if (!results.length) return
   index = (at + results.length) % results.length
-  const entry = results[index]
+  const original = results[index]
+  const b = selectBoard(original.b, board)
+  const entry =
+    b === original.b ? original : { ...original, b, quote: estimate(b), image: illustration(b) }
   const item = card(entry, $('cost').value, $('base').value)
   const title = item.querySelector('h2')
   title.id = 'preview-title'
   const note = node('p', entry.b.trial)
+  const alternate = node('button', '', 'alternate')
+  const main = item.querySelector('.photo')
+  let mode = choice('art')
+  function pair() {
+    const other = mode === 'music' ? 'hardware' : 'music'
+    alternate.setAttribute('aria-label', 'Enlarge ' + (other === 'music' ? 'cover art' : 'components'))
+    artwork(alternate, entry, other)
+  }
+  pair()
+  alternate.onclick = () => {
+    mode = mode === 'music' ? 'hardware' : 'music'
+    const number = main.querySelector('b')
+    artwork(main, entry, mode)
+    main.append(number)
+    pair()
+  }
+  item.querySelector('.body').prepend(alternate)
   title.after(note)
+  {
+    const picker = boardPicker(original.b, b, (key) => {
+      display(index, key)
+      $('build-board').focus()
+    })
+    item.querySelector('.bottom').before(picker)
+  }
   $('preview').replaceChildren(item)
   $('position').textContent = index + 1 + ' / ' + results.length
   $('prev').disabled = $('next').disabled = results.length < 2
   if (!viewer.open) viewer.showModal()
-  viewer.scrollTop = 0
+  if (!board) viewer.scrollTop = 0
 }
 $('prev').onclick = () => display(index - 1)
 $('next').onclick = () => display(index + 1)
 $('close').onclick = () => viewer.close()
 viewer.onclose = () => $('preview').replaceChildren()
 viewer.onkeydown = (e) => {
+  if (e.target.tagName === 'SELECT') return
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault()
     display(index + (e.key === 'ArrowLeft' ? -1 : 1))
@@ -203,12 +221,11 @@ function card(entry, basis, base) {
   const { b, tags, quote } = entry
   const item = node('div', '', 'product')
   const link = node('a', '', 'photo')
-  const sides = selected.has('sides')
+  const sides = selected.has('sides') && b.board === 'zero'
   const params = new URLSearchParams({ build: b.number, base })
   if (sides) params.set('pins', 'sides')
-  link.href = offline
-    ? b.number + (sides ? '/sides/' : '/') + base + '.svg'
-    : 'bench.html?' + params + '#detail'
+  if (b.reference) params.set('board', b.board)
+  link.href = offline ? buildFolder(b, sides) + base + '.svg' : 'bench.html?' + params + '#detail'
   link.setAttribute('aria-label', 'Open ' + b.name)
   artwork(link, entry)
   link.append(node('b', b.number))
@@ -241,7 +258,9 @@ function card(entry, basis, base) {
     (offline ? 'https://ai.dweomyr.it/minimidi/configurator/hardware-design/' : '') +
     'wizard.html?' +
     params
-  actions.append(wiring, wizard)
+  const play = node('a', '▶ Play')
+  play.href = wizard.href + '&play=1'
+  actions.append(wiring, play, wizard)
   bottom.append(cost, extra, actions)
   body.append(bottom)
   if ($('sort').value === 'sound') features.prepend(node('span', groupLabel(entry)))

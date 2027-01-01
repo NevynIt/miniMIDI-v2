@@ -1,0 +1,119 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  background: #101620;
+  color: #f5f8fc;
+  font: 16px system-ui;
+}
+header,
+.brand,
+#bank,
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+header {
+  padding: 1rem 3%;
+  background: #192232;
+  gap: 1.5rem;
+}
+.brand {
+  font-weight: 750;
+  color: white;
+  text-decoration: none;
+}
+output {
+  color: #65dfbe;
+  margin-left: auto;
+}
+main {
+  width: min(97vw, 124vh, 1180px);
+  margin: 3vh auto;
+}
+#mpk {
+  background: #24252c;
+  border-inline: 1.2vw solid #dc2024;
+  padding: 2%;
+  border-radius: 8px 8px 0 0;
+}
+#bank {
+  margin-bottom: 2%;
+}
+#bank label {
+  margin-left: auto;
+}
+.deck {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+}
+#pads,
+#knobs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5%;
+  padding-bottom: 3%;
+}
+button {
+  color: white;
+  background: #323440;
+  border: 1px solid #585e73;
+  border-radius: 6px;
+  padding: 0.6em;
+  touch-action: none;
+  font: inherit;
+  cursor: pointer;
+}
+#pads button {
+  aspect-ratio: 1;
+  border: 3px solid #db5156;
+  background: #262531;
+  box-shadow: 0 3px 4px #0008;
+  font-weight: 700;
+}
+#pads .hit,
+button[aria-pressed='true'] {
+  background: #cf3936;
+}
+#knobs label {
+  display: grid;
+  text-align: center;
+  gap: 0;
+  min-width: 0;
+  font: 600 clamp(10px, 1.4vw, 16px) system-ui;
+  color: #bdc6dd;
+}
+input {
+  width: 100%;
+  accent-color: #ea5555;
+  min-width: 0;
+}
+#velocity {
+  width: 95px;
+}
+@media (max-width: 620px) {
+  .deck {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  header {
+    font-size: 13px;
+    gap: 10px;
+  }
+  #bank {
+    font-size: 12px;
+  }
+  #knobs {
+    row-gap: 12px;
+  }
+  #knobs label {
+    gap: 4px;
+  }
+  #bank label {
+    margin-left: 0;
+  }
+}
