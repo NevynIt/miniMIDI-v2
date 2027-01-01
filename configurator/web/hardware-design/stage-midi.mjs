@@ -3,7 +3,7 @@ import { ports } from './stage-standard.mjs'
 const $ = (id) => document.getElementById(id)
 const descriptions = {
   mpkMini3:
-    'MPC program · knobs 1–8 use CC 70–77. Use note mode for the pads. For separate drums, set the keyboard to channel 1 and pads to 10 in the Akai editor.',
+    'Knobs 1–8 · channel 1, CC 1–8. Use note mode for the pads. For separate drums, set the keyboard to channel 1 and pads to 10 in the Akai editor.',
   microFreak:
     'CC 23 is the MicroFreak cutoff control. Choose a destination below to use it on your rack.',
   circuitTracks:
@@ -132,8 +132,7 @@ export function mappingEditor(catalogue, music, synth, host, invalidate, setting
     const redraw = () => {
       table.replaceChildren()
       for (let i = 0; i < 8; i++) {
-        const row = (bindings[i] ??= { channel: 0, cc: i + 1, to: '' })
-        if (!row.edited && !row.to) row.cc = music.surfaces.includes('mpkMini3') ? 70 + i : 1 + i
+        const row = (bindings[i] ??= { channel: music.surfaces.includes('mpkMini3') ? 1 : 0, cc: i + 1, to: '' })
         if (!parameters.some(([k]) => k === row.to)) row.to = ''
         const line = document.createElement('div')
         line.append(

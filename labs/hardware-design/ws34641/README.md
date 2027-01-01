@@ -10,6 +10,8 @@ These are software-tested performance candidates for the two-female-socket 34641
 
 Use port **6 beside BOOT** for installation, Board Live and USB MIDI. Port **9** is the PIO host on GP12/13 for the hub, MPK and UAC1 adapter. Attach the hub before startup. The existing Live and Steps YAML fixtures below retain the original opposite roles. Check the hardware section when opening saved projects.
 
+The MPK mini mk3 preset uses channel 1, CC 1–8. K1 and K2 choose registers. K3, K4 and K5 switch Drive, Echo and Room at 64. K6–K8 remain available for assignments and MIDI forwarding. Pads use note mode on channel 10. Previously saved projects preserve their own CC settings. The native PC build drains pending PIO transfer completions before submitting the next audio packet. Listen separately to the USB card and PC monitor to isolate audible gaps.
+
 The native PC template reuses the pinned R163 PIO source and the [R112](../../usb-descriptors/r112/README.md) DATA0 stereo OUT transfer sequence through TinyUSB endpoint submission. The private build removes the old test callbacks, accommodates 192-byte PCM frames with a 16-bit encoded length and budgets 12 endpoint entries. R112 measured Alpha. The WS34641 build has software checks only.
 
 Build with a separate output directory and the SDK inputs below.

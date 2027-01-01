@@ -78,7 +78,7 @@ if (mpk) {
       }),
   )
   banks[0].click()
-  for (let i = 70; i <= 77; i++) {
+  for (let i = 1; i <= 8; i++) {
     const label = document.createElement('label')
     const slider = document.createElement('input')
     slider.type = 'range'

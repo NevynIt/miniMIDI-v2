@@ -180,7 +180,7 @@ extern "C" __attribute__((noinline)) bool rackMidi(const uint8_t *m) {
            !call(mm::Command, 0x5a000000, m[2]);
   if (kind != 128 && kind != 144 && kind != 176)
     return true;
-  if (kind == 176 && knob != 255 && m[2] >= knob) {
+  if (m[1] == 176 && knob != 255 && m[2] >= knob) {
     unsigned k = m[2] - knob;
     if (k < registers && k < 2) {
       int id = k == 0 ? 1 + m[3] * programs / 128 : m[3] * (programs + 1) / 128;
@@ -512,6 +512,8 @@ int main() {
         now - lastTick < (output.active() ? 2500u : 1000u))
       continue;
     lastFrame = usbFrame;
+    // Drain any completion queued by a PIO SOF during device servicing.
+    if (hostPort) tuh_task_ext(0, false);
     lastTick = now;
     bool got = queue_try_remove(&packets, &current);
     if (got)

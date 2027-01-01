@@ -397,10 +397,11 @@ if "--live-steps" in sys.argv:
     assert play(120)>0
     assert play(4500)==0
     print("FM bell on ARM · attack, release and silence past step 32")
-send([0,176,70,0,0,176,71,112,0,176,72,100])
+base = original[binding + 9]
+send([0,176,base,0,0,176,base+1,112,0,176,base+2,100])
 play(48)
 assert lamp(24)&128 and lamp(0)&128
-virtual(2,176,72,0)
+virtual(2,176,base+2,0)
 play(48)
 assert not lamp(0)&128
 virtual(15,176,123,0)

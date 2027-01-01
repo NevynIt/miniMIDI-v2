@@ -158,7 +158,7 @@ window.addEventListener('message', (e) => {
       }
     }
     if (params.get('mpkKit') === '1' && music.surfaces.includes('mpkMini3') && goals.has('synth')) {
-      midiOptions.ports.mpkMini3 = { channel: 0, cc: 70, kit: true }
+      midiOptions.ports.mpkMini3 = { channel: 0, cc: 1, kit: true }
     }
     clearTimeout(startup)
     if (step === 2) renderMusic()

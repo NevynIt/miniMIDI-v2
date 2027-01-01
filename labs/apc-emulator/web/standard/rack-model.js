@@ -108,7 +108,7 @@ const RackModel=(()=>{
   // These devices speak regular channel MIDI. The channel and the selected
   // CC belong to the rack. Browser port identifiers never enter a project.
   for(const [key,name,cc] of [
-    ['mpkMini3','Akai MPK mini mk3',70],['midiKeys','Generic USB MIDI',1],['pads8','8 velocity pads + 8 knobs',1],
+    ['mpkMini3','Akai MPK mini mk3',1],['midiKeys','Generic USB MIDI',1],['pads8','8 velocity pads + 8 knobs',1],
     ['microFreak','Arturia MicroFreak',23],['circuitTracks','Novation Circuit Tracks',1]
   ]) define(key,name,'Surfaces',{in:midi,feedback:midi},surfaceOut,
     {cc:spec(cc,0,119),offset:spec(0,-48,48,1,'st'),channel:spec(0,0,16)},
