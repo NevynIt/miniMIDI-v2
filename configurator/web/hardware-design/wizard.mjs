@@ -1,6 +1,7 @@
 import { estimate, limits } from './build-cost.mjs'
 import { labels, items, kit, coverage, missing, modules } from './match.mjs'
-import { builds, boards, makeBench } from './bench.mjs'
+import { readSelection, boardSuffix } from './board-options.mjs'
+import { boards, makeBench } from './bench.mjs'
 import { makeDesign, problem } from './design.mjs'
 import { readDesign } from '../files.mjs'
 import { firmwareInput } from '../model/hardware.mjs'
@@ -51,7 +52,8 @@ const purposes = {
   monitor: ['Process MIDI', 'Filter notes or add an arpeggiator.'],
 }
 const params = new URLSearchParams(location.search)
-const recipe = builds.find((b) => b.number === params.get('bench'))
+const { build: recipe, invalid } = readSelection(params.get('bench'), params)
+if (invalid) location.replace('bench.html?build=' + recipe.number + '&board=unsupported#detail')
 const quote = recipe && estimate(recipe)
 const sideHeaders = recipe?.board === 'zero' && params.get('pins') === 'sides'
 const base = params.get('base') === 'perfboard' ? 'perfboard' : 'breadboard'
@@ -66,7 +68,7 @@ if (recipe)
       recipe.number +
       '&base=' +
       base +
-      (sideHeaders ? '&pins=sides' : '') +
+      boardSuffix(recipe, sideHeaders) +
       '#detail',
     note: recipe.trial,
   })

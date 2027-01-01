@@ -26,6 +26,9 @@ const chip = (x, y) =>
   dot(-10, -10, 1.5, silver) +
   '</g>'
 const boardStyle = {
+  pico: [56, 126, '#23845c', 'PICO', 20],
+  pico2: [56, 126, '#21684e', 'PICO 2', 20],
+  z2350: [68, 84, '#1c478e', '2350', 9],
   zero: [68, 84, '#2060aa', '2040', 9],
   yd: [57, 124, '#303f52', 'YD 2040', 20],
   weact: [112, 110, '#263947', '2350B', 15],
@@ -53,7 +56,7 @@ function pcbArt(key, x, y, scale) {
       const y = 6 + ((h - 12) * i) / (count - 1)
       return ring(6, y) + ring(w - 6, y) + (key === 'weact' ? ring(12, y) + ring(w - 12, y) : '')
     })
-    if (key === 'zero') s += repeat(5, (i) => ring(15 + i * 9.5, h - 6))
+    if (key === 'zero' || key === 'z2350') s += repeat(5, (i) => ring(15 + i * 9.5, h - 6))
     s += jack(w / 2 - 11, -5) + chip(w / 2, h * 0.51) + words(w / 2, h * 0.51 + 5, label, 7)
     for (const a of [w / 2 - 14, w / 2 + 14])
       s += rect(a - 5, 14, 10, 9, 1, silver) + dot(a, 18, 3, ink)
@@ -163,7 +166,7 @@ export function illustration(b) {
     b.board,
     columns === 2 ? 102 : 120,
     104,
-    b.board === 'zero' ? 1.5 : b.board === 'yd' ? 1.12 : 1.15,
+    ['zero', 'z2350'].includes(b.board) ? 1.5 : ['yd', 'pico', 'pico2'].includes(b.board) ? 1.12 : 1.15,
   )
   parts.forEach((k, i) => {
     const x = columns === 2 ? 230 + (i % 2) * 71 : 274

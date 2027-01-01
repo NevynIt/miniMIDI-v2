@@ -34,6 +34,18 @@ On 26, keep the Zero beside the breadboard to avoid loading the USB pair with te
 
 The catalogue replay validates 132 mounting sheets, checks all assigned side GPIOs in the portable files, opens the alternative 02 in Hardware Designer and saves all 16 alternate projects through the wizard. It also checks filter intersections, price basis, URL reload, mobile widths and SVG text bounds. Each `sides/` folder holds a complete alternative for that build, including the matching Firmware Designer project. `prices.csv` lists the reference lines. A subtotal repeats per line and should be counted once per build.
 
+## Change the board
+
+Use the **Board · parts subtotal** menu on a build sheet or in the gallery preview. It lists alternatives in ascending order of priced parts, including an external card reader where required. The catalogue grid and its filters describe the original builds. The menu changes only the open build. The cover and starter music stay the same. Check the revised power and wiring notes before reusing a harness. Costs exclude the listed extras. In particular, the YD quote uses a wholesale listing.
+
+[07 on YD-RP2040](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=07&board=yd#detail) keeps the two keys on GP0 and GP1 and the encoder on GP8 and GP9. The RP2040-Zero side variant moves encoder B to GP14. [15 on RP2040-Zero](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=15&board=zero#detail) uses GP10–12 and a compatible 3.3 V DAC input. Its original WeAct build uses GP18, GP19, GP22 and external DAC power.
+
+- The [common map](../../firmware/breadboard-builds.md#common-bench-map) covers YD, both Waveshare Zero MCUs, [Pico](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) and [Pico 2](https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf). Only the RP2040-Zero gets the special socket and side-header drawings. WeAct alternatives use the existing R9 peripheral map, which has no assigned button or encoder terminals.
+- The PiZero MCUs use their own header contacts, USB pairs and onboard card routes. Linux builds can switch between Raspberry Pi Zero and Zero 2 W. Check CPU headroom on the selected platform. Linux retains separate rack and hardware files.
+- 27–30 retain their TDM pair, 33–34 retain their host-only USB-C power and data arrangement, and 49–50 retain the RP2350-PiZero HAT map. These limits reflect the current profiles.
+
+There are 236 board choices across 50 builds including the original board on each. 42 builds have alternatives. Including the separate side-header maps gives 270 wiring configurations. The 204 new export folders are under each build's `boards/` directory. The offline gallery opens the selected mounting sheet. Use `board-prices.csv` to find the matching exported project. Browser checks compare the complete hardware YAML and rack against the wizard exports. They do not measure throughput or prove driver operation on physical boards.
+
 ## Where to start
 
 - [01 · Two-key remote](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=01) uses GP0 and GP1 on a loose Zero, with one active-low switch per input. The USB device uses no header pins. Keep the UART off those contacts.
@@ -80,6 +92,8 @@ export BENCH_OUT="$(mktemp -d)"
 node labs/hardware-design/bench-browser.cjs
 node labs/hardware-design/bench-check.mjs
 node labs/hardware-design/shop-check.mjs
+node labs/hardware-design/board-options-check.mjs
+node labs/hardware-design/board-options-browser.cjs
 # With esbuild on PATH, include the interactive offline catalogue.
 python3 labs/hardware-design/shop-export.py
 (cd "$BENCH_OUT" && zip -qr ../miniMIDI-Breadboard.zip .)

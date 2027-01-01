@@ -1,5 +1,6 @@
 import { items } from './match.mjs'
 import { boards } from './bench.mjs'
+import { computers } from './bench-zeroes.mjs'
 
 const adafruit = (name, cents, id) => ({ name, cents, url: 'https://www.adafruit.com/product/' + id })
 const references = {
@@ -45,7 +46,7 @@ export function estimate(b) {
   for (const key of b.fit) {
     if (key === 'card') {
       extra.push('microSD media')
-      if (b.number > '30') continue
+      if (computers[b.board]) continue
     }
     const p = references[{ keys: 'key', peer: 'yd', stereo: 'mic' }[key] || key]
     if (p)
@@ -58,7 +59,7 @@ export function estimate(b) {
   if (has('speaker')) extra.push('speaker')
   if (has('apc')) extra.push('APC Key 25 mk2')
   if (has('external') || (has('host') && !has('usb') && !has('apc'))) extra.push('USB MIDI instrument')
-  if (has('host') && b.number <= '30') extra.push('protected host socket')
+  if (has('host') && !computers[b.board]) extra.push('protected host socket')
   if (has('hub') || b.number === '17') extra.push('hub')
   return { lines, extra, total: lines.reduce((sum, p) => sum + p.cents, 0), board: main.cents }
 }

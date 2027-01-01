@@ -9,12 +9,19 @@ const old = 'labs/probe-hub/docs/bench-build.md#what-the-close-ups-show'
 const dac = 'https://learn.adafruit.com/adafruit-i2s-stereo-decoder-uda1334a/pinouts'
 const mic = 'https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf#page=11'
 const amp = 'https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts'
-export const boards = {
+export const referenceBoards = {
   ...computers,
   zero: 'Waveshare RP2040-Zero',
   yd: 'YD-RP2040',
   weact: 'WeAct RP2350B',
 }
+export const boards = {
+  ...referenceBoards,
+  pico: 'Raspberry Pi Pico',
+  pico2: 'Raspberry Pi Pico 2',
+  z2350: 'Waveshare RP2350-Zero',
+}
+export const microUSB = (board) => board === 'pico' || board === 'pico2'
 export const parts = {
   keys: '2 × momentary NO button',
   key: '1 × momentary NO button',
@@ -335,6 +342,15 @@ export async function makeBench(b, sides = false) {
   const has = (k) => b.fit.includes(k)
   const localLine = has('line') && b.board === 'zero'
   const notes = [baseNote]
+  const connector = microUSB(b.board) ? 'Micro-USB' : 'USB-C'
+  if (b.reference)
+    notes.push(
+      'Use the ' +
+        boards[b.board] +
+        ' signal map and a ' +
+        connector +
+        ' data cable. Check the board definition, flash size and drivers before use.',
+    )
   if (sides) {
     notes.push(
       'RP2040-Zero · use only the two long rows. Leave GP9–GP13 and the underside pads open. Verify the selected GPIOs in the driver before use.',
@@ -364,6 +380,7 @@ export async function makeBench(b, sides = false) {
   if (!localLine && ['line', 'speaker', 'host'].some(has)) bom.push('Protected regulated 5 V supply')
   if (has('mic') || has('stereo'))
     bom.push('Check fitted parts · 100 kΩ × 1 and 100 nF × ' + (has('stereo') ? 2 : 1))
+  if (b.reference && has('host') && !has('usb')) bom.push('USB MIDI controller')
   const wires = []
   const wire = (from, to, kind = 'signal') => wires.push({ from, to, kind })
   const gnd = (to) => wire(ground, to, 'ground')
@@ -425,7 +442,7 @@ export async function makeBench(b, sides = false) {
   add('main', board)
   const usb = (id) =>
     add(id + 'Device', ref('usbDevice'), {
-      usb: { processor: id, controller: 'native', connector: 'USB-C' },
+      usb: { processor: id, controller: 'native', connector },
     })
   usb('main')
   function link(component, port, type, pins, bus = component + '_' + port, extra = {}) {
@@ -532,6 +549,7 @@ export async function makeBench(b, sides = false) {
     gnd('Host GND')
     five('Host VBUS via limiter')
     if (has('usb')) wire('Host USB-A', 'Hub → USB audio', 'bus')
+    else if (b.reference) wire('Host USB-A', 'USB MIDI controller', 'bus')
   }
   if (has('peer')) {
     const c = structuredClone(ref('ydR9'))
