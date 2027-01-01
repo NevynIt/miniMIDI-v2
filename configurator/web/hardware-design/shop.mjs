@@ -258,7 +258,9 @@ function card(entry, basis, base) {
     (offline ? 'https://ai.dweomyr.it/minimidi/configurator/hardware-design/' : '') +
     'wizard.html?' +
     params
-  actions.append(wiring, wizard)
+  const play = node('a', '▶ Play')
+  play.href = wizard.href + '&play=1'
+  actions.append(wiring, play, wizard)
   bottom.append(cost, extra, actions)
   body.append(bottom)
   if ($('sort').value === 'sound') features.prepend(node('span', groupLabel(entry)))

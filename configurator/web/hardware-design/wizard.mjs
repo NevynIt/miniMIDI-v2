@@ -6,7 +6,9 @@ import { makeDesign, problem } from './design.mjs'
 import { readDesign } from '../files.mjs'
 import { firmwareInput } from '../model/hardware.mjs'
 import { sendDesign, standard } from './transfer.mjs'
+import { prepareStage, createStage } from './stage.mjs'
 
+let live
 const $ = (id) => document.getElementById(id)
 function element(tag, text, css) {
   const el = document.createElement(tag)
@@ -132,6 +134,7 @@ window.addEventListener('message', (e) => {
     catalogue = result
     clearTimeout(startup)
     if (step === 2) renderMusic()
+    enterPlayer()
     return
   }
   const receive = calls.get(id)
@@ -198,7 +201,17 @@ function stop() {
   source?.stop()
   source = null
 }
+let direct = recipe && params.get('play') === '1'
+function enterPlayer() {
+  if (direct && step === 1 && isRecipe(rows) && hardware && catalogue) {
+    direct = false
+    show(3)
+  }
+}
 function invalidate() {
+  live?.dispose()
+  live = null
+  $('stage').hidden = true
   version++
   stop()
   running = false
@@ -233,7 +246,11 @@ function navigation() {
 }
 function show(index) {
   warn()
-  if (index !== step) stop()
+  if (index !== step) {
+    stop()
+    if (step === 3) invalidate()
+    if (index !== 1) direct = false
+  }
   step = index
   unlocked = Math.max(unlocked, index)
   sections.forEach((id, i) => {
@@ -391,6 +408,7 @@ async function choose(next) {
     if (token !== version) return
     hardware = result
     showShopping()
+    enterPlayer()
   } catch (e) {
     if (token === version) warn(e.message)
   }
@@ -660,6 +678,17 @@ function enable() {
 async function review() {
   invalidate()
   const token = version
+  $('test').querySelector('h1').textContent = isRecipe(rows) ? recipe.name : 'Play your rack'
+  prepareStage(standard)
+    .then(() => {
+      if (token !== version || step !== 3) return
+      live = createStage(selection(), catalogue, download, stop)
+      $('stage').hidden = false
+      if (matchMedia('(max-width: 700px)').matches) $('test').scrollIntoView({ block: 'start' })
+    })
+    .catch((e) => {
+      if (token === version) warn('Live instrument unavailable. ' + e.message)
+    })
   enable()
   $('checks').replaceChildren()
   $('route').textContent = 'Checking the rack with Firmware Designer…'
@@ -731,7 +760,8 @@ async function review() {
 }
 function play() {
   stop()
-  if (!preview?.peak || !audio) return
+  if (!preview?.peak || !audio || live?.muted()) return
+  live?.panic()
   const buffer = audio.createBuffer(1, preview.audio.length, 48000)
   buffer.copyToChannel(preview.audio, 0)
   source = audio.createBufferSource()
@@ -771,7 +801,7 @@ function display(result) {
     '750 blocks simulated',
     result.peak ? 'Audio peak ' + Math.round(result.peak * 1000) / 10 + '%' : 'Silent audio',
     notes.length ? 'First MIDI block · ' + notes.join(' + ') : '',
-    result.peak && !audio ? 'Press Run in browser to listen.' : '',
+    result.peak && !audio ? 'Run the compiled test to listen.' : '',
   ]
     .filter(Boolean)
     .join(' · ')
@@ -783,6 +813,7 @@ async function run(action, note) {
   enable()
   warn()
   stop()
+  live?.panic()
   const build = action === 'build'
   if (build) {
     image = null

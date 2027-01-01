@@ -6,6 +6,7 @@
 <title>Setup wizard · miniMIDI Labs</title>
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="wizard.css">
+<link rel="stylesheet" href="stage.css">
 <header><nav aria-label="Labs">
 <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#58e1bc"/><path d="M6 17v-4m6 10V7m6 13V10m6 7v-4" stroke="#142737" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a>
 <a href="shop.html">Build catalogue</a><a href="bench.html">Wiring guides</a>
@@ -46,10 +47,59 @@
 <div id="musical"></div>
 </section>
 <section id="test" hidden>
-<h1 tabindex="-1">Try your rack</h1>
+<h1 tabindex="-1">Play your rack</h1>
+<div id="stage" aria-label="Browser instrument" role="region" hidden>
+<div class="desk">
+<div class="strip">
+<div class="meter"><b id="instrument"></b><span id="notes">Ready</span></div>
+<canvas id="scopeLive" width="320" height="90" aria-label="Live audio waveform"></canvas>
+<button id="sound">Enable sound</button><button id="panic">Panic</button>
+<button id="expand" aria-label="Expand instrument" title="Expand instrument">⛶</button>
+</div>
+<div class="transport">
+<button id="playLoop">▶ Play loop</button><button id="overdub" aria-pressed="false">● Rec</button>
+<select id="groove" aria-label="Loop"></select>
+<label class="tempo"><input id="bpm" type="number" min="45" max="200" inputmode="numeric" aria-label="Tempo in BPM"> BPM</label>
+<button id="tap">Tap</button>
+</div>
+<div class="station">
+<div class="surface">
+<div id="views"></div>
+<div id="beats" aria-hidden="true"></div>
+<div id="pads" aria-label="Performance pads"></div>
+<div class="playbar">
+<button id="down" aria-label="Octave down">−</button><b id="octave"></b><button id="up" aria-label="Octave up">+</button>
+<select id="rootKey" aria-label="Root note"></select>
+<select id="scaleName" aria-label="Scale"><option>Major</option><option>Minor</option><option>Dorian</option><option>Mixolydian</option></select>
+<button id="pedal" aria-pressed="false">Hold</button>
+</div>
+<div id="piano" aria-label="Two octave keyboard"></div>
+<div id="hint"></div>
+</div>
+<div class="console">
+<label id="toneLabel" for="tone"></label>
+<select id="tone"></select>
+<div class="mix"><label>Level<input id="volume" type="range" value="74"></label>
+<label>Velocity<input id="velocity" type="range" min="1" max="127" value="94"></label>
+<label>Tone<input id="cutoff" type="range" value="100"></label>
+<label>Echo<input id="wet" type="range" value="0"></label></div>
+<div class="divide"><button id="arpeggiate">Arp</button><button id="clickTrack" aria-pressed="false">Click</button><button id="rackFx">FX</button></div>
+<div id="midiControls"></div>
+<div class="caption">Loop mixer</div>
+<div class="divide" id="tracks"></div>
+<div class="divide"><button id="clearTrack">Clear part</button><button id="undo">Undo</button></div>
+<div class="divide"><button id="capture">Record audio</button><button id="take" hidden>Audio ↓</button></div>
+<div class="divide"><button id="loadSong">Open song</button><button id="saveSong">Save song ↓</button><input id="songFile" type="file" accept=".json,application/json" hidden></div>
+</div>
+</div>
+<div role="status" id="stageMessage"></div>
+</div>
+<p class="fine" id="stageInfo"></p>
+</div>
+<h2>Firmware check</h2>
 <p id="route"></p>
 <div id="lab">
-<div class="actions"><button class="primary" id="listen">▶ Run in browser</button><button id="again" hidden>Replay</button></div>
+<div class="actions"><button class="primary" id="listen">Run compiled test</button><button id="again" hidden>Replay</button></div>
 <svg id="trace" viewBox="0 0 640 94" role="img" aria-label="Audio waveform from the compiled rack"><path stroke="#58707f" d="M0 47H640"/><path id="signal" fill="none" stroke="#61edc7" stroke-width="2"/></svg>
 <div id="result" role="status"></div>
 <div id="keys" hidden aria-label="Test a note"></div>

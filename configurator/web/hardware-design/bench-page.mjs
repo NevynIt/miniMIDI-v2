@@ -201,6 +201,8 @@ async function show(reference, board = reference === active ? chosen : reference
     const actions = node('div', '', 'act')
     const go = node('a', 'Use in wizard →')
     go.href = 'wizard.html?bench=' + b.number + '&base=' + base + boardSuffix(b, sides)
+    const play = node('a', '▶ Play')
+    play.href = go.href + '&play=1'
     const mount = assembly(b, wires, base, sides)
     const svg = drawing(b, wires)
     const prefix = 'miniMIDI-' + b.number + (b.reference ? '-' + b.board : '') + (sides ? '-sides' : '')
@@ -214,6 +216,7 @@ async function show(reference, board = reference === active ? chosen : reference
     edit.id = 'review'
     actions.append(
       go,
+      play,
       edit,
       button('Hardware YAML ↓', () => save(file, prefix + '.yaml')),
       button('Mounting SVG ↓', () => download(mount.image, '-' + base)),

@@ -1,0 +1,477 @@
+#test > h1 {
+  max-width: none;
+  margin: 0 0 16px;
+}
+#stage {
+  --mint: #68edbf;
+  --mist: #aec7d2;
+  --rim: #395361;
+  --panel: #233b4b;
+  --key: #142735;
+  font:
+    600 14px/1.3 system-ui,
+    sans-serif;
+  color: #e7f6f7;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+#stage .desk {
+  padding: clamp(10px, 2.2cqw, 20px);
+  border-radius: 17px;
+  background: linear-gradient(130deg, #172e3e, #0f202e);
+  box-shadow:
+    0 4px 0 #091925,
+    0 12px 30px #132f401c;
+}
+#stageInfo {
+  margin: 17px 0 25px;
+}
+#stage :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+  border-radius: 8px;
+  padding: 0 8px;
+  min-height: 38px;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  white-space: nowrap;
+  line-height: 1.15;
+  touch-action: manipulation;
+}
+#stage button[aria-pressed]::before {
+  content: none;
+}
+#stage select {
+  width: auto;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+#stage button:hover:enabled {
+  border-color: #95d8e8;
+  filter: brightness(1.13);
+}
+#stage :focus-visible {
+  outline: 3px solid #fc9e34;
+  outline-offset: 1px;
+}
+#stage button[aria-pressed='true'],
+#stage #playLoop {
+  background: var(--mint);
+  color: #082536;
+  border-color: transparent;
+  font-weight: 750;
+}
+#stage :is(#panic, #overdub) {
+  color: #ffadb4;
+}
+#stage #overdub[aria-pressed='true'] {
+  color: #2c111c;
+  background: #ff92a0;
+}
+#stage .strip,
+#stage .transport,
+#stage .playbar,
+#stage .divide,
+#stage #beats {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#stage .strip {
+  background: #0b1d29;
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+#stage .meter {
+  min-width: 0;
+  flex: 1;
+}
+#stage .meter > * {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#stage #instrument {
+  color: var(--mint);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+#stage #notes {
+  font:
+    600 15px/1.45 ui-monospace,
+    monospace;
+}
+#scopeLive {
+  width: 20%;
+  height: 40px;
+}
+#stage #expand {
+  font-size: 22px;
+  width: 40px;
+}
+#stage #sound {
+  font-size: 12px;
+}
+#stage #playLoop {
+  min-width: 106px;
+}
+#stage #groove {
+  flex: 1;
+}
+#stage .tempo {
+  white-space: nowrap;
+  color: var(--mist);
+  font-size: 12px;
+}
+#stage #bpm {
+  font-size: 15px;
+  width: 66px;
+  color: white;
+}
+#stage .station {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  gap: 17px;
+}
+#stage #views,
+#stage #pads,
+#stage .mix {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+#stage #beats {
+  margin: 10px 0 7px;
+  gap: 5px;
+}
+#beats span {
+  background: #3e5868;
+  border-radius: 9px;
+  height: 4px;
+  flex: 1;
+}
+#beats span:nth-child(4n + 1) {
+  background: #648590;
+}
+#beats span.now {
+  background: var(--mint);
+  box-shadow: 0 0 8px #64f3c7;
+}
+#stage #pads {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+#stage :is(#pads, #piano),
+#stage :is(#pads, #piano) button {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+#stage #pads button {
+  background: var(--pad);
+  color: #132332;
+  border: 1px solid #ffffff4d;
+  height: clamp(40px, 6.8cqw, 73px);
+  padding: 0;
+  font-size: clamp(12px, 1.8cqw, 16px);
+  font-weight: 750;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 -3px 0 #0b1d293b,
+    0 2px 2px #091a26;
+}
+#pads [data-row='0'] {
+  --pad: #b6acff;
+}
+#pads [data-row='1'] {
+  --pad: #7dcaf5;
+}
+#pads [data-row='2'] {
+  --pad: #69dfc4;
+}
+#pads [data-row='3'] {
+  --pad: #ffc085;
+}
+#stage #pads [aria-pressed='false'] {
+  background: #223a4c;
+  color: #b9cdda;
+  border-color: #395361;
+}
+#stage #pads button.now {
+  outline: 3px solid white;
+  outline-offset: -3px;
+}
+#stage #pads button.lit {
+  background: white;
+  box-shadow:
+    0 0 12px var(--pad),
+    inset 0 -4px 0 var(--pad);
+}
+#stage .playbar {
+  margin: 12px 0;
+}
+#stage .playbar select {
+  flex: 1 1 0;
+}
+#stage .playbar button {
+  flex: 0 0 38px;
+  font-size: 14px;
+  padding: 0 4px;
+}
+#stage #pedal {
+  flex-basis: 60px;
+}
+#stage #octave {
+  min-width: 22px;
+  text-align: center;
+}
+#stage #piano {
+  position: relative;
+  height: clamp(98px, 16cqw, 175px);
+}
+#stage #piano button {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  padding: 0 0 10px;
+  border-radius: 3px 3px 5px 5px;
+  font-size: 12px;
+}
+#stage #piano .white {
+  background: linear-gradient(#c4d2da, #fafaf5 30%);
+  color: var(--key);
+  height: 100%;
+  width: calc(100% / 15);
+  box-shadow: inset 0 -5px 0 #aab9bf;
+  border: 1px solid #506476;
+}
+#stage #piano .black {
+  background: linear-gradient(#0b1720, #203443);
+  height: 62%;
+  width: 4.15%;
+  z-index: 1;
+  box-shadow:
+    inset 0 -6px 0 #091723,
+    0 4px 4px #0e1e2b63;
+  border: 1px solid #0a1622;
+}
+#stage #piano button.lit {
+  background: var(--mint);
+  box-shadow: inset 0 -3px 0 #068363;
+}
+#stage #hint {
+  font-size: 12px;
+  color: var(--mist);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+#stage .console {
+  min-width: 0;
+}
+#stage .console label,
+#stage .caption {
+  display: block;
+  font-size: 12px;
+  color: var(--mist);
+}
+#stage #tone {
+  width: 100%;
+  margin-top: 5px;
+}
+#stage .mix {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 12px 0 6px;
+}
+#stage input[type='range'] {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--mint);
+  min-height: 29px;
+  touch-action: pan-y;
+}
+#stage .divide {
+  margin: 8px 0;
+  gap: 4px;
+}
+#stage .divide button {
+  flex: auto;
+  padding: 3px;
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#stage .caption {
+  margin: 15px 0 4px;
+}
+#stageMessage:not(:empty) {
+  font-size: 13px;
+  color: #ffcb98;
+  margin-top: 8px;
+}
+body.full-stage {
+  overflow: hidden;
+}
+#stage.expanded {
+  position: fixed;
+  inset: 0;
+  background: #0b1924;
+  overflow: auto;
+  z-index: 100;
+  padding: 8px;
+}
+#stage.expanded .desk {
+  max-width: 1120px;
+  margin: auto;
+}
+#stage.expanded #stageInfo {
+  color: #b4cddd;
+  margin: 12px auto;
+  max-width: 1100px;
+}
+@container (max-width:635px) {
+  #stage .station {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+  #stage .mix {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #stage #pads button {
+    height: clamp(40px, 11cqw, 64px);
+  }
+  #stage .console .divide button {
+    font-size: 14px;
+  }
+}
+@container (max-width:490px) {
+  #stage .desk {
+    font-size: 13px;
+  }
+  #stage .strip {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  #stage .meter {
+    grid-column: span 3;
+  }
+  #stage #scopeLive {
+    grid-row: 1;
+    grid-column: 4;
+    width: 72px;
+  }
+  #stage #sound {
+    grid-column: span 2;
+  }
+  #stage #expand {
+    width: auto;
+  }
+  #stage .transport {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  #stage #groove {
+    grid-column: span 2;
+  }
+  #stage .tempo {
+    grid-column: span 3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #stage #bpm {
+    width: 72px;
+  }
+  #stage .playbar button {
+    flex-basis: 32px;
+  }
+  #stage #pedal {
+    flex-basis: 45px;
+  }
+  #stage #rootKey {
+    flex: 0.55;
+  }
+  #stage #scaleName {
+    flex: 1;
+  }
+  #stage :is(button, select) {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  #stage #playLoop {
+    min-width: 91px;
+  }
+  #stage .playbar {
+    gap: 4px;
+  }
+  #stage .playbar :is(button, select) {
+    font-size: 12px;
+    min-width: 27px;
+  }
+  #stage #pads {
+    gap: 4px;
+  }
+  #stage #tap {
+    min-width: 72px;
+  }
+  #stage #pads button {
+    font-size: clamp(9px, 3.2cqw, 13px);
+  }
+  #stage #piano button {
+    font-size: 10px;
+  }
+}
+@media (max-width: 520px) {
+  .pane:has(#test:not([hidden])) {
+    padding: 10px 6px;
+  }
+  #test h1 {
+    font-size: 24px;
+  }
+}
+
+#stage #views {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#stage #views button {
+  padding: 0 2px;
+}
+#stage #pads.ribbon {
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 1px;
+}
+#stage #pads.ribbon button {
+  height: clamp(175px, 28cqw, 307px);
+  border: 0;
+  border-radius: 4px;
+  background: linear-gradient(var(--pad), #253550 95%);
+  color: white;
+  font-size: 12px;
+  padding-top: 120px;
+}
+#stage #pads.ribbon button.lit {
+  background: white;
+  color: #1c3143;
+}
+#stage #capture[aria-pressed='true'] {
+  background: #ff92a0;
+}
+@container (max-width:320px) {
+  #stage #views button {
+    font-size: 11px;
+  }
+  #stage #pads.ribbon button {
+    font-size: 10px;
+  }
+}
