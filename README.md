@@ -12,6 +12,8 @@ In **Studio**, turn your volume down, choose **Enable sound** and press **Simula
 
 ## miniMIDI Labs
 
+[Design principles](docs/design-principles.md) guide USB MIDI products, home builds, browser programming and detachable displays.
+
 [**One miniMIDI experience**](docs/one-minimidi.md) describes what should stay the same when you move a performance between a board, browser, Linux Pi and Android. See [how builds are compared](docs/one-minimidi.md#reference-performance).
 
 **Crossing 1.5 Studio** runs in your browser with General MIDI instruments, scene editing and stereo tape. The offline bundle includes the player, guide, source and notices. [Open Studio](https://nevynit.github.io/miniMIDI-v2/crossing-1.5/) · [Download the bundle](https://github.com/NevynIt/miniMIDI-v2/raw/refs/heads/main/docs/showcase/demos/crossing-1.5/Studio-1.5.zip)

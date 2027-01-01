@@ -2,6 +2,8 @@
 
 Start a song in Studio, play it from an APC on a phone, then take it to a Pi with a piano. **The song, wiring and meaning of each control travel with you.** The screen layout, available connections and number of voices can change. If a part cannot play, you can see why and decide what to free or reconnect.
 
+[Design principles](design-principles.md) guide future products, platform choices and the browser-to-hardware workflow.
+
 This is the shared product baseline for all builds. It describes intended behaviour. A [build record](#build-record) says what a particular release has demonstrated. The [experiment ledger](../labs/orchestration/rounds/README.md) tracks work in progress.
 
 [Shared requirements](#shared-requirements) · [Platform differences](#platform-differences) · [Reference performance](#reference-performance) · [Preparing a release](#preparing-a-release) · [Build record](#build-record)
