@@ -173,7 +173,26 @@ async function plan({ hardware, selection }) {
   const target = compiler.processor(info)
   const rack = makeRack(selection)
   const graph = m.compile(rack)
-  const model = BlockPlan.calculate(graph, { ...BlockPlan.fresh(), board: target || 'rp2350' })
+  const hardwareText = await hardware.text()
+  const components = rackYaml.load(hardwareText, { schema: rackYaml.JSON_SCHEMA }).components
+  const primary = components.find((c) => c.id === info.primary)
+  const settings = { ...BlockPlan.fresh(), board: target || 'rp2350' }
+  const waveshare =
+    target === 'rp2350' &&
+    primary?.profile === 'bench_usbC' &&
+    components.some(
+      (c) =>
+        c.profile === 'usbHost' &&
+        c.usb?.processor === info.primary &&
+        c.usb.controller === 'native' &&
+        c.usb.connector === 'USB-C 6',
+    )
+  if (waveshare) settings.cpus = [{ cpu: 0, mhz: 144 }]
+  const model = BlockPlan.calculate(graph, settings)
+  const performance =
+    waveshare &&
+    model.steps.some((j) => j.run && ['mpkMini3', 'midiKeys'].includes(j.module)) &&
+    model.steps.some((j) => j.run && j.module === 'audioOut')
   const ctx = {
     graph,
     model,
@@ -186,12 +205,9 @@ async function plan({ hardware, selection }) {
   const events = grid ? '12 100\n19 86' : '48 100\n55 86'
   const input = { mode: 'rack', slot: 1, id: rack.nodes[0].module, events }
   const plan = BlockPlan.exportPlan(model, rack)
-  const hardwareText = await hardware.text()
   const project = target
     ? yaml({ format: 'miniMIDI.firmware-project', version: 1, plan, input, hardware: hardwareText })
     : null
-  const components = rackYaml.load(hardwareText, { schema: rackYaml.JSON_SCHEMA }).components
-  const primary = components.find((c) => c.id === info.primary)
   const stock = info.processors.length === 1 && ['pico', 'pico2'].includes(primary?.profile)
   const reasons = [...model.reasons]
   if (!plan.memory[0].fits && !reasons.length)
@@ -214,7 +230,8 @@ async function plan({ hardware, selection }) {
           ? n.label
           : m.types[n.module].name,
     ),
-    canBuild: stock && !!target && !info.requiresReview && !reasons.length,
+    performance,
+    canBuild: (stock || performance) && !!target && !info.requiresReview && !reasons.length,
   }
   return { ctx, input, info, result, grid, selection }
 }
@@ -223,7 +240,7 @@ async function plan({ hardware, selection }) {
 let instrument
 async function compileLive(session) {
   const { ctx } = session
-  const src = await compiler.source(ctx, session.input)
+  const src = await compiler.source(ctx, { ...session.input, performance: session.result.performance })
   const bin = await compiler.compileWasm(src)
   if (current !== session) throw Error('The active plan changed.')
   return { src, bin }
@@ -266,11 +283,14 @@ async function handle({ action, id, data }) {
       direct: src.layout.direct,
       bank: src.layout.bank,
     }
-    instrument ??= compileInstrument().catch((error) => {
-      instrument = null
-      throw error
-    })
-    result.panel = await instrument
+    if (src.pool?.panel) result.panel = bin
+    else {
+      instrument ??= compileInstrument().catch((error) => {
+        instrument = null
+        throw error
+      })
+      result.panel = await instrument
+    }
     if (current !== session) throw Error('The active plan changed.')
     return result
   }
@@ -291,8 +311,8 @@ async function handle({ action, id, data }) {
   const midi = Array.from(replay.first.bytes.slice(128)).flatMap((velocity, n) => (velocity ? [n] : []))
   const output = { audio: replay.audio, peak: replay.peak, crc: replay.burst.crc, midi }
   if (action === 'build') {
-    const image = await compiler.build(src, ctx.model, info)
-    output.uf2 = new Blob([image.uf2], { type: 'application/octet-stream' })
+    const image = await compiler.build(src, ctx.model, info, result.performance, ctx)
+    output.uf2 = new Blob([image.music?.uf2 ?? image.uf2], { type: 'application/octet-stream' })
     output.slots = image.slots
   }
   return output

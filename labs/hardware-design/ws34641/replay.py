@@ -6,6 +6,7 @@ import re
 import struct
 import subprocess
 import sys
+import zlib
 import unicorn as u
 from unicorn import arm_const as arm
 
@@ -99,8 +100,8 @@ def stub(name, fn):
     cpu.hook_add(u.UC_HOOK_CODE, invoke, begin=addr, end=addr)
 
 
-scratch = ram + 0x44000
-assert sym["__bss_end__"] < scratch
+scratch = sym["__bss_end__"] + 64
+assert scratch + 2048 < sym["__StackBottom"]
 events, incoming, pending = deque(), deque(), deque()
 midi, audio, opened = [], bytearray(), []
 
@@ -183,7 +184,7 @@ context = None
 def packet():
     global context
     if context is None:
-        cpu.reg_write(arm.UC_ARM_REG_SP, ram + 0x70000)
+        cpu.reg_write(arm.UC_ARM_REG_SP, sym["_ZZ4mainE10musicStack"] + 16384)
         start = next(addr for name, addr in sym.items() if name.endswith("7runRackEv"))
     else:
         cpu.context_restore(context)
@@ -194,6 +195,32 @@ def packet():
     return result
 
 
+# Test the installed parser before entering the real-time loop. Recompute the
+# outer CRC for invalid internal fields to exercise the loader's own checks.
+record = flash + 0x20000
+length = word(record + 8)
+original = read(record, 32 + length + word(record + 12) + 128)
+meta = 32 + length - 56
+assert original[meta + 32:meta + 36] == b"MM2S"
+module_bytes, unit, budget, other, state, rings = struct.unpack_from("<6I", original, meta)
+print("modules, unit, buffer pool, other, state, rings", module_bytes, unit, budget, other, state, rings)
+assert 0 < rings <= budget
+if "M68" in Path(sys.argv[2]).stem:
+    assert rings == 43008 and unit == 1024
+    assert word(record + 24) == 0x20010000 + 67 * 1024
+site = 32 + word(record + meta + 52)
+assert site + 8 < meta
+for pos, value in [(28, 0), (meta, 1024), (meta + 8, 1024),
+                   (meta + 16, 0xfffffff8), (meta + 24, 2),
+                   (site, 0xfffffffc), (site + 4, word(record + site)),
+                   (24, 0x20010000 + module_bytes - unit)]:
+    bad = bytearray(original)
+    struct.pack_into("<I", bad, pos, value)
+    if pos != 28:
+        struct.pack_into("<I", bad, 28, zlib.crc32(bad[:28] + bad[32:]))
+    cpu.mem_write(record, bytes(bad))
+    assert call("openRack") == 0, pos
+cpu.mem_write(record, original)
 controller()
 attach(2, 0)
 complete()

@@ -550,7 +550,7 @@ plan:
         cpu: 0
         type: midi
         id: 1
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -560,7 +560,7 @@ plan:
         cpu: 0
         type: midi
         id: 2
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -570,7 +570,7 @@ plan:
         cpu: 0
         type: midi
         id: 3
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -580,7 +580,7 @@ plan:
         cpu: 0
         type: midi
         id: 4
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -590,7 +590,7 @@ plan:
         cpu: 0
         type: midi
         id: 5
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -600,7 +600,7 @@ plan:
         cpu: 0
         type: audio
         id: 8
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -610,7 +610,7 @@ plan:
         cpu: 0
         type: audio
         id: 9
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -620,7 +620,7 @@ plan:
         cpu: 0
         type: audio
         id: 10
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -630,7 +630,7 @@ plan:
         cpu: 0
         type: audio
         id: 11
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -640,7 +640,7 @@ plan:
         cpu: 0
         type: audio
         id: 12
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -650,7 +650,7 @@ plan:
         cpu: 0
         type: audio
         id: 13
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -660,7 +660,7 @@ plan:
         cpu: 0
         type: audio
         id: 14
-        slots: 8
+        slots: 16
         future: 4
         ahead: 0
         cells: 1
@@ -687,7 +687,7 @@ plan:
       sramBytes: 532480
       reservedBytes: 367880
       bufferBytes: 204800
-      buffersUsed: 6528
+      buffersUsed: 12672
       moduleBytes: 131072
       slotBytes: 2048
       slots: 64
@@ -833,147 +833,147 @@ plan:
         - c13
       offset: 0
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 2
       links:
         - c2
         - c31
         - c32
-      offset: 512
+      offset: 1024
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 3
       links:
         - c3
         - c33
         - c34
-      offset: 1024
+      offset: 2048
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 4
       links:
         - c4
         - c35
         - c36
-      offset: 1536
+      offset: 3072
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 5
       links:
         - c5
         - c37
         - c38
-      offset: 2048
+      offset: 4096
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 8
       links:
         - c14
-      offset: 2560
+      offset: 5120
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       channels: 1
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 9
       links:
         - c15
-      offset: 3072
+      offset: 6144
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       channels: 1
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 10
       links:
         - c16
-      offset: 3584
+      offset: 7168
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       channels: 1
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 11
       links:
         - c17
-      offset: 4096
+      offset: 8192
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       channels: 1
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 12
       links:
         - c18
-      offset: 4608
+      offset: 9216
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       channels: 1
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 13
       links:
         - c19
-      offset: 5120
+      offset: 10240
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       channels: 1
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
     - cpu: 0
       id: 14
       links:
         - c20
-      offset: 5632
+      offset: 11264
       stride: 64
-      slots: 8
-      bytes: 512
+      slots: 16
+      bytes: 1024
       channels: 1
       descriptorBytes: 32
-      payload: 512
-      past: 3
+      payload: 1024
+      past: 11
   schedule:
     - node: n1
       phase: 0

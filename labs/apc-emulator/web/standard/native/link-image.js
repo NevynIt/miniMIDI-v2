@@ -1,10 +1,12 @@
+import {sram} from './shared.js';
 import {slotEnd} from './link-project.js';
 
 const decoder = new TextDecoder();
 
 // Keep p_memsz, not just p_filesz. A replacement must reset .bss and alignment
 // gaps even if the previous image left nonzero bytes in the same slot.
-export function armImage(elf, base) {
+export function armImage(elf, base, pool) {
+  const limit=pool?base+sram:slotEnd;
   const view = new DataView(elf.buffer, elf.byteOffset, elf.byteLength);
   const u32 = at => view.getUint32(at, true), u16 = at => view.getUint16(at, true);
   if (u32(0) !== 0x464c457f || elf[4] !== 1 || elf[5] !== 1 || u16(16) !== 2 || u16(18) !== 40)
@@ -20,8 +22,8 @@ export function armImage(elf, base) {
     const size = u32(p + 16), space = u32(p + 20), flags = u32(p + 24);
     if (address !== u32(p + 12) || space < size || start + size > elf.length)
       throw Error('Invalid ELF load segment.');
-    if (offset < 0 || address + space > slotEnd)
-      throw Error('Image exceeds the 64 KiB SRAM slot. Available at this base ' + (slotEnd - base) + ' bytes.');
+    if (offset < 0 || address + space > limit)
+      throw Error('Image exceeds the receiver SRAM budget. Available at this base ' + (limit - base) + ' bytes.');
     if (segments.some(s => s.offset < offset + space && offset < s.offset + s.space))
       throw Error('Overlapping ELF load segments.');
     if (flags & 1) {
@@ -34,11 +36,20 @@ export function armImage(elf, base) {
     segments.push({offset, start, size, space});
   }
   // llvm-nm clears Thumb bits. Read st_value directly for callable addresses.
+  const split = {end:bytes};
+  const names=u32(u32(32)+u16(50)*u16(46)+16);
   const symbols = Object.create(null);
   for (let i = 0; i < u16(48); i++) {
     const h = u32(32) + i * u16(46), kind = u32(h + 4);
-    if((u32(h+8)&2)&&u32(h+32)>2048)
-      throw Error('A section requires more than the 2 KiB slot alignment.');
+    if(pool && kind===8 && (u32(h+8)&2)){
+      const at=names+u32(h);
+      const name=decoder.decode(elf.subarray(at,elf.indexOf(0,at)));
+      if(name==='.bss')split.state=u32(h+12)-base;
+      else if(name==='.mm_ring')split.rings=u32(h+12)-base;
+      else throw Error('Unexpected zero-fill section '+name);
+    }
+    if((u32(h+8)&2)&&u32(h+32)>(pool?.unit??2048))
+      throw Error('A section exceeds the selected slot alignment.');
     if ([14, 15, 16].includes(kind) && u32(h + 20))
       throw Error('Static constructors and destructors are unavailable. Use init() and stop().');
     if (kind !== 2) continue;
@@ -55,6 +66,9 @@ export function armImage(elf, base) {
   }
   if (!(entry & 1) || !executable || symbols.mm_run !== entry)
     throw Error('Missing executable Thumb mm_run entry.');
+  if(pool && (!Number.isInteger(split.state)||!Number.isInteger(split.rings)||segments.some(s=>s.size && s.offset+s.size>split.state) ||
+      (pool.panel && (!(symbols.mm_panel&1)||symbols.mm_panel-base>=split.state))))
+    throw Error('Unexpected shared rack layout or missing panel entry.');
   const bin = new Uint8Array(bytes);
   for (const {offset, start, size} of segments) bin.set(elf.subarray(start, start + size), offset);
   // LLD already resolved the symbols. Keep only absolute in-image pointers.
@@ -78,7 +92,11 @@ export function armImage(elf, base) {
       const ndx=u16(symbol+14),value=u32(symbol+4);
       if(!ndx||ndx>=u16(48)||!(u32(section(ndx)+8)&2)||value<base||value>base+bytes)
         throw Error('Address reference escapes this replaceable group.');
-      if(relative.has(type))continue;
+      if(relative.has(type)){
+        if(pool && (offset<split.state)!==(value-base<split.state))
+          throw Error('Relative reference crosses the module and working state boundary.');
+        continue;
+      }
       if(type!==2||offset%4||offset<0||offset+4>bytes)
         throw Error('Unsupported Arm relocation '+type+' at offset '+offset);
       const pointer=data.getUint32(offset,true);
@@ -88,7 +106,7 @@ export function armImage(elf, base) {
   }
   fixups.sort((a,b)=>a-b);
   if(new Set(fixups).size!==fixups.length)throw Error('Repeated relocation site.');
-  return {bin, elf, entry, base, symbols, fixups, footprint: {bytes, code, rodata, data, zero}};
+  return {...(pool?{pool,split}:{}),bin, elf, entry, base, symbols, fixups, footprint: {bytes, code, rodata, data, zero}};
 }
 
 // LLD's WebAssembly name subsection gives real function indices. They are

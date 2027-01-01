@@ -10,3 +10,8 @@ cmake -S . -B "$dir" -G Ninja -DPICO_TINYUSB_PATH="$PICO_TINYUSB_PATH" -DPICO_PI
 cmake --build "$dir" -j6
 arm-none-eabi-size "$dir/mpk_host.elf"
 test "$(stat -c %s "$dir/mpk_host.bin")" -le 131072
+# Keep 8 KiB for the SDK heap, queues and USB allocations below the core 0 stack.
+symbols=$(arm-none-eabi-nm "$dir/mpk_host.elf")
+end=$(awk '$3=="__end__" {print $1}' <<<"$symbols")
+stack=$(awk '$3=="__StackBottom" {print $1}' <<<"$symbols")
+test "$((16#$stack - 16#$end))" -ge 8192

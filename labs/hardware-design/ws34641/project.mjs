@@ -13,25 +13,45 @@ const project = load(await readFile(source, 'utf8'))
 project.plan.settings.cpus[0].mhz = 144
 const { design, profiles } = unpackDesign(load(project.hardware))
 const board = profiles.find((p) => p.id === 'bench_usbC')
-board.usb.add.pio = ['device', 'host']
-board.wiring.pins.push('GP16')
-board.wiring.reserved.push('GP16')
-board.revision = 2
-design.components.find((c) => c.id === 'main').revision = 2
-profiles.push(
-  load(
-    await readFile(
-      new URL('../../../configurator/web/catalogue/usbDevice.yaml', import.meta.url),
-      'utf8',
+if (!board || project.plan.settings.tracks.length !== 14)
+  throw Error('Expected the complete build 33 rack.')
+const pc = design.components.find((c) => c.profile === 'usbDevice')
+if (pc) {
+  const u = pc.usb
+  if (
+    u.processor !== 'main' ||
+    u.controller !== 'pio' ||
+    u.connector !== 'USB-C 9' ||
+    u.pins?.dp !== 'GP12' ||
+    u.pins?.dm !== 'GP13'
+  )
+    throw Error('Check the Board Live USB device route.')
+} else {
+  board.usb.add.pio = ['device', 'host']
+  board.wiring.pins.push('GP16')
+  board.wiring.reserved.push('GP16')
+  board.revision = 2
+  design.components.find((c) => c.id === 'main').revision = 2
+  profiles.push(
+    load(
+      await readFile(
+        new URL('../../../configurator/web/catalogue/usbDevice.yaml', import.meta.url),
+        'utf8',
+      ),
     ),
-  ),
-)
-design.components.push({
-  id: 'computer',
-  profile: 'usbDevice',
-  revision: 1,
-  usb: { processor: 'main', controller: 'pio', connector: 'USB-C 9', pins: { dp: 'GP12', dm: 'GP13' } },
-})
+  )
+  design.components.push({
+    id: 'computer',
+    profile: 'usbDevice',
+    revision: 1,
+    usb: {
+      processor: 'main',
+      controller: 'pio',
+      connector: 'USB-C 9',
+      pins: { dp: 'GP12', dm: 'GP13' },
+    },
+  })
+}
 design.name = 'WS34641 · MPK mini mk3 + USB audio + Board Live'
 const notes = [
   'Port 6 beside BOOT hosts the hub. Program the board on this port before attaching the hub.',

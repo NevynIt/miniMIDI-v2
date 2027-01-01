@@ -44,7 +44,19 @@ export async function source(ctx,selection){
    result=structuredClone(project);
    result.commands??='';
  }else throw Error('Open a native project or choose a source first.');
- const destination=slotStart+(slot-1)*2048;
+ if(selection.performance && mode==='rack'){
+   const arena=model.arenas.find(p=>p.cpu===0);
+   const panel=result.layout.midiInputs.some(p=>['apcMk2','apc'].includes(p.module));
+   result.pool={modules:arena.moduleKiB*1024,buffers:arena.limit,other:arena.otherKiB*1024,unit:arena.pool.unit,panel};
+   if(panel){
+     const instrument=await example('instrument');
+     for(const [name,text] of Object.entries(instrument.files))
+       result.files['apc/'+name]=(name==='player.cpp'?'#define mm_run mm_panel\n':'')+text;
+     result.units.push({id:'panel',sources:['apc/player.cpp']});
+     result.units[0].requires.push('panel');
+   }
+ }
+ const destination=slotStart+(slot-1)*(result.pool?.unit??2048);
  result.destination=destination;
  check(result,model.settings.board);
  parseCommands(result.commands);
@@ -61,13 +73,26 @@ export async function run(project,wasm=null){
  for(const v of result.audio)peak=Math.max(peak,Math.abs(v));
  return {wasm,...result,peak};
 }
-export async function build(project,model,hardware,waveshare=false){
+export async function build(project,model,hardware,waveshare=false,ctx){
  const target=model.settings.board;
  if(hardware&&processor(hardware)!==target)throw Error('The main processor in the hardware design does not match the selected target.');
  if(hardware?.requiresReview)throw Error('Open Hardware Designer to resolve the reported hardware issues before preparing this target.');
  const arm=await compile(project,target);
- const packed=await makeFirmware(project,arm,waveshare?'ws34641-serial.uf2':undefined);
+
  const flashBytes=Math.min(flashLimit(target,hardware),waveshare?2097152:Infinity);
+ if(arm.pool){
+   if(!waveshare||!ctx)throw Error('Select the matching WS34641 performance runtime.');
+   const usb=hardware?.processors.find(p=>p.id===hardware.primary)?.usb;
+   const pc=usb?.ports.find(p=>p.role==='device');
+   const path=usb?.modes[0]?.paths.find(p=>p.id===pc?.id);
+   if(pc&&(pc.connector!=='USB-C 9'||path?.controller!=='pio'||path.pins?.dp!=='GP12'||path.pins?.dm!=='GP13'))
+     throw Error('Board Live needs USB-C 9 on GP12 D+ and GP13 D−. Check Hardware Designer.');
+   const tempo=[...ctx.graph.nodes.values()].find(n=>n.module==='sequencer')?.values.tempo||120;
+   const {makeBoard}=await import('./ws34641.js');
+   const {packed,...music}=await makeBoard(project,{arm,flashBytes},ctx.types,tempo);
+   return {arm,flashBytes,...packed,music};
+ }
+ const packed=await makeFirmware(project,arm,waveshare?'ws34641-serial.uf2':undefined);
  if(packed.end>flashBytes)throw Error('Flash needs '+packed.end+' bytes including the boot offset. Selected board has '+flashBytes+'.');
  const cpu=model.arenas.find(p=>p.cpu===0);
  const reserve=Math.min(64,cpu?.moduleKiB??64)*1024;

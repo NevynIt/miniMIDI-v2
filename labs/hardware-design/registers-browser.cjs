@@ -5,7 +5,7 @@ const { chromium } = require('playwright')
 const fs = require('node:fs/promises')
 const base = (process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115') + '/hardware-design/'
 const full =
-  'wizard.html?bench=33&surfaces=mpkMini3,launchpad,circuitTracks&mpkKit=1&sounds=sound.piano,sound.fm-bell,sound.chime,sound.gong,sound.drone,sound.koto,sound.halo,sound.kit,sound.kalimba,sound.organ,sound.flute,sound.choir&effects=room&midi=arp&goals=seq,bridge&tempo=108&play=1&view=a'
+  'wizard.html?bench=33&surfaces=mpkMini3,launchpad,circuitTracks&mpkKit=1&sounds=sound.piano,sound.fm-bell,sound.chime,sound.gong,sound.drone,sound.koto,sound.halo,sound.kit,sound.kalimba,sound.organ,sound.flute,sound.choir&effects=room,echo,drive&midi=arp&goals=seq,bridge&tempo=108&play=1&view=a'
 ;(async () => {
   const b = await chromium.launch({ args: ['--disable-audio-output', '--no-sandbox'] })
   const errors = []
@@ -32,7 +32,11 @@ const full =
       await page.screenshot({ path: process.env.REGISTER_OUT + '/' + name + '.png' })
   }
   try {
-    await p.goto(base + full)
+    await p.goto(base + full.replace('&play=1',''))
+    await p.click('#next')
+    await p.waitForSelector('#mpkKit',{state:'attached'})
+    assert(await p.isChecked('#mpkKit'))
+    await p.click('#next')
     await wait('Piano · Kit on pads')
     assert.equal(await p.locator('[data-action=sound]').count(), 11)
     assert.equal(await pad(18).getAttribute('aria-label'), 'Choir')
@@ -83,12 +87,21 @@ const full =
     )
     if (process.env.REGISTER_OUT)
       await file.saveAs(process.env.REGISTER_OUT + '/miniMIDI-Registers.yaml')
+    assert.equal(await p.textContent('#compileRack'), 'Build performance firmware')
+    await p.click('#compileRack')
+    await p.waitForSelector('#uf2:visible', { timeout: 100000 })
+    const [direct] = await Promise.all([p.waitForEvent('download'), p.click('#uf2')])
     const [f] = await Promise.all([p.waitForEvent('popup'), p.click('#openFW')])
     await f.waitForSelector('.fw-top:has-text("APC without")')
     await f.click('[data-fw=build]')
-    await f.waitForSelector('[data-fw=uf2]', { timeout: 100000 })
+    await f.waitForSelector('[data-fw=host]', { timeout: 100000 })
     const size = (await f.innerText('body')).match(/Linked group · [\d,]+ B/)?.[0]
     assert(size)
+    const [planner] = await Promise.all([f.waitForEvent('download'), f.click('[data-fw=host]')])
+    const uf2 = await fs.readFile(await direct.path())
+    assert(uf2.equals(await fs.readFile(await planner.path())))
+    console.log('Wizard and planner UF2 match', uf2.length)
+    if (process.env.REGISTER_OUT) await direct.saveAs(process.env.REGISTER_OUT + '/Wizard.uf2')
     await f.locator('#plannerGraph').click()
     await f.waitForTimeout(500)
     await screenshot(f, 'Registers-graph')

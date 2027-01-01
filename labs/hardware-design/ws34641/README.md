@@ -14,8 +14,8 @@ These are software-tested performance candidates for the two-female-socket 34641
 
 ## Build and install
 
-1. In Firmware Designer choose **Firmware → Build → Open project** and open the desired firmware YAML. Keep M1. If adapting an earlier build 33 with long rings, **Limit tracks to 8 buffers** updates the plan. Review any track that needs more history. Save the project.
-2. Choose **Build · RP2350**. In **WS34641 · Play on the board**, choose **Download performance UF2**. The serial test UF2 runs diagnostic commands and can restore the MM2 USB serial workflow.
+1. Open the [full wizard selection](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html?bench=33&surfaces=mpkMini3,launchpad,circuitTracks&mpkKit=1&sounds=sound.piano,sound.fm-bell,sound.chime,sound.gong,sound.drone,sound.koto,sound.halo,sound.kit,sound.kalimba,sound.organ,sound.flute,sound.choir&effects=room,echo,drive&midi=arp&goals=seq,bridge&tempo=108). Keep build 33, choose **Choose music**, confirm the MPK pad split, then open **Try & build**. Choose **Build performance firmware** for a direct UF2 or **Open in Firmware Designer** for the editable plan and installer. In an existing planner session use **Firmware → Build → Open project** with **WS34641-Steps.yaml**.
+2. In Firmware Designer choose **Build · RP2350**. In **WS34641 · Play on the board**, choose **Download performance UF2**. The build preserves track history. To change it use **Memory → Buffers / track**. Projects previously saved with eight buffers retain that choice. Both included projects use sixteen.
 3. With the hub disconnected, plug port 6 beside the buttons into the computer. For an idle MM2 receiver use **Restart MM2 in BOOTSEL** and select the serial port. Otherwise hold BOOT while connecting port 6, then release BOOT.
 4. Copy one performance UF2 to the RP2350 volume. In supported browsers **Write to BOOTSEL drive** can write it directly after checking INFO_UF2.TXT. A browser or OS can block access to a drive root or interrupt the write as the drive disappears. The file manager is the fallback. Installation replaces the current flash firmware including the MM2 serial receiver. The performance image uses the ROM BOOT button procedure for subsequent updates.
 5. After the volume disappears disconnect the PC. With power off, connect a full-speed compatible hub to port 6 and the MPK and audio adapter to the hub. Connect the PC with a data cable to port 9. Both sockets share VSYS. Check the power budget and use a single supply path with no reverse current from the hub. A hub requiring negotiated Type-C host role may stay off. For standalone use, supply power through port 9 instead of the PC.
@@ -31,7 +31,22 @@ The status light flashes blue on MIDI input. Two red pulses indicate missing USB
 
 The native USB controller hosts the hub. PIO0 SM0–2, DMA0 and GP12/13 provide the CDC device port following R177. GP16 and PIO1 drive the LED. The system clock is 144 MHz. Core 0 services both USB ports. Core 1 runs the linked Firmware Designer Q15 rack and, if selected, the existing Standard APC1 program as a separate controller feeding the APC MIDI input. The rack consumes 32-frame blocks. A four-packet queue carries 48-frame stereo packets. The PC monitor drops packets when busy. Its audio never drives the host clock.
 
-The first MM2 boot record at flash offset 0x20000 contains the rack and a binding table with cable IDs and program names. The optional second record at 0x40000 comes from the existing APC1 Waveshare build. Each group has a separate aligned 64 KiB SRAM allocation. The time shown by the planner estimates the rack alone. The extra controller and USB load need measurement.
+### Memory and replacement
+
+The wizard and Firmware Designer both compile the rack and selected APC1 sources from usb/project.json into one program. The browser uses its WebAssembly exports. The performance UF2 uses the same C++ linked for Cortex-M33. The rack and APC communicate through MIDI and have separate state. The browser can still open the standalone APC instrument. In the performance firmware, replacing the linked group changes both entry points together.
+
+The build follows the shared module memory and native group decisions in configurator ADRs 0023 and 0029. **Memory → Modules KiB** and **Module slot** set the P0 pool and the 1 or 2 KiB unit. **Build → First slot** places the linked group. The module reservation includes code, constants, initial data, alignment and replacement records. The linker separates zero-initialized state and rings. **Buffers KiB** reserves track space. Addressed MIDI uses full velocity arrays, so the linked ring sizes can exceed the planner's initial 64-byte cell estimates. Build shows the final numbers. The time shown by the planner estimates the rack alone. The extra controller and USB load need measurement.
+
+| Full Steps allocation | Reserved bytes | Use |
+|---|---:|---|
+| Modules | 131,072 | 29,232 B package including 168 relocation sites, 15 slots occupied |
+| Buffers | 204,800 | 21,504 B of active rings, 14 tracks with 16 buffers each |
+| State | 80,952 | Linked working state including APC1 |
+| USB and runtime | 90,112 | Driver data, frames, stacks, heap, queues and alignment allowance |
+| Other | 0 | Editable reservation |
+| Remaining | 25,544 | Outside the reservations above |
+
+The single boot record at flash offset 0x20000 contains the MM2S group and cable and program bindings. Its last 56 group bytes hold the module budget, unit, buffer budget, other budget, zero-fill lengths, controller entry, reserved word and MM2 trailer. Each correction site is a 32-bit offset. The loader validates the CRC, sizes, aligned slot run, entry points and ordered absolute references before copying the program and zeroing the workspace. It maps code references into the chosen run and state and ring references after the module pool. Build checks the linked runtime leaves at least 8 KiB for the SDK heap below the core 0 stack. The original MM2G USB serial receiver handles its older format separately. It can restart in BOOTSEL for this install. It cannot run MM2S as a serial RAM test.
 
 MMR1 uses a CDC byte stream. PC to board messages carry 0xF5, bus, MIDI status and two data bytes. Buses 0–1 feed APC1, 2 feeds MPK, 3 feeds Tracks and 4 feeds generic keys. Bus 13 with status 0xFE maintains the session, 14 releases virtual input and 15 resets the performance. Only note and CC messages and keyboard program selection are supported. Each 128-byte return packet contains the MMR1 magic, sequence, capability flags, USB status, label address, eight rotating panel bytes, a sixteen-byte caption and 48 signed little-endian mono samples. The browser decodes the available controls. An existing MM2 diagnostic or unrelated CDC image needs a compatible runtime to use this page.
 
@@ -42,21 +57,24 @@ lab=labs/hardware-design/ws34641
 out=$(mktemp -d)
 bash "$lab/build.sh" "$out"
 cmp "$out/mpk_host.uf2" labs/apc-emulator/web/standard/designer/ws34641-host.uf2
-node "$lab/export.cjs" "$lab" "$out"
+node "$lab/memory.mjs"
+CHECK_PLACEMENT=1 node "$lab/export.cjs" "$lab" "$out"
 node "$lab/install.mjs"
-for name in Live Steps; do
+for name in Live Steps Steps-M68; do
   python3 "$lab/replay.py" "$out" "$out/WS34641-$name.uf2" "$out/$name.pcm"
 done
+cmp "$out/Steps.pcm" "$out/Steps-M68.pcm"
+node labs/hardware-design/registers-browser.cjs
 node "$lab/browser.cjs" "$out/Live.pcm" "$out/monitor.png"
 ```
 
-The optional project.mjs conversion takes the original 16-node build 33 YAML with the eight-buffer setting and an output directory. It assumes the node IDs of this specific fixture. Use the checked-in projects as the baseline for edits. The host template is built by build.sh. The serial template is the 2 MiB receiver from labs/apc-emulator/tests/usb-waveshare.mjs. Ship both templates and the existing APC1 UF2 with the designer and Board Live assets. Rebuild stage-standard.mjs with labs/hardware-design/bundle-stage.mjs after changing shared audio or panel code.
+The optional project.mjs conversion takes the original 16-node build 33 YAML with its saved buffer choices and an output directory. It assumes the node IDs of this specific fixture. Use the checked-in projects as the baseline for edits. The host template is built by build.sh. The serial template is the 2 MiB receiver from labs/apc-emulator/tests/usb-waveshare.mjs. Ship both templates and usb/project.json with the designer and Board Live assets. Rebuild stage-standard.mjs with labs/hardware-design/bundle-stage.mjs after changing shared audio or panel code.
 
 ### Software checks · 1 January 2027
 
 | Image | Rack group | Browser CRC for 750 blocks | UF2 file |
 |---|---:|---|---:|
-| Live | 57,284 B | a57ad725 | 484,864 B |
-| Steps | 64,360 B | 5b590cbe | 484,864 B |
+| Live | 28,576 B | a57ad725 | 165,888 B |
+| Steps | 29,232 B | 5b590cbe | 166,912 B |
 
-Both saved YAML files rebuilt byte-identical UF2s. The linked Cortex-M33 replay used the existing captured speaker descriptor, mock USB SDK calls and synthetic keyboard messages. It exercised the CDC parser, MPK split, concurrent virtual inputs, APC register change, effect control, startup silence and panic. The card and monitor samples matched over 52,128 frames per image. The browser replay checked fragmented serial input, nonzero Web Audio, returned pad labels, virtual tabs, four widths and disconnect. The installer used simulated idle and busy receivers and volume handles only. The original standalone APC replay still matched 241,664 frames. The wizard regression passed in isolation after a Chromium crash during concurrent compiler tests.
+The full wizard selection and Firmware Designer produced identical UF2 bytes. Both saved projects also rebuilt byte for byte. The Cortex-M33 replay used the existing captured speaker descriptor and simulated SDK calls. It rejected a damaged CRC and seven malformed records with recomputed CRCs. It exercised the CDC parser, MPK split, concurrent virtual inputs, APC register change, effect control, startup silence and panic. The card and monitor samples matched over 52,128 frames per image. Moving Steps to slot 68 with 1 KiB units and 32 buffers per track gave the same monitor stream. The separate packaging test exercised correction sites beyond byte 65,535. The browser replay checked fragmented serial input, nonzero Web Audio, returned pad labels, virtual tabs, four widths and disconnect. The installer used simulated idle and busy receivers and volume handles only.

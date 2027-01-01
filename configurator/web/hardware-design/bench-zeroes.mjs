@@ -175,7 +175,7 @@ const profile = (id, name, source, ports = [], type = 'peripheral') => ({
 const gpio = (id) => ({ id, bus: 'gpio', role: 'device', signals: ['data'] })
 const rpContacts = { GP4: 8, GP5: 10, GP12: 21, GP13: 33, GP14: 7 }
 const bcmContacts = { BCM2: 3, BCM3: 5, BCM17: 11, BCM22: 15, BCM18: 12, BCM19: 35, BCM21: 40 }
-export async function makeComputer(b, profiles, parts, advice) {
+export async function makeComputer(b, profiles, parts, advice, boardLive = false) {
   const kind = b.board,
     has = (k) => b.fit.includes(k)
   const linux = b.linux,
@@ -217,7 +217,30 @@ export async function makeComputer(b, profiles, parts, advice) {
   board.usb = {
     add: { native: linux || c ? ['device', 'host'] : ['device'], ...(!linux && { pio: ['host'] }) },
   }
+  const performance = boardLive && c && !dev && host && has('usb')
+  if (performance) {
+    board.revision = 2
+    board.usb.add.pio = ['device', 'host']
+    pinSet.add('GP16')
+    w.reserved.push('GP16')
+  }
   add('main', board)
+  if (performance) {
+    add('computer', ref('usbDevice'), {
+      usb: {
+        processor: 'main',
+        controller: 'pio',
+        connector: 'USB-C 9',
+        pins: { dp: 'GP12', dm: 'GP13' },
+      },
+    })
+    wire('GP12', 'Port 9 D+ · onboard', 'bus')
+    wire('GP13', 'Port 9 D− · onboard', 'bus')
+    wire('Port 9', 'Optional PC · Board Live', 'bus')
+    notes.push(
+      'Board Live uses PIO USB on GP12 D+ and GP13 D−. GP16 drives the status light. Program through port 6 before attaching the hub. Use one supply path.',
+    )
+  }
   const connect = (component, port, type, pins, mode, resource, fixed = false) => {
     const id = component + '_' + port
     d.buses.push({ id, type, controller: 'main' })
@@ -314,8 +337,10 @@ export async function makeComputer(b, profiles, parts, advice) {
     }
     const downstream = has('hub') ? 'Hub' : port
     if (has('apc')) {
-      wire(downstream, 'APC Key 25 mk2', 'bus')
-      bom.push('APC Key 25 mk2')
+      wire(downstream, performance ? 'MPK mini mk3 or MIDI keyboard' : 'APC Key 25 mk2', 'bus')
+      bom.push(
+        performance ? 'MPK mini mk3 or MIDI keyboard · virtual APC via Board Live' : 'APC Key 25 mk2',
+      )
     }
     if (has('usb')) {
       wire(downstream, 'USB sound card', 'bus')
@@ -460,9 +485,11 @@ export async function makeComputer(b, profiles, parts, advice) {
       )
     }
   }
-  const scope = linux
-    ? 'Linux uses separate hardware and rack files. The browser uses a Pico 2 budget. No Linux image or performance claim.'
-    : 'Local musical simulation only. GPIO, USB, display and storage are proposed routes. Check drivers and timing on the actual board.'
+  const scope = performance
+    ? 'For the dual USB firmware, choose MPK mini mk3 or USB MIDI keys and a synth. Use one keyboard and UAC1 stereo PCM16 48 kHz on the hub. APC runs on the board with a virtual panel on the PC. Physical timing needs verification.'
+    : linux
+      ? 'Linux uses separate hardware and rack files. The browser uses a Pico 2 budget. No Linux image or performance claim.'
+      : 'Local musical simulation only. GPIO, USB, display and storage are proposed routes. Check drivers and timing on the actual board.'
   const assembly = {
     version: 1,
     number: b.number,

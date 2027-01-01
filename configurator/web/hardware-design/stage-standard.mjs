@@ -233,6 +233,10 @@ function registerPanel(rack, layout) {
   return { layout, handle, change, reset, paint, describe: describe2, state: () => state };
 }
 
+// native/shared.js
+var sram = 520 * 1024;
+var system = 88 * 1024;
+
 // native/group.js
 var ABI = 1296892417;
 
@@ -319,7 +323,8 @@ function check(ok, text) {
   if (!ok) throw Error(text);
 }
 async function simulator(bytes) {
-  const { instance: { exports: { memory, mm_run: run, __heap_base } } } = await WebAssembly.instantiate(bytes, {});
+  const { instance: { exports: { memory, mm_run, mm_panel, __heap_base } } } = await WebAssembly.instantiate(bytes, {});
+  const run = mm_panel ?? mm_run;
   const start = __heap_base.value;
   const mem = new Uint8Array(memory.buffer, start, 5960), words = new Int32Array(memory.buffer, start, 1490);
   function call(op, code = 0, value = 0) {

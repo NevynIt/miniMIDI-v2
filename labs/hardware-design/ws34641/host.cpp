@@ -1,7 +1,7 @@
 #include <initializer_list>
-// WS34641. Only core 0 touches USB. Core 1 executes the Firmware Designer
-// MM2 group from its own aligned SRAM allocation, never the USB stack's heap.
-#include "boot.hpp"
+// WS34641. Only core 0 touches USB. Core 1 runs the linked rack and
+// optional APC program from one shared processor allocation.
+#include "shared.hpp"
 #include "hardware/watchdog.h"
 #include "host/hcd.h"
 #include "pc.hpp"
@@ -15,8 +15,8 @@ namespace {
 using namespace standalone;
 using mm::u32;
 using mm::word;
-alignas(2048) Byte image[65536];
-alignas(2048) Byte panelImage[65536];
+// The build checks that the linked runtime, stacks and heap fit in 88 KiB.
+alignas(2048) Byte arena[(520 - 88) * 1024];
 mm::Frame frame, panel;
 mm::Entry controller;
 const Byte *binding;
@@ -61,40 +61,12 @@ bool restart() {
 }
 } // namespace
 
-static bool install(const mm::Boot &b, Byte *memory, mm::Entry &fn) {
-  const auto *tail = b.group + b.size - 24;
-  const auto size = word(tail + 20), count = word(tail + 8) >> 16,
-             origin = word(tail + 12), pc = word(tail + 16);
-  if (word(tail + 4) != mm::abi || tail[9] != mm::Q15 || origin != b.address ||
-      size > b.size - 24 || size + 2 * count + 24 != b.size || !(pc & 1) ||
-      pc >= size)
-    return false;
-  memcpy(memory, b.group, size);
-  u32 next = 0;
-  for (unsigned i = 0; i < count; ++i) {
-    const auto *fix = b.group + size + 2 * i;
-    unsigned off = fix[0] + 256u * fix[1];
-    if (off < next || off + 4 > size || (off & 3))
-      return false;
-    auto value = word(memory + off);
-    if (value < origin || value > origin + size)
-      return false;
-    u32 relocated = reinterpret_cast<u32>(memory) + value - origin;
-    memcpy(memory + off, &relocated, 4);
-    next = off + 4;
-  }
-  __dsb();
-  __isb();
-  fn = reinterpret_cast<mm::Entry>(memory + pc);
-  return true;
-}
-
 // The first mount is a checked binding, not a series of diagnostic notes.
 // Rebase only the absolute references identified by the MM2 linker.
 extern "C" __attribute__((noinline)) bool openRack() {
   mm::Boot b{};
   if (!mm::parseBoot(b, reinterpret_cast<const Byte *>(XIP_BASE + 0x20000),
-                     PICO_FLASH_SIZE_BYTES - 0x20000, 2, crc) ||
+                     PICO_FLASH_SIZE_BYTES - 0x20000, 2, crc, sizeof arena) ||
       b.media || b.count || b.mount[0] < 16 || b.mount[1] ||
       word(b.files) != 0x314b504d)
     return false;
@@ -116,16 +88,8 @@ extern "C" __attribute__((noinline)) bool openRack() {
       b.mount[0] != 16 + 16 * (programs + inserts))
     return false;
   binding = b.files + 16;
-  if (!install(b, image, entry))
+  if (!mm::loadShared(b, arena, sizeof arena, apc != 0, entry, controller))
     return false;
-  if (apc) {
-    mm::Boot panelBoot{};
-    if (!mm::parseBoot(panelBoot,
-                       reinterpret_cast<const Byte *>(XIP_BASE + 0x40000),
-                       PICO_FLASH_SIZE_BYTES - 0x40000, 2, crc) ||
-        !install(panelBoot, panelImage, controller))
-      return false;
-  }
   return restart();
 }
 
