@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Hardware Design · Board guide · miniMIDI Labs</title>
+<link rel="stylesheet" href="guide.css">
+<header><nav aria-label="Labs">
+<a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#58e1bc"/><path d="M6 17v-4m6 10V7m6 13V10m6 7v-4" stroke="#142737" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a>
+<a href="../">Hardware Designer</a>
+<a href="#boards">Boards</a><a href="#research">Research</a><a href="#principles">Design principles</a>
+</nav></header>
+<main>
+<section class="hero">
+<div><small>Hardware Design Lab &nbsp; / &nbsp; 1 January 2027</small>
+<h1>What do you want to play?</h1>
+<p>Route a keyboard to a synth, play a set without a computer or build a touch strip. Compare the boards, the missing parts and the work each option needs.</p>
+<a class="cta" href="#boards">Compare 21 options ↓</a></div>
+<svg viewBox="0 0 440 280" role="img" aria-label="Concept illustration of a compact sequencer with a screen, joystick and three buttons">
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#87bcb5"/></pattern></defs>
+<rect width="440" height="280" rx="28" fill="url(#grid)"/>
+<g transform="translate(38 48) rotate(-6 180 95)">
+<rect x="4" y="12" width="360" height="189" rx="21" fill="#112834"/>
+<rect width="360" height="189" rx="21" fill="#20505a"/>
+<rect x="100" y="12" width="160" height="164" rx="10" fill="#081e2f"/>
+<g fill="#91f3d9" font-family="monospace" font-size="13"><text x="114" y="37">01  /  KEYS</text><text x="216" y="37">120</text>
+<path d="M115 62h27v9h-27zm34 14h30v9h-30zm48-21h32v9h-32zm-41 37h30v9h-30zm49 17h36v9h-36z"/>
+<path stroke="#607988" d="M115 132h130"/><path stroke="#ffb57d" stroke-width="2" d="M184 47v81"/>
+<path stroke="#8be7d6" stroke-dasharray="11 5" stroke-width="11" d="M116 149h128"/></g>
+<circle cx="51" cy="94" r="34" fill="#112834"/><path d="M51 73v42M30 94h42" stroke="#76949c" stroke-width="15"/>
+<circle cx="51" cy="94" r="12" fill="#152737"/>
+<g stroke="#112834" stroke-width="6"><circle cx="308" cy="46" r="16" fill="#58e1bc"/><circle cx="308" cy="94" r="16" fill="#ffd29d"/><circle cx="308" cy="142" r="16" fill="#c4bfff"/></g></g></svg>
+</section>
+<section id="boards"><div class="row"><h2>Board finder</h2><a href="boards.csv" download>Download CSV</a></div>
+<p>Indicative USD prices for the named parts only. Select a product name for its primary listing. These are candidates for testing. <a href="#research">See sources and limitations</a>.</p>
+<div class="controls" hidden><label>Use <select id="use"><option>All</option><option>Bridge</option><option>Instrument</option><option>Controller</option><option>Touch</option></select></label>
+<label>Find <input type="search" id="query" placeholder="Board or feature"></label>
+<label>Order <select id="order"><option>By use</option><option>Lowest price</option></select></label>
+<button id="reset">Reset</button><output aria-live="polite"></output></div>
+<ul class="cards"><li data-use="Bridge" data-usd="4.99">
+<div class="row"><small>Bridge</small><b>$4.99</b></div>
+<h3><a href="https://www.waveshare.com/product/rp2350-usb-a.htm" rel="noreferrer">Waveshare RP2350-USB-A</a></h3>
+<p>USB-C to USB-A. The vendor calls for R13 removal for host hot-plug.</p></li>
+<li data-use="Bridge" data-usd="5.49">
+<div class="row"><small>Bridge</small><b>$5.49</b></div>
+<h3><a href="https://www.waveshare.com/rp2350-usb-c.htm?sku=34641" rel="noreferrer">Waveshare RP2350-USB-C</a></h3>
+<p>Check the PIO pull-up and cable. The two ports share power.</p></li>
+<li data-use="Bridge" data-usd="17.50">
+<div class="row"><small>Bridge</small><b>$17.50</b></div>
+<h3><a href="https://www.adafruit.com/product/5723" rel="noreferrer">Feather RP2040 USB Host</a></h3>
+<p>USB-A and switchable 5 V. A good starting point to avoid rework.</p></li>
+<li data-use="Bridge" data-usd="">
+<div class="row"><small>Bridge</small><b>Unpriced</b></div>
+<h3><a href="https://www.pjrc.com/store/teensy41.html" rel="noreferrer">Teensy 4.1</a></h3>
+<p>Independent hardware host and device. Add the host header and cable.</p></li>
+<li data-use="Bridge" data-usd="9.80">
+<div class="row"><small>Bridge</small><b>$9.80</b></div>
+<h3><a href="https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html" rel="noreferrer">Duo · two XIAO RP2350s</a></h3>
+<p>Two computers. Modules only. Internal link and power paths still need design.</p></li>
+<li data-use="Instrument" data-usd="23.98">
+<div class="row"><small>Instrument</small><b>$23.98</b></div>
+<h3><a href="https://www.waveshare.com/rp2350-pizero.htm" rel="noreferrer">RP2350-PiZero + LCD HAT</a></h3>
+<p>Local display and joystick. Add storage and a sound destination. Verify USB roles.</p></li>
+<li data-use="Instrument" data-usd="28.99">
+<div class="row"><small>Instrument</small><b>$28.99</b></div>
+<h3><a href="https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/" rel="noreferrer">Pi Zero 2 W + LCD HAT</a></h3>
+<p>Linux, before headers. Budget storage, hub and audio. One OTG data port.</p></li>
+<li data-use="Instrument" data-usd="39.95">
+<div class="row"><small>Instrument</small><b>$39.95</b></div>
+<h3><a href="https://www.adafruit.com/product/6200" rel="noreferrer">Adafruit Fruit Jam</a></h3>
+<p>Two USB-A sockets on one hub, PSRAM, headphones and microSD slot. Listed out of stock.</p></li>
+<li data-use="Instrument" data-usd="60.00">
+<div class="row"><small>Instrument</small><b>$60.00</b></div>
+<h3><a href="https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4" rel="noreferrer">M5Stack Tab5</a></h3>
+<p>Touchscreen and audio. Verify simultaneous USB roles and battery option. Listed out of stock.</p></li>
+<li data-use="Instrument" data-usd="">
+<div class="row"><small>Instrument</small><b>Unpriced</b></div>
+<h3><a href="https://docs.waveshare.com/ESP32-P4-NANO" rel="noreferrer">Waveshare ESP32-P4-NANO</a></h3>
+<p>Audio, Ethernet and USB-A. USB-C connects to a serial converter.</p></li>
+<li data-use="Controller" data-usd="4.90">
+<div class="row"><small>Controller</small><b>$4.90</b></div>
+<h3><a href="https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html" rel="noreferrer">Seeed XIAO RP2350</a></h3>
+<p>Small wired controller for a custom panel.</p></li>
+<li data-use="Controller" data-usd="7.49">
+<div class="row"><small>Controller</small><b>$7.49</b></div>
+<h3><a href="https://www.seeedstudio.com/XIAO-ESP32S3-p-5627.html" rel="noreferrer">Seeed XIAO ESP32-S3</a></h3>
+<p>Wi-Fi and BLE. Wireless MIDI needs its own firmware support.</p></li>
+<li data-use="Controller" data-usd="15.90">
+<div class="row"><small>Controller</small><b>$15.90</b></div>
+<h3><a href="https://www.seeedstudio.com/Seeed-XIAO-BLE-Sense-nRF52840-p-5253.html" rel="noreferrer">XIAO nRF52840 Sense</a></h3>
+<p>Map tilt to a musical parameter. USB device only.</p></li>
+<li data-use="Controller" data-usd="19.80">
+<div class="row"><small>Controller</small><b>$19.80</b></div>
+<h3><a href="https://www.seeedstudio.com/Seeeduino-XIAO-Expansion-board-p-4746.html" rel="noreferrer">XIAO RP2350 + OLED base</a></h3>
+<p>Grove, display, button and card slot. Check header assembly.</p></li>
+<li data-use="Controller" data-usd="22.90">
+<div class="row"><small>Controller</small><b>$22.90</b></div>
+<h3><a href="https://www.seeedstudio.com/1-28-Round-Touch-Display-for-Seeed-Studio-XIAO-ESP32.html" rel="noreferrer">XIAO RP2350 + Round Display</a></h3>
+<p>Touch and storage. Check pin sharing and graphics support.</p></li>
+<li data-use="Controller" data-usd="18.99">
+<div class="row"><small>Controller</small><b>$18.99</b></div>
+<h3><a href="https://www.waveshare.com/rp2350-touch-lcd-1.28.htm" rel="noreferrer">RP2350 Touch LCD 1.28</a></h3>
+<p>Touch and motion control. Up to $23.99 depending on case.</p></li>
+<li data-use="Controller" data-usd="9.99">
+<div class="row"><small>Controller</small><b>$9.99</b></div>
+<h3><a href="https://www.waveshare.com/rp2350-geek.htm" rel="noreferrer">Waveshare RP2350-GEEK</a></h3>
+<p>Display MIDI messages routed to this device. Built-in screen and card slot.</p></li>
+<li data-use="Touch" data-usd="12.85">
+<div class="row"><small>Touch</small><b>$12.85</b></div>
+<h3><a href="https://www.adafruit.com/product/1982" rel="noreferrer">XIAO RP2350 + MPR121</a></h3>
+<p>Twelve separate pads. Add electrodes and wiring.</p></li>
+<li data-use="Touch" data-usd="23.90">
+<div class="row"><small>Touch</small><b>$23.90</b></div>
+<h3><a href="https://shop.bela.io/collections/trill/products/trill-bar" rel="noreferrer">XIAO RP2350 + Trill Bar</a></h3>
+<p>Up to five fingers on a 101.6 mm strip. Wire I²C.</p></li>
+<li data-use="Touch" data-usd="28.95">
+<div class="row"><small>Touch</small><b>$28.95</b></div>
+<h3><a href="https://www.adafruit.com/product/4900" rel="noreferrer">QT Py RP2040 + Trill Bar</a></h3>
+<p>Add a Qwiic cable with plugs at both ends. Test contact size as a timbre control.</p></li>
+<li data-use="Touch" data-usd="19.00">
+<div class="row"><small>Touch</small><b>$19.00</b></div>
+<h3><a href="https://shop.bela.io/products/trill-flex" rel="noreferrer">Bela Trill Flex</a></h3>
+<p>Replaceable flexible electrodes. Sensor and base only. Add a microcontroller.</p></li></ul></section>
+<article id="research"><small>Field guide &nbsp; / &nbsp; <a href="#boards">Back to boards ↑</a></small><h2 id="which-boards-are-promising-for-minimidi">Which boards are promising for miniMIDI?</h2>
+<p><strong>1 January 2027 · Manufacturer documentation and price snapshot.</strong> Start with the <a href="#principles">design principles</a>. Select the first musical task, count the required independent USB sessions and then compare complete builds. These are engineering candidates. No new board was programmed, connected or ordered. Links identify the primary evidence for ports and list prices. USD single-unit observations exclude tax, freight, tools, adapters, storage media, power, enclosure and any controllers or audio devices already owned. Recheck variant, stock and price before committing.</p>
+<h3 id="shortlist-by-musical-result">Shortlist by musical result</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>First result</th>
+<th>Candidate and parts subtotal</th>
+<th>What the player still needs</th>
+<th>First decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Play and edit a pattern without a computer</td>
+<td>Waveshare RP2350-PiZero + 1.3-inch LCD HAT <strong>$23.98</strong></td>
+<td>Card, host cable arrangement, controller, power and a sound destination</td>
+<td>First home kit. Demonstrate MIDI before adding local synthesis.</td>
+</tr>
+<tr>
+<td>Play an APC through headphones</td>
+<td>Adafruit Fruit Jam <strong>$39.95</strong></td>
+<td>Controller, headphones, power, optional card</td>
+<td>First integrated sound candidate if available. Compare against a PiZero with hub and USB DAC.</td>
+</tr>
+<tr>
+<td>Route USB MIDI with no PCB design</td>
+<td>Waveshare RP2350-USB-A <strong>$4.99</strong> or Adafruit Feather USB Host <strong>$17.50</strong></td>
+<td>Power, cables and a compatible hub for two peripherals</td>
+<td>Waveshare for a maker who accepts rework. Feather for the simpler physical setup.</td>
+</tr>
+<tr>
+<td>Prototype a polyphonic touch strip</td>
+<td>XIAO RP2350 + Trill Bar <strong>$23.90</strong> or QT Py RP2040 + Bar <strong>$28.95</strong></td>
+<td>I²C wiring or matching plug-to-plug cable, USB cable, host</td>
+<td>Test the gesture before laying out electrodes.</td>
+</tr>
+<tr>
+<td>Route between two computers</td>
+<td>Two XIAO RP2350 boards <strong>$9.80</strong> for MCUs only</td>
+<td>Inter-board link, power-domain design, two cables and firmware</td>
+<td>Investigate as a new build. No ready-made two-computer bridge established here.</td>
+</tr>
+<tr>
+<td>More samples and effects</td>
+<td>Pi Zero 2 W + LCD HAT <strong>$28.99</strong> before headers</td>
+<td>Pre-fitted header variant or assembly, OS card, hub, audio and power</td>
+<td>Compare a common performance with the MCU build.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The $15.97 gap between Fruit Jam and the MCU kit buys different things. The MCU kit includes a local screen and controls. Fruit Jam includes hub, RAM and audio. If the player already has a phone for display, compare the cost of adding a hub and DAC to the bare $9.99 board against $29.96. If the player already owns a MIDI sound module, a DAC may be unnecessary.</p>
+<h3 id="waveshare-and-raspberry-pi">Waveshare and Raspberry Pi</h3>
+<ul>
+<li><strong><a href="https://www.waveshare.com/rp2350-pizero.htm">RP2350-PiZero</a> $9.99 + <a href="https://www.waveshare.com/1.3inch-lcd-hat.htm">LCD HAT</a> $13.99.</strong> The <a href="https://www.waveshare.com/img/devkit/RP2350-PiZero/RP2350-PiZero-details-pack.jpg">pack photo</a> shows a fitted header. Confirm the shipped revision. The <a href="#why-the-rp2350-pizero-is-promising">J5 pin comparison</a> finds no overlap with the card or PIO USB. The <a href="https://files.waveshare.com/wiki/RP2350-PiZero/RP2350-PiZero.pdf">schematic</a> shows J2 GPIO28/29, R22/R23 marked NC, CC pull-downs and VBUS common with J4. Verify Type-C role signalling, cable and current path independently of software roles. A no-solder local UI is plausible. Full simultaneous host/device use remains an experiment. Leave optional PSRAM and DVI out initially.</li>
+<li><strong><a href="https://www.waveshare.com/product/rp2350-usb-a.htm">RP2350-USB-A</a> $4.99.</strong> Native USB-C and a real Type-A receptacle on PIO. The <a href="https://www.waveshare.com/wiki/RP2350-USB-A#FAQ">vendor FAQ</a> calls for R13 removal for host hot-plug and describes loss of PIO device use. The <a href="https://files.waveshare.com/wiki/RP2350-USB-A/RP2350-USB-A.pdf">drawing</a> shows GPIO12 D+, GPIO13 D− and J1 VBUS on VSYS. Treat this as a dedicated host variant after verifying the fitted revision. Check the actual bias network. Do not copy resistor names across boards.</li>
+<li><strong><a href="https://www.waveshare.com/rp2350-usb-c.htm?sku=34641">RP2350-USB-C 34641</a> $5.49.</strong> Retain as a software reference. The <a href="https://docs.waveshare.com/RP2350-USB-C/FAQ">FAQ</a> also calls for removing the PIO D+ pull-up for hot-plug. Compare the <a href="https://github.com/waveshareteam/RP2350-USB-C/blob/main/hardware/schematics/RP2350-USB-C.pdf">actual drawing</a> with the board. The prior APC experiment used the native host and a separate power input. That does not validate PIO host or simultaneous USB MIDI device service.</li>
+<li><strong><a href="https://www.waveshare.com/rp2350-geek.htm">RP2350-GEEK</a> $9.99.</strong> Enclosed Type-A stick with a 1.14-inch display and TF slot. Consider a USB MIDI activity monitor, event logger or preset indicator attached to a host. It sees only events routed to it. No independent downstream host assumed.</li>
+<li><strong><a href="https://www.waveshare.com/rp2350-touch-lcd-1.28.htm">RP2350-Touch-LCD-1.28</a> $18.99–23.99.</strong> Round touch panel and six-axis sensor. Test a virtual encoder with centre tap to change pages and tilt for modulation. Compare tactile control without looking at the screen. Check case variant and USB access.</li>
+<li><strong><a href="https://docs.waveshare.com/ESP32-P4-NANO">ESP32-P4-NANO</a>.</strong> Type-A OTG, Ethernet, TF, microphone and speaker interface suggest a networked sequencer. USB-C goes through a UART bridge. It cannot provide a general USB MIDI device on that jack by changing application firmware alone. Defer the ESP port unless networking is the goal.</li>
+<li><strong><a href="https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/">Pi Zero 2 W</a> $15 base reference.</strong> Prefer <a href="https://www.raspberrypi.com/documentation/computers/zero.html">factory headers</a> for the HAT and reprice accordingly. Reuse the Linux player. One OTG data path means a hub can add peripherals while the computer connection needs a separate interface or network display. Keep the original single-core Zero for people who have one.</li>
+</ul>
+<h3 id="other-ready-made-boards">Other ready-made boards</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Board and evidence</th>
+<th>Musical opportunity</th>
+<th>What could change the decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.adafruit.com/product/6200">Adafruit Fruit Jam 6200</a> $39.95, listed out of stock</td>
+<td>RP2350, 16 MB flash, 8 MB PSRAM, microSD, USB-C client, two USB-A sockets, stereo headphones and mono speaker output. Test APC plus Launchpad with local synthesis.</td>
+<td><a href="https://learn.adafruit.com/adafruit-fruit-jam/pinout">Pinout</a> shows one CH334F hub behind one PIO pair. Budget the shared bus, core, SD, I²S and power together. The DAC provides playback. Recording an external line source needs additional input hardware.</td>
+</tr>
+<tr>
+<td><a href="https://www.adafruit.com/product/5723">Adafruit Feather RP2040 USB Host 5723</a> $17.50</td>
+<td>USB-C upstream, USB-A downstream and switchable 5 V boost. A useful bridge reference without connector assembly.</td>
+<td>Adafruit budgets a second core and one PIO block for the documented implementation. Prove MIDI hub and feedback traffic first.</td>
+</tr>
+<tr>
+<td><a href="https://www.pjrc.com/store/teensy41.html">PJRC Teensy 4.1</a></td>
+<td>Independent hardware USB host and device, microSD, <a href="https://www.pjrc.com/teensy/td_midi.html">USB MIDI</a>. Useful timing comparison when PIO is the limiting factor.</td>
+<td>Requires the host header and cable. Account for a new build and programming path. The second controller is a host in this arrangement.</td>
+</tr>
+<tr>
+<td><a href="https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4">M5Stack Tab5 K145</a> $60 listing, shown out of stock</td>
+<td><a href="https://docs.m5stack.com/en/core/Tab5">Hardware guide</a> lists a 5-inch touch screen, SD, headphone output, speaker, USB-A host and USB-C device. Explore a self-contained performance console.</td>
+<td>Check battery option, controller routing, independent class support, simultaneous MIDI, audio latency and browser deployment. A charging or flashing demo is insufficient.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="xiao-for-diy-usb-midi">XIAO for DIY USB MIDI</h3>
+<p><strong>Pick the RP2350 for a wired controller. None of these combinations provides an independent USB host and USB MIDI device out of the box.</strong> A controller sends notes or CCs to a computer over one cable. A router must also power and enumerate a USB instrument while remaining visible to the computer.</p>
+<p>Seeed single-unit USD prices observed during research, before shipping, taxes, headers, controls and cables. Links in the tables go to the manufacturer listings. This is a documentation review, without bench testing.</p>
+<h4 id="controller-boards">Controller boards</h4>
+<p>Each has one USB-C receptacle. Use a data cable and firmware that enumerates as a class-compliant USB MIDI device. A serial connection alone won't do that.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>XIAO</th>
+<th style="text-align: right;">USD</th>
+<th>Why choose it</th>
+<th>Independent router limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html">RP2350</a></td>
+<td style="text-align: right;">$4.90</td>
+<td>Low cost for switches, pots and encoders. Seeed shows <a href="https://wiki.seeedstudio.com/XIAO_RP2350_Pin_Multiplexing/">USB-C and Grove wiring</a>.</td>
+<td><a href="https://pip-assets.raspberrypi.com/categories/1214-rp2350/documents/RP-008373-DS-4-rp2350-datasheet.pdf#page=17">Raspberry Pi’s USB controller</a> supports host or device on one data pair. Switching roles drops the other connection.</td>
+</tr>
+<tr>
+<td><a href="https://www.seeedstudio.com/XIAO-ESP32S3-p-5627.html">ESP32-S3, base</a></td>
+<td style="text-align: right;">$7.49</td>
+<td>Choose for Wi-Fi or BLE alongside wired MIDI. Wireless MIDI needs its own software.</td>
+<td><a href="https://docs.espressif.com/projects/esp-usb/en/latest/esp32s3/usb_host.html">Espressif documents a shared USB PHY</a>. Only OTG is general purpose. Serial/JTAG cannot act as a second MIDI device even with an external PHY.</td>
+</tr>
+<tr>
+<td><a href="https://www.seeedstudio.com/Seeed-XIAO-BLE-Sense-nRF52840-p-5253.html">nRF52840 Sense</a></td>
+<td style="text-align: right;">$15.90</td>
+<td>BLE and onboard six-axis IMU suit tilt-to-CC. Also includes a digital microphone. <a href="https://files.seeedstudio.com/wiki/XIAO-BLE/Res/260828_XIAO_nRF52840.pdf#page=3">Seeed schematic</a>.</td>
+<td><a href="https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/usbd.html">Nordic USBD</a> is full-speed device only. No native USB host.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="expansion-and-display-options">Expansion and display options</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Add-on</th>
+<th style="text-align: right;">USD</th>
+<th>Physical interfaces and practical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.seeedstudio.com/Seeeduino-XIAO-Expansion-board-p-4746.html">XIAO Expansion Board</a></td>
+<td style="text-align: right;">$14.90</td>
+<td>0.96-inch OLED for preset names, one user button plus reset, Grove sockets (2 I²C, 1 UART, 1 A0/D0), servo header, microSD and 2 mm JST battery socket. Only one direct analog Grove input. Budget a multiplexer or external ADC for a bank of knobs.</td>
+</tr>
+<tr>
+<td><a href="https://www.seeedstudio.com/1-28-Round-Touch-Display-for-Seeed-Studio-XIAO-ESP32.html">Round Display</a></td>
+<td style="text-align: right;">$18.00</td>
+<td><a href="https://wiki.seeedstudio.com/get_start_round_display/">1.28-inch 240×240 capacitive touch</a> for virtual pads or menus, microSD and 1.25 mm JST battery socket. Check pin sharing and graphics library support before adding controls. The battery plug differs from the OLED base.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Check fitted headers and clearance. Neither expansion adds USB host. Budget for soldering if headers are loose.</p>
+<p><strong>Prototype totals</strong> with RP2350 are $19.80 for the OLED base or $22.90 for touch. These are controller subtotals.</p>
+<h3 id="build-the-expressive-controller-before-the-full-keyboard">Build the expressive controller before the full keyboard</h3>
+<p><a href="https://shop.bela.io/collections/trill/products/trill-bar">Bela Trill Bar</a> costs $19 and measures 101.6 × 21.5 mm. It reports up to five touches on one axis with a size estimate for each. Use position for pitch and size for timbre. Size is a contact proxy. Avoid promising calibrated pressure or five persistent finger identities. Test adjacent touches, crossings, lifts, glissandi and held notes before mapping to per-note MIDI channels.</p>
+<p>An <a href="https://www.adafruit.com/product/4900">Adafruit QT Py RP2040</a> at $9.95 offers a convenient STEMMA QT connector. Budget a compatible Qwiic cable with plugs at both ends. The supplied Bar cable ends in pins. The XIAO route saves $5.05 if manual wiring is acceptable. <a href="https://shop.bela.io/products/trill-flex">Trill Flex</a> at $19 allows a replaceable custom sensor, worth trying after the short rigid version. For twelve discrete pads, <a href="https://www.adafruit.com/product/1982">MPR121 breakout</a> at $7.95 plus a $4.90 XIAO starts at $12.85 before electrodes and wiring. It requires separate work to estimate continuous position.</p>
+<h3 id="what-to-prove-before-choosing-a-family">What to prove before choosing a family</h3>
+<ol>
+<li><strong>Bridge</strong> — compare the existing 34641 profile, a dedicated Type-A build and the Feather. Use a known USB MIDI keyboard and sound destination through a hub. Verify cold boot, LED return, sustain, disconnect, reconnection, routing persistence and event latency under traffic. Repeat with an upstream computer and independently sustained power.</li>
+<li><strong>Home kit</strong> — use the same song, APC mapping and 48 kHz workload on PiZero, Fruit Jam and Linux. Record total accessories, setup steps, startup, current, missed audio blocks, touch-to-sound delay and voice count during SD reads and screen refresh. Separate externally rendered MIDI from local audio.</li>
+<li><strong>Duo</strong> — prototype one native USB MIDI device per computer, passing framed events over an internal serial link. Keep power feeds independent and verify unpowered pin behaviour. Size the link for bursts and SysEx. Test simultaneous traffic and restart either computer. A hub cannot provide a second upstream session.</li>
+<li><strong>Common software</strong> — run the same actions in the browser simulator and on the target, compile and reinstall after initial provisioning, interrupt an update and recover. Attach and remove a display mid-performance. Check continuity as specified in the <a href="#designer-runtime-and-display">design principles</a>. Neither USB serial nor a boot drive alone establishes browser installation.</li>
+</ol></article>
+<article id="principles"><small>Product direction &nbsp; / &nbsp; <a href="#boards">Back to boards ↑</a></small><h2 id="minimidi-design-principles">miniMIDI design principles</h2>
+<p><strong>Start with a musical task someone can accomplish at home.</strong> A player should be able to connect a keyboard to a USB synth, change how the keys behave in a browser, unplug the computer and keep playing. The smallest useful miniMIDI may be a firmware download for a board the player already owns.</p>
+<p>Use this guide for product decisions across hardware, firmware, Studio, mobile apps and Labs. One miniMIDI experience defines shared musical behaviour and release tests. The build record tracks delivered capabilities. These principles describe direction. A proposed profile, schematic comparison or simulator pass alone cannot establish hardware support.</p>
+<h3 id="choose-the-simplest-useful-instrument">Choose the simplest useful instrument</h3>
+<ol>
+<li><strong>Start with USB MIDI.</strong> Make computer-free routing a first-class use case. Prefer a USB device connection to a computer or mobile host and a native or PIO USB host for peripherals whenever the product needs both. A dedicated controller may need only device mode. DIN and TRS are optional adaptations.</li>
+<li><strong>Reuse what players have.</strong> Map an APC Key 25, Launchpad or existing piano before building another keybed or pad grid. Keep individual model profiles, controls, LED feedback and reconnection behaviour explicit. Build hardware where it changes the gesture, improves access or lowers the complete cost.</li>
+<li><strong>Keep every product programmable.</strong> Ship editable sources, a versioned target description, reproducible build instructions, example projects and an accessible recovery path. Let people change both the musical program and the application firmware.</li>
+<li><strong>Give each piece a job of its own.</strong> A controller can drive another vendor's synth. An instrument can recall a preset and make sound locally with its documented audio output. A bridge can route messages with no sound engine. A compact Base can coordinate a larger setup. None of these requires a Processing board as its central controller.</li>
+<li><strong>Make the standalone path the default design test.</strong> Store the active configuration locally. Explain exactly which peripherals and power sources are necessary to play. Avoid mandatory accounts, cloud services and permanently attached computers for performance.</li>
+</ol>
+<h3 id="the-first-three-builds-to-pursue">The first three builds to pursue</h3>
+<p>See the <a href="#research">board survey</a> for priced alternatives, USB wiring constraints and comparison tests.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Priority and use</th>
+<th>Starting hardware</th>
+<th>Musical demonstration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minimum cost USB bridge</td>
+<td><a href="https://docs.waveshare.com/RP2350-USB-C">Waveshare RP2350-USB-C 34641</a> and a suitable hub when needed</td>
+<td>Save a split, transpose and route between two USB MIDI peripherals with the computer absent.</td>
+</tr>
+<tr>
+<td><strong>Flagship home build</strong></td>
+<td><a href="https://www.waveshare.com/product/raspberry-pi/boards-kits/raspberry-pi-pico-13/rp2350-pizero.htm">Waveshare RP2350-PiZero</a> plus <a href="https://www.waveshare.com/wiki/1.3inch_LCD_HAT">Waveshare 1.3-inch LCD HAT</a>, microSD and a controller</td>
+<td>Choose a song with the joystick, play from an APC, change patterns, mute a track, save and recall. Add a supported audio output for local synthesis.</td>
+</tr>
+<tr>
+<td>Higher capacity Linux build</td>
+<td><a href="https://www.raspberrypi.com/documentation/computers/zero.html">Raspberry Pi Zero 2 W with headers</a>, same HAT, microSD and USB audio</td>
+<td>Recall the same set, compare larger sample libraries, more voices and effects, then measure startup time and audio deadlines.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Aim for a shopping list, a downloadable image and plug-in assembly without a custom PCB or soldering on the two flagship paths. Specify a board with fitted headers or disclose the remaining assembly. Include the cost of the card, hub, power, cables and audio path. Always offer a useful first run with the fewest parts.</p>
+<h4 id="why-the-rp2350-pizero-is-promising">Why the RP2350-PiZero is promising</h4>
+<p>The microcontroller board combines 520 KB SRAM, 16 MB flash, a TF/microSD slot, native USB and PIO USB. Leave optional PSRAM out of the baseline. The 240 × 240 HAT provides three buttons and a five-way joystick. Try navigation and selection on the joystick, with play/stop, page and back on the keys. Show song, tempo, selected instrument and activity locally. Keep editing available on a larger detachable display.</p>
+<p>The following comparison uses physical header contacts from the HAT map and J5 on the <a href="https://files.waveshare.com/wiki/RP2350-PiZero/RP2350-PiZero.pdf">RP2350-PiZero schematic</a>. Numbers in the right column are RP GPIOs in the same order. Check the actual board revision before adopting a profile.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Physical contact or connector</th>
+<th>RP2350-PiZero GPIO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LCD data, clock, select</td>
+<td>19, 23, 24</td>
+<td>11, 10, 8</td>
+</tr>
+<tr>
+<td>LCD command, reset, backlight</td>
+<td>22, 13, 18</td>
+<td>25, 27, 24</td>
+</tr>
+<tr>
+<td>Keys 1, 2, 3</td>
+<td>40, 38, 36</td>
+<td>21, 20, 16</td>
+</tr>
+<tr>
+<td>Joystick up, down, left, right, press</td>
+<td>31, 35, 29, 37, 33</td>
+<td>6, 19, 15, 26, 13</td>
+</tr>
+<tr>
+<td>PIO USB D+, D−</td>
+<td>J2</td>
+<td>28, 29</td>
+</tr>
+<tr>
+<td>SD clock, command, D0–D3</td>
+<td>J1</td>
+<td>30, 31, 40, 41, 42, 43</td>
+</tr>
+</tbody>
+</table></div>
+<p>The LCD and switch pins are distinct from SD and PIO USB on this drawing. The older RP2040-PiZero conflict remains specific to that board. Keep separate firmware identities. Verify seating, clearance, HAT power, switch polarity, LCD refresh during SD reads, USB roles and simultaneous MIDI and audio traffic. Test every switch while streaming. Publish the exact cable and power arrangement and observed limits before describing a kit as plug-and-play.</p>
+<h4 id="when-to-choose-a-linux-zero">When to choose a Linux Zero</h4>
+<p>The original Raspberry Pi Zero is a single-core ARMv6 Linux computer. The Zero 2 W offers four Cortex-A53 cores at 1 GHz and 512 MB RAM. Prefer the latter for heavier workloads. Keep the original as a reuse target. Compare actual musical workloads, latency, boot, recovery and power before claiming a voice count. Start with the existing Linux player and HAT setup.</p>
+<p>The Zero family has one USB OTG data port. A hub expands host connections only. A second independent interface or bridge is needed for simultaneous wired USB device and host roles. A browser over the network is a useful additional display option. Track it separately from the wired display test.</p>
+<h3 id="usb-routing-belongs-in-the-core">USB routing belongs in the core</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>What to connect</th>
+<th>Behaviour to prove</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standalone bridge</td>
+<td>One host with an appropriate hub, controller and synth</td>
+<td>Recall routing after power-up, handle clock, remapping, split, merge and feedback without a computer.</td>
+</tr>
+<tr>
+<td>Computer and instruments</td>
+<td>Device port to computer, host port to one or more instruments</td>
+<td>Expose distinct MIDI ports and preserve local routes through computer attachment and removal.</td>
+</tr>
+<tr>
+<td>Bridge Duo</td>
+<td>Two independent USB device connections, one per computer</td>
+<td>Forward chosen ports and channels in either direction. Restart either computer without resetting the other session.</td>
+</tr>
+<tr>
+<td>Larger router</td>
+<td>Additional independent device interfaces and optional host hubs</td>
+<td>Identify each peer, prevent echoes, select one clock authority and measure loaded traffic.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A virtual MIDI cable is a logical port within one session. Connecting two computers requires two device sessions. Keep MIDI performance, timing, panel feedback and maintenance distinguishable. Offer standard MIDI first and optional extensions for richer controls. Describe where audio goes separately.</p>
+<p>Treat USB controller capability, connector role and power routing as three separate checks. The <a href="https://github.com/waveshareteam/RP2350-USB-C/blob/main/hardware/schematics/RP2350-USB-C.pdf">34641 schematic</a> shares VSYS across connectors and the RP2350-PiZero drawing shares VBUS. Neither stock drawing establishes a safe dual-computer connection. For Duo verify independent VBUS detection and prevention of backfeed. For host mode verify CC configuration, power sourcing, hub behaviour and device enumeration. A documented adapter, jumper or cable arrangement is welcome when it actually provides the required behaviour. Include a connection diagram and forbidden combinations.</p>
+<h3 id="designer-runtime-and-display">Designer, Runtime and Display</h3>
+<p><strong>Designer runs in the browser.</strong> Let the user choose a board, edit code or a graph, map ports, simulate controls and sound, inspect resource use, compile for the selected target and install directly over USB after initial loader provisioning. Require no local SDK for that workflow. Prefer local, offline-capable builds. Disclose remote compilation, inputs sent and permission requirements before transfer. Offer downloadable artifacts and source for reproducibility.</p>
+<p><strong>Runtime owns the performance.</strong> The instrument stores the applied routes, presets, clock selection and project. It owns active notes, scheduling, recording and audio. Keep control traffic bounded so a slow screen cannot stall playback. The simulator and hardware should consume the same project and action definitions. Compare the same input trace, including refusals and releases, across implementations.</p>
+<p><strong>Display is detachable.</strong> A computer browser, Android phone or tablet, iPhone or iPad should act as an optional view and controller via the instrument's USB device connection. A local LCD can coexist. Use a shared interface model with transport adapters. Evaluate <a href="https://developer.mozilla.org/en-US/docs/Web/API/USB">WebUSB</a>, Web MIDI or Web Serial in supported browsers, <a href="https://developer.android.com/ndk/guides/audio/midi">Android MIDI</a> and <a href="https://developer.apple.com/documentation/coremidi">Core MIDI</a> in companion apps. A working browser on one platform does not establish support on another. Publish tested OS, browser or app, cable, permissions and transport per function.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Required result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attach or reopen a display</td>
+<td>Read device identity, capabilities and a snapshot of applied state. Subscribe to changes. Keep playback, routes, focus and other views intact.</td>
+</tr>
+<tr>
+<td>Edit from two surfaces</td>
+<td>Show accepted values on both. Reject stale actions, resynchronise after gaps and avoid replaying edits on reconnect. Keep navigation local.</td>
+</tr>
+<tr>
+<td>Unplug, lock or lose the app</td>
+<td>Release notes, pedals and momentary gestures owned by the lost session. Keep unrelated notes, clock, recording, effects and routing running.</td>
+</tr>
+<tr>
+<td>Lose an actual audio endpoint or clock source</td>
+<td>Report the missing dependency and apply the declared fallback. Test this separately from losing a display.</td>
+</tr>
+<tr>
+<td>Change a preset or program</td>
+<td>Apply live where supported. Refuse an over-budget change without disturbing the current performance.</td>
+</tr>
+<tr>
+<td>Replace application firmware</td>
+<td>Enter maintenance explicitly. Identify target and revision, check image integrity, preserve compatible settings and recover after interrupted installation. A restart is acceptable here.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For unplug continuity, keep power available independently of the display. On USB resets, restart only the affected session. A maintenance connection must never trigger automatic flashing. Document initial provisioning, protected loader entry and recovery separately for each MCU. Linux profiles need an equivalent image, update and rollback path.</p>
+<h3 id="hardware-a-hobbyist-can-reproduce">Hardware a hobbyist can reproduce</h3>
+<ul>
+<li>Prefer existing boards and built-in bootloaders. For custom boards start with two layers, top-only SMD, 0805 or 1206 passives, visible leads and accessible connectors. Explain departures in terms of measured need and cost.</li>
+<li>Design for a low-cost <strong>50 × 50 mm hot plate</strong>. A long touch surface can have a compact assembly zone and passive copper elsewhere. Document the heating footprint, support, assembly order and hand-soldered parts. Demonstrate any multi-zone process before recommending it.</li>
+<li>Use readable schematics and silkscreen, orientation marks, pin labels, test points, service access and understandable jumpers. Publish editable CAD, BOM with alternatives, assembly instructions, firmware, recovery and a repeatable first test. Budget the whole working build including minimum orders and tools.</li>
+<li>Choose the simplest programmable controller that meets the musical task. For a ribbon or expressive keyboard compare suitable STM32 parts with touch sensing and USB against RP modules and dedicated sensors. Verify the exact package, boot path, sensing channels and concurrent timing. Preserve common actions and projects across MCU families.</li>
+<li>Explore Play as independent surfaces. Start with a ribbon, a small encoder panel or expressive keys. Add grids, lights or displays only when they earn their space. Test weak touches, chords and releases. Distinguish contact area from measured pressure. A self-contained synth, drum machine, sequencer or effects unit can reuse the same software.</li>
+</ul>
+<h3 id="review-a-new-proposal">Review a new proposal</h3>
+<p>Record the answers in the project's brief and carry evidence into the build record.</p>
+<ol>
+<li>What can someone play on the first day, with which parts, at what complete cost? What existing controller or board did we compare?</li>
+<li>Which USB roles can run together? What happens with no computer, two computers, a busy hub, or one missing peripheral?</li>
+<li>Can the owner edit, simulate, compile, install and recover the same project? Which steps need native software, a network or an initial programmer?</li>
+<li>During a held chord with sustain, running sequence and recording, attach, edit, disconnect and reconnect the display. Log resets, missing events, stuck notes, audio gaps, timing and file continuity. Require no disruption attributable to the view.</li>
+<li>Replay the reference performance. Name the affected targets, measured limits, unsupported features and next physical checks. Separate simulated results from observed hardware behaviour.</li>
+</ol></article>
+<footer><a href="#boards">Board finder ↑</a> · <a href="../">Hardware Designer</a> · <a href="/minimidi">miniMIDI Labs</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), list=$('.cards'), cards=[...list.children];
+function update(){
+ const term=$('#query').value.trim().toLowerCase(), use=$('#use').value;
+ const sorted=cards.slice();
+ if($('#order').selectedIndex)sorted.sort((a,b)=>(Number(a.dataset.usd)||Infinity)-(Number(b.dataset.usd)||Infinity));
+ for(const item of sorted)item.hidden=(use!=='All'&&item.dataset.use!==use)||!item.textContent.toLowerCase().includes(term);
+ list.replaceChildren(...sorted);
+ const count=sorted.filter(item=>!item.hidden).length;
+ $('output').textContent=count? count+' of '+cards.length : 'No matches. Try Reset.';
+}
+$('.controls').hidden=false;
+$('.controls').oninput=update;
+$('#reset').onclick=()=>{$('#query').value='';$('#use').selectedIndex=$('#order').selectedIndex=0;update()};
+update();
+</script>
+</html>
