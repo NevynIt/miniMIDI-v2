@@ -20,6 +20,24 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
       await p.click('[data-goal="' + key + '"]')
     await p.click('#next')
     await p.waitForSelector('#edit:enabled')
+    const checkNavigation = async () => {
+      for (const [width, height] of [
+        [1045, 960],
+        [390, 844],
+      ]) {
+        await p.setViewportSize({ width, height })
+        const clear = await p.evaluate(() => {
+          const content = document.querySelector('.pane > section:not([hidden])')
+          return (
+            document.querySelector('.bottom').getBoundingClientRect().top >=
+            content.getBoundingClientRect().bottom
+          )
+        })
+        assert(clear, 'Navigation obscures ' + width + ' px layout')
+      }
+      await p.setViewportSize({ width: 1045, height: 960 })
+    }
+    await checkNavigation()
     const board = p.locator('#suggestions button').first()
     assert.equal(await board.getAttribute('data-board'), 'usbC')
     assert.equal(await board.getAttribute('aria-pressed'), 'true')
@@ -41,6 +59,8 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     assert.deepEqual(port('usbDevice').pins, { dp: 'GP12', dm: 'GP13' })
     console.log('Goals → WS34641 hardware YAML with native host and PIO device passed')
     await p.click('#next')
+    await p.waitForSelector('[data-module="mpkMini3"]')
+    await checkNavigation()
     const pick = async (key) => {
       const button = p.locator('[data-module="' + key + '"]')
       if (key.startsWith('sound.')) await button.evaluate((el) => (el.closest('details').open = true))
@@ -65,6 +85,8 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     await p.fill('#musical input[min="30"]', '108')
     await p.locator('#mpkKit').evaluate((el) => el.closest('details')?.setAttribute('open', ''))
     await p.check('#mpkKit')
+    assert.equal(await p.inputValue('#registerCount'), '2')
+    await checkNavigation()
     await p.click('#next')
     await p.waitForSelector('#compileRack:enabled')
     assert.equal(await p.textContent('#compileRack'), 'Build performance firmware')

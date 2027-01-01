@@ -341,17 +341,6 @@ summary {
   font-weight: 450;
   margin: 6px 0;
 }
-.bottom {
-  position: sticky;
-  bottom: 0;
-  background: white;
-  z-index: 1;
-  margin: 18px -3px -12px;
-  padding: 12px 3px;
-}
-#test:not([hidden]) ~ .bottom {
-  position: static;
-}
 .chips .selected {
   color: #006e61;
 }

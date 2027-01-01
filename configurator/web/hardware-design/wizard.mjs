@@ -546,7 +546,7 @@ function showShopping() {
             c.profile === 'usbHost' && c.usb?.controller === 'native' && c.usb.connector === 'USB-C 6',
         ) &&
         design.components.some((c) => c.usb?.connector === 'USB-C 9' && c.profile === 'usbDevice')
-        ? 'Select MPK mini mk3 or MIDI keys and a synth to build a performance UF2. Connect the keyboard and sound card via hub on port 6. Port 9 is for Board Live.'
+        ? 'Select Akai MPK mini mk3 or Generic USB MIDI and a synth to build a performance UF2. Connect the keyboard and sound card via hub on port 6. Port 9 is for Board Live.'
         : stock(rows) && !check.requiresReview && h.processors.length === 1
           ? 'A USB serial test build is available. It runs the local rack. Hardware drivers are separate.'
           : 'Plan and simulate this setup. No board-specific UF2 is available here.',
@@ -690,7 +690,7 @@ function renderMusic() {
     'surfaces',
     'What will you play?',
     performanceOption(rows)
-      ? 'For the performance UF2 choose MPK mini mk3 or USB MIDI keys and a sound. Add APC Key 25 mk2 or Circuit Tracks for virtual controls in Board Live.'
+      ? 'For the performance UF2 choose Akai MPK mini mk3 or Generic USB MIDI and a sound. Add APC Key 25 mk2 or Novation Circuit Tracks for virtual controls in Board Live.'
       : 'Choose one or more surfaces. With USB host, connect a real controller in Try & build using Web MIDI. Keep standard MIDI for one unnamed input.',
   )
   if (goals.has('seq')) {
@@ -831,7 +831,7 @@ async function review() {
           (result.target === 'rp2350' ? 'Pico 2' : 'Pico') +
           ' USB serial test image of the local rack. USB MIDI routing, physical surfaces, audio hardware and remote processors require separate firmware support.'
         : performanceOption(rows)
-          ? 'Return to Music and choose MPK mini mk3 or USB MIDI keys and a synth. Check the hardware routes and any rack warnings above.'
+          ? 'Return to Music and choose Akai MPK mini mk3 or Generic USB MIDI and a synth. Check the hardware routes and any rack warnings above.'
           : 'No test image for this configuration. Choose a stock Pico or Pico 2 with a valid local rack to build a UF2.'
     enable()
     const loading = await ready

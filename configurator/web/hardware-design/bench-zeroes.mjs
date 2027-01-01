@@ -491,7 +491,7 @@ export async function makeComputer(b, profiles, parts, advice, boardLive = false
     }
   }
   const scope = performance
-    ? 'For the dual USB firmware, choose MPK mini mk3 or USB MIDI keys and a synth. Use one keyboard and UAC1 stereo PCM16 48 kHz on the hub. APC runs on the board with a virtual panel on the PC. Physical timing needs verification.'
+    ? 'For the dual USB firmware, choose Akai MPK mini mk3 or Generic USB MIDI and a synth. Use one keyboard and UAC1 stereo PCM16 48 kHz on the hub. APC runs on the board with a virtual panel on the PC. Physical timing needs verification.'
     : linux
       ? 'Linux uses separate hardware and rack files. The browser uses a Pico 2 budget. No Linux image or performance claim.'
       : 'Local musical simulation only. GPIO, USB, display and storage are proposed routes. Check drivers and timing on the actual board.'
