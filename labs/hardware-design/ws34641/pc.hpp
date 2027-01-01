@@ -60,7 +60,13 @@ extern "C" const uint8_t *tud_descriptor_device_cb() {
   static const uint8_t composite[] = {
       18,   1, 0, 2, 0xef, 2, 1, 64, 0x0d, 0xf0, piZero ? 0x7d : 0x7e,
       0x01, 0, 2, 1, 2,    3, 1};
-  return bridge::mode ? composite : d;
+#ifdef MM_NATIVE_ONLY
+  static const uint8_t native[] = {18,   1,    0, 2, 0xef, 2, 1, 64, 0x0d,
+                                   0xf0, 0x80, 1, 0, 2,    1, 2, 3,  1};
+  return native;
+#else
+  return (piZero && !PICO_NO_FLASH) || bridge::mode ? composite : d;
+#endif
 }
 extern "C" const uint16_t *tud_descriptor_string_cb(uint8_t i, uint16_t) {
   static uint16_t out[32];
@@ -73,6 +79,9 @@ extern "C" const uint16_t *tud_descriptor_string_cb(uint8_t i, uint16_t) {
                          : piZero      ? "miniMIDI RP2040-PiZero"
                                        : "miniMIDI Rack WS34641",
                          uid};
+#ifdef MM_NATIVE_ONLY
+  names[2] = "miniMIDI RP2040 USB";
+#endif
   auto n = i ? strlen(names[i]) : 1;
   if (!i)
     out[1] = 0x409;

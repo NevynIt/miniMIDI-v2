@@ -126,6 +126,14 @@ if zero:
         cpu.reg_write(arm.UC_ARM_REG_R1, (a - q*b) & 0xffffffff)
         return q & 0xffffffff
     stub("__wrap___aeabi_idiv", signed)
+    if "__wrap___aeabi_uldivmod" in sym:
+        def div64(lo,hi,dlo,dhi):
+            q,r=divmod(lo+(hi<<32),dlo+(dhi<<32))
+            cpu.reg_write(arm.UC_ARM_REG_R1,q>>32)
+            cpu.reg_write(arm.UC_ARM_REG_R2,r&0xffffffff)
+            cpu.reg_write(arm.UC_ARM_REG_R3,r>>32)
+            return q & 0xffffffff
+        stub("__wrap___aeabi_uldivmod",div64)
 
 scratch = sym["__bss_end__"] + 64
 assert scratch + 2048 < sym["__StackBottom"]
@@ -224,7 +232,7 @@ def inspect_board():
             call("servicePC")
         return replies.decode().strip()
 
-    assert query(b"id") == "MMHW1 rp2040-pizero " + ("ram" if probe else "rack")
+    assert query(b"id") == ("MMHW1 rp2040-pizero ram" if probe else "MMHW2 rp2040-pizero rack")
     for present, valid in ((0, 0), (1, 0), (1, 1)):
         line = query(b"scan")
         assert line.startswith(f"CHECK1 {present + valid}101080208|MIDI "), line
@@ -291,7 +299,7 @@ def packet():
 # outer CRC for invalid internal fields to exercise the loader's own checks.
 record = flash + 0x20000
 length = word(record + 8)
-original = read(record, 32 + length + word(record + 12) + 128)
+original = read(record, 32 + length + word(record + 12) + word(record + 16) + 128)
 meta = 32 + length - 56
 assert original[meta + 32:meta + 36] == b"MM2S"
 module_bytes, unit, budget, other, state, rings = struct.unpack_from("<6I", original, meta)
@@ -315,6 +323,24 @@ for pos, value in [(28, 0), (meta, 1024), (meta + 8, 1024),
 # Enumerate the descriptor compiled into the UF2. Enabling MIDI is a property
 # of the linked output, independent of the Board Live CDC session.
 binding = 32 + length
+sample = bool(word(record + 16))
+if sample:
+    # Feed the production FAT parser through sector I/O, including a file
+    # crossing the end of the on-board streaming ring.
+    wave = (build / "Clip.wav").read_bytes()
+    volume = bytearray(8192*512)
+    volume[:3] = bytes.fromhex("eb3c90")
+    struct.pack_into("<HBHBHHBH",volume,11,512,1,1,1,64,8192,248,32)
+    volume[54:62] = b"FAT16   "
+    volume[510:516] = bytes.fromhex("55aaf8ffffff")
+    clusters=(len(wave)+511)//512
+    for i in range(clusters):
+        struct.pack_into("<H",volume,516+i*2,65535 if i+1==clusters else 3+i)
+    volume[33*512:33*512+11]=b"CLIP    WAV"
+    struct.pack_into("<HI",volume,33*512+26,2,len(wave))
+    volume[37*512:37*512+len(wave)] = wave
+    stub("sd_ready", lambda *_: 1)
+    stub("read_sd_yield",lambda sector,dst,*_:cpu.mem_write(dst,bytes(volume[sector*512:(sector+1)*512])) or 1)
 mode = original[binding + 10] >> 4
 for choice in (0, 1, 2, 3, mode):
     test = bytearray(original)
@@ -326,7 +352,7 @@ for choice in (0, 1, 2, 3, mode):
         continue
     config = call("tud_descriptor_configuration_cb", 0)
     size = int.from_bytes(read(config + 2, 2), "little")
-    assert read(config + 4, 1)[0] == (4 if choice else 2) + 2 * zero
+    assert read(config + 4, 1)[0] == (4 if choice or zero else 2) + 2 * zero
     endpoints = []
     offset = 0
     while offset < size:
@@ -336,8 +362,11 @@ for choice in (0, 1, 2, 3, mode):
             endpoints.append(read(config + offset + 2, 1)[0])
         offset += count
     assert offset == size
-    assert endpoints == ([0x84] if zero else []) + [0x81, 2, 0x82] + ([3, 0x83] if choice else [])
+    assert endpoints == ([0x84] if zero else []) + [0x81, 2, 0x82] + ([3, 0x83] if choice or zero else [])
 print("CDC and composite USB descriptors passed, MIDI mode", mode)
+if zero:
+    running = sym["_ZN12_GLOBAL__N_17runningE"]
+    cpu.mem_write(running,struct.pack("<I",1))
 controller()
 attach(2, 0)
 complete()
@@ -356,6 +385,7 @@ if zero:
 def play(ms):
     start=len(audio)
     for i in range(ms):
+        if sample: call("serviceSamples")
         pkt=packet()
         assert call("dispatchPacket",pkt,len(audio)//192*1000)==0
         complete()
@@ -434,8 +464,56 @@ if mode == 1:
     call("tuh_midi_umount_cb",0)
     controller()
 serial = True
-if zero:
+if zero and not sample:
     inspect_board()
+if sample:
+    replies=bytearray()
+    stub("tud_cdc_n_write", lambda _, b, n, x: replies.extend(read(b,n)) or n)
+    stub("tud_cdc_n_write_flush", lambda *_: 1)
+    def ask(text):
+        replies.clear()
+        cdc.extend(bytes([v]) for v in (text+"\n").encode())
+        while cdc:
+            call("servicePC")
+        return replies.decode().strip()
+    assert ask("dir 2f").lower()=="f "+b"CLIP.WAV".hex()
+    assert ask("next")=="END"
+    assert ask("rack %x"%len(original))=="OK"
+    assert ask("ready")=="WAIT"
+    # Run the music core until the packet boundary acknowledges Stop.
+    cpu.reg_write(arm.UC_ARM_REG_SP,sym["_ZZ4mainE10musicStack"]+16384)
+    start=next(addr for name,addr in sym.items() if name.endswith("7runRackEv"))
+    cpu.emu_start(start|1,halt,count=200)
+    assert not word(running)
+    assert ask("ready")=="OK"
+    assert ask("data 1 11")=="ERR offset"
+    for i in range(0,len(original),256):
+        assert ask("data %x %s"%(i,original[i:i+256].hex()))=="OK"
+    assert ask("commit 1")=="ERR checksum"
+    assert ask("commit %x"%zlib.crc32(original))=="OK"
+    assert ask("id")=="MMHW2 rp2040-pizero rack"
+    assert ask("media")=="MEDIA 0"
+    print("SD directory, serial replacement, offset and CRC checks passed")
+    send([0,144,60,127])
+    assert play(220)>0
+    assert any(audio[-1920:])
+    whole = bytes(audio)
+    loop=Path(sys.argv[2]).stem=="loop"
+    play(55)
+    assert any(audio[-1920:])==loop
+    send([0,128,60,0])
+    play(12)
+    send([0,144,60,127])
+    mark=len(audio)
+    assert play(220)>0
+    again=bytes(audio[mark:])
+    assert whole[:30000] in again
+    pcm=bytes(x for j,x in enumerate(whole) if j%4<2)
+    print("WAV first samples",struct.unpack("<12h",pcm[:24]))
+    if (build/"Clip.pcm").exists():
+        assert pcm==(build/"Clip.pcm").read_bytes()[:len(pcm)]
+    print("ARM playback past 16 KiB, note end and retrigger passed")
+    sys.exit(0)
 def virtual(bus,status,n,v):
     for chunk in ([245,bus],[status,n,v]):
         cdc.extend(bytes([x]) for x in chunk)

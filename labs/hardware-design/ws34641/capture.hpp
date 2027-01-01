@@ -22,7 +22,9 @@ extern "C" const uint8_t *tud_descriptor_configuration_cb(uint8_t) {
   static const uint8_t composite[] = {
       TUD_CONFIG_DESCRIPTOR(1, 6, 0, 9 + sizeof body + midiBytes, 0, 100),
       PIZERO_CAPTURE, RACK_MIDI(4)};
-  return bridge::mode ? composite : cfg;
+  // Reserve the MIDI descriptors across RAM changes. The rack controls routing.
+  (void)cfg;
+  return composite;
 }
 #undef PIZERO_CAPTURE
 extern "C" bool tud_audio_get_req_entity_cb(uint8_t port,

@@ -12,6 +12,9 @@
 #include "speaker.hpp"
 #include "status.hpp"
 #if PICO_RP2040
+#ifdef MM_CARD
+#include "media-disk.hpp"
+#endif
 #include "check.hpp"
 #endif
 
@@ -30,6 +33,16 @@ alignas(2048) Byte arena[(piZero ? 264 - 108 : 520 - 104) * 1024];
 mm::Frame frame, panel;
 mm::Entry controller;
 const Byte *binding;
+#if PICO_RP2040 && !PICO_NO_FLASH
+#define MM_RESIDENT 1
+Byte captions[16 * (64 + 8)];
+// A single replaceable MM2S group. The USB owner cannot reuse the arena until
+// the music owner has acknowledged Stop at the next packet boundary.
+enum Run : u32 { Idle, Playing, Parking };
+u32 running;
+Run runState() { return Run(__atomic_load_n(&running, __ATOMIC_ACQUIRE)); }
+void setState(Run s) { __atomic_store_n(&running, s, __ATOMIC_RELEASE); }
+#endif
 Byte apc, tracks, generic, micro, pads, held[40], counter;
 uint16_t tempo;
 struct Performance : AudioPacket {
@@ -67,6 +80,9 @@ bool restart() {
   frame.version = mm::abi;
   frame.format = mm::Q15;
   frame.params[0] = 50;
+#ifdef MM_CARD
+  frame.reserved = reinterpret_cast<u32>(media::base);
+#endif
   cursor = 32;
   owners::used = 0;
   return !call(mm::Init) && !call(mm::Service) && (!apc || panelSetup());
@@ -75,14 +91,21 @@ bool restart() {
 
 // The first mount is a checked binding, not a series of diagnostic notes.
 // Rebase only the absolute references identified by the MM2 linker.
-extern "C" __attribute__((noinline)) bool openRack() {
+static bool loadRack(const Byte *record, u32 capacity) {
   mm::Boot b{};
-  if (!mm::parseBoot(b, reinterpret_cast<const Byte *>(XIP_BASE + 0x20000),
-                     PICO_FLASH_SIZE_BYTES - 0x20000, chip, crc,
-                     sizeof arena) ||
-      b.media || b.count || b.mount[0] < 16 || b.mount[1] ||
-      word(b.files) != 0x314b504d)
+  if (!mm::parseBoot(b, record, capacity, chip, crc, sizeof arena) || b.media ||
+      b.count || b.mount[0] < 16 || word(b.files) != 0x314b504d)
     return false;
+#ifdef MM_CARD
+  Byte manifest[1041];
+  if (b.mount[1] > sizeof manifest)
+    return false;
+  memcpy(manifest, b.files + b.mount[0], b.mount[1]);
+  const u32 other = word(b.group + b.size - 44);
+#else
+  if (b.mount[1])
+    return false;
+#endif
   cables[0] = b.files[4];
   cables[1] = b.files[5];
   programs = b.files[6];
@@ -112,13 +135,30 @@ extern "C" __attribute__((noinline)) bool openRack() {
       micro > 64 || pads > 64 || ports::primary >= 7 ||
       !(ports::roles & (1u << ports::primary)) || b.files[end + 3])
     return false;
+#if MM_RESIDENT
+  memcpy(captions, b.files + 16, end - 16);
+  binding = captions;
+#else
   binding = b.files + 16;
+#endif
   if (!mm::loadShared(b, arena, sizeof arena, apc != 0, entry, controller,
                       chip))
     return false;
+#ifdef MM_CARD
+  if (!media::load(manifest, b.mount[1], arena + sizeof arena - other, other,
+                   b.mount[1] && media::start()))
+    return false;
+#endif
   return true;
 }
 
+extern "C" __attribute__((noinline)) bool openRack() {
+  return loadRack(reinterpret_cast<const Byte *>(XIP_BASE + 0x20000),
+                  PICO_FLASH_SIZE_BYTES - 0x20000);
+}
+#if MM_RESIDENT
+#include "resident.hpp"
+#endif
 static bool remoteEvent(const Byte *m);
 // Only MIDI commands can publish MM2 results. Panel queries and program
 // switches use the same result field for unrelated return values.
@@ -261,9 +301,10 @@ void feedback(Performance &p) {
         memcpy(d + 16, binding + 16 * (id - 1), 16);
       else if (id >= 65 && id < 65 + inserts)
         memcpy(d + 16, binding + 16 * (programs + id - 65), 16);
-      else if (id >= 81 && id <= 85) {
-        const char *names[] = {"Solo", "Layer", "Prev bank", "Next bank",
-                               "Chain"};
+      else if (id >= 81 && id <= 89) {
+        const char *names[] = {"Solo",      "Layer",   "Prev bank",
+                               "Next bank", "Chain",   "Layer 1",
+                               "Layer 2",   "Layer 3", "Layer 4"};
         memcpy(d + 16, names[id - 81], strlen(names[id - 81]));
       }
     }
@@ -337,6 +378,18 @@ bool rackMidi(const Event &e) {
 void runRack() {
   u32 generation = 0;
   for (;;) {
+#if MM_RESIDENT
+    if (runState() != Playing) {
+      if (runState() == Parking) {
+        if (generation)
+          call(mm::Stop);
+        generation = 0;
+        setState(Idle);
+      }
+      tight_loop_contents();
+      continue;
+    }
+#endif
     auto latest = __atomic_load_n(&session, __ATOMIC_ACQUIRE);
     if (latest != generation) {
       if ((generation && call(mm::Stop)) || !restart())
@@ -376,6 +429,10 @@ void tuh_umount_cb(uint8_t a) {
 static void enqueue(Byte id, Byte role, Byte status, Byte key, Byte value) {
   if (PICO_NO_FLASH)
     return;
+#if MM_RESIDENT
+  if (runState() != Playing)
+    return;
+#endif
   Event event{session | (u32(id) << 24), {role, status, key, value}};
   if (!queue_try_add(&commands, &event))
     resetInput();
@@ -454,6 +511,18 @@ extern "C" __attribute__((noinline)) void servicePC() {
   pio_usb_device_task();
 #endif
   tud_task_ext(0, false);
+#ifdef MM_NATIVE_ONLY
+  // The USB-only profile uses the computer as its physical keyboard.
+  static bool attached;
+  const bool active = tud_midi_mounted() && !tud_suspended();
+  if (attached && !active)
+    enqueue(127, ports::primary, 0, 0, 0);
+  attached = active;
+  Byte packet[4];
+  for (int n = 0; active && n < 32 && tud_midi_packet_read(packet); ++n)
+    if ((packet[0] & 15) >= 8 && packet[1] >= 128)
+      enqueue(127, ports::primary, packet[1], packet[2], packet[3]);
+#endif
   bridge::service();
   static Byte msg[4], pos = 0;
   static u32 seen;
@@ -464,6 +533,9 @@ extern "C" __attribute__((noinline)) void servicePC() {
     connected = false;
     pos = 0;
   }
+#if MM_RESIDENT
+  resident::poll(online);
+#endif
   if (!online) {
     pos = 0;
     return;
@@ -474,8 +546,13 @@ extern "C" __attribute__((noinline)) void servicePC() {
       break;
     if (!pos && v != 0xf5) {
 #if PICO_RP2040
-      if (!connected)
+      if (!connected) {
+#if MM_RESIDENT
+        resident::input(v);
+#else
         check::input(v);
+#endif
+      }
 #endif
       continue;
     }
@@ -505,11 +582,79 @@ extern "C" __attribute__((noinline)) void servicePC() {
   }
 }
 } // namespace
+static void pump(bool inCard) {
+  static u32 lastFrame = ~0u, lastTick = 0, healthy;
+  static Performance current{};
+#ifndef MM_NATIVE_ONLY
+  tuh_task_ext(0, false);
+#endif
+  if (inCard)
+    tud_task_ext(0, false);
+  else
+    servicePC();
+#if MM_RESIDENT
+  if (runState() != Playing) {
+    while (queue_try_remove(&packets, &current)) {
+    }
+    healthy = time_us_32();
+    watchdog_update();
+    return;
+  }
+#endif
+  const auto now = time_us_32();
+#ifdef MM_NATIVE_ONLY
+  if (now - lastTick < 1000u)
+    return;
+  const auto usbFrame = lastFrame + 1;
+#else
+  const auto usbFrame = hcd_frame_number(hostPort) & 2047u;
+#endif
+  // With no DAC, a 1 ms timeout races the next SOF and can consume two
+  // packets in one interval. Keep a fallback for an idle host controller.
+  if (usbFrame == lastFrame &&
+      now - lastTick < (output.active() || ports::any() ? 2500u : 1000u))
+    return;
+  lastFrame = usbFrame;
+  // Drain any completion queued by a PIO SOF during device servicing.
+#ifndef MM_NATIVE_ONLY
+  if (hostPort)
+    tuh_task_ext(0, false);
+#endif
+  lastTick = now;
+  bool got = queue_try_remove(&packets, &current);
+  if (got)
+    healthy = now;
+  if (now - healthy < 1000000)
+    watchdog_update();
+  unsigned flashes = dispatchPacket(got ? &current : nullptr, now);
+#if PICO_RP2040 && !PICO_NO_FLASH
+  capturePC(got && current.generation == session ? current.pcm : nullptr);
+#endif
+  if (connected && got && current.generation == session &&
+      tud_cdc_write_available() >= 128) {
+    ports::describeUSB(current.message);
+    current.message[6] = (ports::any() ? 1 : 0) | (output.active() ? 2 : 0) |
+                         (flashes == 4 ? 4 : 0) | (bridge::mode << 3) |
+                         (bridge::destination != absent ? 32 : 0) |
+                         (bridge::overflow ? 64 : 0);
+    tud_cdc_write(current.message, 128);
+    tud_cdc_write_flush();
+  }
+  if (!piZero)
+    statusLight(now, flashes, lastInput && now - lastInput < 100000);
+}
+#ifdef MM_CARD
+extern "C" __attribute__((noinline)) void serviceSamples() { media::service(); }
+#endif
 int main() {
   set_sys_clock_khz(144000, true);
-  // Freeze USB roles from the validated binding before enumeration.
+  // Bring up the resident USB profile with the startup rack, if present.
+#if MM_RESIDENT
+  resident::boot();
+#else
   if (!PICO_NO_FLASH && !openRack())
     return 1;
+#endif
   tusb_rhport_init_t device{TUSB_ROLE_DEVICE, TUSB_SPEED_FULL};
   if (!tusb_init(1 - hostPort, &device))
     return 1;
@@ -529,46 +674,19 @@ int main() {
   queue_init(&packets, sizeof(Performance), 4);
   alignas(32) static uint32_t musicStack[4096];
   multicore_launch_core1_with_stack(runRack, musicStack, sizeof musicStack);
+#ifndef MM_NATIVE_ONLY
   tusb_rhport_init_t host{TUSB_ROLE_HOST, TUSB_SPEED_FULL};
   if (!tusb_init(hostPort, &host))
     return 1;
-  u32 lastFrame = ~0u, lastTick = 0, healthy = time_us_32();
-  Performance current{};
-  for (;;) {
-    tuh_task_ext(0, false);
-    servicePC();
-    const auto now = time_us_32(),
-               usbFrame = hcd_frame_number(hostPort) & 2047u;
-    // With no DAC, a 1 ms timeout races the next SOF and can consume two
-    // packets in one interval. Keep a fallback for an idle host controller.
-    if (usbFrame == lastFrame &&
-        now - lastTick < (output.active() || ports::any() ? 2500u : 1000u))
-      continue;
-    lastFrame = usbFrame;
-    // Drain any completion queued by a PIO SOF during device servicing.
-    if (hostPort)
-      tuh_task_ext(0, false);
-    lastTick = now;
-    bool got = queue_try_remove(&packets, &current);
-    if (got)
-      healthy = now;
-    if (now - healthy < 1000000)
-      watchdog_update();
-    unsigned flashes = dispatchPacket(got ? &current : nullptr, now);
-#if PICO_RP2040 && !PICO_NO_FLASH
-    capturePC(got && current.generation == session ? current.pcm : nullptr);
 #endif
-    if (connected && got && current.generation == session &&
-        tud_cdc_write_available() >= 128) {
-      ports::describeUSB(current.message);
-      current.message[6] = (ports::any() ? 1 : 0) | (output.active() ? 2 : 0) |
-                           (flashes == 4 ? 4 : 0) | (bridge::mode << 3) |
-                           (bridge::destination != absent ? 32 : 0) |
-                           (bridge::overflow ? 64 : 0);
-      tud_cdc_write(current.message, 128);
-      tud_cdc_write_flush();
-    }
-    if (!piZero)
-      statusLight(now, flashes, lastInput && now - lastInput < 100000);
+#ifdef MM_CARD
+  media::cooperate = []() { pump(true); };
+#endif
+  for (;;) {
+    pump(false);
+#ifdef MM_CARD
+    if (runState() == Playing)
+      serviceSamples();
+#endif
   }
 }

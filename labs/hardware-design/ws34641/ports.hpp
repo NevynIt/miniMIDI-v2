@@ -25,6 +25,18 @@ inline bool any() {
       return true;
   return false;
 }
+inline void assign(Port &p) {
+  // Reuse the captured APC identity from the standalone panel driver.
+  const bool panel =
+      p.vendor == 0x09e8 && p.product == 0x004e && p.rx == 2 && (roles & 1);
+  Byte used = 0;
+  for (auto &other : list)
+    if (&p != &other && other.rx)
+      used |= 1u << other.role[0];
+  const Byte fallback = (used & (1u << primary)) && (roles & 16) ? 4 : primary;
+  for (Byte c = 0; c < 16; ++c)
+    p.role[c] = panel && c < 2 ? c : fallback;
+}
 inline void mount(Byte i, const tuh_midi_mount_cb_t &it) {
   auto &p = list[i];
   tuh_bus_info_t bus{};
@@ -47,17 +59,7 @@ inline void mount(Byte i, const tuh_midi_mount_cb_t &it) {
   p.rx = it.rx_cable_count > 16 ? 16 : it.rx_cable_count;
   p.tx = it.tx_cable_count > 16 ? 16 : it.tx_cable_count;
   if (!same) {
-    // Reuse the captured APC identity from the standalone panel driver.
-    const bool panel =
-        vid == 0x09e8 && pid == 0x004e && p.rx == 2 && (roles & 1);
-    Byte used = 0;
-    for (auto &other : list)
-      if (&p != &other && other.rx)
-        used |= 1u << other.role[0];
-    const Byte fallback =
-        (used & (1u << primary)) && (roles & 16) ? 4 : primary;
-    for (Byte c = 0; c < 16; ++c)
-      p.role[c] = panel && c < 2 ? c : fallback;
+    assign(p);
     bridge::wire[i] = 0;
   }
   bridge::mount(i, p.tx);

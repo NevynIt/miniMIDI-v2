@@ -9,9 +9,12 @@ inline Byte sd;
 inline void scan() {
   char status[96];
   Byte block[512];
-  mount_sd(status, sizeof status);
+  bool open = sd_ready();
+  if (!open)
+    mount_sd(status, sizeof status);
   sd = !sd_ready() ? 0 : read_sd(0, block) ? 2 : 1;
-  close_sd();
+  if (!open)
+    close_sd();
 }
 
 // TinyUSB owns the buffer until its asynchronous control transfer completes.

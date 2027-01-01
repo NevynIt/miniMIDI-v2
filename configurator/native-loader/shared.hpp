@@ -44,7 +44,12 @@ inline bool loadShared(const Boot &b, u8 *arena, u32 capacity, bool panel,
   }
   auto *code = arena + offset;
   auto *work = arena + modules;
-  std::memcpy(code, b.group, size);
+  // A serial replacement can arrive at the front of this same allocation.
+  // Move the validated sites with the code before zeroing any working state.
+  if (b.group == arena + 32) {
+    std::memmove(code, b.group, b.size);
+    sites = code + size;
+  } else std::memcpy(code, b.group, size);
   std::memset(work, 0, state + rings);
   for (u32 i = 0; i < count; ++i) {
     const auto at = word(sites + 4 * i);
