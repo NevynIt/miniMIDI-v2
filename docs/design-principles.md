@@ -1,13 +1,13 @@
 # miniMIDI design principles
 
-**Start with a musical task someone can accomplish at home.** A player should be able to connect a keyboard to a USB synth, change how the keys behave in a browser, unplug the computer and keep playing. The smallest useful miniMIDI may be a firmware download for a board the player already owns.
+**Start with a musical task someone can accomplish at home.** A player should be able to connect a keyboard to a USB synth, change how the keys behave in a browser, unplug the computer and keep playing. The smallest useful miniMIDI may be a firmware download for a standard development board.
 
 Use this guide for product decisions across hardware, firmware, Studio, mobile apps and Labs. [One miniMIDI experience](one-minimidi.md) defines shared musical behaviour and release tests. The [build record](build-record.md) tracks delivered capabilities. These principles describe direction. A proposed profile, schematic comparison or simulator pass alone cannot establish hardware support.
 
 ## Choose the simplest useful instrument
 
 1. **Start with USB MIDI.** Make computer-free routing a first-class use case. Prefer a USB device connection to a computer or mobile host and a native or PIO USB host for peripherals whenever the product needs both. A dedicated controller may need only device mode. DIN and TRS are optional adaptations.
-2. **Reuse what players have.** Map an APC Key 25, Launchpad or existing piano before building another keybed or pad grid. Keep individual model profiles, controls, LED feedback and reconnection behaviour explicit. Build hardware where it changes the gesture, improves access or lowers the complete cost.
+2. **Reuse existing controllers.** Map an APC Key 25, Launchpad or existing piano before building another keybed or pad grid. Keep individual model profiles, controls, LED feedback and reconnection behaviour explicit. Build hardware where it changes the gesture, improves access or lowers the complete cost.
 3. **Keep every product programmable.** Ship editable sources, a versioned target description, reproducible build instructions, example projects and an accessible recovery path. Let people change both the musical program and the application firmware.
 4. **Give each piece a job of its own.** A controller can drive another vendor's synth. An instrument can recall a preset and make sound locally with its documented audio output. A bridge can route messages with no sound engine. A compact Base can coordinate a larger setup. None of these requires a Processing board as its central controller.
 5. **Make the standalone path the default design test.** Store the active configuration locally. Explain exactly which peripherals and power sources are necessary to play. Avoid mandatory accounts, cloud services and permanently attached computers for performance.

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Build catalogue · miniMIDI Labs</title>
+  <link rel="stylesheet" href="guide.css" />
+  <link rel="stylesheet" href="shop.css" />
+  <header>
+    <nav aria-label="Labs">
+      <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"
+        ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <rect width="30" height="30" rx="8" fill="#58e1bc" />
+          <path
+            d="M6 17v-4m6 10V7m6 13V10m6 7v-4"
+            stroke="#142737"
+            stroke-width="3"
+            stroke-linecap="round"
+          /></svg
+        >miniMIDI</a
+      >
+      <a href="./">Board finder</a><a href="bench.html">Wiring guides</a
+      ><a href="wizard.html">Setup wizard</a>
+    </nav>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <small>miniMIDI / Hardware Design Lab</small>
+        <h1>Build catalogue</h1>
+      </div>
+      <label class="search"
+        >Search builds<input id="search" type="search" placeholder="Try piano, RP2040 or OLED…"
+      /></label>
+    </div>
+    <section class="layout">
+      <aside>
+        <details id="panel" open>
+          <summary>Filters <span id="badge"></span></summary>
+          <div class="budget">
+            <label
+              >Price in USD<select id="cost">
+                <option value="total">Parts subtotal</option>
+                <option value="board">Main board only</option>
+              </select></label
+            >
+            <div class="range">
+              <label>Min<input id="low" type="number" step=".01" min="0" placeholder="0" /></label>
+              <label>Max<input id="high" type="number" step=".01" min="0" placeholder="Any" /></label>
+            </div>
+            <div id="presets"></div>
+          </div>
+          <div id="facets"></div>
+          <button id="apply">Show results</button>
+        </details>
+      </aside>
+      <div class="results">
+        <div class="bar">
+          <output id="found" aria-live="polite"></output>
+          <label
+            >Mount<select id="base">
+              <option value="breadboard">Breadboard</option>
+              <option value="perfboard">Perfboard</option>
+            </select></label
+          >
+          <label
+            >Sort<select id="sort">
+              <option value="number">Build number</option>
+              <option value="cheap">Price ↑</option>
+              <option value="dear">Price ↓</option>
+              <option value="few">Fewest extras</option>
+              <option value="name">Name A–Z</option>
+            </select></label
+          >
+        </div>
+        <div id="chips"></div>
+        <p id="scope"></p>
+        <div id="grid"></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="shop.mjs"></script>
+</html>

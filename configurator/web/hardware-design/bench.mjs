@@ -38,9 +38,9 @@ export const advice = {
   line: 'Use BCLK on the nine-pin row. Leave SCLK, 3Vo and the mode row open on the matching 1334. Verify VIN marking 3–5 V before connecting. Feed the jack to an active line input. Start muted and test left then right.',
   speaker:
     'Verify a moving-coil speaker of at least 4 Ω and its rating. Use the two speaker terminals only. Neither goes to ground or a line input. Leave GAIN and SD at the fitted module defaults. Start with quiet mono on both slots.',
-  mic: 'Keep the warm R9 Mic 1 isolated. Use a known-good spare. Confirm an INMP441-compatible pinout. L/R low selects left. Use one 100 kΩ pull-down on SD and 100 nF at VDD if absent. Capture to memory first with monitoring muted.',
+  mic: 'Confirm an INMP441-compatible pinout. L/R low selects left. Use one 100 kΩ pull-down on SD and 100 nF at VDD if absent. Capture to memory first with monitoring muted.',
   stereo:
-    'Need two good INMP441-type mics. Keep R9 Mic 1 isolated. Test each spare alone. Join SD only after confirming inactive-slot high impedance and opposite L/R straps. Fit one 100 kΩ SD pull-down and 100 nF per mic if absent.',
+    'Need two good INMP441-type mics. Test each microphone alone. Join SD only after confirming inactive-slot high impedance and opposite L/R straps. Fit one 100 kΩ SD pull-down and 100 nF per mic if absent.',
   usb: 'Use the card on the hub. Check stereo OUT at 48 kHz, 16 bits. Keep local I²S disabled. The R112 streaming tests used a separate system build.',
   peer: 'USB to the same PC first. Join grounds, keep positive rails separate. A drives BCLK, FS and GP4. C drives GP5. Keep outputs high-Z until discovery, schedule and writer leases. No slots assigned.',
   host: 'Conditional build. Confirm a real host socket with the correct USB role and a current-limited, protected 5 V feed. A bare USB-C test board is insufficient. Place one 22 Ω resistor per signal near the MCU. Keep the pair short, matched and off the contact strips. Try a single controller before a powered hub.',
@@ -295,23 +295,14 @@ export const builds = [...rows, ...extraRows].map(([name, board, options, rack, 
             ? 'USB host'
             : 'Expanded'
   const linux = board === 'linux' || board === 'linux2'
-  const candidate = board === 'pi2350'
-  const family = computers[board]
-    ? candidate
-      ? 'Considering'
-      : linux
-        ? 'Linux · on hand'
-        : 'Microcontroller · on hand'
-    : level
   return {
     number,
     name,
     board,
     fit,
     trial,
-    level: family,
+    level: computers[board] ? (linux ? 'Linux' : 'Microcontroller') : level,
     linux,
-    candidate,
     music,
     goals,
     features,
@@ -332,24 +323,31 @@ const profile = (id, name, source, ports = [], type = 'peripheral') => ({
 const terminal = (id) => ({ id, bus: 'gpio', role: 'device', signals: ['data'] })
 const ground = 'GND'
 export const baseNote =
-  'Loose modules only. Power off to rewire. Use native USB for power and data. Connect common ground first. Keep 3.3 V rails local. Verify labels.'
+  'Power off to rewire. Use native USB for power and data. Connect common ground first. Keep 3.3 V rails local. Verify labels.'
 export const supplyNote =
   'Use a separate protected 5 V supply with its return bonded to main GND. Never link external +5 V to USB VBUS or a processor supply pin. Keep signal drivers off while either side is unpowered.'
 let library
-export async function makeBench(b) {
+export async function makeBench(b, sides = false) {
+  if (sides && b.board !== 'zero') throw Error('Side headers require an RP2040-Zero')
   const profiles = structuredClone(await (library ??= standardLibrary()))
   if (computers[b.board]) return makeComputer(b, profiles, parts, advice)
   const a = b.board === 'weact'
   const has = (k) => b.fit.includes(k)
   const localLine = has('line') && b.board === 'zero'
   const notes = [baseNote]
+  if (sides) {
+    notes.push(
+      'RP2040-Zero · use only the two long rows. Leave GP9–GP13 and the underside pads open. Verify the selected GPIOs in the driver before use.',
+    )
+    if (has('dial')) notes.push('Poll the two encoder GPIOs separately. They are not consecutive.')
+  }
   if (a && (has('line') || has('speaker') || has('stereo') || has('card')))
     notes.push(
       'Separate build only. R9 had GP19 high and no card reply. Keep the installed audio and SPI wiring inactive.',
     )
   if (localLine)
     notes.push(
-      'This loose Zero uses 3V3 to DAC VIN only on the photographed 3–5 V input variant. Check regulator headroom. Keep the 5 V pin disconnected.',
+      'Use Zero 3V3 for DAC VIN only on a module rated for 3–5 V. Check regulator headroom. Keep the 5 V pin disconnected.',
     )
   if (!localLine && ['line', 'speaker', 'host'].some(has)) notes.push(supplyNote)
   notes.push(...b.fit.map((k) => advice[k]))
@@ -392,9 +390,9 @@ export async function makeBench(b) {
   const source = a ? panel : common
   const native = { sda: [gp(a ? 36 : 6)], scl: [gp(a ? 37 : 7)] }
   const board = profile(
-    'bench_' + b.board,
-    boards[b.board],
-    source,
+    sides ? 'bench_zero_sides' : 'bench_' + b.board,
+    boards[b.board] + (sides ? ' · side headers' : ''),
+    sides ? 'https://files.waveshare.com/upload/4/4c/RP2040_Zero.pdf' : source,
     [{ id: a ? 'i2c0' : 'i2c1', bus: 'i2c', role: 'controller', native }],
     'board',
   )
@@ -402,20 +400,24 @@ export async function makeBench(b) {
   const w = (board.wiring = {
     pins: (a
       ? [4, 5, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 36, 37]
-      : Array.from({ length: 16 }, (_, i) => i)
+      : sides
+        ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 26, 27, 28, 29]
+        : Array.from({ length: 16 }, (_, i) => i)
     ).map(gp),
     reserved: [],
     routes: [],
   })
   // Keep the processor profile identical in each recipe for that board.
-  if (!a) w.terminals = [0, 1, 8, 9, 13].map(gp)
+  if (sides) w.terminals = [0, 1, 8, 14, 29].map(gp)
+  else if (!a) w.terminals = [0, 1, 8, 9, 13].map(gp)
   else w.terminals = ['GP21']
-  const audio = { bclk: gp(a ? 18 : 10), lrclk: gp(a ? 19 : 11) }
+  const audio = { bclk: gp(a ? 18 : sides ? 26 : 10), lrclk: gp(a ? 19 : sides ? 27 : 11) }
+  const playback = gp(a ? 22 : sides ? 28 : 12)
   const spi = { sck: gp(a ? 10 : 2), mosi: gp(a ? 11 : 3), miso: gp(a ? 12 : 4), cs: gp(a ? 13 : 5) }
   w.routes.push({ id: 'sd', bus: 'spi', mode: 'native', resource: a ? 'spi1' : 'spi0', pins: spi })
   const i2s = (id, pins) => w.routes.push({ id, bus: 'i2s', mode: 'pio', resource: id, pins })
   i2s('micClock', audio)
-  i2s('play', { ...audio, din: gp(a ? 22 : 12) })
+  i2s('play', { ...audio, din: playback })
   if (a) {
     i2s('amp', { ...audio, din: 'GP20' })
     w.routes.push(...ref('weactR9').wiring.routes)
@@ -431,15 +433,7 @@ export async function makeBench(b) {
     d.connections.push({ id: component + '_' + port, bus, component, port, pins, ...extra })
   }
   function control(id, name, signals) {
-    add(
-      id,
-      profile(
-        'bench_' + id,
-        name,
-        'hardware/inventory.md • ' + common,
-        Object.keys(signals).map(terminal),
-      ),
-    )
+    add(id, profile('bench_' + id, name, common, Object.keys(signals).map(terminal)))
     for (const [port, n] of Object.entries(signals)) {
       link(id, port, 'gpio', { data: gp(n) })
       wire(gp(n), name + ' · ' + port, 'input')
@@ -448,7 +442,7 @@ export async function makeBench(b) {
   }
   if (has('keys') || has('key')) control('button1', 'Button 1', { contact: 0 })
   if (has('keys')) control('button2', 'Button 2', { contact: 1 })
-  if (has('dial')) control('encoder', 'Encoder', { A: 8, B: 9 })
+  if (has('dial')) control('encoder', 'Encoder', { A: 8, B: sides ? 14 : 9 })
   if (has('oled')) {
     const pins = { sda: native.sda[0], scl: native.scl[0] }
     add(
@@ -477,7 +471,7 @@ export async function makeBench(b) {
     const sp = has('speaker'),
       id = sp ? 'speaker' : 'line',
       label = sp ? 'Amp' : 'DAC'
-    const pins = { ...audio, din: gp(a ? (sp ? 20 : 22) : 12) }
+    const pins = { ...audio, din: a && sp ? 'GP20' : playback }
     add(
       id,
       profile('bench_' + id, sp ? 'MAX98357A' : '1334 line out', sp ? amp : dac, [
@@ -508,7 +502,7 @@ export async function makeBench(b) {
       ]),
     )
     link('capture', 'clocks', 'i2s', audio, 'localAudio')
-    const rx = gp(a ? 21 : 13)
+    const rx = gp(a ? 21 : sides ? 29 : 13)
     link('capture', 'sdInput', 'gpio', { data: rx })
     for (let i = 1; i <= count; i++) {
       const m = 'Mic ' + i + ' '

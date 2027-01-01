@@ -1,6 +1,6 @@
 # Which boards are promising for miniMIDI?
 
-**1 January 2027 · Manufacturer documentation and price snapshot.** Start with the [design principles](design-principles.md). Select the first musical task, count the required independent USB sessions and then compare complete builds. These are engineering candidates. No new board was programmed, connected or ordered. Links identify the primary evidence for ports and list prices. USD single-unit observations exclude tax, freight, tools, adapters, storage media, power, enclosure and any controllers or audio devices already owned. Recheck variant, stock and price before committing.
+**1 January 2027 · Manufacturer documentation and price snapshot.** Start with the [design principles](design-principles.md). Select the first musical task, count the required independent USB sessions and then compare complete builds. These are engineering candidates. No new board was programmed, connected or ordered. Links identify the primary evidence for ports and list prices. USD single-unit observations exclude tax, freight, tools, adapters, storage media, power, enclosure and external controllers or audio devices. Recheck variant, stock and price before committing.
 
 ## Shortlist by musical result
 
@@ -13,7 +13,7 @@
 | Route between two computers | Two XIAO RP2350 boards **$9.80** for MCUs only | Inter-board link, power-domain design, two cables and firmware | Investigate as a new build. No ready-made two-computer bridge established here. |
 | More samples and effects | Pi Zero 2 W + LCD HAT **$28.99** before headers | Pre-fitted header variant or assembly, OS card, hub, audio and power | Compare a common performance with the MCU build. |
 
-The $15.97 gap between Fruit Jam and the MCU kit buys different things. The MCU kit includes a local screen and controls. Fruit Jam includes hub, RAM and audio. If the player already has a phone for display, compare the cost of adding a hub and DAC to the bare $9.99 board against $29.96. If the player already owns a MIDI sound module, a DAC may be unnecessary.
+The $15.97 gap between Fruit Jam and the MCU kit buys different things. The MCU kit includes a local screen and controls. Fruit Jam includes hub, RAM and audio. For a phone display, compare the cost of adding a hub and DAC to the bare $9.99 board against $29.96. An external MIDI sound module can replace the local DAC.
 
 ## Waveshare and Raspberry Pi
 

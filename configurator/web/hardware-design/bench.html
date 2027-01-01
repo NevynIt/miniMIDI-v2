@@ -19,17 +19,17 @@
           /></svg
         >miniMIDI</a
       >
-      <a href="./">Board finder</a><a href="wizard.html">Setup wizard</a
-      ><a href="#inventory">Parts &amp; evidence</a>
+      <a href="shop.html">Build catalogue</a><a href="./">Board finder</a
+      ><a href="wizard.html">Setup wizard</a><a href="#inventory">Module guide</a>
     </nav>
   </header>
   <main>
     <section class="top">
       <small>Hardware Design Lab &nbsp; / &nbsp; Breadboard &amp; perfboard</small>
-      <h1>Build with what you have</h1>
+      <h1>Build a MIDI instrument</h1>
       <p>
         <span id="total">50</span> musical experiments. Pick a build, check the wires and take its GPIO
-        map into the wizard. Each build reuses parts from the same collection.
+        map into the wizard. <a href="shop.html">Browse the illustrated catalogue →</a>
       </p>
       <div id="starters"></div>
       <div id="families" aria-label="New board collections"></div>
@@ -40,8 +40,8 @@
         <select id="collection">
           <option value="">All builds</option>
           <option value="new">New · 31–50</option>
-          <option value="owned">Boards on hand</option>
-          <option value="future">Considering · RP2350-PiZero</option>
+          <option value="mcu">Microcontrollers</option>
+          <option value="linux">Linux computers</option>
           <option value="original">Original · 01–30</option>
         </select></label
       >
@@ -76,9 +76,9 @@
         header and the OS image for your revision.
       </p>
       <p>
-        47–50 explore a possible RP2350-PiZero purchase. The HAT layouts reuse the 1.3-inch Waveshare
-        panel. Start with 49 for the display and sequencer. Treat 50 as an integration experiment
-        requiring USB host audio support.
+        47–50 use the RP2350-PiZero. The HAT layouts reuse the 1.3-inch Waveshare panel. Start with 49
+        for the display and sequencer. Treat 50 as an integration experiment requiring USB host audio
+        support.
       </p>
       <p>
         References · <a href="https://docs.waveshare.com/RP2350-USB-C/FAQ">USB-C FAQ</a> ·
@@ -91,24 +91,11 @@
         >
         · <a href="https://www.raspberrypi.com/documentation/computers/zero.html">Linux Zero models</a>
       </p>
-      <h2>What is in the parts bin?</h2>
+      <h2>Module compatibility</h2>
       <p>
-        The R9 wiring record and earlier close-ups document a WeAct RP2350B, two YD boards, two
-        RP2040-Zeros in service, a small I²C OLED, a SPI card reader, two round I²S microphones and an
-        RGB strip. The older photos show two MAX98357A modules. R9 lists one installed amp. Use loose
-        boards and leave the installed probe and compute Zero in place.
-      </p>
-      <p>
-        The R95 bench check confirmed the OLED at 0x3C. R131 recorded a warm microphone, GP19 stuck high
-        and a failed card reset on the assembled panel. Leave Mic 1 disconnected. Use separate,
-        known-good parts for these designs. The USB audio card and black hub are alternatives for
-        playback in build 17.
-      </p>
-      <p>
-        The purple line board matches the photographed 1334 family and pin labels. Its exact chip
-        marking, the microphone silicon and the OLED controller remain unconfirmed. The line connection
-        to WeAct GP22 is optional and recorded as open. The ten TLV320AIC3101 codecs in stock are bare
-        ICs. This collection needs no codec carrier.
+        Check the OLED address and controller, the microphone pinout and the DAC supply marking. These
+        designs assume 3.3 V logic and assembled breakout boards. Test each microphone separately before
+        sharing a data line.
       </p>
       <p>
         Buttons, encoders, sockets and perfboard are reusable. Confirm contact pairs with power off.

@@ -1,5 +1,4 @@
 // Fixed connector roles per build. A native host and a native device never share a socket.
-import { items } from './match.mjs'
 import { addPanel } from './panel.mjs'
 import { portableDesign, firmwareInput } from '../model/hardware.mjs'
 import { readDesign, writeDesign } from '../files.mjs'
@@ -201,15 +200,9 @@ export async function makeComputer(b, profiles, parts, advice) {
     assembly: [],
     locks: [],
   }
-  const bom = [name + (b.candidate ? ' · under consideration' : '')]
+  const bom = [name]
   const notes = [],
     wires = []
-  if (b.candidate)
-    notes.push(
-      'Board only · USD ' +
-        items.get('pi2350').price.toFixed(2) +
-        ' in the 1 January 2027 survey. Accessories, shipping and taxes excluded.',
-    )
   const wire = (from, to, kind = 'signal') => wires.push({ from, to, kind })
   const pinSet = new Set(),
     terminals = new Set()
@@ -283,7 +276,7 @@ export async function makeComputer(b, profiles, parts, advice) {
     notes.push(
       rp2
         ? 'Keep the LCD HAT off J4. Its keys collide with the card and J2. Leave DVI unused. The board uses GP numbers, not the BCM legend.'
-        : 'Purchase option only. Check the J5 orientation and revision. Use the actual GP numbers. Validate the non-consecutive SDIO route with a matching PIO driver.',
+        : 'Check the J5 orientation and revision. Use the actual GP numbers. Validate the non-consecutive SDIO route with a matching PIO driver.',
     )
   }
   if (host) {
@@ -478,7 +471,6 @@ export async function makeComputer(b, profiles, parts, advice) {
     wires,
     notes,
     scope,
-    status: b.candidate ? 'candidate' : 'on hand',
   }
   d.extensions = { bench: assembly, boardGuide: { review: [...notes] } }
   const design = portableDesign(d, profiles, {})

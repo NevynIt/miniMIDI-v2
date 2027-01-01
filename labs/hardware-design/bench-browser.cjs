@@ -26,8 +26,8 @@ const download = async (p, id) => {
     assert.equal(await p.getAttribute('.brand', 'href'), '/minimidi')
     assert.equal(await p.locator('#list button').count(), 50)
     for (const [group, count] of [
-      ['owned', 46],
-      ['future', 4],
+      ['mcu', 42],
+      ['linux', 8],
       ['new', 20],
       ['original', 30],
       ['', 50],

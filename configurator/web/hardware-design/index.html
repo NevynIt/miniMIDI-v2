@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="guide.css">
 <header><nav aria-label="Labs">
 <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#58e1bc"/><path d="M6 17v-4m6 10V7m6 13V10m6 7v-4" stroke="#142737" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a>
-<a href="bench.html">Breadboard builds</a>
+<a href="shop.html">Build catalogue</a><a href="bench.html">Wiring guides</a>
 <a href="wizard.html">Setup wizard</a><a href="../">Hardware Designer</a>
 <a href="#boards">Board finder</a><a href="#build">My build</a><a href="#research">Research</a><a href="#principles">Design principles</a>
 </nav></header>
@@ -16,7 +16,7 @@
 <div><small>Hardware Design Lab &nbsp; / &nbsp; 1 January 2027</small>
 <h1>What do you want to play?</h1>
 <p>Route a keyboard to a synth, play a set without a computer or build a touch strip. Compare the boards, the missing parts and the work each option needs.</p>
-<a class="cta" href="wizard.html">Start the wizard →</a> &nbsp; <a href="#boards">Compare 45 options ↓</a></div>
+<a class="cta" href="wizard.html">Start the wizard →</a> &nbsp; <a href="shop.html">Browse 50 illustrated builds</a> &nbsp; <a href="#boards">Compare 45 options ↓</a></div>
 <svg viewBox="0 0 440 280" role="img" aria-label="Concept illustration of a compact sequencer with a screen, joystick and three buttons">
 <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#87bcb5"/></pattern></defs>
 <rect width="440" height="280" rx="28" fill="url(#grid)"/>
@@ -245,7 +245,7 @@
 <h3><a href="https://shop.bela.io/products/trill-flex" rel="noreferrer">Bela Trill Flex</a></h3>
 <p>Replaceable flexible electrodes. Sensor and base only. Add a microcontroller.</p></li></ul></section>
 <article id="research"><small>Field guide &nbsp; / &nbsp; <a href="#boards">Back to boards ↑</a></small><h2 id="which-boards-are-promising-for-minimidi">Which boards are promising for miniMIDI?</h2>
-<p><strong>1 January 2027 · Manufacturer documentation and price snapshot.</strong> Start with the <a href="#principles">design principles</a>. Select the first musical task, count the required independent USB sessions and then compare complete builds. These are engineering candidates. No new board was programmed, connected or ordered. Links identify the primary evidence for ports and list prices. USD single-unit observations exclude tax, freight, tools, adapters, storage media, power, enclosure and any controllers or audio devices already owned. Recheck variant, stock and price before committing.</p>
+<p><strong>1 January 2027 · Manufacturer documentation and price snapshot.</strong> Start with the <a href="#principles">design principles</a>. Select the first musical task, count the required independent USB sessions and then compare complete builds. These are engineering candidates. No new board was programmed, connected or ordered. Links identify the primary evidence for ports and list prices. USD single-unit observations exclude tax, freight, tools, adapters, storage media, power, enclosure and external controllers or audio devices. Recheck variant, stock and price before committing.</p>
 <h3 id="shortlist-by-musical-result">Shortlist by musical result</h3>
 <div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
 <thead>
@@ -295,7 +295,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>The $15.97 gap between Fruit Jam and the MCU kit buys different things. The MCU kit includes a local screen and controls. Fruit Jam includes hub, RAM and audio. If the player already has a phone for display, compare the cost of adding a hub and DAC to the bare $9.99 board against $29.96. If the player already owns a MIDI sound module, a DAC may be unnecessary.</p>
+<p>The $15.97 gap between Fruit Jam and the MCU kit buys different things. The MCU kit includes a local screen and controls. Fruit Jam includes hub, RAM and audio. For a phone display, compare the cost of adding a hub and DAC to the bare $9.99 board against $29.96. An external MIDI sound module can replace the local DAC.</p>
 <h3 id="waveshare-and-raspberry-pi">Waveshare and Raspberry Pi</h3>
 <ul>
 <li><strong><a href="https://www.waveshare.com/rp2350-pizero.htm">RP2350-PiZero</a> $9.99 + <a href="https://www.waveshare.com/1.3inch-lcd-hat.htm">LCD HAT</a> $13.99.</strong> The <a href="https://www.waveshare.com/img/devkit/RP2350-PiZero/RP2350-PiZero-details-pack.jpg">pack photo</a> shows a fitted header. Confirm the shipped revision. The <a href="#why-the-rp2350-pizero-is-promising">J5 pin comparison</a> finds no overlap with the card or PIO USB. The <a href="https://files.waveshare.com/wiki/RP2350-PiZero/RP2350-PiZero.pdf">schematic</a> shows J2 GPIO28/29, R22/R23 marked NC, CC pull-downs and VBUS common with J4. Verify Type-C role signalling, cable and current path independently of software roles. A no-solder local UI is plausible. Full simultaneous host/device use remains an experiment. Leave optional PSRAM and DVI out initially.</li>
@@ -459,12 +459,12 @@
 <h4 id="stock-test-targets">Stock test targets</h4>
 <p>The wizard uses Raspberry Pi's published single-unit references for <a href="https://pip-assets.raspberrypi.com/categories/610-raspberry-pi-pico/documents/RP-008307-DS-2-pico-datasheet.pdf#page=25">Pico and Pico H</a> and <a href="https://www.raspberrypi.com/products/raspberry-pi-pico-2/">Pico 2</a>. These are board-only US dollar estimates. The local USB serial test image replays the chosen rack. A working USB host, physical controller or audio codec needs its own driver and integration check.</p></article>
 <article id="principles"><small>Product direction &nbsp; / &nbsp; <a href="#boards">Back to boards ↑</a></small><h2 id="minimidi-design-principles">miniMIDI design principles</h2>
-<p><strong>Start with a musical task someone can accomplish at home.</strong> A player should be able to connect a keyboard to a USB synth, change how the keys behave in a browser, unplug the computer and keep playing. The smallest useful miniMIDI may be a firmware download for a board the player already owns.</p>
+<p><strong>Start with a musical task someone can accomplish at home.</strong> A player should be able to connect a keyboard to a USB synth, change how the keys behave in a browser, unplug the computer and keep playing. The smallest useful miniMIDI may be a firmware download for a standard development board.</p>
 <p>Use this guide for product decisions across hardware, firmware, Studio, mobile apps and Labs. One miniMIDI experience defines shared musical behaviour and release tests. The build record tracks delivered capabilities. These principles describe direction. A proposed profile, schematic comparison or simulator pass alone cannot establish hardware support.</p>
 <h3 id="choose-the-simplest-useful-instrument">Choose the simplest useful instrument</h3>
 <ol>
 <li><strong>Start with USB MIDI.</strong> Make computer-free routing a first-class use case. Prefer a USB device connection to a computer or mobile host and a native or PIO USB host for peripherals whenever the product needs both. A dedicated controller may need only device mode. DIN and TRS are optional adaptations.</li>
-<li><strong>Reuse what players have.</strong> Map an APC Key 25, Launchpad or existing piano before building another keybed or pad grid. Keep individual model profiles, controls, LED feedback and reconnection behaviour explicit. Build hardware where it changes the gesture, improves access or lowers the complete cost.</li>
+<li><strong>Reuse existing controllers.</strong> Map an APC Key 25, Launchpad or existing piano before building another keybed or pad grid. Keep individual model profiles, controls, LED feedback and reconnection behaviour explicit. Build hardware where it changes the gesture, improves access or lowers the complete cost.</li>
 <li><strong>Keep every product programmable.</strong> Ship editable sources, a versioned target description, reproducible build instructions, example projects and an accessible recovery path. Let people change both the musical program and the application firmware.</li>
 <li><strong>Give each piece a job of its own.</strong> A controller can drive another vendor's synth. An instrument can recall a preset and make sound locally with its documented audio output. A bridge can route messages with no sound engine. A compact Base can coordinate a larger setup. None of these requires a Processing board as its central controller.</li>
 <li><strong>Make the standalone path the default design test.</strong> Store the active configuration locally. Explain exactly which peripherals and power sources are necessary to play. Avoid mandatory accounts, cloud services and permanently attached computers for performance.</li>

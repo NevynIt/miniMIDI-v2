@@ -221,3 +221,187 @@ export function carrier(b, wires) {
   for (const [i, t] of instructions.entries()) s += text(477, 382 + 20 * i, t, 13)
   return { image: svg(875, 480, s, b.name + ' • socket carrier'), links }
 }
+
+// Viewed from above with USB at the top. C to G spans six pitches across a 0.3-inch channel.
+const left = ['5V', 'GND', '3V3', 'GP29', 'GP28', 'GP27', 'GP26', 'GP15', 'GP14']
+const right = Array.from({ length: 9 }, (_, i) => 'GP' + i)
+function contact(pin, perf) {
+  const l = left.indexOf(pin),
+    r = right.indexOf(pin)
+  if (l < 0 && r < 0) throw Error('No side contact for ' + pin)
+  return (l >= 0 ? (perf ? 'E' : 'A') : perf ? 'K' : 'J') + (2 + Math.max(l, r))
+}
+function sideView(perf, wires) {
+  let s = text(24, 38, 'USB ↑', 17) + text(24, 64, perf ? 'E / K' : 'C / G', 14)
+  s +=
+    '<rect x="215" y="24" width="160" height="200" rx="8" fill="#204568"/><rect x="269" y="8" width="52" height="38" rx="5" fill="#96aeba"/>'
+  for (const [i, pins] of [left, right].entries()) {
+    for (const [row, pin] of pins.entries()) {
+      const x = i ? 364 : 226,
+        y = 43 + row * 20,
+        c = wires.some((w) => w.from === pin) ? '#67edc8' : '#cad4d5'
+      s +=
+        dot(x, y, 6, c) +
+        dot(x, y, 3, '#17324b') +
+        text(i ? 388 : 202, y + 5, pin + ' · ' + contact(pin, perf), 14, '#17324b', i ? 'start' : 'end')
+    }
+  }
+  for (let i = 0; i < 5; i++)
+    s += dot(249 + i * 23, 203, 5, '#dda779') + dot(249 + i * 23, 203, 3, '#17324b')
+  s +=
+    text(295, 115, 'RP2040', 17, '#fff', 'middle') +
+    text(295, 138, 'ZERO', 15, '#fff', 'middle') +
+    text(295, 253, 'GP13   12   11   10   9   ·   leave open', 15, '#863d24', 'middle')
+  return s
+}
+export function assembly(b, wires, base, sides = false) {
+  const perf = base === 'perfboard'
+  const notes = [],
+    rows = [],
+    direct = [],
+    fixed = []
+  // A PIO USB data pair cannot sit on shared terminal strips.
+  const socket = sides && (perf || !b.fit.includes('host'))
+  if (sides && !socket)
+    notes.push(
+      'Use the two side headers only. Leave GP9–GP13 and underside pads open. Keep GP14 and GP15 off the strips for the direct host pair.',
+    )
+  if (socket) {
+    notes.push(
+      perf
+        ? 'Fit two 1×9 sockets on isolated pads E2–E10 and K2–K10. Leave F10–J10 clear. Solder from the socket pads to the outputs listed below.'
+        : 'Use a 2.54 mm breadboard with a 7.62 mm centre gap. Seat two 1×9 rows in C2–C10 and G2–G10. Take jumpers from A and J on those rows. Check the six-pitch span first.',
+    )
+    notes.push(
+      'USB faces row 1. Leave the five centre pins on the short edge absent or pointing out horizontally, clear of all contacts. Do not insert a downward third row into shared strips. If it is fitted, use the flying-lead plan.',
+    )
+  } else {
+    notes.push(
+      perf
+        ? 'Secure each board on insulated supports beside the pad field. Use individual socket leads to the input pads. Leave USB and reset accessible.'
+        : 'Place each module beside the breadboard on an insulated support. Use individual female jumpers to reach the terminal strips. Keep multi-row headers off shared contacts.',
+    )
+  }
+  const groups = new Map()
+  for (const w of wires) {
+    if (w.to.includes('onboard') || w.to.startsWith('HAT ')) fixed.push(w)
+    else if (
+      !/^(GP\d+|BCM\d+|GND|3V3)$/.test(w.from) ||
+      /host D|Host GND|External 0 V|Amp GND/.test(w.to)
+    )
+      direct.push(w)
+    else {
+      const match = w.to.match(/ · (P\d+|J\d+\.\d+)$/)
+      const key = w.from + (match ? ' / ' + match[1] : '')
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key).push(w)
+    }
+  }
+  if (!wires.length) direct.push({ from: 'USB-C', to: 'Computer · data cable', kind: 'bus' })
+  let row = socket ? 12 : 1
+  for (const [key, leads] of groups) {
+    const pin = leads[0].from
+    let origin = socket ? contact(pin, perf) : key
+    while (leads.length > 4) {
+      const section = leads.splice(0, 3)
+      section.push({ to: 'Continue to A' + (row + 1), kind: section[0].kind })
+      section.forEach((lead, i) =>
+        rows.push({ source: origin, input: 'A' + row, output: 'EDCB'[i] + row, lead, first: i === 0 }),
+      )
+      origin = 'B' + row++
+    }
+    const simple = socket && leads.length === 1 && !perf
+    const input = simple ? '' : 'A' + row
+    for (const [i, w] of leads.entries()) {
+      const output = simple ? origin : 'EDCB'[i] + row
+      rows.push({ source: origin, input, output, lead: w, first: i === 0 })
+    }
+    if (!simple) row++
+  }
+  if (rows.length)
+    notes.push(
+      perf
+        ? 'Use isolated pads viewed from above. Solder an insulated link from A to each listed output on that row. Attach one lead per output. Check isolation to adjacent pads.'
+        : 'A–E share one strip per numbered row. Insert the source once at A and take the listed outputs. Check continuity first. Keep clocks short.',
+    )
+  if (!rows.length && !socket)
+    notes.push(
+      perf
+        ? 'Use the perfboard as a mechanical base. Secure the cables with ties through spare holes. Leave the copper isolated.'
+        : 'No patch strips required. Clip the cables to the support and leave the contact strips empty.',
+    )
+  if (direct.some((w) => w.to === 'External 0 V'))
+    notes.push(
+      'Use a common ground junction. Return load current directly to the external supply. Run a separate ground lead from the junction to the processor.',
+    )
+  if (direct.length)
+    notes.push(
+      'Run direct cables and power leads outside the patch field. Keep USB data pairs together.',
+    )
+  if (fixed.length)
+    notes.push('Onboard and HAT contacts stay in their sockets. No jumper wires for those signals.')
+  if (b.fit.includes('peer'))
+    notes.push(
+      'Place the YD next to the WeAct. Keep both TDM directions short and share only ground between the supplies.',
+    )
+  let s = socket ? sideView(perf, wires) : '',
+    y = socket ? 290 : 32
+  s += text(
+    18,
+    y,
+    b.number + '  /  ' + (perf ? 'Perfboard · isolated pads' : 'Breadboard · terminal strips'),
+    18,
+  )
+  y += 35
+  if (rows.length) {
+    s +=
+      text(18, y, 'SOURCE', 12) +
+      text(161, y, 'IN', 12) +
+      text(266, y, 'OUT', 12) +
+      text(344, y, 'CONNECT TO', 12)
+    for (const { source, input, output, lead, first } of rows) {
+      const c = colors[lead.kind]
+      y += 30
+      s +=
+        text(18, y, first ? source : '', 15, c) +
+        text(161, y, input || 'direct', 14, c) +
+        text(266, y, output, 14, c) +
+        text(344, y, lead.to, 14, c)
+      if (input) s += line(207, y - 5, 250, y - 5, c) + dot(207, y - 5, 5, c) + dot(250, y - 5, 5, c)
+    }
+    y += 32
+  }
+  for (const [label, links] of [
+    ['DIRECT  /  BYPASS PATCH FIELD', direct],
+    ['SEATED CONTACTS  /  NO JUMPERS', fixed],
+  ]) {
+    if (!links.length) continue
+    s += text(18, y, label, 12)
+    for (const w of links) {
+      y += 27
+      s +=
+        text(
+          18,
+          y,
+          socket && /^GP/.test(w.from) ? w.from + ' / ' + contact(w.from, perf) : w.from,
+          14,
+          colors[w.kind],
+        ) + text(196, y, w.to, 14, colors[w.kind])
+    }
+    y += 32
+  }
+  notes.forEach((note) => {
+    let chunk = ''
+    for (const word of note.split(' ')) {
+      if ((chunk + ' ' + word).length > 56) {
+        s += text(18, y, chunk, 14)
+        y += 21
+        chunk = ''
+      }
+      chunk += (chunk ? ' ' : '') + word
+    }
+    s += text(18, y, chunk, 14)
+    y += 28
+  })
+  return { image: svg(600, y, s, b.name + ' · ' + base), notes, rows, direct, fixed }
+}

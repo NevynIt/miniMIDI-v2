@@ -12,7 +12,7 @@ const html = []
 const carriers = []
 const files = []
 assert.equal(builds.length, 50)
-assert.equal(builds.filter((b) => b.candidate).length, 4)
+assert.equal(builds.filter((b) => b.board === 'pi2350').length, 4)
 const chips = {
   zero: 'RP2040',
   yd: 'RP2040',
@@ -204,7 +204,7 @@ if (out) {
   await writeFile(out + '/wires.csv', wiring.join('\n') + '\n')
   await writeFile(
     out + '/README.md',
-    '# miniMIDI · Breadboard builds\n\nStart with 01 for two buttons or 02 for line output. Combine their connections in 19. Read the matching page of the PDF before wiring. Use a loose processor and leave the installed panel alone. Each folder includes hardware and the local musical rack. RP builds also include an editable Firmware Designer project. Linux 39–46 use a separate rack with a Pico 2 reference budget. The RP2350-PiZero in 47–50 is a possible purchase. These are design proposals. Peripheral drivers, capture and multi-processor execution are outside the browser replay. No flash image is included.\n\n' +
+    '# miniMIDI · Breadboard builds\n\nStart with 01 for two buttons or 02 for line output. Combine their connections in 19. Read the matching page of the PDF before wiring. Use separate modules for prototyping. Each folder includes hardware and the local musical rack. RP builds also include an editable Firmware Designer project. Linux 39–46 use a separate rack with a Pico 2 reference budget. These are design proposals. Peripheral drivers, capture and multi-processor execution are outside the browser replay. No flash image is included.\n\n' +
       files.join('\n') +
       '\n',
   )

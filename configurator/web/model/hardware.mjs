@@ -45,6 +45,7 @@ const boardPlatforms = new Map([
   ['weactR9', 'RP2350B'],
   ['ydR9', 'RP2040'],
   ['bench_zero', 'RP2040'],
+  ['bench_zero_sides', 'RP2040'],
   ['bench_yd', 'RP2040'],
   ['bench_charlie', 'RP2040'],
   ['bench_weact', 'RP2350B'],

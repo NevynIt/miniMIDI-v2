@@ -2,16 +2,38 @@
 
 [Browse all 50 builds](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html) and select any combination of filters. Select **Use in wizard** to take the chosen wiring and a starter rack into the two designers. Each number refers to one alternative assembly. Hardware YAML carries an editable design, a portable pin snapshot and the original parts and wiring notes. If you edit a pin in Hardware Designer the saved connections take precedence over those historical notes.
 
+## Illustrated catalogue
+
+[Browse the catalogue](https://ai.dweomyr.it/minimidi/configurator/hardware-design/shop.html) or open [Zero line outputs with side headers](https://ai.dweomyr.it/minimidi/configurator/hardware-design/shop.html?f=sides&f=line). The board list accepts alternatives. Other filters must all match. Each count shows how many builds match that choice under the remaining constraints. Search, filters, mount and order are encoded in the URL. Module artwork is illustrative. Use the signal list and assembly SVG for connections.
+
+Price filtering and sorting use either the main processor board or the sum of linked items in [the estimate](../../configurator/web/hardware-design/build-cost.mjs). Prices are in USD. For instance, [02](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=02&pins=sides#detail) combines a [bare Zero](https://www.waveshare.com/rp2040-zero.htm) at $3.99 with an [example line converter](https://www.adafruit.com/product/3678) at $6.95. The $10.94 subtotal excludes headers, breadboard or perfboard, power, cables, playback equipment, passives, freight and tax. Switches use one full pack. A fitted card socket needs no additional reader. Each build lists extra unpriced equipment separately. The WeAct reference is historical, YD uses a wholesale range and the microphone uses a single seller listing. Check revision, minimum quantity and local availability. Prices and GPIO assignments describe separate aspects of the build.
+
+All 50 builds have two mounting sheets. For a breadboard, A–E form one strip per numbered row. For perfboard, solder insulated links on isolated pads. An additional row starts from B on the preceding row when a net has more than four endpoints. Keep connector cables, seated HAT contacts and internal traces out of the patch field. For connector-only builds the base provides support and cable retention. These are top-view connection guides, with flying leads for boards that do not fit. Confirm contact spacing and continuity before applying power.
+
+All 16 RP2040-Zero builds additionally support the embedded `bench_zero_sides` profile. The [Zero schematic](https://files.waveshare.com/upload/4/4c/RP2040_Zero.pdf) and [fixture coordinates](../environment/r9g/pins.csv) identify two nine-contact rows on 15.24 mm centres. With USB at the top, GP8 and GP14 remain available at the corners. The five central contacts GP9–GP13 can be absent or extend horizontally with no connection. Keep underside pads open. Verify physical clearance on the module. Never put a downward third row into shared strips.
+
+| Signal | Standard | Side headers |
+|---|---|---|
+| Encoder A, B | GP8, GP9 | GP8, GP14, sampled separately |
+| I²S BCLK, WS | GP10, GP11 | GP26, GP27 |
+| DAC or amp data | GP12 | GP28 |
+| Microphone data | GP13 | GP29 |
+| PIO host on 26 | GP14, GP15 | GP14, GP15 with direct resistors and no encoder |
+
+On 26, keep the Zero beside the breadboard to avoid loading the USB pair with terminal strips. No TDM roles change. Firmware must support the chosen routes. The reader and browser checks establish editable mappings only.
+
+The catalogue replay validates 132 mounting sheets, checks all assigned side GPIOs in the portable files, opens the alternative 02 in Hardware Designer and saves all 16 alternate projects through the wizard. It also checks filter intersections, price basis, URL reload, mobile widths and SVG text bounds. Each `sides/` folder holds a complete alternative for that build, including the matching Firmware Designer project. `prices.csv` lists the reference lines. A subtotal repeats per line and should be counted once per build.
+
 ## Where to start
 
 - [01 · Two-key remote](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=01) uses GP0 and GP1 on a loose Zero, with one active-low switch per input. The USB device uses no header pins. Keep the UART off those contacts.
-- [02 · Pocket piano](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=02) uses GP10 BCLK, GP11 WSEL and GP12 DIN on the purple line module. The photographed 3–5 V VIN variant can take local 3V3 after checking supply margin. Do not feed its 3Vo output. Connect to a line input. Check the [UDA1334A breakout reference](https://learn.adafruit.com/adafruit-i2s-stereo-decoder-uda1334a/pinouts) against the actual module.
+- [02 · Pocket piano](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=02) uses GP10 BCLK, GP11 WSEL and GP12 DIN on the purple line module. The 3–5 V VIN variant can take local 3V3 after checking supply margin. Do not feed its 3Vo output. Connect to a line input. Check the [UDA1334A breakout reference](https://learn.adafruit.com/adafruit-i2s-stereo-decoder-uda1334a/pinouts) against the actual module.
 - [19 · Buttons and piano](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=19) combines the two unchanged harnesses. The socket carrier is an isolated-pad perfboard with a 16 × 15 hole area. The outside hole centres span 38.10 × 35.56 mm. Dry fit the sockets and USB cable. The alternate breadboard drawing keeps all modules on flying leads so the short edge GPIOs stay independent. The two drawings are alternatives.
 - [17 · USB studio](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=17) uses a separate WeAct host setup and the USB audio adapter. [27–30](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=27) use only the two-board A/C subset of the recorded TDM fixture. Start with one PC and two independent USB cables. Do not connect positive rails together.
 
 ## Five more boards · builds 31–50
 
-[Show the 20 additions](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?collection=new) or filter by processor and parts. The first 30 numbers and their files remain stable. **Boards on hand** refers to processors. Check cables, headers, media and any extra devices in the selected parts list. The original Linux Zero builds do not depend on Wi-Fi. The RP2350-PiZero is a purchase candidate. Its board-only estimate comes from the [January survey](../../docs/board-survey.md).
+[Show the 20 additions](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?collection=new) or filter by processor and parts. The first 30 numbers remain stable. Check cables, headers, media and any extra devices in the selected parts list. The original Linux Zero builds do not depend on Wi-Fi. Board estimates use the [January survey](../../docs/board-survey.md).
 
 | Builds | Processor and starting point | Wiring evidence and boundaries |
 |---|---|---|
@@ -25,11 +47,11 @@ The [additional profile generator](../../configurator/web/hardware-design/bench-
 
 ## Evidence and limits
 
-The primary baseline was caaf72a9 and the wizard baseline was 3e7413ca. A fresh read-only camera frame at 13:36:59 UTC (age 0.25 s) showed the purple jack board on the green mini breadboard. Earlier front and rear close-ups established the 1334 family marking, header labels and VIN range. The live view alone did not identify silicon or continuity. The panel and loose module photos also show the WeAct, YD, Zero, small display, SPI reader, microphone, amplifier and strip. No images or device identities are included.
+The primary baseline was caaf72a9 and the wizard baseline was 3e7413ca. Prototype close-ups established module families and header orientation. A visible label alone cannot establish silicon, contact clearance or continuity. The public illustrations use original vector artwork.
 
 | Evidence | Decision |
 |---|---|
-| [Parts ledger](../../hardware/inventory.md) and [earlier close-up notes](../probe-hub/docs/bench-build.md#what-the-close-ups-show) | Reuse the reported encoders and buttons, confirm contacts, and check the actual spare count. The ten TLV320AIC3101s are loose ICs. The WM8960 and PCM5102 examples in the general guide do not establish stock. |
+| [Earlier close-up notes](../probe-hub/docs/bench-build.md#what-the-close-ups-show) | Confirm contact groups on encoders and buttons. Use assembled audio modules for these designs. |
 | [Common pins](../../firmware/breadboard-builds.md#L42-L51), [R9g contact list](../environment/r9g/pins.csv) and [Zero orientation](../probe-hub/r74/README.md#one-connector-convention) | On a loose Zero or YD use the common map. GP8/9 as encoder phases are a proposed use when the strip, MCLK and TDM are absent. Carrier coordinates translate the recorded Zero grid, columns 29–35 and rows 1–9, to E2–K10. [Zero schematic](https://files.waveshare.com/upload/4/4c/RP2040_Zero.pdf) |
 | [R95](../probe-hub/r95/README.md) and [R131](../probe-hub/r131/README.md) | OLED acknowledged 0x3C and showed a visible change. Controller unknown. GP19 stayed high and the SD card never entered idle. Keep the fitted audio and SPI wiring inactive and isolate the warm Mic 1. Stereo capture requires two known-good microphones. The [INMP441 example](https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf#page=11) and [MAX98357A reference](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts) describe the assumed modules. Confirm speaker ratings. |
 | [R9g leads 106–110](../environment/r9g/wires.csv), [installed map](../environment/BENCH.md#board-and-peripheral-map) and [USB replay](../usb-descriptors/r112/README.md) | GP22 is the optional line route on a fresh WeAct build. On the existing panel it stays open. USB audio had a separate streaming trial. Confirm protected host power on any new socket. |
@@ -47,6 +69,9 @@ node labs/hardware-design/bench-check.mjs
 export BENCH_OUT="$(mktemp -d)"
 node labs/hardware-design/bench-browser.cjs
 node labs/hardware-design/bench-check.mjs
+node labs/hardware-design/shop-check.mjs
+# With esbuild on PATH, include the interactive offline catalogue.
+python3 labs/hardware-design/shop-export.py
 (cd "$BENCH_OUT" && zip -qr ../miniMIDI-Breadboard.zip .)
 ```
 
@@ -57,6 +82,6 @@ The affected surfaces are the guide, Hardware Designer, wizard and Firmware Desi
 
 ### Expansion replay from 3a985e30
 
-The updated replay checks 50 distinct assemblies and validates native USB exclusivity, PIO D+/D− pin pairs, card contacts, panel conflicts and the two different CPU families in the existing R9 pair. The browser test exports 50 hardware designs, 50 racks and 42 RP firmware projects. It checks the Linux boundary and reopens the Linux rack without attaching a different processor. The printable set contains a 50-page catalogue, a 20-page supplement and the original three carrier layouts. Compare every numbered file under 01–30 against the previous export before handoff.
+The updated replay checks 50 distinct assemblies and validates native USB exclusivity, PIO D+/D− pin pairs, card contacts, panel conflicts and the two different CPU families in the existing R9 pair. The browser test exports 50 hardware designs, 50 racks and 42 RP firmware projects. It checks the Linux boundary and reopens the Linux rack without attaching a different processor. The printable set contains a 50-page catalogue, a 20-page supplement and the original three carrier layouts. Check the original pin maps separately from the optional side-header routes.
 
 The new sample runs each exercised 750 local blocks. Builds 33 and 37 peaked at 32.5%, 41 at 16.5%, 46 at 22.5% and 50 at 33.6%. Build 49 produced C3 and G3 in the first MIDI block. These results are from WebAssembly, with a Pico 2 budget for Linux. No USB audio transfers, real-time guarantees or physical HAT operation follow from these runs. Use the same on-device replay for RP2040-PiZero, Linux Zero and Linux Zero 2 W when those target owners next check the shared experience. No firmware was installed.
