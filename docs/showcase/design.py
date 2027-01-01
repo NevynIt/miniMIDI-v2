@@ -80,6 +80,31 @@ def export(out):
         "../../configurator/hardware-design/board.html",
     ))
 
+    # The public Board Live page doubles as the download page for these examples.
+    examples_source = ROOT / "labs/hardware-design/ws34641"
+    examples_out = design / "hardware-design/ws34641"
+    examples_out.mkdir(exist_ok=True)
+    for name in ("WS34641-Live", "WS34641-Steps"):
+        shutil.copyfile(examples_source / f"{name}.yaml", examples_out / f"{name}.yaml")
+        shutil.copyfile(examples_source / "artifacts" / f"{name}.uf2", examples_out / f"{name}.uf2")
+    shutil.copyfile(examples_source / "THIRD-PARTY.txt", examples_out / "THIRD-PARTY.txt")
+    board = design / "hardware-design/board.html"
+    downloads = """    <details id="examples" open>
+      <summary>Waveshare RP2350-USB-C 34641 downloads</summary>
+      <p>Download a ready-to-flash UF2 for this board, or open the editable YAML project in Firmware Designer.</p>
+      <ul>
+        <li>Live · <a href="ws34641/WS34641-Live.uf2" download>UF2</a> · <a href="ws34641/WS34641-Live.yaml" download>project YAML</a></li>
+        <li>Steps · <a href="ws34641/WS34641-Steps.uf2" download>UF2</a> · <a href="ws34641/WS34641-Steps.yaml" download>project YAML</a></li>
+      </ul>
+      <p><a href="https://github.com/NevynIt/miniMIDI-v2/tree/main/labs/hardware-design/ws34641">Setup and source</a> ·
+        <a href="ws34641/THIRD-PARTY.txt">Third-party notices</a></p>
+    </details>
+"""
+    html = board.read_text()
+    if "  </main>" not in html:
+        raise ValueError("Board Live is missing its main section")
+    board.write_text(html.replace("  </main>", downloads + "  </main>", 1))
+
     # The listening room uses the listener's own Pack or its original built-in demo.
     circuit = out / "circuit-tracks"
     copy_tracked("labs/usb-descriptors/r198/site", circuit)
