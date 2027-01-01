@@ -1,0 +1,41 @@
+# Home builds · 1 January 2027
+
+[Browse the 30 builds](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html) and select any combination of filters. Select **Use in wizard** to take the chosen wiring and a starter rack into the two designers. Each number refers to one alternative assembly. Hardware YAML carries an editable design, a portable pin snapshot and the original parts and wiring notes. If you edit a pin in Hardware Designer the saved connections take precedence over those historical notes.
+
+## Where to start
+
+- [01 · Two-key remote](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=01) uses GP0 and GP1 on a loose Zero, with one active-low switch per input. The USB device uses no header pins. Keep the UART off those contacts.
+- [02 · Pocket piano](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=02) uses GP10 BCLK, GP11 WSEL and GP12 DIN on the purple line module. The photographed 3–5 V VIN variant can take local 3V3 after checking supply margin. Do not feed its 3Vo output. Connect to a line input. Check the [UDA1334A breakout reference](https://learn.adafruit.com/adafruit-i2s-stereo-decoder-uda1334a/pinouts) against the actual module.
+- [19 · Buttons and piano](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=19) combines the two unchanged harnesses. The socket carrier is an isolated-pad perfboard with a 16 × 15 hole area. The outside hole centres span 38.10 × 35.56 mm. Dry fit the sockets and USB cable. The alternate breadboard drawing keeps all modules on flying leads so the short edge GPIOs stay independent. The two drawings are alternatives.
+- [17 · USB studio](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=17) uses a separate WeAct host setup and the USB audio adapter. [27–30](https://ai.dweomyr.it/minimidi/configurator/hardware-design/bench.html?build=27) use only the two-board A/C subset of the recorded TDM fixture. Start with one PC and two independent USB cables. Do not connect positive rails together.
+
+## Evidence and limits
+
+The primary baseline was caaf72a9 and the wizard baseline was 3e7413ca. A fresh read-only camera frame at 13:36:59 UTC (age 0.25 s) showed the purple jack board on the green mini breadboard. Earlier front and rear close-ups established the 1334 family marking, header labels and VIN range. The live view alone did not identify silicon or continuity. The panel and loose module photos also show the WeAct, YD, Zero, small display, SPI reader, microphone, amplifier and strip. No images or device identities are included.
+
+| Evidence | Decision |
+|---|---|
+| [Parts ledger](../../hardware/inventory.md) and [earlier close-up notes](../probe-hub/docs/bench-build.md#what-the-close-ups-show) | Reuse the reported encoders and buttons, confirm contacts, and check the actual spare count. The ten TLV320AIC3101s are loose ICs. The WM8960 and PCM5102 examples in the general guide do not establish stock. |
+| [Common pins](../../firmware/breadboard-builds.md#L42-L51), [R9g contact list](../environment/r9g/pins.csv) and [Zero orientation](../probe-hub/r74/README.md#one-connector-convention) | On a loose Zero or YD use the common map. GP8/9 as encoder phases are a proposed use when the strip, MCLK and TDM are absent. Carrier coordinates translate the recorded Zero grid, columns 29–35 and rows 1–9, to E2–K10. [Zero schematic](https://files.waveshare.com/upload/4/4c/RP2040_Zero.pdf) |
+| [R95](../probe-hub/r95/README.md) and [R131](../probe-hub/r131/README.md) | OLED acknowledged 0x3C and showed a visible change. Controller unknown. GP19 stayed high and the SD card never entered idle. Keep the fitted audio and SPI wiring inactive and isolate the warm Mic 1. Stereo capture requires two known-good microphones. The [INMP441 example](https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf#page=11) and [MAX98357A reference](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts) describe the assumed modules. Confirm speaker ratings. |
+| [R9g leads 106–110](../environment/r9g/wires.csv), [installed map](../environment/BENCH.md#board-and-peripheral-map) and [USB replay](../usb-descriptors/r112/README.md) | GP22 is the optional line route on a fresh WeAct build. On the existing panel it stays open. USB audio had a separate streaming trial. Confirm protected host power on any new socket. |
+| [Wired R9](../../configurator/web/designs/wired-r9.yaml), [R280](../audio-buffers/r280/README.md) and [R278](../audio-buffers/r278/README.md) | A drives GP8/9 and GP4. C follows and returns on GP5. No second clock master, Zero transmitter, implicit lane lease, discovery wiring, slot count or bridge allocation. The physical digital trials do not cover the new musical combinations. |
+
+The browser exercises a musical sketch with generated MIDI events. Microphone profiles consume the I²S clock pair and expose a separate SD input. Two microphones share one logical receiver. Switch and encoder assignments describe intended controls. No host firmware, microphone stream, distributed deployment or real-time performance is implied. USB host and the two-CPU configurations need additional integration. No physical operations took place.
+
+## Reproduce the handoff
+
+Deploy the Hardware Designer model, matching Firmware Designer hardware reader and complete guide directory together. See the [reader rebuild](README.md#build-and-replay). The four added profile IDs select RP2040 or RP2350B resources for planning. No boot image is selected. Run from the repository root with Node 22 and Playwright installed. Use the existing authenticated services or the lab interfaces.
+
+```sh
+export DESIGNER_ORIGIN=http://127.0.0.1:8115
+node labs/hardware-design/bench-check.mjs
+export BENCH_OUT="$(mktemp -d)"
+node labs/hardware-design/bench-browser.cjs
+node labs/hardware-design/bench-check.mjs
+(cd "$BENCH_OUT" && zip -qr ../miniMIDI-Breadboard.zip .)
+```
+
+All 30 distinct signal maps passed both readers and the hardware editor round trip. The browser test checked filters and widths 320, 390, 768 and 1280, opened 02 in Hardware Designer and saved all 30 projects through the wizard. It also reopened and saved 30 in Firmware Designer with both processors intact. WebAssembly ran 750 blocks per example. 01 returned C3 and G3, 02 peaked at 32.5% and 30 peaked at 16.5%. The offline check compares embedded hardware and rack data with both separate YAML files and rejects a stale pin assignment. It produces the illustrated index, 30-page PDF and three carrier sheets. The existing guide and wizard replays, 895 model cases and Pico/Compute transfers passed. The configurator suite passed 73 tests with the private fixture skipped.
+
+The affected surfaces are the guide, Hardware Designer, wizard and Firmware Designer reader. Repeat the same cases if any shared profile, GPIO rule or module key changes. No change to the nine target builds, bench assignments or round state.

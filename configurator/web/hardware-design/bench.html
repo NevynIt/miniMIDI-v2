@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Breadboard builds · miniMIDI Labs</title>
+  <link rel="stylesheet" href="guide.css" />
+  <link rel="stylesheet" href="bench.css" />
+  <header>
+    <nav aria-label="Labs">
+      <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"
+        ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <rect width="30" height="30" rx="8" fill="#58e1bc" />
+          <path
+            d="M6 17v-4m6 10V7m6 13V10m6 7v-4"
+            stroke="#142737"
+            stroke-width="3"
+            stroke-linecap="round"
+          /></svg
+        >miniMIDI</a
+      >
+      <a href="./">Board finder</a><a href="wizard.html">Setup wizard</a
+      ><a href="#inventory">Parts &amp; evidence</a>
+    </nav>
+  </header>
+  <main>
+    <section class="top">
+      <small>Hardware Design Lab &nbsp; / &nbsp; Breadboard &amp; perfboard</small>
+      <h1>Build with what you have</h1>
+      <p>
+        30 musical experiments for loose modules. Pick a build, check the wires and take its GPIO map
+        into the wizard. Each build reuses parts from the same collection.
+      </p>
+      <div id="starters"></div>
+    </section>
+    <div class="selector">
+      <div id="filters"></div>
+      <label
+        >Processor
+        <select id="chip">
+          <option value="">All boards</option>
+        </select></label
+      >
+      <span id="count" role="status"></span>
+    </div>
+    <div class="work">
+      <div class="picker">
+        <label
+          >Choose a build
+          <select id="jump"></select
+        ></label>
+        <div id="list"></div>
+      </div>
+      <section id="detail" aria-live="polite"></section>
+    </div>
+    <section id="inventory">
+      <h2>What is in the parts bin?</h2>
+      <p>
+        The R9 wiring record and earlier close-ups document a WeAct RP2350B, two YD boards, two
+        RP2040-Zeros in service, a small I²C OLED, a SPI card reader, two round I²S microphones and an
+        RGB strip. The older photos show two MAX98357A modules. R9 lists one installed amp. Use loose
+        boards and leave the installed probe and compute Zero in place.
+      </p>
+      <p>
+        The R95 bench check confirmed the OLED at 0x3C. R131 recorded a warm microphone, GP19 stuck high
+        and a failed card reset on the assembled panel. Leave Mic 1 disconnected. Use separate,
+        known-good parts for these designs. The USB audio card and black hub are alternatives for
+        playback in build 17.
+      </p>
+      <p>
+        The purple line board matches the photographed 1334 family and pin labels. Its exact chip
+        marking, the microphone silicon and the OLED controller remain unconfirmed. The line connection
+        to WeAct GP22 is optional and recorded as open. The ten TLV320AIC3101 codecs in stock are bare
+        ICs. This collection needs no codec carrier.
+      </p>
+      <p>
+        Buttons, encoders, sockets and perfboard are reusable. Confirm contact pairs with power off.
+        Check module labels and supply capacity. Host ports need extra parts. Each sheet describes
+        proposed wiring and a musical goal. The browser exercises a rack with synthetic notes. It does
+        not operate the bench.
+      </p>
+      <p>
+        Pin references · <a href="https://www.waveshare.com/wiki/RP2040-Zero">RP2040-Zero</a> ·
+        <a href="https://learn.adafruit.com/adafruit-i2s-stereo-decoder-uda1334a/pinouts"
+          >UDA1334A reference</a
+        >
+        ·
+        <a href="https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts"
+          >MAX98357A reference</a
+        >
+        ·
+        <a href="https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf#page=11"
+          >INMP441 reference</a
+        >
+      </p>
+    </section>
+  </main>
+  <script type="module" src="bench-page.mjs"></script>
+</html>

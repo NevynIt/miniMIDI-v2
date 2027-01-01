@@ -44,6 +44,10 @@ const boardPlatforms = new Map([
   ['pico2', 'RP2350A'],
   ['weactR9', 'RP2350B'],
   ['ydR9', 'RP2040'],
+  ['bench_zero', 'RP2040'],
+  ['bench_yd', 'RP2040'],
+  ['bench_charlie', 'RP2040'],
+  ['bench_weact', 'RP2350B'],
   // These embedded Board guide profiles share a silicon budget only.
   // Board-specific wiring, memory, drivers and boot images remain separate.
   ...['zero', 'zeroM', 'feather', 'qt', 'pi2040', 'picoW', 'x2040', 'xplus', 'plus2040', 'zeroHost'].map(id => ['guide_' + id, 'RP2040']),

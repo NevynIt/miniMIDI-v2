@@ -6,6 +6,8 @@ Hardware Designer hosts this guide through its [existing authenticated route](..
 
 ## Guided setup
 
+[Build from loose parts](BREADBOARD.md) covers 30 breadboard and perfboard options, the Zero socket carriers, evidence and printable exports.
+
 Open the [setup wizard](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html) or start with [Pico 2 and sequencer](https://ai.dweomyr.it/minimidi/configurator/hardware-design/wizard.html?items=pico2-1&goals=synth,seq). The Board Finder also opens the wizard with selected products, quantities, assembly method and goals.
 
 1. Pick musical goals and optional ports or controls. Each suggestion covers the requested features on paper. Read the hardware notes before buying. The estimate counts priced products once, with kit contents listed underneath. It excludes later edits, unpriced items and accessories.

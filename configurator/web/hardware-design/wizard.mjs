@@ -1,4 +1,5 @@
 import { labels, items, kit, coverage, missing, modules } from './match.mjs'
+import { builds, boards, makeBench } from './bench.mjs'
 import { makeDesign, problem } from './design.mjs'
 import { readDesign } from '../files.mjs'
 import { firmwareInput } from '../model/hardware.mjs'
@@ -22,6 +23,7 @@ const names = (rows) =>
   rows.map((r) => (r.qty === 1 ? '' : r.qty + ' × ') + items.get(r.code).name).join(' + ')
 const usd = (cents) => '$' + (cents / 100).toFixed(2)
 function price(rows) {
+  if (isRecipe(rows)) return 'From the parts bin'
   const { total, unpriced } = coverage(rows)
   return unpriced ? (total ? usd(total) + ' + unpriced parts' : 'Price pending') : usd(total)
 }
@@ -48,12 +50,25 @@ const purposes = {
   monitor: ['Process MIDI', 'Filter notes or add an arpeggiator.'],
 }
 const params = new URLSearchParams(location.search)
-const requested = (params.get('goals') || '').split(',').filter((k) => Object.hasOwn(labels, k))
+const recipe = builds.find((b) => b.number === params.get('bench'))
+if (recipe)
+  items.set(recipe.code, {
+    ...recipe,
+    name: recipe.number + ' · ' + recipe.name + ' · ' + boards[recipe.board],
+    price: null,
+    url: 'bench.html?build=' + recipe.number,
+    note: recipe.trial,
+  })
+const isRecipe = (rs) => recipe && rs.length === 1 && rs[0].code === recipe.code
+const requested =
+  recipe?.goals ?? (params.get('goals') || '').split(',').filter((k) => Object.hasOwn(labels, k))
 const goals = new Set(requested)
-const initial = (params.get('items') || '').split(',').map((s) => {
-  const [code, n] = s.split('-')
-  return { code, qty: Number(n) }
-})
+const initial = recipe
+  ? [kit(recipe.code)]
+  : (params.get('items') || '').split(',').map((s) => {
+      const [code, n] = s.split('-')
+      return { code, qty: Number(n) }
+    })
 let imported = !problem(initial) ? initial : null
 if (!Object.keys(purposes).some((k) => goals.has(k))) {
   const fallback = imported && !coverage(imported).features.has('synth') ? 'seq' : 'synth'
@@ -69,6 +84,7 @@ const music = {
   effects: [],
   midi: goals.has('monitor') ? ['filter'] : [],
   tempo: 120,
+  ...structuredClone(recipe?.music),
 }
 let step = 0,
   unlocked = 0,
@@ -256,6 +272,7 @@ const candidates = () => {
   const fits = (rs) => !problem(rs) && !missing(rs, wants).length
   const count = Number($('quantity').value)
   const simple = [...items.keys()]
+    .filter((code) => code !== recipe?.code)
     .map((code) => [goals.has('bank') && modules.includes(code) ? { code, qty: count } : kit(code)])
     .filter(fits)
   const preferences = goals.has('bridge')
@@ -266,12 +283,13 @@ const candidates = () => {
     const c = coverage(rs)
     return 100 + c.total + 1e6 * Number(!!c.unpriced)
   }
+  if (recipe && imported) return [imported]
   const choices = simple.sort((a, b) => rank(a) - rank(b))
   if (!choices.length || goals.has('duo') || goals.has('tdm')) {
     const pairs = []
-    const codes = [...items.keys()].filter(
-      (code) => !simple.some((s) => s[0].code === code) && code !== 'duo',
-    )
+    const codes = [...items.keys()]
+      .filter((code) => code !== recipe?.code)
+      .filter((code) => !simple.some((s) => s[0].code === code) && code !== 'duo')
     for (const [i, left] of codes.entries())
       for (const right of codes.slice(i)) {
         const pair = right === left ? [{ code: left, qty: 2 }] : [kit(left), kit(right)]
@@ -354,7 +372,7 @@ async function choose(next) {
   $('hardwareYaml').disabled = $('edit').disabled = true
   $('edits').textContent = ''
   try {
-    const result = await makeDesign(rows, [...goals], mount)
+    const result = isRecipe(rows) ? await makeBench(recipe) : await makeDesign(rows, [...goals], mount)
     if (token !== version) return
     hardware = result
     showShopping()
@@ -367,6 +385,12 @@ function showShopping() {
   const h = check.hardware
   const box = $('shopping')
   box.replaceChildren(element('h2', 'What to buy'))
+  const bin = isRecipe(rows)
+  if (bin) {
+    box.replaceChildren(element('h2', 'From the parts bin'))
+    const details = design.extensions?.bench
+    if (details) box.append(info(details.bom.join(' · ')), info(details.scope, 'fine'))
+  }
   const ul = element('ul')
   for (const row of rows) {
     const item = items.get(row.code),
@@ -403,7 +427,9 @@ function showShopping() {
   box.append(
     ul,
     info(
-      'USD for listed parts only. Allow for power, cables, shipping and any controller you do not already own.',
+      bin
+        ? 'Open the build name for the original wire list. Check any edits in Hardware Designer.'
+        : 'USD for listed parts only. Allow for power, cables, shipping and any controller you do not already own.',
       'fine',
     ),
   )
@@ -413,7 +439,7 @@ function showShopping() {
   if (goals.has('usb')) extras.push('compatible USB audio adapter')
   if ((goals.has('expand') || (goals.has('bridge') && f.has('host'))) && !f.has('hub'))
     extras.push('powered hub for multiple USB instruments')
-  if (goals.has('synth') && !f.has('audio') && !f.has('dac'))
+  if (goals.has('synth') && !f.has('audio') && !f.has('dac') && !(bin && recipe.fit.includes('usb')))
     extras.push('an audio destination for standalone playback')
   if (extras.length) box.append(info('Also budget for ' + extras.join(', ') + '.'))
   if (mount !== 'Separate boards')
@@ -442,7 +468,7 @@ function showShopping() {
   const advice = design.extensions?.boardGuide?.review || []
   if (advice.length) {
     const details = element('details')
-    details.append(element('summary', 'What to check before buying'))
+    details.append(element('summary', bin ? 'Assembly notes' : 'What to check before buying'))
     for (const text of advice) details.append(info(text, 'fine'))
     box.append(details)
   }
@@ -640,6 +666,8 @@ async function review() {
       ),
     )
     const issues = [...result.reasons, ...result.review, ...result.notes]
+    if (isRecipe(rows) && hardware.design.extensions?.bench)
+      issues.push(hardware.design.extensions.bench.scope)
     if (result.time > 32000 / 48)
       issues.push('One core may miss the audio deadline. Try removing a sound layer or effect.')
     if (result.reasons.length)
