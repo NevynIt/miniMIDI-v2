@@ -26,7 +26,7 @@ def copy_tracked(source, destination, excluded=()):
         relative = name.removeprefix(prefix)
         name_path = Path(relative)
         if relative.startswith(excluded) or (
-            name_path.suffix not in EXTENSIONS and name_path.name != "LICENSES"
+            name_path.suffix not in EXTENSIONS and name_path.name not in {"LICENSE", "LICENSES"}
         ):
             continue
         path = (ROOT / name).resolve(strict=True)
