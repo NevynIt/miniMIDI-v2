@@ -74,6 +74,12 @@ def export(out):
             "../../apc-emulator/standard/inventory.html",
         ))
 
+    workshop = standard / "designer/workshop.js"
+    workshop.write_text(workshop.read_text().replace(
+        "/minimidi/configurator/hardware-design/board.html",
+        "../../configurator/hardware-design/board.html",
+    ))
+
     # The listening room uses the listener's own Pack or its original built-in demo.
     circuit = out / "circuit-tracks"
     copy_tracked("labs/usb-descriptors/r198/site", circuit)

@@ -56,6 +56,7 @@ SEQUENCER_ROUNDS = {"clock": 206, "edit": 262, "keep": 244, "player": 243, "sram
 
 # Short descriptions for generated pages and views that share one HTML source.
 DESCRIPTIONS = {
+    "configurator/hardware-design/board.html": "Control MIDI and monitor audio on a compatible Waveshare RP2350-USB-C board over Web Serial.",
     "configurator/hardware-design/controllers/": "Play a browser MIDI controller and route its notes into the wizard rack.",
     "configurator/hardware-design/webtracks/": "Sequence browser instruments and drums with the synthetic starter pack or a local Pack.",
     "configurator/": "Choose boards, assign roles and inspect a design.",
