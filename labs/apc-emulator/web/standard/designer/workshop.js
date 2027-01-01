@@ -542,14 +542,17 @@ function firmwareWorkshop(host) {
    old.outerHTML=results();
    $('fwWorkshop').querySelector('.fw-memory').outerHTML=memory();
  });
- const fromHardware=new URL(location.href).searchParams.get('handoff');
+ let fromHardware=new URL(location.href).searchParams.get('handoff');
  const origin=location.port==='8103'?location.origin.replace(/:8103$/,':8115'):location.origin;
  window.addEventListener('message',e=>{
    if(dialog?.open&&e.source===frame.contentWindow&&e.origin===location.origin&&e.data?.kind==='designer-project'){
      accept(e.data.project,e.data.mode==='sample'?'clip':'project').catch(fail);
    }
-   if(fromHardware&&window.opener&&e.source===window.opener&&e.origin===origin&&e.data?.kind==='designer-hardware'&&e.data.token===fromHardware){
-     attach(e.data.file).catch(fail);
+   if(fromHardware&&window.opener&&e.source===window.opener&&e.origin===origin&&
+      ['designer-hardware','designer-rack'].includes(e.data?.kind)&&e.data.token===fromHardware&&e.data.file instanceof Blob){
+     fromHardware=null;
+     const load=e.data.kind==='designer-rack'?openFile:attach;
+     load(e.data.file).catch(fail);
      const here=new URL(location.href);here.searchParams.delete('handoff');history.replaceState(null,'',here.href);
    }
  });

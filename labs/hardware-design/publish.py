@@ -43,8 +43,8 @@ products = [
     ('pi2040 bridge host pc sd', 'Bridge', 'Waveshare RP2040-PiZero', 9.99, 'RP2040-PiZero', 'Headless. Stock LCD HAT keys conflict with USB and SD.'),
     ('pi2350 bridge host pc sd', 'Bridge', 'Waveshare RP2350-PiZero', 9.99, 'RP2350-PiZero', 'Bare board with microSD slot. Verify J2 before host use.'),
     ('linux host sd', 'Instrument', 'Raspberry Pi Zero', None, 'Raspberry Pi Zero', 'Linux reuse option. One OTG data port. Allow for a hub and USB audio.'),
-    ('pico pc', 'Module', 'Raspberry Pi Pico', None, 'Pico and Pico 2', 'Stock RP2040 target. Add peripherals in Hardware Designer.'),
-    ('pico2 pc', 'Module', 'Raspberry Pi Pico 2', None, 'Pico and Pico 2', 'Stock RP2350A target. Add peripherals in Hardware Designer.'),
+    ('pico pc', 'Module', 'Raspberry Pi Pico', 4.00, 'Pico and Pico 2', 'Stock RP2040 target. Add peripherals in Hardware Designer.'),
+    ('pico2 pc', 'Module', 'Raspberry Pi Pico 2', 5.00, 'Pico and Pico 2', 'Stock RP2350A target. Add peripherals in Hardware Designer.'),
     ('picoUsb pc host bridge', 'Bridge', 'Pico 2 + USB host socket', None, 'Pico and Pico 2', 'PIO host on GP4 and GP5. Supply the external socket.'),
     ('picoAudio pc host bridge screen sd dac', 'Instrument', 'Pico 2 + OLED, SDIO, I²S DAC and USB', None, 'Pico and Pico 2', 'Editable reference with external DAC and PIO host socket on GP14 and GP15.'),
     ('playback screen sd dac', 'Instrument', 'Pico + OLED, SPI card and I²S DAC', None, 'Pico and Pico 2', 'Editable playback wiring. Budget all three peripherals.'),
@@ -55,7 +55,7 @@ products = [
     ('xplus pc', 'Module', 'Seeed XIAO RP2040 Plus', None, 'XIAO RP2040 family', 'Side headers mapped. Check the underside pads before extending.'),
     ('plus2040 pc', 'Module', 'Waveshare RP2040-Plus', None, 'Waveshare RP2040-Plus', 'Common breadboard pin subset. Confirm the fitted flash.'),
     ('plus2350 pc', 'Module', 'Waveshare RP2350-Plus', None, 'RP2350-Plus', 'Common breadboard pin subset. Confirm the fitted flash.'),
-    ('picoH pc', 'Module', 'Raspberry Pi Pico H', None, 'Pico and Pico 2', 'Header version of the RP2040 Pico. Common breadboard map.'),
+    ('picoH pc', 'Module', 'Raspberry Pi Pico H', 5.00, 'Pico and Pico 2', 'Header version of the RP2040 Pico. Common breadboard map.'),
     ('picoW pc wifi', 'Module', 'Raspberry Pi Pico W / WH', None, 'Pico and Pico 2', 'WH has fitted headers. Common pin subset only. Allow for wireless firmware.'),
     ('pico2W pc wifi', 'Module', 'Raspberry Pi Pico 2 W', None, 'Pico and Pico 2', 'Header GPIO subset. Budget wireless services separately.'),
     ('xHost pc bridge host', 'Bridge', 'XIAO RP2350 + PIO host socket', 4.90, 'RP2350', 'Module price only. Add a powered socket on D6 and D7.'),
@@ -82,6 +82,21 @@ def article(source):
     return result.replace('<table>', '<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>').replace('</table>', '</table></div>')
 
 
+# Itemize priced kits for the wizard. Each line uses the survey's own listing.
+xiao = ('Seeed XIAO RP2350', 'RP2350', 490)
+hat = ('Waveshare 1.3-inch LCD HAT', 'LCD HAT', 1399)
+bar = ('Bela Trill Bar', 'Bela Trill Bar', 1900)
+kits = {
+    'duo': [('2 × Seeed XIAO RP2350', 'RP2350', 980)],
+    'hat': [('Waveshare RP2350-PiZero', 'RP2350-PiZero', 999), hat],
+    'linux2': [('Raspberry Pi Zero 2 W', 'Pi Zero 2 W', 1500), hat],
+    'oled': [xiao, ('XIAO Expansion Board', 'XIAO Expansion Board', 1490)],
+    'display': [xiao, ('Seeed Round Display', 'Round Display', 1800)],
+    'pads': [xiao, ('MPR121 breakout', 'MPR121 breakout', 795)],
+    'strip': [xiao, bar],
+    'qt': [('Adafruit QT Py RP2040', 'Adafruit QT Py RP2040', 995), bar],
+}
+
 catalogue = []
 cards = []
 with (WEB / 'boards.csv').open('w', newline='') as f:
@@ -91,6 +106,11 @@ with (WEB / 'boards.csv').open('w', newline='') as f:
         code, *features = spec.split()
         url = links[key]
         catalogue.append(dict(code=code, role=role, name=name, price=price, url=url, note=note, features=features))
+        if code in kits:
+            parts = [dict(name=label, url=links[ref], cents=cents) for label, ref, cents in kits[code]]
+            if sum(part['cents'] for part in parts) != round(price * 100):
+                raise ValueError(f'Check the parts subtotal for {code}')
+            catalogue[-1]['parts'] = parts
         cost = f'{price:.2f}' if price is not None else ''
         writer.writerow([role, name, cost, note, url])
         cards.append(f'''<li data-code="{code}" data-use="{role}" data-usd="{cost}">

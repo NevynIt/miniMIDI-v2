@@ -26,8 +26,8 @@ Module,Waveshare RP2350-Zero-M,5.79,Header variant for sockets or perfboard. Upp
 Bridge,Waveshare RP2040-PiZero,9.99,Headless. Stock LCD HAT keys conflict with USB and SD.,https://www.waveshare.com/product/rp2040-pizero.htm
 Bridge,Waveshare RP2350-PiZero,9.99,Bare board with microSD slot. Verify J2 before host use.,https://www.waveshare.com/rp2350-pizero.htm
 Instrument,Raspberry Pi Zero,,Linux reuse option. One OTG data port. Allow for a hub and USB audio.,https://www.raspberrypi.com/products/raspberry-pi-zero/
-Module,Raspberry Pi Pico,,Stock RP2040 target. Add peripherals in Hardware Designer.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
-Module,Raspberry Pi Pico 2,,Stock RP2350A target. Add peripherals in Hardware Designer.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Module,Raspberry Pi Pico,4.00,Stock RP2040 target. Add peripherals in Hardware Designer.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Module,Raspberry Pi Pico 2,5.00,Stock RP2350A target. Add peripherals in Hardware Designer.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
 Bridge,Pico 2 + USB host socket,,PIO host on GP4 and GP5. Supply the external socket.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
 Instrument,"Pico 2 + OLED, SDIO, I²S DAC and USB",,Editable reference with external DAC and PIO host socket on GP14 and GP15.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
 Instrument,"Pico + OLED, SPI card and I²S DAC",,Editable playback wiring. Budget all three peripherals.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
@@ -38,7 +38,7 @@ Module,Seeed XIAO RP2040,,Eleven header GPIOs. D3 is GP29. Check the board defin
 Module,Seeed XIAO RP2040 Plus,,Side headers mapped. Check the underside pads before extending.,https://wiki.seeedstudio.com/XIAO-RP2040/
 Module,Waveshare RP2040-Plus,,Common breadboard pin subset. Confirm the fitted flash.,https://www.waveshare.com/wiki/RP2040-Plus
 Module,Waveshare RP2350-Plus,,Common breadboard pin subset. Confirm the fitted flash.,https://www.waveshare.com/wiki/RP2350-Plus
-Module,Raspberry Pi Pico H,,Header version of the RP2040 Pico. Common breadboard map.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+Module,Raspberry Pi Pico H,5.00,Header version of the RP2040 Pico. Common breadboard map.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
 Module,Raspberry Pi Pico W / WH,,WH has fitted headers. Common pin subset only. Allow for wireless firmware.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
 Module,Raspberry Pi Pico 2 W,,Header GPIO subset. Budget wireless services separately.,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
 Bridge,XIAO RP2350 + PIO host socket,4.90,Module price only. Add a powered socket on D6 and D7.,https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html

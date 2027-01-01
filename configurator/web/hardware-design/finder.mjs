@@ -1,3 +1,4 @@
+import { sendDesign } from './transfer.mjs'
 import {
   pairType,
   groups,
@@ -371,7 +372,7 @@ async function prepare() {
     if (h.review.length)
       preview.append(node('p', 'Designer checks · ' + h.review.join(' · '), 'warning'))
     preview.append(drawPins(d, h))
-    $('#openHD').disabled = $('#saveYaml').disabled = false
+    $('#wizard').disabled = $('#openHD').disabled = $('#saveYaml').disabled = false
     $('#openFW').disabled = !supported
     $('#status').textContent =
       main.id +
@@ -401,43 +402,17 @@ $('#saveYaml').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
 function openDesigner(firmware) {
-  const { file } = snapshot
-  const destination = firmware
-    ? new URL(
-        location.port === '8115'
-          ? location.origin.replace(/:8115$/, ':8103') + '/standard/planner.html?plan=build'
-          : '/minimidi/apc-emulator/standard/planner.html?plan=build',
-        location.origin,
-      )
-    : new URL('../', location.href)
-  const token = crypto.getRandomValues(new Uint32Array(4)).join('-')
-  destination.searchParams.set(firmware ? 'handoff' : 'guide', token)
-  const child = window.open(destination)
-  const fail = () => {
-    if (snapshot?.file === file)
-      $('#status').textContent = 'Could not reach the designer. Download the YAML and open it manually.'
-  }
-  if (!child) return fail()
-  const timer = setTimeout(() => {
-    window.removeEventListener('message', ready)
-    fail()
-  }, 60000)
-  function ready(event) {
-    if (
-      event.source !== child ||
-      event.origin !== destination.origin ||
-      event.data?.kind !== (firmware ? 'designer-ready' : 'guide-ready') ||
-      event.data.token !== token
-    )
-      return
-    clearTimeout(timer)
-    window.removeEventListener('message', ready)
-    child.postMessage(
-      { kind: firmware ? 'designer-hardware' : 'guide-design', token, file },
-      destination.origin,
-    )
-  }
-  window.addEventListener('message', ready)
+  sendDesign(snapshot.file, firmware ? 'designer-hardware' : 'guide-design', () => {
+    $('#status').textContent = 'Could not reach the designer. Download the YAML and open it manually.'
+  })
+}
+$('#wizard').onclick = () => {
+  const params = new URLSearchParams({
+    items: rows.map((r) => r.code + '-' + r.qty).join(','),
+    goals: wants.join(','),
+    mount: mount.value,
+  })
+  location.assign('wizard.html?' + params)
 }
 $('#openHD').onclick = () => openDesigner(false)
 $('#openFW').onclick = () => openDesigner(true)

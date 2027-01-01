@@ -859,6 +859,22 @@ if (files && window.opener && guideToken && /^\d+(-\d+){3}$/.test(guideToken)) {
     history.replaceState(null, '', location.pathname)
     attempt(async () => {
       if (replaceDesign(await files.readDesign(event.data.file))) {
+        if (event.data.returnToWizard === true) {
+          const use = document.createElement('button')
+          use.id = 'return-to-wizard'
+          use.textContent = 'Use in wizard'
+          use.onclick = () => attempt(async () => {
+            if (broken(PROJECT)) throw Error('Fix the hardware YAML first.')
+            if (parent.closed) throw Error('The wizard was closed. Save the design instead.')
+            const copy = portableDesign(design, profiles, { ...pcbs, ...savedBoards })
+            const file = await files.writeDesign(copy)
+            parent.postMessage({ kind: 'wizard-edits', token: guideToken, file }, location.origin)
+            use.remove()
+            notice('Sent to the wizard. Return to the wizard tab to continue.')
+            parent.focus()
+          })
+          $('save').before(use)
+        }
         visitSection($('pin-audit').hidden ? '#project' : '#pin-audit')
       }
     })
