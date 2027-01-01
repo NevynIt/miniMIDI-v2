@@ -44,6 +44,21 @@ const boardPlatforms = new Map([
   ['pico2', 'RP2350A'],
   ['weactR9', 'RP2350B'],
   ['ydR9', 'RP2040'],
+  // These embedded Board guide profiles share a silicon budget only.
+  // Board-specific wiring, memory, drivers and boot images remain separate.
+  ...['zero', 'zeroM', 'feather', 'qt', 'pi2040', 'picoW', 'x2040', 'xplus', 'plus2040', 'zeroHost'].map(id => ['guide_' + id, 'RP2040']),
+  ...['usbA', 'usbC', 'xiao', 'pads', 'strip', 'oled', 'display', 'geek',
+      'z2350', 'z2350M', 'round', 'plus2350', 'pico2W', 'xHost'].map(id => ['guide_' + id, 'RP2350A']),
+  ...['hat', 'pi2350', 'fruit'].map(id => ['guide_' + id, 'RP2350B']),
+  ['guidePeer_pico', 'RP2040'],
+  ['guidePeer_pico2', 'RP2350A'],
+  ['guide_esp', 'ESP32-S3'],
+  ['guide_sense', 'nRF52840'],
+  ['guide_nano', 'ESP32-P4'],
+  ['guide_tab', 'ESP32-P4'],
+  ['guide_teensy', 'i.MX RT1062'],
+  ['guide_linux', 'BCM2835'],
+  ['guide_linux2', 'RP3A0'],
 ])
 const refs = new Map(
   Object.entries({

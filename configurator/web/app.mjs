@@ -845,3 +845,25 @@ if (linked.has(example))
       explorer.bus('bay2h1Local')
     else openPanel($('ports')).scrollIntoView()
   })
+
+// A new tab keeps the user's existing project and drafts intact.
+const guideToken = params.get('guide')
+if (files && window.opener && guideToken && /^\d+(-\d+){3}$/.test(guideToken)) {
+  const parent = window.opener
+  const expire = () => window.removeEventListener('message', receive)
+  function receive(event) {
+    if (event.source !== parent || event.origin !== location.origin ||
+        event.data?.kind !== 'guide-design' || event.data.token !== guideToken ||
+        !(event.data.file instanceof Blob)) return
+    expire()
+    history.replaceState(null, '', location.pathname)
+    attempt(async () => {
+      if (replaceDesign(await files.readDesign(event.data.file))) {
+        visitSection($('pin-audit').hidden ? '#project' : '#pin-audit')
+      }
+    })
+  }
+  window.addEventListener('message', receive)
+  setTimeout(expire, 60000)
+  parent.postMessage({kind: 'guide-ready', token: guideToken}, location.origin)
+}
