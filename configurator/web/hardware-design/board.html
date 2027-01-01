@@ -45,6 +45,7 @@
       <div><b id="format">Awaiting stream</b><output id="gaps">48 kHz · mono monitor</output></div>
       <div><b id="keys">MIDI input</b><output id="card">USB audio output</output></div>
     </section>
+    <p id="bridge" hidden></p>
     <section id="satellites" hidden>
       <h2>Virtual MIDI</h2>
       <p id="linkHint"></p>
@@ -83,6 +84,9 @@
       </ol>
       <p>
         Board Live uses the MMR1 serial stream. An MM2 test receiver needs the performance UF2.
+        A rack with a MIDI monitor can also expose a USB MIDI port to your music software.
+        The PC return goes to the first writable MIDI endpoint on the hub. Disable MIDI echo
+        in the receiving software to avoid a loop.
         Instruments appear according to the installed rack. Keep the tab active for smooth monitoring.
       </p>
     </details>

@@ -3,7 +3,7 @@ import { placement } from '../native/shared.js'
 import { assemble, packBoot } from './package.js'
 import { hex, Connection } from '../native/protocol.js'
 async function asset(url) {
-  const r = await fetch(new URL(url, import.meta.url))
+  const r = await fetch(new URL(url, import.meta.url), { cache: 'no-cache' })
   if (!r.ok) throw Error('Missing Waveshare asset ' + url)
   return new Uint8Array(await r.arrayBuffer())
 }
@@ -30,6 +30,9 @@ export async function makeBoard(src, firmware, names, tempo) {
     throw Error('Choose MPK mini mk3, optional pad split and an audio output.')
   const sounds = bank?.sounds || [],
     fx = bank?.inserts || []
+  // Use the compiled sink, including edits made after leaving the wizard.
+  // High nibble of the audio count selects the transport in the boot record.
+  const bridge = src.layout.direct ? 1 : src.layout.midiSink ? 2 : 0
   const binding = new Uint8Array(16 + 16 * (sounds.length + fx.length))
   const first = mpk[0].cc
   const knobs =
@@ -47,7 +50,7 @@ export async function makeBoard(src, firmware, names, tempo) {
     bank?.count || 0,
     fx.length,
     knobs ? first : 255,
-    audioOutputs,
+    audioOutputs | (bridge << 4),
     apc?.cable || 0,
     tracks?.cable || 0,
     generic?.cable || 0,
@@ -61,7 +64,7 @@ export async function makeBoard(src, firmware, names, tempo) {
   const memory = placement(arm, src.destination)
   const host = assemble(await asset('ws34641-host.uf2'), 'rp2350', packed.record, 0x20000)
   if (host.end > firmware.flashBytes) throw Error('Out of Waveshare flash.')
-  return { ...host, packed, memory, mpk: physical, apc: !!apc, tracks: !!tracks, knobs, first }
+  return { ...host, packed, memory, bridge, mpk: physical, apc: !!apc, tracks: !!tracks, knobs, first }
 }
 export async function requestBoot(port) {
   const link = new Connection(port)

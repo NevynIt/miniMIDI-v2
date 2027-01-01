@@ -38,7 +38,7 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
                   const frame = data.slice(pos, end)
                   for (let i = (128 - (pos % 128)) % 128; i < frame.length; i += 128)
                     if (i + 6 < frame.length) {
-                      frame[i + 6] = 3
+                      frame[i + 6] = 3 | (1 << 3) | 32
                       frame[i + 4] = seq++ & 255
                     }
                   c.enqueue(frame.slice(0, 177))
@@ -76,6 +76,7 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     })
     await p.locator('#apc .pad[aria-label="FM bell"]').waitFor()
     await p.waitForTimeout(500)
+    assert.match(await p.innerText('#bridge'), /Rack events → PC · PC → hub MIDI output/)
     if (process.argv[3]) await p.screenshot({ path: process.argv[3] })
     await p.locator('#apc .pad').nth(9).click()
     await p.waitForFunction(() => out.some((e) => e[1] === 1 && e[3] === 25))
@@ -117,6 +118,7 @@ const base = process.env.DESIGNER_ORIGIN || 'http://127.0.0.1:8115'
     await p.click('#connect')
     await p.waitForSelector('#connect:enabled')
     assert.equal(await p.innerText('#state'), 'Disconnected')
+    assert(await p.isHidden('#bridge'))
     assert.deepEqual(errors, [])
     console.log(
       'Board Live · fragmented MMR1, PCM, panel, detached APC, MPK, Tracks, four widths, panic and disconnect passed',

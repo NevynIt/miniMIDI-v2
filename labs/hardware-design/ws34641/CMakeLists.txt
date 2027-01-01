@@ -16,7 +16,7 @@ target_link_libraries(mpk_host PRIVATE pico_stdlib hardware_watchdog tinyusb_hos
 pico_enable_stdio_usb(mpk_host 0)
 pico_enable_stdio_uart(mpk_host 0)
 pico_add_extra_outputs(mpk_host)
-target_compile_definitions(mpk_host PRIVATE MPK_PC=1 PIO_USB_RX_BUFFER_SIZE=220 PIO_USB_DP_PIN_DEFAULT=12)
+target_compile_definitions(mpk_host PRIVATE MPK_PC=1 CFG_TUD_MIDI=1 CFG_TUD_MIDI_RX_BUFSIZE=256 CFG_TUD_MIDI_TX_BUFSIZE=512 PIO_USB_RX_BUFFER_SIZE=220 PIO_USB_DP_PIN_DEFAULT=12)
 target_link_libraries(mpk_host PRIVATE pico_unique_id hardware_dma tinyusb_device tinyusb_pico_pio_usb)
 target_compile_options(mpk_host PRIVATE -Os)
 # The patched APC host driver already supplies the shared RP2 controller.

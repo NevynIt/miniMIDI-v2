@@ -93,6 +93,13 @@ function receive(d) {
     $('format').textContent = '48 kHz · PCM16'
     $('gaps').textContent = gaps + ' gaps · mono monitor'
     $('keys').textContent = d[6] & 1 ? 'USB MIDI connected' : 'No USB keyboard'
+    const bridge = (d[6] >> 3) & 3
+    $('bridge').hidden = !bridge
+    $('bridge').textContent = [
+      bridge === 1 ? 'USB MIDI · Rack events → PC' : 'USB MIDI · Notes → PC on channel 1',
+      d[6] & 32 ? 'PC → hub MIDI output' : 'No writable MIDI port on the hub',
+      d[6] & 64 ? 'MIDI queue overflow detected' : '',
+    ].filter(Boolean).join(' · ')
     $('card').textContent =
       d[6] & 4 ? 'USB stream fault' : d[6] & 2 ? 'USB audio active' : 'No USB audio card'
     peak = 0
@@ -135,6 +142,7 @@ async function disconnect(l) {
   muted = true
   $('sound').textContent = 'Enable sound'
   $('level').style.width = '0%'
+  $('bridge').hidden = true
   $('keys').textContent = 'MIDI input'
   $('card').textContent = 'USB audio output'
   $('format').textContent = 'Awaiting stream'

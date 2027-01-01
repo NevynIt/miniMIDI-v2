@@ -1,13 +1,13 @@
 #include <initializer_list>
 // WS34641. Only core 0 touches USB. Core 1 runs the linked rack and
 // optional APC program from one shared processor allocation.
-#include "shared.hpp"
 #include "hardware/watchdog.h"
 #include "host/hcd.h"
 #include "pc.hpp"
 #include "pico/multicore.h"
 #include "pico/stdlib.h"
 #include "pico/util/queue.h"
+#include "shared.hpp"
 #include "speaker.hpp"
 #include "status.hpp"
 
@@ -50,6 +50,7 @@ int call(u32 op, int key = 0, int value = 0) {
 unsigned cursor = 32;
 bool panelSetup();
 bool restart() {
+  bridge::reset();
   frame = {};
   frame.version = mm::abi;
   frame.format = mm::Q15;
@@ -76,7 +77,10 @@ extern "C" __attribute__((noinline)) bool openRack() {
   registers = b.files[7];
   inserts = b.files[8];
   knob = b.files[9];
-  outputs = b.files[10];
+  outputs = b.files[10] & 15;
+  if ((b.files[10] >> 4) > bridge::notes)
+    return false;
+  bridge::mode = bridge::Mode(b.files[10] >> 4);
   if (!cables[0] || cables[0] > 64 || cables[1] > 64 || programs > 64 ||
       registers > 16 || inserts > 8 || (outputs != 1 && outputs != 2))
     return false;
@@ -90,10 +94,29 @@ extern "C" __attribute__((noinline)) bool openRack() {
   binding = b.files + 16;
   if (!mm::loadShared(b, arena, sizeof arena, apc != 0, entry, controller))
     return false;
-  return restart();
+  return true;
 }
 
 static bool remoteEvent(const Byte *m);
+// Only MIDI commands can publish MM2 results. Panel queries and program
+// switches use the same result field for unrelated return values.
+static bool midiCommand(Byte port, Byte status, Byte n, Byte v, uint32_t &out) {
+  if (call(mm::Command, (port << 16) | (status << 8) | n, v))
+    return false;
+  if (bridge::mode == bridge::events && frame.result && !out)
+    out = frame.result;
+  return true;
+}
+static bool singlePort(Byte port, Byte status, Byte n, Byte v) {
+  uint32_t out = 0;
+  if (!midiCommand(port, status, n, v, out))
+    return false;
+  bridge::publish(port == apc      ? bridge::panel
+                  : port == tracks ? bridge::tracks
+                                   : bridge::generic,
+                  out);
+  return true;
+}
 static bool mergeKeys(const Byte *m, bool remote) {
   const auto kind = m[1] & 240;
   auto *keys = remote ? virtualKeys : physical;
@@ -118,22 +141,35 @@ static bool mergeKeys(const Byte *m, bool remote) {
         return true;
     }
   }
+  // The keyboard and pad split can both accept a clock or the same channel.
+  // Emit the one physical event once, after the compiled channel checks.
+  uint32_t out = 0;
   for (auto port : cables)
-    if (port && call(mm::Command, (port << 16) | (m[1] << 8) | m[2], m[3]))
+    if (port && !midiCommand(port, m[1], m[2], m[3], out))
       return false;
+  bridge::publish(bridge::keys, out);
   return true;
 }
 // Feed every selected MPK input. The rack enforces per-channel filters.
 // Program changes use the same commands as the wizard's Solo/Layer panel.
 extern "C" __attribute__((noinline)) bool rackMidi(const uint8_t *m) {
   auto kind = m[1] & 240;
-  if (m[2] > 127 || m[3] > 127)
+  if (m[2] > 127 || m[3] > 127 ||
+      (!(m[0] & 128) && (m[0] & 15) < 8 && (m[0] & 15) != 3))
     return true;
   const bool pcKeys = m[0] == 130;
   if ((m[0] & 128) && !pcKeys)
     return remoteEvent(m);
   if (!pcKeys && (m[0] >> 4))
     return true;
+  if (kind != 128 && kind != 144 && kind != 176) {
+    if (bridge::mode == bridge::events &&
+        (kind == 160 || kind == 192 || kind == 208 || kind == 224 ||
+         m[1] == 242 || m[1] == 248 || m[1] == 250 || m[1] == 251 ||
+         m[1] == 252) &&
+        !mergeKeys(m, pcKeys))
+      return false;
+  }
   if (kind == 192 && programs && m[2] < programs)
     return !call(mm::Command, 0x5a020000, 0) &&
            !call(mm::Command, 0x5a000000, m[2]);
@@ -214,7 +250,7 @@ bool panelBlock() {
     if (v == held[n])
       continue;
     held[n] = v;
-    if (call(mm::Command, (apc << 16) | (v ? 0x9000 : 0x8000) | n, v))
+    if (!singlePort(apc, v ? 0x90 : 0x80, n, v))
       return false;
   }
   return true;
@@ -275,6 +311,8 @@ static bool remoteEvent(const Byte *m) {
           Byte off[4] = {0, Byte(128 + ch), Byte(k), 0};
           mergeKeys(off, true);
         }
+    bridge::detach(bridge::tracks);
+    bridge::detach(bridge::generic);
     for (Byte c : {tracks, generic})
       if (c)
         for (int ch = 0; ch < 16; ch++)
@@ -291,7 +329,7 @@ static bool remoteEvent(const Byte *m) {
   } else if (bus == 3 || bus == 4) {
     int port = bus == 3 ? tracks : generic;
     if (port)
-      call(mm::Command, (port << 16) | (m[1] << 8) | m[2], m[3]);
+      return singlePort(port, m[1], m[2], m[3]);
   }
   return true;
 }
@@ -300,6 +338,7 @@ extern "C" __attribute__((noinline)) bool renderPacket(Performance *p) {
     if (cursor == 32) {
       if ((apc && !panelBlock()) || call(mm::Process))
         return false;
+      bridge::window(frame.midi[0].notes);
       frame.block++;
       cursor = 0;
     }
@@ -313,13 +352,11 @@ extern "C" __attribute__((noinline)) bool renderPacket(Performance *p) {
 }
 namespace {
 void runRack() {
-  if (!openRack())
-    return;
   u32 generation = 0;
   for (;;) {
     auto latest = __atomic_load_n(&session, __ATOMIC_ACQUIRE);
     if (latest != generation) {
-      if (call(mm::Stop) || !restart())
+      if ((generation && call(mm::Stop)) || !restart())
         return;
       generation = latest;
     }
@@ -346,12 +383,14 @@ bool tuh_enum_descriptor_configuration_cb(
 void tuh_mount_cb(uint8_t a) { output.mount(a); }
 void tuh_umount_cb(uint8_t a) { output.unplug(a); }
 void tuh_midi_mount_cb(uint8_t idx, const tuh_midi_mount_cb_t *it) {
+  bridge::mount(idx, it->tx_cable_count);
   if (source == absent && it->rx_cable_count) {
     resetInput();
     source = idx;
   }
 }
 void tuh_midi_umount_cb(uint8_t idx) {
+  bridge::mount(idx, false);
   if (source == idx) {
     source = absent;
     resetInput();
@@ -393,6 +432,7 @@ void remote(const Byte *msg) {
 extern "C" __attribute__((noinline)) void servicePC() {
   pio_usb_device_task();
   tud_task_ext(0, false);
+  bridge::service();
   static Byte msg[4], pos = 0;
   static u32 seen;
   bool online = tud_cdc_connected();
@@ -440,6 +480,9 @@ extern "C" __attribute__((noinline)) void servicePC() {
 } // namespace
 int main() {
   set_sys_clock_khz(144000, true);
+  // Freeze USB roles from the validated binding before enumeration.
+  if (!openRack())
+    return 1;
   tusb_rhport_init_t device{TUSB_ROLE_DEVICE, TUSB_SPEED_FULL};
   if (!tusb_init(1, &device))
     return 1;
@@ -472,7 +515,10 @@ int main() {
     if (connected && got && current.generation == session &&
         tud_cdc_write_available() >= 128) {
       current.message[6] = (source != absent ? 1 : 0) |
-                           (output.active() ? 2 : 0) | (flashes == 4 ? 4 : 0);
+                           (output.active() ? 2 : 0) | (flashes == 4 ? 4 : 0) |
+                           (bridge::mode << 3) |
+                           (bridge::destination != absent ? 32 : 0) |
+                           (bridge::overflow ? 64 : 0);
       tud_cdc_write(current.message, 128);
       tud_cdc_write_flush();
     }

@@ -220,7 +220,32 @@ for pos, value in [(28, 0), (meta, 1024), (meta + 8, 1024),
         struct.pack_into("<I", bad, 28, zlib.crc32(bad[:28] + bad[32:]))
     cpu.mem_write(record, bytes(bad))
     assert call("openRack") == 0, pos
-cpu.mem_write(record, original)
+# Enumerate the descriptor compiled into the UF2. Enabling MIDI is a property
+# of the linked output, independent of the Board Live CDC session.
+binding = 32 + length
+mode = original[binding + 10] >> 4
+for choice in (0, 1, 2, 3, mode):
+    test = bytearray(original)
+    test[binding + 10] = (test[binding + 10] & 15) | (choice << 4)
+    struct.pack_into("<I", test, 28, zlib.crc32(test[:28] + test[32:]))
+    cpu.mem_write(record, bytes(test))
+    assert call("openRack") == (choice < 3)
+    if choice >= 3:
+        continue
+    config = call("tud_descriptor_configuration_cb", 0)
+    size = int.from_bytes(read(config + 2, 2), "little")
+    assert read(config + 4, 1)[0] == (4 if choice else 2)
+    endpoints = []
+    offset = 0
+    while offset < size:
+        count, kind = read(config + offset, 2)
+        assert count >= 2
+        if kind == 5:
+            endpoints.append(read(config + offset + 2, 1)[0])
+        offset += count
+    assert offset == size
+    assert endpoints == [0x81, 2, 0x82] + ([3, 0x83] if choice else [])
+print("CDC and composite USB descriptors passed, MIDI mode", mode)
 controller()
 attach(2, 0)
 complete()
@@ -245,9 +270,72 @@ def play(ms):
 cdc = deque()
 stub("pio_usb_device_task",lambda *_:0)
 stub("tud_task_ext",lambda *_:0)
-stub("tud_cdc_n_connected",lambda *_:1)
+stub("tud_cdc_n_connected",lambda *_:serial)
 stub("tud_cdc_n_available",lambda *_:len(cdc))
 stub("tud_cdc_n_read",lambda port,dst,*_:pop(cdc,dst))
+pc_in = deque()
+pc_out, hub_out, flushes = [], [], []
+ready = True
+blocked = False
+serial = False
+stub("tud_midi_n_mounted", lambda *_: ready)
+stub("tud_suspended", lambda *_: 0)
+stub("tud_midi_n_packet_read", lambda port, b, *_: bool(pop(pc_in, b)))
+stub("tud_midi_n_packet_write", lambda port, b, *_: 0 if blocked else pc_out.append(read(b,4)) or 1)
+stub("tuh_midi_packet_write_n", lambda a,b,n,*_: 0 if blocked else hub_out.append((a,read(b,n))) or n)
+stub("tuh_midi_write_flush", lambda a,*_: flushes.append(a) or 4)
+if mode:
+    # PC -> hub works before the first heartbeat. No local or reflected event.
+    back = bytes([9, 0x93, 73, 92])
+    pc_in.extend([bytes([0x19, 0x93, 73, 90]), back])
+    blocked = True
+    call("servicePC")
+    assert not hub_out and not pc_out and not events
+    blocked = False
+    call("servicePC")
+    assert hub_out == [(0, back)] and flushes == [0] and not pc_out and not events
+    # A disappearing sink cannot leak a retried packet into a new instrument.
+    blocked = True
+    pc_in.append(back)
+    call("servicePC")
+    call("tuh_midi_umount_cb",0)
+    blocked = False
+    controller()
+    call("servicePC")
+    assert hub_out == [(0,back)]
+if mode == 1:
+    # Short tap outside the musical filter, channel split, bend, clock and
+    # program select. The MPK split must not duplicate system messages.
+    messages = [bytes(m) for m in [
+        [9,144,31,91],[8,128,31,0],[9,153,36,118],[8,137,36,0],
+        [11,176,70,0],[14,224,1,65],[10,160,50,45],[13,208,92,0],
+        [12,192,0,0],[3,242,5,0],[15,248,0,0],[15,250,0,0],[15,252,0,0]]]
+    incoming.extend(messages + [bytes([9,145,44,100])])
+    call("tuh_midi_rx_cb",0,len(incoming)*4)
+    play(2)
+    blocked = True
+    call("servicePC")
+    assert not pc_out
+    blocked = False
+    call("servicePC")
+    assert pc_out == messages, pc_out
+    print("Bridge without CDC, direct events, channel split, no echo, retry passed")
+    pc_in.append(back)
+    call("servicePC")
+    ready = False
+    send([0,144,46,99,0,128,46,0])
+    play(2)
+    call("servicePC")
+    call("servicePC")
+    assert hub_out[1:] == [(0,back),(0,bytes([11,179,64,0])),(0,bytes([11,179,123,0]))]
+    del hub_out[1:]
+    ready = True
+    call("servicePC")
+    assert pc_out[len(messages):] == [bytes([11,ch,cc,0]) for ch in (176,185) for cc in (64,123)]
+    pc_out.clear()
+    call("tuh_midi_umount_cb",0)
+    controller()
+serial = True
 def virtual(bus,status,n,v):
     for chunk in ([245,bus],[status,n,v]):
         cdc.extend(bytes([x]) for x in chunk)
@@ -260,6 +348,9 @@ assert play(48)==0
 print("idle, flags",pc[5])
 send([0,144,60,101])
 a=play(120)
+call("servicePC")
+if mode:
+    assert pc_out == [bytes([9,144,60,101])], pc_out
 send([0,128,60,0,0,153,36,117])
 b=play(95)
 send([0,137,36,0])
@@ -307,7 +398,26 @@ virtual(2,144,65,100)
 virtual(3,144,67,103)
 virtual(0,144,63,92)
 assert play(80)>0
+call("servicePC")
+release_at = len(pc_out)
 virtual(14,176,123,0)
 assert play(25)>0
+call("servicePC")
+if mode:
+    assert any(m[1]==144 and m[2]==63 and m[3] for m in pc_out), pc_out
+    assert any(m[1]==(153 if mode==1 else 144) and m[2]==36 for m in pc_out)
+    assert len(hub_out)==1
+    if mode == 1:
+        released = pc_out[release_at:]
+        assert bytes([8,128,67,0]) in released
+        assert not any(m[2] in (65,123) for m in released), released
+        send([0,128,65,0])
+        play(2)
+        call("servicePC")
+        assert pc_out[-1] == bytes([8,128,65,0])
+    print("USB MIDI with concurrent CDC, controller, audio and kit passed")
+else:
+    assert not hub_out and not pc_out
+    print("CDC-only build passed")
 print("card and PC match",len(audio)//4,"frames")
 Path(sys.argv[3]).write_bytes(pc)

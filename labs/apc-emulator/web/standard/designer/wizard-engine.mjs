@@ -315,7 +315,10 @@ async function handle({ action, id, data }) {
     const image = await compiler.build(src, ctx.model, info, result.performance, ctx)
     output.uf2 = new Blob([image.music?.uf2 ?? image.uf2], { type: 'application/octet-stream' })
     output.slots = image.slots
-    if (image.music) output.memory = image.music.memory
+    if (image.music) {
+      output.memory = image.music.memory
+      output.bridge = image.music.bridge
+    }
   }
   return output
 }

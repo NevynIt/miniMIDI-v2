@@ -19,7 +19,7 @@ The [wizard](../../configurator/web/hardware-design/wizard.mjs) uses the same pr
 
 ## Board Live
 
-[Connect the board](https://ai.dweomyr.it/minimidi/configurator/hardware-design/board.html) to use the computer as a virtual MIDI controller and audio monitor. The [WS34641 performance release](ws34641/README.md) includes editable hardware and two rack projects, the native USB host, PIO CDC and an optional APC1 controller on the RP2350. For build 33 with an MPK mini mk3 or MIDI keyboard and a synth, choose **Build performance firmware** in the wizard or **Download performance UF2** in Firmware Designer. Both use the same linked rack and planner memory settings.
+[Connect the board](https://ai.dweomyr.it/minimidi/configurator/hardware-design/board.html) to use the computer as a virtual MIDI controller and audio monitor. The [WS34641 performance release](ws34641/README.md) includes editable hardware and two rack projects, the native USB host, PIO CDC, an optional bidirectional USB MIDI bridge and an optional APC1 controller on the RP2350. For build 33 with an MPK mini mk3 or MIDI keyboard and a synth, choose **Build performance firmware** in the wizard or **Download performance UF2** in Firmware Designer. Both use the same linked rack and planner memory settings.
 
 ## Live instrument
 

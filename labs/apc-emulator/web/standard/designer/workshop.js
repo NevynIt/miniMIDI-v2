@@ -60,6 +60,7 @@ function firmwareWorkshop(host) {
    <div class="fw-tools">
    <a class="nativeLink" href="${live}" target="_blank" rel="noopener">Board Live ↗</a></div>
    ${music?`<p>Ready · ${bytes(music.uf2.length)} UF2 · ${music.mpk?'MPK mini mk3':'USB MIDI keys'}${music.apc?' · virtual APC':''}${music.tracks?' · Circuit Tracks':''}. Other inputs remain in the design. ${music.knobs?'Register and insert control starts at CC '+music.first+'.':''}</p>
+   <p>${music.bridge?'USB MIDI on port 9 · '+(music.bridge===1?'Direct rack events with channel selection.':'Processed notes on channel 1 only.')+' PC MIDI goes to the first writable MIDI endpoint on the hub. Board Live uses a separate serial interface.':'USB MIDI off. Connect a MIDI monitor as the first MIDI or display output to enable the bridge.'}</p>
    <div class="fw-tools">${button('host','Download performance UF2','hot')}${navigator.serial?button('boot','Restart MM2 in BOOTSEL'):''}${window.showDirectoryPicker?button('drive','Write to BOOTSEL drive'):''}</div>
    <p>Installing replaces the serial receiver. After installation, hold BOOT while connecting port 6 for later updates. If drive access fails, copy the performance UF2 manually.</p>`: '<p>Choose Build below to prepare a performance UF2.</p>'}
    </section>`;

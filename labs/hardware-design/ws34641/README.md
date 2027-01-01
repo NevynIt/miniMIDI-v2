@@ -27,9 +27,19 @@ Board Live offers an embedded APC plus detachable APC, MPK and Circuit Tracks co
 
 The status light flashes blue on MIDI input. Two red pulses indicate missing USB MIDI, three indicate missing audio and four indicate a stream problem. Green indicates that the USB MIDI and audio interfaces are active. A USB audio adapter must offer a full-speed UAC1 alternate with 48 kHz stereo PCM16, synchronous or adaptive isochronous OUT and no feedback endpoint. The PC monitor carries a mono mix. Hardware compatibility, simultaneous bandwidth, root hotplug with the fixed PIO pull-up and browser background throttling need a real test. If the board starts with no PC stream, reopen the serial port or restart with the intended cables already attached.
 
+## USB MIDI bridge
+
+Select **Bridge MIDI** in Goals. The wizard wires the surfaces to **MIDI monitor** before the sequencer and filter. The compiled Firmware Designer rack determines the connection. In a saved project the first MIDI or display sink must be a connected, active MIDI monitor. Rebuild the performance UF2 after editing the route. An older image stays unchanged.
+
+* **Direct rack events** preserve selected channels and short taps. The MPK split passes keys on 1 and pads on 10. Notes outside the local filter still reach the PC. The direct MM2 path handles notes, controller changes, pressure, program changes, pitch bend, song position, clock, start, continue and stop. The virtual APC contributes notes from the compiled panel. The upstream rack does not carry SysEx.
+* **Processed notes** follow changes in the first velocity window on channel 1. This applies when the sink depends on a processor or a surface without direct event mapping, including the Launchpad in the older Live and Steps projects. Omit Launchpad for the direct MPK, APC and Circuit Tracks configuration.
+* **Bridge off** leaves only the Board Live serial interface on port 9.
+
+On the PC select **miniMIDI Rack WS34641** as a MIDI input. The USB MIDI class works independently of the browser and the Board Live audio monitor. In the opposite direction, MIDI sent to this port goes to cable 0 of the first writable USB MIDI interface on the hub. This return path bypasses the synth and has no software echo. A controller can expose an output endpoint without making any sound. There is no automatic routing to every instrument on the hub. Disable any unwanted MIDI thru in the PC application. Board Live shows the bridge mode, presence of a writable endpoint and any queue overflow.
+
 ## Architecture and replay
 
-The native USB controller hosts the hub. PIO0 SM0–2, DMA0 and GP12/13 provide the CDC device port following R177. GP16 and PIO1 drive the LED. The system clock is 144 MHz. Core 0 services both USB ports. Core 1 runs the linked Firmware Designer Q15 rack and, if selected, the existing Standard APC1 program as a separate controller feeding the APC MIDI input. The rack consumes 32-frame blocks. A four-packet queue carries 48-frame stereo packets. The PC monitor drops packets when busy. Its audio never drives the host clock.
+The native USB controller hosts the hub. PIO0 SM0–2, DMA0 and GP12/13 provide the CDC and optional MIDI device interfaces following R177. GP16 and PIO1 drive the LED. The system clock is 144 MHz. Core 0 services both USB ports. Core 1 runs the linked Firmware Designer Q15 rack and, if selected, the existing Standard APC1 program as a separate controller feeding the APC MIDI input. The rack consumes 32-frame blocks. A four-packet queue carries 48-frame stereo packets. The PC monitor drops packets when busy. Its audio never drives the host clock.
 
 ### Memory and replacement
 
@@ -47,6 +57,8 @@ The build follows the shared module memory and native group decisions in configu
 | Remaining | 25,544 | Outside the reservations above |
 
 The single boot record at flash offset 0x20000 contains the MM2S group and cable and program bindings. Its last 56 group bytes hold the module budget, unit, buffer budget, other budget, zero-fill lengths, controller entry, reserved word and MM2 trailer. Each correction site is a 32-bit offset. The loader validates the CRC, sizes, aligned slot run, entry points and ordered absolute references before copying the program and zeroing the workspace. It maps code references into the chosen run and state and ring references after the module pool. Build checks the linked runtime leaves at least 8 KiB for the SDK heap below the core 0 stack. The original MM2G USB serial receiver handles its older format separately. It can restart in BOOTSEL for this install. It cannot run MM2S as a serial RAM test.
+
+The high nibble of binding byte 10 selects CDC alone (0), direct MIDI (1) or window notes (2). The low nibble remains the audio output count. Core 0 loads and validates the binding before USB enumeration. Core 1 publishes MIDI into a bounded 256-event queue without waiting for the PC. A stalled queue triggers note and sustain release on the affected channels after service resumes. The return path retries a busy endpoint and discards any pending retry on removal. MMR1 status byte 6 carries the mode in bits 3–4, a writable hub port in bit 5 and a sticky overrun in bit 6.
 
 MMR1 uses a CDC byte stream. PC to board messages carry 0xF5, bus, MIDI status and two data bytes. Buses 0–1 feed APC1, 2 feeds MPK, 3 feeds Tracks and 4 feeds generic keys. Bus 13 with status 0xFE maintains the session, 14 releases virtual input and 15 resets the performance. Only note and CC messages and keyboard program selection are supported. Each 128-byte return packet contains the MMR1 magic, sequence, capability flags, USB status, label address, eight rotating panel bytes, a sixteen-byte caption and 48 signed little-endian mono samples. The browser decodes the available controls. An existing MM2 diagnostic or unrelated CDC image needs a compatible runtime to use this page.
 
@@ -66,7 +78,12 @@ done
 cmp "$out/Steps.pcm" "$out/Steps-M68.pcm"
 node labs/hardware-design/registers-browser.cjs
 node "$lab/from-scratch.cjs" "$out/WS34641-Steps.uf2"
-node "$lab/browser.cjs" "$out/Live.pcm" "$out/monitor.png"
+PIANO_OUT="$out/Direct" node "$lab/from-scratch.cjs"
+NO_BRIDGE=1 PIANO_OUT="$out/Off" node "$lab/from-scratch.cjs"
+for name in Direct Off; do
+  python3 "$lab/replay.py" "$out" "$out/$name.uf2" "$out/$name.pcm"
+done
+node "$lab/browser.cjs" "$out/Direct.pcm" "$out/monitor.png"
 ```
 
 The optional project.mjs conversion takes the original 16-node build 33 YAML with its saved buffer choices and an output directory. It assumes the node IDs of this specific fixture. Use the checked-in projects as the baseline for edits. The host template is built by build.sh. The serial template is the 2 MiB receiver from labs/apc-emulator/tests/usb-waveshare.mjs. Ship both templates and usb/project.json with the designer and Board Live assets. Rebuild stage-standard.mjs with labs/hardware-design/bundle-stage.mjs after changing shared audio or panel code.
@@ -75,7 +92,9 @@ The optional project.mjs conversion takes the original 16-node build 33 YAML wit
 
 | Image | Rack group | Browser CRC for 750 blocks | UF2 file |
 |---|---:|---|---:|
-| Live | 28,576 B | a57ad725 | 165,888 B |
-| Steps | 29,232 B | 5b590cbe | 166,912 B |
+| Live | 28,576 B | a57ad725 | 171,520 B |
+| Steps | 29,232 B | 5b590cbe | 172,544 B |
 
 The full wizard selection and Firmware Designer produced identical UF2 bytes. Both saved projects also rebuilt byte for byte. The Cortex-M33 replay used the existing captured speaker descriptor and simulated SDK calls. It rejected a damaged CRC and seven malformed records with recomputed CRCs. It exercised the CDC parser, MPK split, concurrent virtual inputs, APC register change, effect control, startup silence and panic. The card and monitor samples matched over 52,128 frames per image. Moving Steps to slot 68 with 1 KiB units and 32 buffers per track gave the same monitor stream. The separate packaging test exercised correction sites beyond byte 65,535. The browser replay checked fragmented serial input, nonzero Web Audio, returned pad labels, virtual tabs, four widths and disconnect. The installer used simulated idle and busy receivers and volume handles only.
+
+The direct 108 BPM build uses APC Key 25 mk2, MPK mini mk3 with Kit, Circuit Tracks, 19 programs in two registers, Steps, MIDI filter and Drive, Echo and Room. Wizard and Firmware Designer both generated 181,760 bytes with 26,184 bytes outside the reservations. Its 610 µs rack estimate leaves 56.7 µs before controller and USB work. Removing Bridge MIDI produced a CDC-only image of 181,248 bytes. The emulated direct build matched 52,416 audio frames, preserved channel 10, rejected channel 2 on the MPK split, forwarded clock once and retained the physical key through virtual disconnect. Replay also checked PC output without a serial session, endpoint backpressure, removal, reconnection, pedal release and absence of software echo. The USB stack calls at the transfer boundary are simulated. Test enumeration on the target OS, simultaneous traffic, note releases and sustained timing on hardware before performance use.

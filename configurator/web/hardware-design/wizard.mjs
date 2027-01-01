@@ -761,10 +761,6 @@ function boardLimits(options) {
       virtual.map((k) => catalogue.surfaces.find((t) => t.key === k).name).join(', ') +
         ' · simulation only. The WS34641 firmware has no input for these controls.',
     )
-  if (options.bridge)
-    warnings.push(
-      'The MIDI bridge output is available in the browser. The board sends audio and control feedback to Board Live, without a separate USB MIDI output.',
-    )
   return warnings
 }
 function musicChecks(options) {
@@ -806,6 +802,8 @@ function musicChecks(options) {
         ),
       )
   }
+  if (performanceOption(rows) && options.bridge)
+    box.append(info('USB MIDI · The rack sends its MIDI monitor output to the PC on port 9. MIDI from the PC goes to the first writable MIDI endpoint on the hub. Board Live works independently.', 'fine'))
   for (const text of boardLimits(options)) box.append(info(text, 'caution'))
 }
 function enable() {
@@ -918,7 +916,8 @@ async function review() {
       ? 'Build performance firmware'
       : 'Build test firmware'
     $('scope').textContent = result.performance
-      ? 'WS34641 · Port 6 hosts one MIDI keyboard and a UAC1 sound card. Board Live on port 9 provides audio monitoring and virtual inputs. Open Firmware Designer for installation controls.'
+      ? 'WS34641 · Port 6 hosts one MIDI keyboard and a UAC1 sound card. Board Live on port 9 provides audio monitoring and virtual inputs. Open Firmware Designer for installation controls.' +
+        (options.bridge ? ' USB MIDI on port 9 carries the rack output to the PC. PC MIDI goes to the first writable MIDI endpoint on the hub.' : '')
       : result.canBuild
         ? 'This creates a ' +
           (result.target === 'rp2350' ? 'Pico 2' : 'Pico') +
@@ -1051,6 +1050,12 @@ async function run(action, note) {
         image.size.toLocaleString('en-US') +
         ' bytes. Downloading does not install it.'
       if (data.memory) {
+        if (data.bridge !== undefined)
+          $('built').textContent += data.bridge === 1
+            ? ' USB MIDI bridge · direct rack events on port 9.'
+            : data.bridge === 2
+              ? ' USB MIDI bridge · processed notes on channel 1 only.'
+              : ' USB MIDI bridge off.'
         const { reserved, sram } = data.memory
         const linked =
           'Linked SRAM including USB and runtime · ' +
