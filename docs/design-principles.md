@@ -14,6 +14,8 @@ Use this guide for product decisions across hardware, firmware, Studio, mobile a
 
 ## The first three builds to pursue
 
+See the [board survey](board-survey.md) for priced alternatives, USB wiring constraints and comparison tests.
+
 | Priority and use | Starting hardware | Musical demonstration |
 |---|---|---|
 | Minimum cost USB bridge | [Waveshare RP2350-USB-C 34641](https://docs.waveshare.com/RP2350-USB-C) and a suitable hub when needed | Save a split, transpose and route between two USB MIDI peripherals with the computer absent. |
