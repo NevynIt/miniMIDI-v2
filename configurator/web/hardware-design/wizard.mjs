@@ -1,3 +1,4 @@
+import { mappingEditor } from './stage-midi.mjs'
 import { estimate, limits } from './build-cost.mjs'
 import { labels, items, kit, coverage, missing, modules } from './match.mjs'
 import { readSelection, boardSuffix } from './board-options.mjs'
@@ -132,6 +133,13 @@ window.addEventListener('message', (e) => {
   const { id, result, error } = e.data
   if (id === 0) {
     catalogue = result
+    // Add named catalogue surfaces to a shared build link. This only edits
+    // the plan. Permission and local port selection stay with the visitor.
+    if (recipe)
+      for (const key of (params.get('surfaces') || '').split(',')) {
+        if (!music.surfaces.includes(key) && catalogue.surfaces.some((t) => t.key === key))
+          music.surfaces.push(key)
+      }
     clearTimeout(startup)
     if (step === 2) renderMusic()
     enterPlayer()
@@ -189,8 +197,9 @@ function summary() {
       if (!goals.has('synth') && ['sounds', 'effects'].includes(key)) continue
       line(
         name,
-        music[key].map((id) => catalogue[key].find((t) => t.key === id).name).join(' → ') ||
-          (key === 'surfaces' ? 'MIDI input' : ''),
+        selection()
+          [key].map((id) => catalogue[key].find((t) => t.key === id).name)
+          .join(' → ') || (key === 'surfaces' ? 'MIDI input' : ''),
       )
     }
     if (goals.has('seq')) line('Sequencer', music.tempo + ' BPM')
@@ -205,6 +214,10 @@ let direct = recipe && params.get('play') === '1'
 function enterPlayer() {
   if (direct && step === 1 && isRecipe(rows) && hardware && catalogue) {
     direct = false
+    if (params.get('mpkKit') === '1' && music.surfaces.includes('mpkMini3') && goals.has('synth')) {
+      midiOptions.ports.mpkMini3 = { channel: 0, cc: 70, kit: true }
+      renderMusic()
+    }
     show(3)
   }
 }
@@ -552,6 +565,14 @@ $('edit').onclick = () => {
 function validTempo() {
   return !goals.has('seq') || (Number.isInteger(music.tempo) && music.tempo >= 30 && music.tempo <= 300)
 }
+function hasHost() {
+  const actual = hardware?.check.hardware.processors.some((p) =>
+    p.usb?.ports?.some((port) => port.role === 'host'),
+  )
+  return actual || (!edited && coverage(rows).features.has('host'))
+}
+let mappings
+const midiOptions = { ports: {}, bindings: [] }
 function renderMusic() {
   const box = $('musical')
   box.replaceChildren()
@@ -559,6 +580,7 @@ function renderMusic() {
     box.append(info('Opening the Firmware Designer catalogue…'))
     return
   }
+  mappings = mappingEditor(catalogue, music, goals.has('synth'), hasHost(), invalidate, midiOptions)
   function group(key, title, description) {
     box.append(element('h2', title), info(description))
     const picked = info('', 'chosen')
@@ -585,6 +607,7 @@ function renderMusic() {
         else entries.splice(i, 1)
         invalidate()
         update()
+        mappings.draw()
       })
       b.dataset.module = t.key
       if (key === 'sounds') {
@@ -621,7 +644,7 @@ function renderMusic() {
   group(
     'surfaces',
     'What will you play?',
-    'Select one or more controllers or keep standard MIDI. The simulation feeds test notes into the selected mappings. Physical ports and LED feedback need drivers.',
+    'Choose one or more surfaces. With USB host, connect a real controller in Try & build using Web MIDI. Keep standard MIDI for one unnamed input.',
   )
   if (goals.has('seq')) {
     const label = element('label', 'Sequencer tempo ')
@@ -654,13 +677,19 @@ function renderMusic() {
     'Shape the notes',
     'These tools change the notes before the sound. A bridge also sends the original notes to a separate output.',
   )
+  mappings.draw()
+  box.append(mappings.box)
   navigation()
 }
 function selection() {
   const synth = goals.has('synth')
+  const mapping = mappings?.options()
+  const sounds = synth ? [...music.sounds] : []
+  if (mapping?.mpkKit && !sounds.includes('sound.kit')) sounds.push('sound.kit')
   return {
     ...music,
-    sounds: synth ? music.sounds : [],
+    ...mapping,
+    sounds,
     effects: synth ? music.effects : [],
     tempo: goals.has('seq') ? music.tempo : 120,
     sequence: goals.has('seq'),
@@ -723,8 +752,12 @@ async function review() {
     for (const key of missing(rows, [...goals]))
       issues.push('Missing hardware feature · ' + labels[key])
     if (
-      music.surfaces.some((k) => ['apc', 'apcMk2', 'launchpad', 'p85'].includes(k)) &&
-      !features.has('host')
+      music.surfaces.some(
+        (k) =>
+          ['apc', 'apcMk2', 'launchpad', 'p85'].includes(k) ||
+          catalogue.surfaces.find((t) => t.key === k)?.usbMidi,
+      ) &&
+      !hasHost()
     )
       issues.push(
         'For a directly connected USB controller, select USB host in Goals. A computer can route MIDI separately.',
@@ -763,7 +796,7 @@ async function review() {
       live = createStage(options, catalogue, download, stop, player, {
         ...result,
         board: isRecipe(rows) ? boards[recipe.board] : names(rows),
-        host: features.has('host'),
+        host: hasHost(),
         tdm: !!hardware.design.extensions?.boardGuide?.transport,
       })
       $('stage').hidden = false

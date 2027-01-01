@@ -1,3 +1,4 @@
+import { webMidi } from './stage-midi.mjs'
 import { apcSurface } from './stage-apc.mjs'
 import { performanceRack, starterSong } from './stage-engine.mjs'
 export { prepareStage, preparePlayer } from './stage-engine.mjs'
@@ -771,6 +772,8 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
   }
   drawKeys()
   applyLimits()
+  $('web-host').hidden = !plan.host
+  const ports = plan.host ? webMidi(player, audio, controls, wake, panic, message) : null
   if (native) panel = apcSurface(audio, player, controls, wake, panic, message)
   updateSound()
   if (!panel) transport()
@@ -786,6 +789,7 @@ export function createStage(selection, catalogue, download, stopTest, player, pl
       cancelAnimationFrame(animation)
       expand(false)
       panic()
+      ports?.dispose()
       audio.dispose()
       panel?.dispose()
     },

@@ -131,6 +131,11 @@ const download = async (p, id) => {
     await next()
     await pick('apcMk2')
     await pick('p85')
+    await pick('microFreak')
+    await p.click('.midiEditor summary')
+    const knobs = p.locator('.midiEditor details select')
+    await knobs.nth(0).selectOption('23')
+    await knobs.nth(2).selectOption('sound.piano|level')
     await p.fill('#musical input[type=number]', '112')
     await p.fill('#musical input[type=search]', 'flute')
     await pick('sound.flute')
@@ -158,7 +163,17 @@ const download = async (p, id) => {
     const fw = await popup(p, '#openFW')
     await fw.waitForSelector('.fw-top:has-text("Test Piano")')
     const saved = (await download(fw, '[data-fw=save]')).toString()
-    for (const s of ['Test Piano', 'sound.flute', 'room', 'apcMk2', 'p85', 'tempo: 112'])
+    for (const s of [
+      'Test Piano',
+      'sound.flute',
+      'room',
+      'apcMk2',
+      'p85',
+      'microFreak',
+      'cc: 23',
+      'in: level',
+      'tempo: 112',
+    ])
       assert(saved.includes(s), s)
     await fw.close()
     await p.click('#compileRack')
@@ -248,7 +263,8 @@ const download = async (p, id) => {
     console.log('Kit, bank and ESP limits, R9 handoff, four responsive widths')
     assert.deepEqual(errors, [])
   } catch (e) {
-    if (p && !p.isClosed()) console.log((await p.innerText('body')).slice(-800), errors)
+    if (p && !p.isClosed())
+      console.log((await p.innerText('body').catch(() => String(e))).slice(-800), errors)
     throw e
   } finally {
     await b.close()

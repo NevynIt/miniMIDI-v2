@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 const standard = fileURLToPath(new URL('../apc-emulator/web/standard/', import.meta.url))
 const output = new URL('../../configurator/web/hardware-design/stage-standard.mjs', import.meta.url)
 const entry = `export {openRack,preparePlayer,performanceRack} from './designer/performance.js'
+export {ports} from './usb/ports.js'
 export {mountPanel} from './usb/panel.js'
 export {surfaceProgram} from './usb/session.js'`
 const code = execFileSync('esbuild', ['--bundle', '--format=esm', '--platform=browser'], {

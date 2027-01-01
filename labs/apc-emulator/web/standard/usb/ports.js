@@ -1,6 +1,8 @@
 import {lamp,lamps} from './io.js';
 // Match port identity, never map a control note to a musical key by pitch alone.
-export function ports($,send,report){
+export function ports($,send,report,options={}){
+ const {extra=[],apc=true,reset=()=>send(1,[144,81,127]),connect="Connect APC"}=options;
+ let disposed=false;
  let access,output,notes,old=new Uint8Array(128),led,inputs=[];
  const ids=['keys','panel','lights','notes'];
  function write(port,message){
@@ -14,11 +16,13 @@ export function ports($,send,report){
    inputs=[];
  }
  function apply(){
-   clear();send(1,[144,81,127]);
+   clear();reset();
    const selected=ids.map((k,i)=>(i<2?access.inputs:access.outputs).get($(k).value));
    const [key,panel,light,external]=selected;
-   if(key&&key===panel||light&&light===external){
-     $('midiStatus').textContent='Use different ports for keys and panel, and separate outputs for LEDs and MIDI.';return;
+   const additional=extra.map(e=>access.inputs.get(e.select.value));
+   const bound=[key,panel,...additional].filter(Boolean);
+   if(new Set(bound).size!==bound.length||light&&light===external){
+     $('midiStatus').textContent='Choose a different port for each input and separate outputs for LEDs and MIDI.';return;
    }
    for(const [i,p] of [key,panel].entries())if(p){
      inputs.push(p);
@@ -30,38 +34,58 @@ export function ports($,send,report){
        send(i||!channel?i:channel+1,[s,n,v]);
      };
    }
+   additional.forEach((port,i)=>{
+     if(!port)return;
+     inputs.push(port);
+     port.onmidimessage=e=>{
+       const [s,n,v]=e.data;
+       if(e.data.length===3&&[128,144,176].includes(s&240))extra[i].receive(s,n,v);
+     };
+   });
    output=light;notes=external;
-   $('midiStatus').textContent=key&&panel&&light?'APC connected · keys, controls and LEDs.':'Select the keyboard and panel ports separately. LED feedback uses the panel output.';
+   $('midiStatus').textContent=extra.length||!apc?inputs.length+' input ports connected. Choose a separate port for each device.':key&&panel&&light?'APC connected · keys, controls and LEDs.':'Select the keyboard and panel ports separately. LED feedback uses the panel output.';
  }
  function refresh(initial=false){
-   ids.forEach((id,i)=>{
-     const select=$(id),last=select.value;
-     const list=[...(i<2?access.inputs:access.outputs).values()].filter(p=>p.state==='connected');
+   let changed=initial;
+   [...ids.map($),...extra.map(e=>e.select)].forEach((select,i)=>{
+     const last=select.value;
+     const list=[...(i<2||i>=4?access.inputs:access.outputs).values()].filter(p=>p.state==='connected');
      const matches=list.filter(p=>/APC.*(25|key)/i.test(p.name));
      const isPanel=p=>/(port|midiin|midiout|midi|key\s*25\s*mk2)\s*[-:( ]*2\b|control|daw/i.test(p.name);
      const panel=matches.find(isPanel)||matches[1];
-     const chosen=i===0?matches.find(p=>p!==panel):i===3?null:panel;
+     const chosen=!apc||i>=4?null:i===0?matches.find(p=>p!==panel):i===3?null:panel;
      select.replaceChildren(new Option('Off',''),...list.map(p=>new Option(p.name,p.id)));
      select.value=(initial?chosen?.id:list.find(p=>p.id===last)?.id)||'';
+     if(last!==select.value)changed=true;
      select.onchange=apply;
    });
-   apply();
+   if(changed)apply();
+ }
+ function disconnect(){
+   if(access)access.onstatechange=null;
+   clear();access=null;
+   $('ports').hidden=true;$('midi').textContent=connect;
  }
  $('midi').onclick=async()=>{
    if(access){
-     access.onstatechange=null;clear();access=null;send(1,[144,81,127]);$('ports').hidden=true;$('midi').textContent='Connect APC';return;
+     disconnect();reset();return;
    }
    if(!navigator.requestMIDIAccess)return report('Web MIDI is unavailable. Use the simulator or a browser with Web MIDI.');
    try{
-     access=await navigator.requestMIDIAccess({sysex:false});$('ports').hidden=false;
+     const permission=await navigator.requestMIDIAccess({sysex:false});
+     if(disposed||access)return;
+     access=permission;$('ports').hidden=false;
      $('midi').textContent='Release MIDI';
-     refresh(true);access.onstatechange=e=>{if(e.port?.state==='disconnected'||e.port?.connection==='closed')refresh()};
+     refresh(true);
+     const devices=()=>JSON.stringify([access.inputs,access.outputs].map(map=>[...map.values()].filter(p=>p.state==='connected').map(p=>p.id)));
+     let known=devices();
+     access.onstatechange=()=>{const current=devices();if(current!==known){known=current;refresh()}};
    }catch(e){report(e.message)}
  };
  function feedback(m,d,v){
    if(output){
      for(const i of lamps)if(led?.[i]!==m[i])write(output,lamp(i,m[i]));
-     led=m;
+     led=m.slice();
    }
    if(notes){
      for(let i=0;i<128;++i)if(old[i]!==d[i]){
@@ -73,5 +97,6 @@ export function ports($,send,report){
      }
    }
  }
- return {feedback,clear};
+ return {feedback,clear,dispose(){disposed=true;disconnect()}};
+
 }

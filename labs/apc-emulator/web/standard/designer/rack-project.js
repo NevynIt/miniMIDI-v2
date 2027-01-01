@@ -45,7 +45,13 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
    files['patch.hpp']=binding.project.files['patch.hpp'];
    files['circuit.hpp']=binding.project.files['player.cpp'];
  }
- const code=new Map(),parts=[],lines=[],inputs=[],sinks=[];
+ // Keep the original one-plane ABI and footprint for a plain MIDI input.
+ // Surface profiles or multiple endpoints opt into addressed MIDI events.
+ const endpoint=j=>['surface','midiIn'].includes(j.module)||
+   plan.nodes.get(j.id).kind==='surface'&&!j.deps.some(l=>l.port==='in');
+ const endpoints=jobs.filter(endpoint);
+ const addressed=endpoints.length>1||endpoints.some(j=>j.module!=='midiIn');
+ const code=new Map(),parts=[],lines=[],inputs=[],sinks=[],midiInputs=[];
  const indices=new Map(jobs.map((j,i)=>[j.id,i]));
  const outputValue=l=>`controls[${indices.get(l.src.id)}][${output(l.src,l.output)==='second'?1:0}]`;
  let audio=0,midi=0;
@@ -66,8 +72,14 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
   });
   const sequence=[`    // ${j.id} · ${j.module}`,'    clearWindows();'];
   const emit=s=>sequence.push('    '+s);
-  if(['surface','midiIn'].includes(j.module)||kind==='surface'&&!j.deps.some(l=>l.port==='in')){
-   emit('copy(a.notes,keys,128);');
+  if(endpoint(j)&&!addressed)emit('copy(a.notes,keys,128);');
+  if(endpoint(j)&&addressed){
+   // Unaddressed keys remain the original diagnostic input. Packed APC1
+   // cable/status/key events address just one external source before mapping.
+   const port=midiInputs.length;
+   midiInputs.push({id:j.id,module:j.module,cable:port+1,channel:node.values.channel||0,cc:node.values.cc});
+   emit(`for(int n=0;n<128;++n)a.notes[n]=keys[n]>ports[${port}].notes[n]?keys[n]:ports[${port}].notes[n];`);
+   emit(`a.value=ports[${port}].value;`);
   }
   if(kind==='buttons')emit('for(unsigned key=0;key<128;++key)if(keys[key]){a.value=1024;break;}');
   if(j.id===binding?.id){
@@ -148,6 +160,32 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
   }
   lines.push(sequence.join('\n'));
  }
+ const portBytes=midiInputs.length*388;
+ ensure(bytes+stateWords*4+portBytes<65536,'State, MIDI ports and rings exceed the 64 KiB MM2 group.');
+ const portCode=midiInputs.length?`
+    // Same command packing as the APC Live module. Each input keeps its
+    // own velocity plane and a channel mask per pitch for overlapping keys.
+    if(code>=65536){
+      int port=(code>>16)-1,kind=(code>>8)&240,channel=1+((code>>8)&15),key=code&255;
+      if(port>=${midiInputs.length}||key>127)return mm::BadCommand;
+      static const mm::u8 selected[]={${midiInputs.map(p=>p.channel)}};
+      static const mm::u8 control[]={${midiInputs.map(p=>p.cc??255)}};
+      if(selected[port]&&selected[port]!=channel)return mm::Ok;
+      auto& input=ports[port];
+      if(kind==144||kind==128){
+        unsigned bit=1u<<(channel-1);
+        if(kind==144&&value){input.held[key]|=bit;input.notes[key]=value;}
+        else{input.held[key]&=~bit;if(!input.held[key])input.notes[key]=0;}
+        return mm::Ok;
+      }
+      if(kind!=176)return mm::BadCommand;
+      if(key==120||key==123){
+        for(int i=0;i<128;++i){input.held[i]&=~(1u<<(channel-1));if(!input.held[i])input.notes[i]=0;}
+      }
+      if(key==control[port])input.value=value*1024;
+${inputs.map((p,i)=>`      if(key==${p.cc}${p.channel?'&&channel=='+p.channel:''})cc[${i}]=${q10(p.min)}+static_cast<int>((${q10(p.max-p.min)}LL*value)/127);`).join('\n')}
+      return mm::Ok;
+    }`:'';
  const ccInit=inputs.map((p,i)=>`    cc[${i}]=${q10(p.min+(p.max-p.min)*64/127)};`).join('\n');
  const ccSet=inputs.map((p,i)=>`    if(code==${128+p.cc}){cc[${i}]=${q10(p.min)}+static_cast<int>((${q10(p.max-p.min)}LL*value)/127);found=true;}`).join('\n');
  files['rack.cpp']=`// Generated local rack. Commands 0..127 are notes, 128..247 select a CC.
@@ -168,6 +206,9 @@ using minimidi::Window;
 static int states[${stateWords}],controls[${jobs.length}][2],cc[${inputs.length||1}];
 alignas(4) static mm::u8 ring[${bytes||1}],keys[128];
 static Window a,b,out,second;
+${midiInputs.length?`struct Input{mm::u8 notes[128];unsigned short held[128];int value;};
+static Input ports[${midiInputs.length}];
+static_assert(sizeof ports==${portBytes});`:''}
 // Volatile word stores keep Clang from folding this loop into a byte-wise memset.
 static void clearWindow(Window& w){
   static_assert(alignof(Window)>=4 && sizeof(Window)%4==0);
@@ -188,6 +229,7 @@ struct Rack: mm::Module<Rack>{
     __builtin_memset(controls,0,sizeof controls);
     __builtin_memset(ring,0,sizeof ring);
     __builtin_memset(keys,0,sizeof keys);
+${midiInputs.length?'    __builtin_memset(ports,0,sizeof ports);':''}
 ${ccInit}
 ${binding?`    scene={};scene.version=mm::abi;scene.format=mm::Q15;scene.reserved=frame().reserved;
     if(circuitCall(mm::Init))return mm::BadValue;
@@ -200,6 +242,7 @@ ${binding.project.commands.split('\n').filter(Boolean).map(line=>{
  int command(int code,int value){
     if(value<0||value>127||code<0)return mm::BadValue;
     if(code<128){keys[code]=value;return mm::Ok;}
+${portCode}
     bool found=false;
 ${ccSet}
     return found?mm::Ok:mm::BadCommand;
@@ -219,5 +262,5 @@ MM_EXPORT(local::Rack)
 `;
  return {name,...(binding?{circuit:binding.project.circuit}:{}),format:'q15',root:'rack',units:[{id:'rack',sources:['rack.cpp'],requires:[]}],
    files,mounts:[],commands:'48 104\n67 98',layout:{instances:jobs.length,kernels:code.size,bytes,
-     state:stateWords*4,inputs,sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
+     state:stateWords*4+portBytes,inputs,midiInputs:addressed?midiInputs:endpoints.map(j=>({id:j.id,module:j.module,cable:0})),sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
 }

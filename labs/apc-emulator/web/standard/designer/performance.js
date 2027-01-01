@@ -37,6 +37,7 @@ export async function preparePlayer(binary) {
     rack,
     panel,
     grid: binary.grid,
+    midiInputs: binary.midiInputs,
     surface,
     instrument,
     controller,
@@ -57,6 +58,49 @@ let context
 export function performanceRack(selection, controls, player, report) {
   const { panel, grid, rack, controller } = player
   const monitor = !selection.sounds.length
+  const apcPort = player.midiInputs.find((p) => ['apc', 'apcMk2'].includes(p.module))
+  let webMidi
+  const blank = new Uint8Array(128),
+    notesOut = new Uint8Array(128)
+  // The controller can restart the compiled sequencer. Replay physical
+  // inputs still held across that reset without merging their identities.
+  const pressed = new Map(),
+    values = new Map()
+  function resetRack() {
+    rack.reset()
+    for (const [command, v] of values) rack.command(command, v)
+    for (const [command, v] of pressed) rack.command(command, v)
+  }
+  const singleInput = new Map()
+  function midi(port, status, n, v) {
+    if (!controls.strict) return
+    if (!port.cable) {
+      // A standalone MIDI input has the original MM2 key interface.
+      const id = ((status & 15) << 8) | n
+      const off = (k) => {
+        singleInput.get(k)?.()
+        singleInput.delete(k)
+      }
+      if ((status & 240) === 176) {
+        if (n === 120 || n === 123) for (const k of singleInput.keys()) if (k >> 8 === id >> 8) off(k)
+      } else {
+        off(id)
+        if ((status & 240) === 144 && v) singleInput.set(id, play(0, n, v, true))
+      }
+      return
+    }
+    const code = (port.cable << 16) | (status << 8) | n
+    rack.command(code, v)
+    if (port.channel && port.channel !== 1 + (status & 15)) return
+    const key = code | 0x1000
+    if ((status & 240) === 144 && v) pressed.set(key, v)
+    else if ((status & 240) === 128 || (status & 240) === 144) pressed.delete(key)
+    else if (n === 120 || n === 123) {
+      for (const k of pressed.keys()) if ((k & 0xff0f00) === (key & 0xff0f00)) pressed.delete(k)
+    } else if (n < 120) values.set(code, v)
+    if (selection.sequence && !running && !previousPlay && !held.size && !applied.size && !pressed.size)
+      resetRack()
+  }
   let analyser,
     gain,
     timer,
@@ -91,7 +135,7 @@ export function performanceRack(selection, controls, player, report) {
         rack.command(n, v)
         applied.set(n, v)
       }
-    if (!running && !wanted.size && selection.sequence) rack.reset()
+    if (!running && !wanted.size && !pressed.size && selection.sequence) resetRack()
   }
   function surface() {
     return controls.custom ? player.custom : controls.strict ? player.surface : player.instrument
@@ -99,7 +143,7 @@ export function performanceRack(selection, controls, player, report) {
   function fromSurface(data) {
     const playing = !!data.panel[91]
     if (selection.sequence && playing !== previousPlay) {
-      rack.reset()
+      resetRack()
       applied.clear()
     }
     previousPlay = playing
@@ -107,11 +151,11 @@ export function performanceRack(selection, controls, player, report) {
     for (let n = 0; n < 40; n++) {
       const v = data.destinations[n + 36] & 1 ? data.velocity[n + 36] : 0
       if ((applied.get(n) || 0) === v) continue
-      rack.command(n, v)
+      rack.command((apcPort.cable << 16) | ((v ? 144 : 128) << 8) | n, v)
       if (v) applied.set(n, v)
       else applied.delete(n)
     }
-    if (selection.sequence && !playing && !applied.size && wasHeld) rack.reset()
+    if (selection.sequence && !playing && !pressed.size && !applied.size && wasHeld) resetRack()
     wasHeld = applied.size > 0
   }
   function loopBlock() {
@@ -133,12 +177,12 @@ export function performanceRack(selection, controls, player, report) {
     }
   }
   function render(samples) {
-    let last
+    let last, data
     for (let pos = 0; pos < frames; pos += 32) {
       if (controller && running) loopBlock()
       let pcm
       if (grid) {
-        const data = surface().block(pos === 0)
+        data = surface().block(pos === 0)
         if (controls.strict) fromSurface(data)
         else pcm = data.audio
       }
@@ -147,6 +191,13 @@ export function performanceRack(selection, controls, player, report) {
         pcm = new Int16Array(last.buffer, last.byteOffset, 32)
       }
       if (pcm) for (let j = 0; j < 32; j++) samples[pos + j] = pcm[j] / 32768
+    }
+    if (webMidi) {
+      if (controls.strict) {
+        const velocity = last.subarray(128)
+        for (let i = 0; i < 128; i++) notesOut[i] = Number(velocity[i] > 0)
+        webMidi.feedback(data?.panel ?? blank, notesOut, velocity)
+      } else if (data) webMidi.feedback(data.panel, data.destinations, data.velocity)
     }
     if (controls.strict && monitor) {
       for (let n = 0; n < 128; n++) {
@@ -224,15 +275,23 @@ export function performanceRack(selection, controls, player, report) {
     resetTransport(false)
     panel.quiet()
     rack.reset()
+    webMidi?.feedback(blank, blank, blank)
+    values.clear()
+    pressed.clear()
+    singleInput.clear()
     held.clear()
     outputs.clear()
     applied.clear()
   }
   function voices() {
     if (!controls.strict) return []
-    return monitor
-      ? [...outputs.keys()].map((note) => ({ note }))
-      : [...applied.keys()].map((n) => ({ note: grid ? n + 36 : n }))
+    const notes = monitor
+      ? [...outputs.keys()]
+      : [
+          ...[...pressed.keys()].map((k) => k & 127),
+          ...[...applied.keys()].map((n) => (grid ? n + 36 : n)),
+        ]
+    return [...new Set(notes)].map((note) => ({ note }))
   }
   function resetTransport(on) {
     running = on
@@ -244,7 +303,7 @@ export function performanceRack(selection, controls, player, report) {
       else controller.stop()
     }
     if (controls.strict && selection.sequence) {
-      rack.reset()
+      resetRack()
       applied.clear()
       sync()
     }
@@ -258,6 +317,10 @@ export function performanceRack(selection, controls, player, report) {
     scope: () => analyser,
     silence,
     surface,
+    midi,
+    attach(ports) {
+      webMidi = ports
+    },
     resetTransport,
     head: () => head,
     load: (rows, bpm) => controller?.load(rows, bpm),

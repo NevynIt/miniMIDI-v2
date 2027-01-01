@@ -22,7 +22,15 @@ for (const t of Object.values(m.types)) {
           : t.group === 'MIDI' && (single('midi') || t.key === 'arp')
             ? 'midi'
             : null
-  if (group) choices[group].push({ key: t.key, name: t.name, family: t.patch?.engine || '' })
+  if (group)
+    choices[group].push({
+      key: t.key,
+      name: t.name,
+      family: t.patch?.engine || '',
+      usbMidi: !!t.usbMidi,
+      cc: t.parameters.cc?.value,
+      parameters: Object.keys(t.parameters),
+    })
 }
 function makeRack(options) {
   const { surfaces, sounds, effects, midi, sequence, bridge, tempo } = options
@@ -43,13 +51,34 @@ function makeRack(options) {
   )
   const add = (key) => m.add(rack, key)
   const link = ([from, pin], to, input) => m.wire(rack, from.id, pin, to.id, input)
+  let pads
+  if (
+    options.mpkKit &&
+    (!surfaces.includes('mpkMini3') || !sounds.includes('sound.kit') || sounds.length < 2)
+  )
+    throw Error('Choose MPK mini mk3, Kit and a melodic sound.')
   let notes = surfaces.map((key) => {
     const node = add(key)
+    if (m.types[key].usbMidi) {
+      const params = options.ports?.[key]
+      if (params) {
+        node.values.channel = params.channel
+        node.values.cc = params.cc
+      }
+    }
+    if (key === 'mpkMini3' && options.mpkKit) {
+      node.label = 'MPK keys'
+      node.values.channel = 1
+      pads = add(key)
+      pads.label = 'MPK pads'
+      pads.values.channel = 10
+    }
     // APC pad indices start at zero. Put the middle pads in the piano register.
     if (key === 'apc' || key === 'apcMk2') node.values.offset = 36
     return [node, m.types[key].outputs.keys ? 'keys' : 'out']
   })
-  if (!notes.length) notes = [[add('midiIn'), 'out']]
+  if (!notes.length)
+    notes = options.bindings?.length ? [[add('midiKeys'), 'keys']] : [[add('midiIn'), 'out']]
   const pipe = (key, input = 'in', output = 'out') => {
     const node = add(key)
     for (const src of notes) link(src, node, input)
@@ -58,6 +87,7 @@ function makeRack(options) {
   }
   if (bridge) {
     const out = add('midiOut')
+    if (pads) link([pads, 'keys'], out, 'in')
     for (const src of notes) link(src, out, 'in')
   }
   if (sequence) Object.assign(pipe('sequencer', 'record', 'play').values, { tempo, length: 32 })
@@ -67,7 +97,8 @@ function makeRack(options) {
     const layers = sounds.map((key) => {
       const node = add(key)
       node.values.level = Math.max(1, Math.floor(90 / sounds.length))
-      for (const src of notes) link(src, node, 'notes')
+      if (pads && key === 'sound.kit') link([pads, 'keys'], node, 'notes')
+      else for (const src of notes) link(src, node, 'notes')
       return [node, 'sound']
     })
     let signal = layers[0]
@@ -80,6 +111,22 @@ function makeRack(options) {
       const node = add(key)
       link(signal, node, 'in')
       signal = [node, 'out']
+    }
+  }
+  // Reuse ordinary editable CC nodes and parameter cables, also when the
+  // project is reopened in Firmware Designer or compiled for ARM.
+  if (options.bindings) {
+    if (!Array.isArray(options.bindings) || options.bindings.length > 8)
+      throw Error('Use up to eight controls.')
+    for (const { module, pin, channel, cc } of options.bindings) {
+      const target = rack.nodes.find((n) => n.module === module)
+      if (!target || ![...sounds, ...effects].includes(module))
+        throw Error('Choose a sound or effect for the control.')
+      const spec = m.types[module].parameters[pin]
+      if (!spec || !Number.isFinite(spec.min)) throw Error('Choose a listed parameter.')
+      const control = add('cc')
+      Object.assign(control, { cc, channel, min: spec.min, max: spec.max })
+      link([control, 'value'], target, pin)
     }
   }
   return rack
@@ -169,7 +216,13 @@ async function handle({ action, id, data }) {
   const { ctx, info, result } = session
   if (action === 'live') {
     const { src, bin } = await compiled(session)
-    const result = { bin, grid: session.grid, format: src.format, tempo: session.selection.tempo }
+    const result = {
+      bin,
+      grid: session.grid,
+      format: src.format,
+      tempo: session.selection.tempo,
+      midiInputs: src.layout.midiInputs,
+    }
     instrument ??= compileInstrument().catch((error) => {
       instrument = null
       throw error

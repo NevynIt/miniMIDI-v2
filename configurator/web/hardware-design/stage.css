@@ -632,3 +632,68 @@ body.full-stage {
 #stage .apcFiles p {
   color: var(--mist);
 }
+
+.midiEditor :is(details, fieldset) {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #c5d6d3;
+  border-radius: 12px;
+  min-width: 0;
+}
+.midiEditor :is(legend, summary) {
+  font-weight: 700;
+  cursor: pointer;
+}
+.midiEditor fieldset label {
+  display: inline-grid;
+  margin-right: 12px;
+}
+.midiEditor details > div > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.65fr;
+  gap: 6px;
+  margin: 6px 0;
+}
+.midiEditor label,
+#stage #web-host label {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.midiEditor label select,
+#stage #web-host select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 4px;
+}
+#stage #web-host {
+  font-size: 13px;
+  margin: 8px 0;
+}
+#stage #web-host :is(#web-extra, #web-apc):not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 7px;
+  margin: 8px 0;
+}
+#stage #web-host p {
+  color: var(--mist);
+  font-size: 13px;
+  margin: 6px 0;
+}
+#stage #web-host output {
+  color: var(--mint);
+}
+
+.midiEditor fieldset label.mpkSplit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.midiEditor .mpkSplit input {
+  width: 18px;
+  min-height: 18px;
+  flex-shrink: 0;
+}

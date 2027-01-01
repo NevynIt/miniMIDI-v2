@@ -612,6 +612,7 @@ async function preparePlayer(binary) {
     rack,
     panel,
     grid: binary.grid,
+    midiInputs: binary.midiInputs,
     surface,
     instrument,
     controller,
@@ -628,6 +629,46 @@ var context;
 function performanceRack(selection, controls, player, report) {
   const { panel, grid, rack, controller } = player;
   const monitor = !selection.sounds.length;
+  const apcPort = player.midiInputs.find((p) => ["apc", "apcMk2"].includes(p.module));
+  let webMidi;
+  const blank = new Uint8Array(128), notesOut = new Uint8Array(128);
+  const pressed = /* @__PURE__ */ new Map(), values = /* @__PURE__ */ new Map();
+  function resetRack() {
+    rack.reset();
+    for (const [command, v] of values) rack.command(command, v);
+    for (const [command, v] of pressed) rack.command(command, v);
+  }
+  const singleInput = /* @__PURE__ */ new Map();
+  function midi(port, status, n, v) {
+    if (!controls.strict) return;
+    if (!port.cable) {
+      const id = (status & 15) << 8 | n;
+      const off = (k) => {
+        singleInput.get(k)?.();
+        singleInput.delete(k);
+      };
+      if ((status & 240) === 176) {
+        if (n === 120 || n === 123) {
+          for (const k of singleInput.keys()) if (k >> 8 === id >> 8) off(k);
+        }
+      } else {
+        off(id);
+        if ((status & 240) === 144 && v) singleInput.set(id, play(0, n, v, true));
+      }
+      return;
+    }
+    const code = port.cable << 16 | status << 8 | n;
+    rack.command(code, v);
+    if (port.channel && port.channel !== 1 + (status & 15)) return;
+    const key = code | 4096;
+    if ((status & 240) === 144 && v) pressed.set(key, v);
+    else if ((status & 240) === 128 || (status & 240) === 144) pressed.delete(key);
+    else if (n === 120 || n === 123) {
+      for (const k of pressed.keys()) if ((k & 16715520) === (key & 16715520)) pressed.delete(k);
+    } else if (n < 120) values.set(code, v);
+    if (selection.sequence && !running && !previousPlay && !held.size && !applied.size && !pressed.size)
+      resetRack();
+  }
   let analyser, gain, timer, next = 0, running = false, head = -1, previousPlay = false, wasHeld = false;
   const held = /* @__PURE__ */ new Map(), outputs = /* @__PURE__ */ new Map(), applied = /* @__PURE__ */ new Map(), loop = /* @__PURE__ */ new Map();
   const programs2 = () => controls.tone.value === "rack" ? selection.sounds : [controls.tone.value];
@@ -652,7 +693,7 @@ function performanceRack(selection, controls, player, report) {
         rack.command(n, v);
         applied.set(n, v);
       }
-    if (!running && !wanted.size && selection.sequence) rack.reset();
+    if (!running && !wanted.size && !pressed.size && selection.sequence) resetRack();
   }
   function surface() {
     return controls.custom ? player.custom : controls.strict ? player.surface : player.instrument;
@@ -660,18 +701,18 @@ function performanceRack(selection, controls, player, report) {
   function fromSurface(data) {
     const playing = !!data.panel[91];
     if (selection.sequence && playing !== previousPlay) {
-      rack.reset();
+      resetRack();
       applied.clear();
     }
     previousPlay = playing;
     for (let n = 0; n < 40; n++) {
       const v = data.destinations[n + 36] & 1 ? data.velocity[n + 36] : 0;
       if ((applied.get(n) || 0) === v) continue;
-      rack.command(n, v);
+      rack.command(apcPort.cable << 16 | (v ? 144 : 128) << 8 | n, v);
       if (v) applied.set(n, v);
       else applied.delete(n);
     }
-    if (selection.sequence && !playing && !applied.size && wasHeld) rack.reset();
+    if (selection.sequence && !playing && !pressed.size && !applied.size && wasHeld) resetRack();
     wasHeld = applied.size > 0;
   }
   function loopBlock() {
@@ -693,12 +734,12 @@ function performanceRack(selection, controls, player, report) {
     }
   }
   function render(samples) {
-    let last;
+    let last, data;
     for (let pos = 0; pos < frames; pos += 32) {
       if (controller && running) loopBlock();
       let pcm;
       if (grid) {
-        const data = surface().block(pos === 0);
+        data = surface().block(pos === 0);
         if (controls.strict) fromSurface(data);
         else pcm = data.audio;
       }
@@ -707,6 +748,13 @@ function performanceRack(selection, controls, player, report) {
         pcm = new Int16Array(last.buffer, last.byteOffset, 32);
       }
       if (pcm) for (let j = 0; j < 32; j++) samples[pos + j] = pcm[j] / 32768;
+    }
+    if (webMidi) {
+      if (controls.strict) {
+        const velocity = last.subarray(128);
+        for (let i = 0; i < 128; i++) notesOut[i] = Number(velocity[i] > 0);
+        webMidi.feedback(data?.panel ?? blank, notesOut, velocity);
+      } else if (data) webMidi.feedback(data.panel, data.destinations, data.velocity);
     }
     if (controls.strict && monitor) {
       for (let n = 0; n < 128; n++) {
@@ -786,13 +834,21 @@ function performanceRack(selection, controls, player, report) {
     resetTransport(false);
     panel.quiet();
     rack.reset();
+    webMidi?.feedback(blank, blank, blank);
+    values.clear();
+    pressed.clear();
+    singleInput.clear();
     held.clear();
     outputs.clear();
     applied.clear();
   }
   function voices() {
     if (!controls.strict) return [];
-    return monitor ? [...outputs.keys()].map((note) => ({ note })) : [...applied.keys()].map((n) => ({ note: grid ? n + 36 : n }));
+    const notes = monitor ? [...outputs.keys()] : [
+      ...[...pressed.keys()].map((k) => k & 127),
+      ...[...applied.keys()].map((n) => grid ? n + 36 : n)
+    ];
+    return [...new Set(notes)].map((note) => ({ note }));
   }
   function resetTransport(on) {
     running = on;
@@ -804,7 +860,7 @@ function performanceRack(selection, controls, player, report) {
       else controller.stop();
     }
     if (controls.strict && selection.sequence) {
-      rack.reset();
+      resetRack();
       applied.clear();
       sync();
     }
@@ -818,6 +874,10 @@ function performanceRack(selection, controls, player, report) {
     scope: () => analyser,
     silence,
     surface,
+    midi,
+    attach(ports2) {
+      webMidi = ports2;
+    },
     resetTransport,
     head: () => head,
     load: (rows, bpm) => controller?.load(rows, bpm),
@@ -827,10 +887,136 @@ function performanceRack(selection, controls, player, report) {
     }
   };
 }
+
+// usb/ports.js
+function ports($, send, report, options = {}) {
+  const { extra = [], apc = true, reset = () => send(1, [144, 81, 127]), connect = "Connect APC" } = options;
+  let disposed = false;
+  let access, output, notes, old = new Uint8Array(128), led, inputs = [];
+  const ids = ["keys", "panel", "lights", "notes"];
+  function write(port, message) {
+    if (port?.state === "connected") try {
+      port.send(message);
+    } catch (e) {
+      report(e.message);
+    }
+  }
+  function clear() {
+    if (output) for (const n of lamps) write(output, lamp(n, 0));
+    for (let i = 0; i < 128; ++i) for (let bit = 0; bit < 8; ++bit) if (old[i] & 1 << bit) write(notes, [128 + bit, i, 0]);
+    old.fill(0);
+    output = notes = led = null;
+    for (const port of inputs) port.onmidimessage = null;
+    inputs = [];
+  }
+  function apply() {
+    clear();
+    reset();
+    const selected = ids.map((k, i) => (i < 2 ? access.inputs : access.outputs).get($(k).value));
+    const [key, panel, light, external] = selected;
+    const additional = extra.map((e) => access.inputs.get(e.select.value));
+    const bound = [key, panel, ...additional].filter(Boolean);
+    if (new Set(bound).size !== bound.length || light && light === external) {
+      $("midiStatus").textContent = "Choose a different port for each input and separate outputs for LEDs and MIDI.";
+      return;
+    }
+    for (const [i, p] of [key, panel].entries()) if (p) {
+      inputs.push(p);
+      p.onmidimessage = (e) => {
+        const [s, n, v] = e.data;
+        if (e.data.length !== 3 || ![128, 144, 176].includes(s & 240)) return;
+        const channel = s & 15;
+        if (!i && channel > 7) return;
+        send(i || !channel ? i : channel + 1, [s, n, v]);
+      };
+    }
+    additional.forEach((port, i) => {
+      if (!port) return;
+      inputs.push(port);
+      port.onmidimessage = (e) => {
+        const [s, n, v] = e.data;
+        if (e.data.length === 3 && [128, 144, 176].includes(s & 240)) extra[i].receive(s, n, v);
+      };
+    });
+    output = light;
+    notes = external;
+    $("midiStatus").textContent = extra.length || !apc ? inputs.length + " input ports connected. Choose a separate port for each device." : key && panel && light ? "APC connected \xB7 keys, controls and LEDs." : "Select the keyboard and panel ports separately. LED feedback uses the panel output.";
+  }
+  function refresh(initial = false) {
+    let changed = initial;
+    [...ids.map($), ...extra.map((e) => e.select)].forEach((select, i) => {
+      const last = select.value;
+      const list = [...(i < 2 || i >= 4 ? access.inputs : access.outputs).values()].filter((p) => p.state === "connected");
+      const matches = list.filter((p) => /APC.*(25|key)/i.test(p.name));
+      const isPanel = (p) => /(port|midiin|midiout|midi|key\s*25\s*mk2)\s*[-:( ]*2\b|control|daw/i.test(p.name);
+      const panel = matches.find(isPanel) || matches[1];
+      const chosen = !apc || i >= 4 ? null : i === 0 ? matches.find((p) => p !== panel) : i === 3 ? null : panel;
+      select.replaceChildren(new Option("Off", ""), ...list.map((p) => new Option(p.name, p.id)));
+      select.value = (initial ? chosen?.id : list.find((p) => p.id === last)?.id) || "";
+      if (last !== select.value) changed = true;
+      select.onchange = apply;
+    });
+    if (changed) apply();
+  }
+  function disconnect() {
+    if (access) access.onstatechange = null;
+    clear();
+    access = null;
+    $("ports").hidden = true;
+    $("midi").textContent = connect;
+  }
+  $("midi").onclick = async () => {
+    if (access) {
+      disconnect();
+      reset();
+      return;
+    }
+    if (!navigator.requestMIDIAccess) return report("Web MIDI is unavailable. Use the simulator or a browser with Web MIDI.");
+    try {
+      const permission = await navigator.requestMIDIAccess({ sysex: false });
+      if (disposed || access) return;
+      access = permission;
+      $("ports").hidden = false;
+      $("midi").textContent = "Release MIDI";
+      refresh(true);
+      const devices = () => JSON.stringify([access.inputs, access.outputs].map((map) => [...map.values()].filter((p) => p.state === "connected").map((p) => p.id)));
+      let known = devices();
+      access.onstatechange = () => {
+        const current = devices();
+        if (current !== known) {
+          known = current;
+          refresh();
+        }
+      };
+    } catch (e) {
+      report(e.message);
+    }
+  };
+  function feedback(m, d, v) {
+    if (output) {
+      for (const i of lamps) if (led?.[i] !== m[i]) write(output, lamp(i, m[i]));
+      led = m.slice();
+    }
+    if (notes) {
+      for (let i = 0; i < 128; ++i) if (old[i] !== d[i]) {
+        for (let bit = 0; bit < 8; ++bit) if ((old[i] ^ d[i]) & 1 << bit) {
+          const on = d[i] & 1 << bit;
+          write(notes, [(on ? 144 : 128) + bit, i, on ? v[i] : 0]);
+        }
+        old[i] = d[i];
+      }
+    }
+  }
+  return { feedback, clear, dispose() {
+    disposed = true;
+    disconnect();
+  } };
+}
 export {
   mountPanel,
   openRack,
   performanceRack,
+  ports,
   preparePlayer,
   surfaceProgram
 };
