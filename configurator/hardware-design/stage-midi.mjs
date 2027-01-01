@@ -32,11 +32,12 @@ export function mappingEditor(catalogue, music, synth, host, invalidate, setting
   const splitAvailable = () =>
     synth && music.surfaces.includes('mpkMini3') && music.sounds.some((k) => k !== 'sound.kit')
   const split = () => !!(splitAvailable() && ports.mpkMini3?.kit)
+  const melodies = () => music.sounds.filter((k) => !split() || k !== 'sound.kit')
   function targets() {
     return synth
       ? modules.filter(
           (t) =>
-            music.sounds.includes(t.key) ||
+            melodies().slice(0, music.registers).includes(t.key) ||
             music.effects.includes(t.key) ||
             (split() && t.key === 'sound.kit'),
         )
@@ -89,6 +90,24 @@ export function mappingEditor(catalogue, music, synth, host, invalidate, setting
       }
       box.append(group)
     }
+    if (synth && melodies().length > 1) {
+      const picks = Array.from({ length: Math.min(4, melodies().length) }, (_, i) => [
+        i + 1,
+        i + 1 + ' · ' + (i === 0 ? 'solo only' : 'up to ' + (i + 1) + ' layers'),
+      ])
+      const limit = select(
+        'Simultaneous sound registers ',
+        picks,
+        Math.min(music.registers, picks.length),
+        (v) => {
+          music.registers = +v
+          invalidate()
+          draw()
+        },
+      )
+      limit.querySelector('select').id = 'registerCount'
+      box.prepend(limit)
+    }
     const choices = targets()
     if (!choices.length || (!host && !selected.length)) return
     const section = document.createElement('details')
@@ -100,7 +119,14 @@ export function mappingEditor(catalogue, music, synth, host, invalidate, setting
       'Up to eight MIDI CC modules. Match CC and channel across the selected inputs. Use separate channels for devices that send the same CC. Each destination can have one writer.'
     section.append(tip)
     const parameters = choices.flatMap((t) =>
-      t.parameters.map((pin) => [t.key + '|' + pin, t.name + ' · ' + pin]),
+      t.parameters.map((pin) => [
+        t.key + '|' + pin,
+        (melodies().length > 1 && melodies().includes(t.key)
+          ? 'Register ' + (1 + melodies().indexOf(t.key))
+          : t.name) +
+          ' · ' +
+          pin,
+      ]),
     )
     const table = document.createElement('div')
     const redraw = () => {

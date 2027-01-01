@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Board Live · miniMIDI</title>
+  <link rel="stylesheet" href="board.css" />
+  <header>
+    <div>
+      <a class="brand" href="../../" aria-label="miniMIDI Labs"
+        ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <rect width="30" height="30" rx="8" fill="#58e1bc" />
+          <path
+            d="M6 17v-4m6 10V7m6 7v-4m6 10V7"
+            stroke="#142737"
+            stroke-width="3"
+            stroke-linecap="round"
+          /></svg
+        >miniMIDI</a
+      >
+      <a href="wizard.html">Setup wizard</a
+      ><a id="designer" href="../../apc-emulator/standard/planner.html?plan=build"
+        >Firmware Designer ↗</a
+      >
+    </div>
+  </header>
+  <main>
+    <div class="line">
+      <h1>Board Live</h1>
+      <span id="state" role="status">Disconnected</span>
+    </div>
+    <p id="intro">
+      Connect a board running the performance firmware. The board plays the rack and sends audio and
+      panel feedback to this page.
+    </p>
+    <div class="line tools">
+      <button id="connect" class="primary">Connect board</button
+      ><button disabled id="sound">Enable sound</button><button disabled id="panic">Panic</button>
+    </div>
+    <p id="error" role="alert"></p>
+    <section class="monitor">
+      <div>
+        <b>Board audio</b>
+        <div class="meter"><div id="level"></div></div>
+      </div>
+      <div><b id="format">Awaiting stream</b><output id="gaps">48 kHz · mono monitor</output></div>
+      <div><b id="keys">MIDI input</b><output id="card">USB audio output</output></div>
+    </section>
+    <section id="satellites" hidden>
+      <h2>Virtual MIDI</h2>
+      <p id="linkHint"></p>
+      <div id="launchers" class="line"></div>
+      <div id="connected"></div>
+    </section>
+    <section id="controller" hidden>
+      <div class="line">
+        <h2>APC Key 25</h2>
+        <label><input id="labels" type="checkbox" checked /> Pad labels</label><b id="bpm"></b>
+      </div>
+      <nav id="nav" class="line" aria-label="Instrument pages"></nav>
+      <p id="hint"></p>
+      <apc-key-25 id="apc"></apc-key-25>
+    </section>
+    <details open id="guide">
+      <summary>Connecting the WS34641</summary>
+      <ol>
+        <li>
+          Install a <strong>performance UF2</strong> through USB-C 6 next to BOOT. Disconnect the
+          programming cable.
+        </li>
+        <li>
+          Connect the hub with the MPK mini mk3 and a compatible stereo 48 kHz UAC1 card to port 6. Use
+          a single power path and a hub that cannot feed power back.
+        </li>
+        <li>
+          Connect the computer to the opposite port 9 with a data cable. Choose
+          <strong>Connect board</strong> in a desktop browser with Web Serial. Select
+          <strong>miniMIDI Rack WS34641</strong>.
+        </li>
+        <li>
+          Choose <strong>Enable sound</strong> to hear the board on this computer. Mute here to listen
+          at the USB card alone. Start with low volume.
+        </li>
+      </ol>
+      <p>
+        Board Live uses the MMR1 serial stream. An MM2 test receiver needs the performance UF2.
+        Instruments appear according to the installed rack. Keep the tab active for smooth monitoring.
+      </p>
+    </details>
+  </main>
+  <script type="module" src="board.mjs"></script>
+</html>

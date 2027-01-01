@@ -1,6 +1,7 @@
 
 // Lower the active local routing to a single relocatable Q15 project. Preserve
 // the editable plan separately. Inside the group, one direct call per instance.
+import {registers} from './registers.js';
 import {header,share} from './tables.js';
 
 const q10=x=>Math.round(x*1024);
@@ -61,20 +62,26 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
      (['apc','apcMk2'].includes(j.module)&&node.values.offset===36);
  });
  const addressed=direct||endpoints.length>1||endpoints.some(j=>j.module!=='midiIn');
+ const bank=registers(plan,jobs);
  const code=new Map(),parts=[],lines=[],inputs=[],sinks=[],midiInputs=[];
  const indices=new Map(jobs.map((j,i)=>[j.id,i]));
  const outputValue=l=>`controls[${indices.get(l.src.id)}][${output(l.src,l.output)==='second'?1:0}]`;
  let audio=0,midi=0;
  for(const [i,j] of jobs.entries()){
   const node=plan.nodes.get(j.id),kind=node.kind;
-  const source=api.textFor(model,j);
-  if(!code.has(source)&&!j.bypass){
-   const key='kernel'+code.size;
-   const body=source===api.source(j.module)?share(source).source:source;
-   files[key+'.hpp']=body;
-   parts.push(`namespace ${key} {\n#include "${key}.hpp"\n}`);
-   code.set(source,key);
+  const reg=bank?.slots.indexOf(node)??-1,fx=bank?.inserts.indexOf(node)??-1;
+  function kernel(module){
+   const source=api.textFor(model,{...j,module});
+   if(!code.has(source)&&!j.bypass){
+    const key='kernel'+code.size;
+    const body=source===api.source(module)?share(source).source:source;
+    files[key+'.hpp']=body;
+    parts.push(`namespace ${key} {\n#include "${key}.hpp"\n}`);
+    code.set(source,key);
+   }
+   return code.get(source);
   }
+  const kernels=(reg<0?[j.module]:node.choices).map(kernel);
   const inputNames=Object.keys(node.inputs).filter(k=>['midi','audio'].includes(node.inputs[k]));
   const params=Object.entries(node.definition.parameters).map(([k,p])=>{
    const l=j.deps.find(d=>d.port===k);
@@ -134,8 +141,21 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
    if(kind==='gate')emit('out=b;second=a;');
    else emit('out=a;');
   }else{
-   const process=`{ minimidi::Block c{&a,&b,&out,&second,{${params.join(',')}},states+${offsets[i]}}; ${code.get(source)}::rack_process(c); }`;
-   emit(process);
+   const run=k=>`{ minimidi::Block c{&a,&b,&out,&second,{${params.join(',')}},states+${offsets[i]}}; ${k}::rack_process(c); }`;
+   const process=run(kernels[0]);
+   // Each register owns one state area. Clear it on a program change,
+   // keeping other voices and inserts running through the transition.
+   if(reg>=0||fx>=0){
+     const choice=reg>=0?`live.program[${reg}]`:`((live.fx>>${fx})&1)`;
+     const words=(offsets[i+1]??stateWords)-offsets[i];
+     emit(`{ static int last; int now=${choice};
+      if(last!=now){__builtin_memset(states+${offsets[i]},0,${words}*sizeof(int));last=now;}
+      switch(now){
+        ${kernels.map((k,c)=>`case ${c+1}: ${run(k)} break;`).join('\n        ')}
+        default: ${fx>=0?'out=a;':''} break;
+      }
+    }`);
+   }else emit(process);
    const paired=j.deps.find(l=>l.track&&tagged(l.track));
    if(paired){
      const ptr=slot(tracks.get(paired.track.key),-paired.age);
@@ -230,6 +250,7 @@ using minimidi::Window;
 static int states[${stateWords}],controls[${jobs.length}][2],cc[${inputs.length||1}];
 alignas(4) static mm::u8 ring[${bytes||1}],keys[128];
 static Window a,b,out,second;
+${bank?.source??''}
 ${midiInputs.length?`struct Input{mm::u8 notes[128];unsigned short held[128];int value;};
 static Input ports[${midiInputs.length}];
 static_assert(sizeof ports==${portBytes});`:''}
@@ -250,6 +271,7 @@ static void copy(void* dst,const void* src,unsigned size){
 struct Rack: mm::Module<Rack>{
  int init(){
     __builtin_memset(states,0,sizeof states);
+${bank?'    live.reset();':''}
     __builtin_memset(controls,0,sizeof controls);
     __builtin_memset(ring,0,sizeof ring);
     __builtin_memset(keys,0,sizeof keys);
@@ -265,6 +287,7 @@ ${binding.project.commands.split('\n').filter(Boolean).map(line=>{
  }
  int command(int code,int value){
     if(value<0||value>127||code<0)return mm::BadValue;
+${bank?'    if((code>>24)==0x5a){result(live.event(code,value));return mm::Ok;}':''}
     if(code<128){keys[code]=value;return mm::Ok;}
 ${portCode}
     bool found=false;
@@ -285,6 +308,6 @@ ${binding?'    circuitCall(mm::Stop);':''}
 MM_EXPORT(local::Rack)
 `;
  return {name,...(binding?{circuit:binding.project.circuit}:{}),format:'q15',root:'rack',units:[{id:'rack',sources:['rack.cpp'],requires:[]}],
-   files,mounts:[],commands:'48 104\n67 98',layout:{instances:jobs.length,kernels:code.size,bytes,
-     direct:!!direct,state:stateWords*4+portBytes,inputs,midiInputs:addressed?midiInputs:endpoints.map(j=>({id:j.id,module:j.module,cable:0})),sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
+   files,mounts:[],commands:'48 104\n67 98',layout:{audioOutputs:audio,instances:jobs.length,kernels:code.size,bytes,
+     bank:bank?.layout,direct:!!direct,state:stateWords*4+portBytes,inputs,midiInputs:addressed?midiInputs:endpoints.map(j=>({id:j.id,module:j.module,cable:0})),sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
 }

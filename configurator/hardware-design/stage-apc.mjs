@@ -17,6 +17,7 @@ export function apcSurface(audio, player, controls, wake, panic, report, local) 
       $('apcTabs'),
       (cable, bytes) => session?.send(cable, bytes),
       (model, m) => session?.draw(model, m),
+      (model, m) => session?.decorate(model, m),
     )
     mount = { device, panel }
   }
@@ -52,12 +53,19 @@ export function apcSurface(audio, player, controls, wake, panic, report, local) 
     $('playLoop').setAttribute('aria-pressed', String(!!m[91]))
     $('overdub').setAttribute('aria-pressed', String(!!m[93]))
   }
-  session = { send, draw }
+  session = {
+    send,
+    draw,
+    decorate(model, m) {
+      if (controls.strict && !controls.custom) player.bank?.describe(model, m)
+    },
+  }
   const own = session
   function paint(force = false) {
     device.velocity = +$('velocity').value
     const frame = audio.surface().frame()
-    panel.paint(frame, force)
+    panel.paint(frame, force || session?.state !== player.bank?.state())
+    if (session) session.state = player.bank?.state()
     return frame[91] ? frame[50] : -1
   }
   function reset() {

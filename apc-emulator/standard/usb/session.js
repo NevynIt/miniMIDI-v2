@@ -121,14 +121,18 @@ export async function makeInstrument(bin) {
 // Use the same APC1 contract for the compiled instrument and local editor builds.
 // Only the initial patch differs. All incoming panel events go to the unmodified
 // C++ instrument, including playback, recording, polyphony and file operations.
-export async function surfaceProgram(bin, external, tempo) {
+export async function surfaceProgram(bin, external, tempo, bank = null) {
   const player = await simulator(bin)
   const queue = []
-  const send = (cable, bytes) => queue.push({ cable, bytes })
+  let mapped = false
+  const send = (cable, bytes) => {
+    if (!mapped || !bank?.handle(state.panel, cable, bytes)) queue.push({ cable, bytes })
+  }
   const tap = (n) => {
     send(1, [144, n, 127])
     send(1, [128, n, 0])
   }
+  let lastPanel, lastBank, lastView
   const state = player.block()
   if (external) {
     // Standard preset 0. Assign register one to MIDI Out 1 and turn off
@@ -148,15 +152,32 @@ export async function surfaceProgram(bin, external, tempo) {
     tap(64)
     block()
   }
+  mapped = true
   function block(read = true) {
-    return player.block(read && queue.length ? batch(queue).events : null)
+    const data = player.block(read && queue.length ? batch(queue).events : null)
+    if (!bank) return data
+    const key =
+      data.panel[40] + 256 * data.panel[41] + 65536 * data.panel[42] + 16777216 * data.panel[55]
+    if (key !== lastView || lastBank !== bank.state() || read) {
+      lastView = key
+      lastBank = bank.state()
+      lastPanel = bank.paint(data.panel)
+    }
+    return { ...data, panel: lastPanel }
   }
   function panic() {
     queue.length = 0
     tap(81)
     block()
   }
-  return { send, tap, block, panic, frame: () => state.panel.slice(), close: () => player.close() }
+  return {
+    send,
+    tap,
+    block,
+    panic,
+    frame: () => (bank ? bank.paint(state.panel) : state.panel.slice()),
+    close: () => player.close(),
+  }
 }
 
 // An external MIDI controller for local MM2 groups. Program the original

@@ -108,10 +108,15 @@ const BlockPlan=(()=>{
           if(old.alternate) seed.alternate=old.alternate;
         }
       }
+      // A playable register and a bypassable insert remain scheduled even
+      // when initially silent. Budget for enabling them all during playback.
+      const live=n.switchable&&(n.kind==='generator'&&n.choices.length>1||
+        n.group==='Audio'&&RackModel.bypass(n.kind));
+      if(live&&n.choices.length>1)seed.reserve=true;
       settings.jobs.push(seed);
-      const bypass=RackModel.bypass(n.kind);
+      const bypass=!live&&RackModel.bypass(n.kind);
       const step={...seed,name:n.label,bus:n.bus||0,on:n.on,bypass:!n.on&&bypass,
-        run:n.on||bypass,inputs:[],outputs:[],deps:[],cost:n.on?seed.us:0,exampleCost};
+        run:n.on||bypass||live,inputs:[],outputs:[],deps:[],cost:n.on||live?seed.us:0,exampleCost};
       mapped.set(n.id,step);
       return step;
     });

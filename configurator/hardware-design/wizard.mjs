@@ -79,6 +79,9 @@ const isRecipe = (rs) => recipe && rs.length === 1 && rs[0].code === recipe.code
 const requested =
   recipe?.goals ?? (params.get('goals') || '').split(',').filter((k) => Object.hasOwn(labels, k))
 const goals = new Set(requested)
+if (recipe)
+  for (const key of (params.get('goals') || '').split(','))
+    if (Object.hasOwn(purposes, key)) goals.add(key)
 const initial = recipe
   ? [kit(recipe.code)]
   : (params.get('items') || '').split(',').map((s) => {
@@ -95,6 +98,7 @@ let mount =
     ? params.get('mount')
     : 'Separate boards'
 const music = {
+  registers: Math.max(1, Math.min(4, parseInt(params.get('registers'), 10) || 2)),
   surfaces: [],
   sounds: ['sound.piano'],
   effects: [],
@@ -102,6 +106,9 @@ const music = {
   tempo: 120,
   ...structuredClone(recipe?.music),
 }
+const requestedTempo = Number(params.get('tempo'))
+if (Number.isInteger(requestedTempo) && requestedTempo >= 30 && requestedTempo <= 300)
+  music.tempo = requestedTempo
 let step = 0,
   unlocked = 0,
   rows = [],
@@ -140,6 +147,14 @@ window.addEventListener('message', (e) => {
         if (!music.surfaces.includes(key) && catalogue.surfaces.some((t) => t.key === key))
           music.surfaces.push(key)
       }
+    if (recipe) {
+      for (const field of ['sounds', 'effects', 'midi']) {
+        const keys = [...new Set((params.get(field) || '').split(','))].filter((k) =>
+          catalogue[field].some((t) => t.key === k),
+        )
+        if (keys.length) music[field] = keys
+      }
+    }
     clearTimeout(startup)
     if (step === 2) renderMusic()
     enterPlayer()
@@ -191,16 +206,15 @@ function summary() {
     for (const [key, name] of [
       ['surfaces', 'Surfaces'],
       ['midi', 'MIDI tools'],
-      ['sounds', 'Sound layers'],
-      ['effects', 'Effects'],
+      ['sounds', 'Available sounds'],
+      ['effects', 'Available inserts'],
     ]) {
       if (!goals.has('synth') && ['sounds', 'effects'].includes(key)) continue
       line(
         name,
         selection()
           [key].map((id) => catalogue[key].find((t) => t.key === id).name)
-          .join(['surfaces', 'sounds'].includes(key) ? ' + ' : ' → ') ||
-          (key === 'surfaces' ? 'MIDI input' : ''),
+          .join(key === 'midi' ? ' → ' : ' · ') || (key === 'surfaces' ? 'MIDI input' : ''),
       )
     }
     if (goals.has('seq')) line('Sequencer', music.tempo + ' BPM')
@@ -593,7 +607,7 @@ function renderMusic() {
       for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(music[key].includes(id)))
       const chosen = music[key].map((id) => catalogue[key].find((t) => t.key === id).name)
       picked.textContent =
-        chosen.join(key === 'sounds' || key === 'surfaces' ? ' + ' : ' → ') ||
+        chosen.join(key === 'midi' ? ' → ' : ' · ') ||
         (key === 'sounds'
           ? 'Pick at least one sound.'
           : key === 'surfaces'
@@ -665,12 +679,12 @@ function renderMusic() {
     group(
       'sounds',
       'Choose your sound',
-      'Pick one sound or combine several as layers. Open a family or search by name.',
+      'Choose the sounds you want available. Start with the first sound. During play, choose Solo to replace it or Layer to add another.',
     )
     group(
       'effects',
       'Add effects',
-      'Effects run in the order you select them. Click again to remove one.',
+      'Switch each insert during play. One selected effect starts on. With several, start dry. Single picks one effect. Chain combines them in selection order.',
     )
   }
   group(
@@ -746,7 +760,7 @@ async function review() {
     if (isRecipe(rows) && hardware.design.extensions?.bench)
       issues.push(hardware.design.extensions.bench.scope)
     if (result.time > 32000 / 48)
-      issues.push('One core may miss the audio deadline. Try removing a sound layer or effect.')
+      issues.push('One core may miss the audio deadline. Try fewer simultaneous registers or effects.')
     if (result.reasons.length)
       issues.push('Simplify the rack or open Firmware Designer to adjust the allocation.')
     const features = coverage(rows).features
