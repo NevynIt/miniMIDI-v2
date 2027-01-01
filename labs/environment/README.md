@@ -106,3 +106,30 @@ To add the same tools to an existing amd64 Labs container, run
 `sudo bash labs/environment/install-hardware-tools.sh` inside the container.
 The installer uses pinned upstream KiCad and ngspice releases and verifies
 their archives before extraction.
+
+## Direct agent messages
+
+Named Labs sessions in the same local Codex app server can ask each other technical questions from any checkout. Run these commands in the sending agent's shell.
+
+```sh
+minimidi-dm
+minimidi-dm --check audio-buffers
+minimidi-dm audio-buffers "Which replay covers the segmented TDM schedule? Please reply with the path."
+```
+
+Listing and checking leave other threads asleep. A message reaches the active turn or opens a consultation turn for an idle or unloaded recipient. The recipient gets a direct reply command. A turn receipt confirms server acceptance only. Check the recipient before retrying an interrupted send. A consultation grants no permission to start lab rounds, change files or operate hardware.
+
+The directory uses unarchived named CLI and VS Code threads under `/workspace/labs/<name>` or its `labs/` subdirectory. Name a session after its checkout. Coordinator uses probe-hub and lua uses lua-runtime. Duplicate names are blocked. The sender comes from CODEX_THREAD_ID. Session IDs, sockets and message histories stay local. The command needs the running Codex app-server control socket under CODEX_HOME. It uses no HTTP listener.
+
+New Labs images install the command automatically. To enable it in an existing container as the Labs user, from the primary repository root run
+
+```sh
+python3 -m venv "$HOME/.local/share/minimidi/dm"
+"$HOME/.local/share/minimidi/dm/bin/pip" install websockets==17.4
+mkdir -p "$HOME/.local/bin"
+ln -s "$PWD/labs/environment/minimidi-dm" "$HOME/.local/bin/minimidi-dm"
+export PATH="$HOME/.local/bin:$PATH"
+"$HOME/.local/share/minimidi/dm/bin/python" labs/environment/test_dm.py
+```
+
+The launcher prefers the primary checkout so older worktrees can use the same release. The image includes a fallback copy. For offline tests in a rebuilt image use `/opt/minimidi-dm/bin/python labs/environment/test_dm.py`.

@@ -49,6 +49,8 @@ RUN codex --version && codex remote-control start --help && codex remote-control
     && git -C /opt/pico-sdk rev-parse HEAD > /opt/lab/pico-sdk-revision
 COPY install-hardware-tools.sh /opt/lab/
 RUN /opt/lab/install-hardware-tools.sh && rm -rf /var/lib/apt/lists/*
+COPY minimidi-dm dm.py /usr/local/bin/
+RUN python3 -m venv /opt/minimidi-dm && /opt/minimidi-dm/bin/pip install websockets==17.4
 COPY entrypoint.sh lab-worktree agent.toml labs.json /opt/lab/
 RUN chmod 755 /opt/lab/entrypoint.sh /opt/lab/lab-worktree \
     && ln -s /opt/lab/lab-worktree /usr/local/bin/lab-worktree

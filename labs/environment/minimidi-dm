@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+script=/workspace/miniMIDI-v2/labs/environment/dm.py
+if [ ! -f "$script" ]; then
+    script="$(dirname "$(readlink -f "$0")")/dm.py"
+fi
+python=/opt/minimidi-dm/bin/python
+if [ ! -x "$python" ]; then python="$HOME/.local/share/minimidi/dm/bin/python"; fi
+exec "$python" "$script" "$@"

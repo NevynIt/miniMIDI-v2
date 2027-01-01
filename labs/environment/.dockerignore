@@ -4,3 +4,6 @@
 !lab-worktree
 !agent.toml
 !labs.json
+!install-hardware-tools.sh
+!minimidi-dm
+!dm.py
