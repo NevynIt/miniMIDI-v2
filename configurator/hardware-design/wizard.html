@@ -19,13 +19,27 @@
 <div class="workspace">
 <div class="pane">
 <section id="goals">
+<details id="loader">
+<summary>Set up a board · Resident loader</summary>
+<p>Install once. Then change your instrument over USB serial from Try &amp; build or Firmware Designer. A RAM rack lasts until reset. Use a performance UF2 to set your startup rack.</p>
+<label>Board <select id="loaderBoard">
+<option value="rp2040-pizero">Waveshare RP2040-PiZero</option>
+<option value="rp2040-usb">Waveshare RP2040-Zero</option>
+<option value="rp2040-usb">Raspberry Pi Pico</option>
+</select></label>
+<p id="loaderInfo" class="fine"></p>
+<div class="actions"><a class="primary" id="loaderFile" download href="rp2040-pizero-loader.uf2">Download loader UF2 ↓</a><button id="restartLoader">Restart receiver in BOOTSEL</button></div>
+<p class="fine">With no receiver, hold BOOT while connecting the data cable. Copy this UF2 to RPI-RP2. Installation replaces the flash firmware and clears the startup rack. The SD card stays unchanged. <a href="loader-notices.txt">Firmware notices</a></p>
+<p role="status" id="loaderStatus"></p>
+</details>
 <h1 tabindex="-1">What would you like to do?</h1>
 <p>Pick one or more. You can listen in the browser before buying anything.</p>
 <div id="uses" class="grid"></div>
 <h2>What should be on the board?</h2>
 <p>Optional. Choose the connections and controls that matter to you.</p>
 <div id="extras" class="chips"></div>
-<details id="more"><summary>More options · sensors, storage and wireless</summary><div id="additional" class="chips"></div></details>
+<details id="more"><summary>More options · sensors, storage and wireless</summary><div id="additional" class="chips"></div>
+<p class="fine"><strong>External hub</strong> lets several USB devices share one host socket. <strong>Module bank</strong> groups processor boards on a carrier or perfboard. A single PiZero with a USB hub only needs External hub.</p></details>
 </section>
 <section id="hardware" hidden>
 <h1 tabindex="-1">Choose your hardware</h1>
@@ -37,6 +51,23 @@
 </div>
 <div id="suggestions" class="grid"></div>
 <label id="others">All matching options <select id="matches"></select></label>
+<div id="piCheck" hidden>
+<h2>Check your RP2040-PiZero</h2>
+<p class="fine">Connect the computer to J1 and the hub or keyboard to J2. Disconnect other serial sessions first. The read-only SD check may briefly pause audio.</p>
+<div class="actions"><button id="checkHardware" class="primary">Check connected hardware</button><button id="stopCheck" hidden>Stop listening</button></div>
+<p id="checkStatus" role="status"></p>
+<ul id="checkResults"></ul>
+<div id="checkLoader" hidden>
+<p>For checks, SD playback and rack changes over USB, install the <a href="wizard.html#loader" target="_blank" rel="noopener">PiZero resident loader from Goals</a>. Then return here and check again.</p>
+<details><summary>Only check the hardware and keep MM2 installed</summary>
+<ol>
+<li><a download href="rp2040-pizero-check.uf2">Download RAM check UF2 ↓</a></li>
+<li><button id="checkBoot">Restart MM2 in BOOTSEL</button></li>
+<li>Copy the file to <strong>RPI-RP2</strong>. After the drive disappears, click <strong>Check connected hardware</strong> again and choose <strong>miniMIDI PiZero RAM check</strong>.</li>
+</ol>
+<p class="fine">Power cycling restores MM2. The check reads one sector and never changes your samples.</p></details>
+</div>
+</div>
 <div id="shopping"></div>
 <div class="actions"><button id="edit">Review in Hardware Designer ↗</button><button id="hardwareYaml">Hardware YAML ↓</button></div>
 <p id="edits" class="fine"></p>
@@ -45,9 +76,11 @@
 <h1 tabindex="-1">Make it yours</h1>
 <p>Choose how you play. The wizard connects the modules in your rack.</p>
 <div id="musical"></div>
+<div id="musicChecks" aria-live="polite"></div>
 </section>
 <section id="test" hidden>
 <h1 tabindex="-1">Play your rack</h1>
+<div id="boardChecks" aria-live="polite"></div>
 <p id="compiling" role="status" hidden>Compiling your C++ project with Firmware Designer…</p>
 <div id="stage" aria-label="Browser instrument" role="region" hidden>
 <div class="desk">
@@ -143,7 +176,7 @@
 <p class="fine" id="projectNote"></p>
 <h2>Board firmware</h2>
 <p id="scope"></p>
-<div class="actions"><button id="compileRack" class="primary">Build test firmware</button><button id="uf2" hidden>Download UF2 ↓</button></div>
+<div class="actions"><button id="compileRack" class="primary">Build test firmware</button><button hidden id="sendRack">Load rack over USB</button><button id="uf2" hidden>Download UF2 ↓</button></div>
 <p id="built" role="status"></p>
 </section>
 <div class="bottom"><button id="back">← Back</button><button class="primary" id="next">Choose hardware →</button></div>
@@ -154,7 +187,7 @@
 <a href="./#research" target="_blank" rel="noopener">Prices and research ↗</a>
 </aside>
 </div>
-<footer>Compilation runs in your browser. Web MIDI connects only on request. The wizard never installs firmware.</footer>
+<footer>Compilation runs in your browser. Web MIDI connects only on request. USB loading requires your confirmation.</footer>
 </main>
 <script type="module" src="wizard.mjs"></script>
 </html>

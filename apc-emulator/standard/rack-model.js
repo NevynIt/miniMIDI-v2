@@ -14,7 +14,7 @@ const RackModel=(()=>{
   const surfaceOut=moduleTypes.surface[2];
   define('surface','Keys','Sources',moduleTypes.surface[1],surfaceOut,{},{optional:['feedback']});
   define('sequencer','Steps','Sources',moduleTypes.sequencer[1],moduleTypes.sequencer[2],
-    {tempo:spec(120,30,300,1,'BPM'),length:spec(16,1,32),gate:spec(75,1,100,1,'%'),mode:spec(2,0,4)},
+    {tempo:spec(120,30,300,1,'BPM'),length:spec(16,1,32),gate:spec(75,1,100,1,'%'),mode:spec(2,0,5)},
     {optional:['record','transport'],stateWords:1028});
   define('midiIn','MIDI input','Sources',{},{out:midi});
   define('audioIn','Audio input','Sources',{},{out:audio});
@@ -70,6 +70,10 @@ const RackModel=(()=>{
         inventory:'M49 M50 M54 '+technique[patches[name].engine]});
     return key;
   });
+  for(const [id,title] of [['keys','WAV keys'],['loop','WAV loop'],['stream','WAV one-shot']]){
+    define('sound.wav-'+id,title,'Generators',{notes:midi},{sound:audio,thru:midi},{level:spec(100,0,100,1,'%')},
+      {kind:'generator',family:'sound',patch:{engine:'Samplers',sample:id},inventory:'SD · PCM16/24'});
+  }
   define('split','Key split','MIDI',{in:midi},{low:midi,high:midi},{key:spec(60,0,127)});
   define('midiMux','MIDI merge','MIDI',{a:midi,b:midi},{out:midi});
   define('midiDemux','MIDI fan-out','MIDI',{in:midi},{a:midi,b:midi});
@@ -108,7 +112,7 @@ const RackModel=(()=>{
   // These devices speak regular channel MIDI. The channel and the selected
   // CC belong to the rack. Browser port identifiers never enter a project.
   for(const [key,name,cc] of [
-    ['mpkMini3','Akai MPK mini mk3',70],['midiKeys','Generic USB MIDI',1],['pads8','8 velocity pads + 8 knobs',1],
+    ['mpkMini3','Akai MPK mini mk3',1],['midiKeys','Generic USB MIDI',1],['pads8','8 velocity pads + 8 knobs',1],
     ['microFreak','Arturia MicroFreak',23],['circuitTracks','Novation Circuit Tracks',1]
   ]) define(key,name,'Surfaces',{in:midi,feedback:midi},surfaceOut,
     {cc:spec(cc,0,119),offset:spec(0,-48,48,1,'st'),channel:spec(0,0,16)},
@@ -186,10 +190,18 @@ const RackModel=(()=>{
       ids.add(n.id);
     }
     for(const n of r.nodes){
-      fields(n,['id','module','values','ranges','label','switchable','on','choices','cc','channel','min','max','bus','track']);
+      fields(n,['id','module','values','ranges','label','switchable','on','choices','layerList','sample','cc','channel','min','max','midiSource','liveTarget','bus','track']);
       unique(n);
       const t=types[n.module];
       check(typeof n.module==='string'&&t&&text(n.label,40),'Unknown module or invalid label on '+n.id);
+      if(n.sample!==undefined){
+        fields(n.sample,['path','root','kib']);
+        const {path,root,kib}=n.sample;
+        check(t.kind==='generator'&&typeof path==='string'&&path.trim().length&&
+          new TextEncoder().encode(path).length<=255&&!/[\\:\x00-\x1f]/.test(path)&&!path.includes('..')&&/\.wav$/i.test(path)&&
+          Number.isInteger(root)&&root>=0&&root<=127&&Number.isInteger(kib)&&kib>=4&&kib<=255,'Choose a valid SD WAV path, root key and sample memory for '+n.id+'.');
+      }
+      if(n.layerList!==undefined)check(typeof n.layerList==='boolean'&&t.kind==='generator','Invalid layer list.');
       check(Array.isArray(n.choices)&&n.choices.includes(n.module)&&n.choices.length===new Set(n.choices).size&&
         n.choices.every(k=>typeof k==='string'&&(k===n.module||t.family&&types[k]?.family===t.family)),'Incompatible alternatives on '+n.id);
       // Fill the added controls when opening a pre-R590 rack. Preserve unknown-field checks.
@@ -214,7 +226,7 @@ const RackModel=(()=>{
         check(Number.isFinite(n.values[k])&&n.values[k]>=p.min&&n.values[k]<=p.max&&(p.step!==1||Number.isInteger(n.values[k])),
           'Keep '+k+' within its range on '+n.id+'.');
       if(n.module==='cc') check(inRange(n.cc,0,119)&&inRange(n.channel,0,16)&&[n.min,n.max].every(x=>Number.isFinite(x)&&Math.abs(x)<=16000),'Check the CC number, channel or range.');
-      else check(['cc','channel','min','max'].every(key=>n[key]===undefined),'Only a CC input can have a MIDI controller range.');
+      else check(['cc','channel','min','max','midiSource','liveTarget'].every(key=>n[key]===undefined),'Only a CC input can have a MIDI controller range.');
       if(n.module==='sequencer') check(inRange(n.track,1,16),'Steps use tracks 1 to 16.');
       else check(n.track===undefined,'Only a sequencer can select a track.');
       if(n.module==='tdmAudio'||n.module==='tdmMidi'){
@@ -223,6 +235,17 @@ const RackModel=(()=>{
       }else check(n.bus===undefined,'Only a TDM channel can own a bus.');
       nodes.set(n.id,{...t,...n,label:label(n),definition:{...t,parameters},inputs:t.inputs,outputs:t.outputs,
         kind:t.kind||n.module,outgoing:[],pending:0,params:{...n.values}});
+    }
+    for(const n of nodes.values()) if(n.module==='cc'){
+      if(n.midiSource!==undefined){
+        const source=nodes.get(n.midiSource);
+        check(source&&(source.kind==='surface'||source.module==='midiIn'),'Choose an existing MIDI input for '+n.id+'.');
+      }
+      if(n.liveTarget!==undefined){
+        const target=nodes.get(n.liveTarget);
+        check(target?.switchable&&((target.kind==='generator'&&(target.choices.length>1||target.layerList))||
+          ['biquad','pan','room','echo','drive'].includes(target.kind)),'Choose a switchable register or insert for '+n.id+'.');
+      }
     }
     for(const c of r.cables){
       fields(c,['id','from','out','to','in','on','switchable']);

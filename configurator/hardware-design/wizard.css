@@ -341,17 +341,6 @@ summary {
   font-weight: 450;
   margin: 6px 0;
 }
-.bottom {
-  position: sticky;
-  bottom: 0;
-  background: white;
-  z-index: 1;
-  margin: 18px -3px -12px;
-  padding: 12px 3px;
-}
-#test:not([hidden]) ~ .bottom {
-  position: static;
-}
 .chips .selected {
   color: #006e61;
 }
@@ -394,3 +383,39 @@ summary {
   display: block;
   margin: 10px 0;
 }
+
+#piCheck {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid #a1cdc6;
+  border-radius: 12px;
+  background: #f1faf8;
+  overflow-wrap: anywhere;
+}
+#piCheck h2, #piCheck p:empty, #checkResults:empty {
+  margin: 0;
+}
+#checkResults {
+  list-style: none;
+  padding: 0;
+}
+#checkResults li {
+  border-inline-start: 3px solid #b66a24;
+  padding-inline-start: .75rem;
+  margin-top: .75rem;
+}
+#checkResults li[data-ok="true"] { border-color: #087564; }
+#checkResults strong { display: block; }
+#checkLoader li { margin: .5rem 0; }
+.layerPicker { margin: .8rem 0; }
+.layerLists p { margin: .3rem 0; }
+#registers [hidden] { display: none; }
+#loader { margin: 0 0 1.25rem; padding: 1rem; border: 1px solid #a1cdc6; border-radius: 12px; background: #f1faf8; }
+#loaderFile { display: inline-flex; padding: .7rem; border-radius: 8px; background: #006d62; color: white; font-weight: 700; }
+.sampleMount { margin: 1.2rem 0; border: 1px solid #a1cdc6; border-radius: 12px; min-width: 0; }
+.sampleMount legend { font-weight: 700; }
+.sampleMount input, .sampleMount select { max-width: 100%; }
+.sampleMount label { display: block; margin: .7rem 0; }
+.sampleMount input:not([type=number]) { display: block; width: 100%; }
+.sampleMount button { margin: .35rem 0; }
+.sampleMount a { margin: 0 .75rem; }

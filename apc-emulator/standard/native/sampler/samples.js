@@ -26,11 +26,11 @@ const name = (s) => {
 };
 
 // Mono PCM16 at 22,050 Hz. Each SoundFont contains one unlooped C4 sample.
-export function wave(pcm) {
+export function wave(pcm, rate = 22050) {
   return chunk(
     "RIFF",
     "WAVE",
-    chunk("fmt ", u(1), u(1), l(22050), l(44100), u(2), u(16)),
+    chunk("fmt ", u(1), u(1), l(rate), l(rate * 2), u(2), u(16)),
     chunk("data", pcm),
   );
 }

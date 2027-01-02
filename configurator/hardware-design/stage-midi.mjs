@@ -3,9 +3,8 @@ import { ports } from './stage-standard.mjs'
 const $ = (id) => document.getElementById(id)
 const descriptions = {
   mpkMini3:
-    'MPC program · knobs 1–8 use CC 70–77. Use note mode for the pads. For separate drums, set the keyboard to channel 1 and pads to 10 in the Akai editor.',
-  microFreak:
-    'CC 23 is the MicroFreak cutoff control. Choose a destination below to use it on your rack.',
+    'Knobs 1–8 · channel 1, CC 1–8. Use note mode for the pads. For separate drums, set the keyboard to channel 1 and pads to 10 in the Akai editor.',
+  microFreak: 'Map controls such as cutoff (CC 23) in Firmware Designer.',
   circuitTracks:
     'Match the transmit channel in Circuit Tracks Setup View. Enable Note TX and, for knobs, CC TX.',
   pads8: 'Pad velocity passes through. Match each knob to the CC number in your controller preset.',
@@ -22,27 +21,15 @@ function select(label, entries, value, change) {
   return field
 }
 const channels = Array.from({ length: 17 }, (_, i) => [i, i ? 'Ch ' + i : 'All'])
-const ccs = Array.from({ length: 120 }, (_, i) => [i, 'CC ' + i])
 // Persist ordinary RackModel parameters and CC nodes, never browser IDs.
 export function mappingEditor(catalogue, music, synth, host, invalidate, settings) {
   const box = document.createElement('div')
   box.className = 'midiEditor'
-  const { ports, bindings } = settings
-  const modules = [...catalogue.sounds, ...catalogue.effects]
+  const { ports } = settings
   const splitAvailable = () =>
     synth && music.surfaces.includes('mpkMini3') && music.sounds.some((k) => k !== 'sound.kit')
   const split = () => !!(splitAvailable() && ports.mpkMini3?.kit)
   const melodies = () => music.sounds.filter((k) => !split() || k !== 'sound.kit')
-  function targets() {
-    return synth
-      ? modules.filter(
-          (t) =>
-            melodies().slice(0, music.registers).includes(t.key) ||
-            music.effects.includes(t.key) ||
-            (split() && t.key === 'sound.kit'),
-        )
-      : []
-  }
   function draw() {
     box.replaceChildren()
     const selected = catalogue.surfaces.filter((t) => t.usbMidi && music.surfaces.includes(t.key))
@@ -56,12 +43,8 @@ export function mappingEditor(catalogue, music, synth, host, invalidate, setting
       group.append(
         title,
         help,
-        select('Receive ', channels, settings.channel, (v) => {
+        select('MIDI input channel ', channels, settings.channel, (v) => {
           settings.channel = +v
-          invalidate()
-        }),
-        select('Surface value ', ccs, settings.cc, (v) => {
-          settings.cc = +v
           invalidate()
         }),
       )
@@ -90,13 +73,13 @@ export function mappingEditor(catalogue, music, synth, host, invalidate, setting
       }
       box.append(group)
     }
-    if (synth && melodies().length > 1) {
+    if (synth && !music.layerLists && melodies().length > 1) {
       const picks = Array.from({ length: Math.min(4, melodies().length) }, (_, i) => [
         i + 1,
         i + 1 + ' · ' + (i === 0 ? 'solo only' : 'up to ' + (i + 1) + ' layers'),
       ])
       const limit = select(
-        'Simultaneous sound registers ',
+        'Maximum sounds layered on one note ',
         picks,
         Math.min(music.registers, picks.length),
         (v) => {
@@ -108,77 +91,18 @@ export function mappingEditor(catalogue, music, synth, host, invalidate, setting
       limit.querySelector('select').id = 'registerCount'
       box.prepend(limit)
     }
-    const choices = targets()
-    if (!choices.length || (!host && !selected.length)) return
-    const section = document.createElement('details')
-    const summary = document.createElement('summary')
-    summary.textContent = 'Map MIDI knobs to the rack'
-    section.append(summary)
-    const tip = document.createElement('p')
-    tip.textContent =
-      'Up to eight MIDI CC modules. Match CC and channel across the selected inputs. Use separate channels for devices that send the same CC. Each destination can have one writer.'
-    section.append(tip)
-    const parameters = choices.flatMap((t) =>
-      t.parameters.map((pin) => [
-        t.key + '|' + pin,
-        (melodies().length > 1 && melodies().includes(t.key)
-          ? 'Register ' + (1 + melodies().indexOf(t.key))
-          : t.name) +
-          ' · ' +
-          pin,
-      ]),
-    )
-    const table = document.createElement('div')
-    const redraw = () => {
-      table.replaceChildren()
-      for (let i = 0; i < 8; i++) {
-        const row = (bindings[i] ??= { channel: 0, cc: i + 1, to: '' })
-        if (!row.edited && !row.to) row.cc = music.surfaces.includes('mpkMini3') ? 70 + i : 1 + i
-        if (!parameters.some(([k]) => k === row.to)) row.to = ''
-        const line = document.createElement('div')
-        line.append(
-          select('Knob ' + (i + 1), ccs, row.cc, (v) => {
-            row.edited = true
-            row.cc = +v
-            invalidate()
-          }),
-          select('Channel', channels, row.channel, (v) => {
-            row.channel = +v
-            invalidate()
-          }),
-          select(
-            'Destination',
-            [
-              ['', 'Off'],
-              ...parameters.filter(([key]) => !bindings.some((b) => b !== row && b.to === key)),
-            ],
-            row.to,
-            (v) => {
-              row.to = v
-              invalidate()
-              redraw()
-            },
-          ),
-        )
-        table.append(line)
-      }
+    if (synth && selected.length) {
+      const tip = document.createElement('p')
+      tip.textContent =
+        'Assign knobs, pedals and faders later in Firmware Designer → Build → Rack → MIDI controls. Each mapping belongs to the input you choose.'
+      box.append(tip)
     }
-    redraw()
-    section.open = bindings.some((b) => b.to)
-    section.append(table)
-    box.append(section)
   }
   function options() {
     const active = Object.fromEntries(
       Object.entries(ports).filter(([id]) => music.surfaces.includes(id)),
     )
-    const cables = bindings
-      .filter((b) => b.to && targets().some((t) => b.to.startsWith(t.key + '|')))
-      .map(({ cc, channel, to }) => {
-        const [module, pin] = to.split('|')
-        return { cc, channel, module, pin }
-      })
-    return { ports: active, bindings: cables, mpkKit: split() }
+    return { ports: active, mpkKit: split() }
   }
   return { box, draw, options }
 }
@@ -252,6 +176,10 @@ export function webMidi(player, audio, controls, wake, host, report, outputEnabl
     list.textContent = 'Choose Generic USB MIDI in Music to add a controller input.'
   function send(cable, bytes) {
     if (!audio.scope()) wake()
+    if (controls.strict && audio.scope() && (bytes[0] & 240) === 176) {
+      const source = groups.get('apcMk2')?.[0] || groups.get('apc')?.[0]
+      if (source) audio.midi(source, ...bytes)
+    }
     audio.surface()?.send(cable, bytes)
   }
   const panel = apc ? merge(send) : null

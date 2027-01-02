@@ -229,17 +229,12 @@ export async function makeComputer(b, profiles, parts, advice, boardLive = false
     add('computer', ref('usbDevice'), {
       usb: {
         processor: 'main',
-        controller: 'pio',
-        connector: 'USB-C 9',
-        pins: { dp: 'GP12', dm: 'GP13' },
+        controller: 'native',
+        connector: 'USB-C 6',
       },
     })
-    wire('GP12', 'Port 9 D+ · onboard', 'bus')
-    wire('GP13', 'Port 9 D− · onboard', 'bus')
-    wire('Port 9', 'Optional PC · Board Live', 'bus')
-    notes.push(
-      'Board Live uses PIO USB on GP12 D+ and GP13 D−. GP16 drives the status light. Program through port 6 before attaching the hub. Use one supply path.',
-    )
+    wire('Port 6', 'PC · Board Live', 'bus')
+    notes.push('Native USB device on port 6. PIO host on GP12 D+ and GP13 D−. GP16 drives the status light.')
   }
   const connect = (component, port, type, pins, mode, resource, fixed = false) => {
     const id = component + '_' + port
@@ -287,7 +282,12 @@ export async function makeComputer(b, profiles, parts, advice, boardLive = false
     notes.push(
       'Assumes Waveshare SKU 34641. Native port 6 is beside the buttons. The sockets share VSYS. Use a single suitable supply and avoid power backfeed.',
     )
-    if (!dev) {
+    if (performance) {
+      bom.push('USB-C data cable')
+      notes.push(
+        'Connect port 6 to the PC for Board Live. Attach the hub to port 9 before startup.',
+      )
+    } else if (!dev) {
       wire('Port 9', 'Power only', 'supply')
       bom.push('USB-C power supply')
       notes.push(
@@ -303,7 +303,7 @@ export async function makeComputer(b, profiles, parts, advice, boardLive = false
     )
   }
   if (host) {
-    const pio = dev && !linux
+    const pio = performance || (dev && !linux)
     const pins = pio
       ? { dp: c ? 'GP12' : rp2 ? 'GP6' : 'GP28', dm: c ? 'GP13' : rp2 ? 'GP7' : 'GP29' }
       : null
@@ -486,7 +486,7 @@ export async function makeComputer(b, profiles, parts, advice, boardLive = false
     }
   }
   const scope = performance
-    ? 'For the dual USB firmware, choose MPK mini mk3 or USB MIDI keys and a synth. Use one keyboard and UAC1 stereo PCM16 48 kHz on the hub. APC runs on the board with a virtual panel on the PC. Physical timing needs verification.'
+    ? 'For the dual USB firmware, choose Akai MPK mini mk3 or Generic USB MIDI and a synth. Use one keyboard and UAC1 stereo PCM16 48 kHz on the hub. APC runs on the board with a virtual panel on the PC. Physical timing needs verification.'
     : linux
       ? 'Linux uses separate hardware and rack files. The browser uses a Pico 2 budget. No Linux image or performance claim.'
       : 'Local musical simulation only. GPIO, USB, display and storage are proposed routes. Check drivers and timing on the actual board.'

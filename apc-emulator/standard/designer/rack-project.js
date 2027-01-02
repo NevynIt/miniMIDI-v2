@@ -60,8 +60,18 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
    return j.module==='midiIn'||(node.definition.usbMidi&&!node.values.offset)||
      (['apc','apcMk2'].includes(j.module)&&node.values.offset===36);
  });
- const addressed=direct||endpoints.length>1||endpoints.some(j=>j.module!=='midiIn');
+ const addressed=jobs.some(j=>plan.nodes.get(j.id).midiSource)||direct||endpoints.length>1||endpoints.some(j=>j.module!=='midiIn');
  const bank=registers(plan,jobs);
+ const samples=[];
+ for(const j of jobs){
+   const n=plan.nodes.get(j.id);
+   const modes=n.choices.map(k=>api.sampleMode?.(k)).filter(Boolean);
+   if(!modes.length)continue;
+   ensure(n.sample,'Select an SD WAV for '+n.label+' in microSD samples or the wizard.');
+   samples.push({id:j.id,...n.sample,stream:modes.every(k=>k==='stream')});
+ }
+ ensure(samples.length<=4,'The media table can mount four sample layers.');
+ ensure(!samples.length||!binding,'Circuit scene and WAV players require different media mounts.');
  const code=new Map(),parts=[],lines=[],inputs=[],sinks=[],midiInputs=[];
  const indices=new Map(jobs.map((j,i)=>[j.id,i]));
  const outputValue=l=>`controls[${indices.get(l.src.id)}][${output(l.src,l.output)==='second'?1:0}]`;
@@ -104,7 +114,7 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
   }else if(j.module==='audioIn')emit('copy(a.audio,frame().audio[0].bytes,64);');
   if(j.module==='cc'){
    const k=inputs.length;
-   inputs.push({id:j.id,cc:node.cc,channel:node.channel,min:node.min,max:node.max});
+   inputs.push({id:j.id,source:node.midiSource,target:node.liveTarget,cc:node.cc,channel:node.channel,min:node.min,max:node.max});
    emit(`a.value=cc[${k}];`);
   }
   const routed=new Set();
@@ -140,7 +150,8 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
    if(kind==='gate')emit('out=b;second=a;');
    else emit('out=a;');
   }else{
-   const run=k=>`{ minimidi::Block c{&a,&b,&out,&second,{${params.join(',')}},states+${offsets[i]}}; ${k}::rack_process(c); }`;
+   const clip=samples.findIndex(s=>s.id===j.id);
+   const run=k=>`{ minimidi::Block c{&a,&b,&out,&second,{${params.join(',')}},states+${offsets[i]}}; ${clip>=0?'c.p[3]=sample('+clip+');':''} ${k}::rack_process(c); }`;
    const process=run(kernels[0]);
    // Each register owns one state area. Clear it on a program change,
    // keeping other voices and inserts running through the transition.
@@ -150,7 +161,7 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
      emit(`{ static int last; int now=${choice};
       if(last!=now){__builtin_memset(states+${offsets[i]},0,${words}*sizeof(int));last=now;}
       switch(now){
-        ${kernels.map((k,c)=>`case ${c+1}: ${run(k)} break;`).join('\n        ')}
+        ${kernels.map((k,c)=>`case ${reg>=0?bank.layout.sounds.indexOf(node.choices[c])+1:c+1}: ${run(k)} break;`).join('\n        ')}
         default: ${fx>=0?'out=a;':''} break;
       }
     }`);
@@ -192,6 +203,24 @@ export function localProject(plan,model,name,api,binding=null,loopback=false){
  const thru=direct&&midiInputs.map(p=>first.deps.some(l=>l.src.id===p.id)?
     (['apc','apcMk2'].includes(p.module)?36:0):-1);
  const portBytes=midiInputs.length*388;
+ // Lower each MIDI mapping to the same C++ for the Arm and WebAssembly images.
+ const assignments=inputs.map((p,i)=>{
+   const source=midiInputs.find(x=>x.id===p.source);
+   ensure(!p.source||source,'MIDI control '+p.id+' needs an active input.');
+   const condition=(source?'port=='+(source.cable-1)+'&&':'')+'key=='+p.cc+(p.channel?'&&channel=='+p.channel:'');
+   if(p.target){
+     const slot=bank?.slots.findIndex(n=>n.id===p.target)??-1;
+     const fx=bank?.inserts.findIndex(n=>n.id===p.target)??-1;
+     ensure(slot>=0||fx>=0,'MIDI control '+p.id+' needs an active register or insert.');
+     if(slot>=0){
+       const length=bank.slots[slot].choices.length;
+       const pos=slot?'value*'+(length+1)+'/128-1':'value*'+length+'/128';
+       return '      if('+condition+')live.event(0x5a050000+'+slot+',live.option('+slot+','+pos+'));';
+     }
+     return '      if('+condition+')live.fx=(live.fx&~(1<<'+fx+'))|((value>=64)<<'+fx+');';
+   }
+   return '      if('+condition+')cc['+i+']='+q10(p.min)+'+static_cast<int>(('+q10(p.max-p.min)+'LL*value)/127);';
+ });
  const portCode=midiInputs.length?`
     // Same command packing as the APC Live module. Each input keeps its
     // own velocity plane and a channel mask per pitch for overlapping keys.
@@ -225,11 +254,11 @@ ${direct?`      // Emit only from a linked, selected source. MM2 clears result o
         for(int i=0;i<128;++i){input.held[i]&=~(1u<<(channel-1));if(!input.held[i])input.notes[i]=0;}
       }
       if(key==control[port])input.value=value*1024;
-${inputs.map((p,i)=>`      if(key==${p.cc}${p.channel?'&&channel=='+p.channel:''})cc[${i}]=${q10(p.min)}+static_cast<int>((${q10(p.max-p.min)}LL*value)/127);`).join('\n')}
+${assignments.join('\n')}
       return mm::Ok;
     }`:'';
  const ccInit=inputs.map((p,i)=>`    cc[${i}]=${q10(p.min+(p.max-p.min)*64/127)};`).join('\n');
- const ccSet=inputs.map((p,i)=>`    if(code==${128+p.cc}){cc[${i}]=${q10(p.min)}+static_cast<int>((${q10(p.max-p.min)}LL*value)/127);found=true;}`).join('\n');
+ const ccSet=inputs.map((p,i)=>p.source||p.target?'':`    if(code==${128+p.cc}){cc[${i}]=${q10(p.min)}+static_cast<int>((${q10(p.max-p.min)}LL*value)/127);found=true;}`).join('\n');
  files['rack.cpp']=`// Generated local rack. Commands 0..127 are notes, 128..247 select a CC.
 #define MINIMIDI_BENCHMARK
 #include "minimidi.hpp"
@@ -271,6 +300,12 @@ static void copy(void* dst,const void* src,unsigned size){
   for(unsigned i=0;i<size;i+=4)__builtin_memcpy_inline(d+i,s+i,4);
 }
 struct Rack: mm::Module<Rack>{
+${samples.length?` int sample(unsigned slot){
+    unsigned base=frame().reserved;
+    if(!base)return 0;
+    unsigned offset=reinterpret_cast<const unsigned*>(base)[slot];
+    return offset?int(base+offset):0;
+ }`:''}
  int init(){
     __builtin_memset(states,0,sizeof states);
 ${bank?'    live.reset();':''}
@@ -311,5 +346,5 @@ MM_EXPORT(local::Rack)
 `;
  return {name,...(binding?{circuit:binding.project.circuit}:{}),format:'q15',root:'rack',units:[{id:'rack',sources:['rack.cpp'],requires:[]}],
    files,mounts:[],commands:'48 104\n67 98',layout:{audioOutputs:audio,instances:jobs.length,kernels:code.size,bytes,
-     bank:bank?.layout,direct:!!direct,state:stateWords*4+portBytes,inputs,midiInputs:addressed?midiInputs:endpoints.map(j=>({id:j.id,module:j.module,cable:0})),sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
+     samples,bank:bank?.layout,direct:!!direct,midiSink:first?.module==='midiOut'&&!first.bypass&&first.deps.length>0,state:stateWords*4+portBytes,inputs,midiInputs:addressed?midiInputs:endpoints.map(j=>({id:j.id,module:j.module,cable:0})),sinks,loopback:loopback&&jobs.some(j=>!!j.bus),tracks:[...tracks.values()].map(({id,offset,slots,stride})=>({id,offset,slots,stride}))}};
 }

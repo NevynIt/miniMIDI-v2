@@ -814,9 +814,9 @@ plan:
         - instances:
             - n7
           module: sequencer
-          imageBytes: 344
+          imageBytes: 396
           reserveLargest: false
-          requiredBytes: 344
+          requiredBytes: 396
           firstSlot: 7
           slots: 1
           offset: 12288

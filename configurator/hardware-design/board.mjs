@@ -55,11 +55,86 @@ function route(bits) {
   $('state').textContent = 'Connected · MMR1'
   $('sound').disabled = $('panic').disabled = false
 }
+const profiles = [
+  'APC keys',
+  'APC panel',
+  'MPK mini mk3',
+  'Circuit Tracks',
+  'Generic USB MIDI',
+  'MicroFreak',
+  'Pads',
+  'Direct only',
+]
+const devices = new Map()
+const hex = (n) => n.toString(16).padStart(4, '0')
+function usbReport(d) {
+  const [, id, socket, itf, vl, vh, pl, ph, rx, tx, cable, role, roles, wire, version] = d
+  if (id > 6 || rx > 16 || tx > 16 || cable > 15 || role > 7 || wire > 15 || version > 127) return
+  let dev = devices.get(id)
+  if (dev && (dev.version !== version || !(rx || tx))) {
+    dev.box.remove()
+    devices.delete(id)
+    dev = null
+  }
+  $('devices').hidden = !(devices.size || rx || tx)
+  if (!(rx || tx)) return
+  if (!dev) {
+    const box = document.createElement('article')
+    const name = document.createElement('strong')
+    name.textContent =
+      (socket ? 'Hub port ' + socket : 'Direct USB') +
+      ' · ' +
+      hex(vl + 256 * vh) +
+      ':' +
+      hex(pl + 256 * ph) +
+      ' · interface ' +
+      itf +
+      ($('bridge').hidden ? '' : ' · PC MIDI port ' + (id + 2))
+    box.append(name, document.createElement('br'))
+    function picker(title, options, send) {
+      const field = document.createElement('label')
+      const select = document.createElement('select')
+      for (const [i, label] of options) select.add(new Option(label, i))
+      select.onchange = () => send(+select.value)
+      field.append(title, select)
+      box.append(field)
+      return select
+    }
+    const choices = profiles.map((s, i) => [i, s]).filter(([i]) => i === 7 || roles & (1 << i))
+    if ($('bridge').hidden) choices[choices.length - 1][1] = 'Mute'
+    const channels = Array.from({ length: rx }, (_, i) =>
+      picker('Cable ' + (i + 1) + ' → rack', choices, (v) =>
+        write(12, [128 | version, id * 16 + i, v]),
+      ),
+    )
+    const total = Math.max(rx, tx)
+    const thru =
+      total > 1 && !$('bridge').hidden
+        ? picker(
+            'Direct PC cable',
+            Array.from({ length: total }, (_, i) => [i, i + 1]),
+            (v) => write(11, [128 | version, id * 16 + v, 0]),
+          )
+        : null
+    if (!rx) box.append('MIDI output only')
+    $('usbRoutes').append(box)
+    dev = { box, version, channels, thru }
+    devices.set(id, dev)
+  }
+  if (dev.channels[cable] && document.activeElement !== dev.channels[cable])
+    dev.channels[cable].value = role
+  if (dev.thru && document.activeElement !== dev.thru) dev.thru.value = wire
+}
 function receive(d) {
   if (mask !== d[5]) route(d[5])
   if (expected !== undefined) gaps += (256 + d[4] - expected) & 255
   expected = (d[4] + 1) & 255
   lamps.set(d.subarray(8, 16), (d[4] & 15) * 8)
+  if (d[7] === 127 && d[16] === 72) {
+    $('bridge').hidden = !(d[6] & 24)
+    $('direct').hidden = $('bridge').hidden
+    usbReport(d.subarray(16, 32))
+  }
   const note = d[7] & 127
   if (note < 40)
     names[(4 - (note >> 3)) * 8 + (note % 8)] =
@@ -92,9 +167,18 @@ function receive(d) {
     $('level').style.width = Math.min(100, (100 * peak) / 32767) + '%'
     $('format').textContent = '48 kHz · PCM16'
     $('gaps').textContent = gaps + ' gaps · mono monitor'
-    $('keys').textContent = d[6] & 1 ? 'USB MIDI connected' : 'No USB keyboard'
+    $('keys').textContent = d[6] & 1 ? 'USB MIDI connected' : 'No USB MIDI input'
+    const bridge = (d[6] >> 3) & 3
+    $('bridge').hidden = !bridge
+    $('bridge').textContent = [
+      bridge === 1 ? 'USB MIDI · Rack events → PC' : 'USB MIDI · Notes → PC on channel 1',
+      d[6] & 32 ? 'PC → hub MIDI output' : 'No writable MIDI port on the hub',
+      d[6] & 64 ? 'MIDI queue overflow detected' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
     $('card').textContent =
-      d[6] & 4 ? 'USB stream fault' : d[6] & 2 ? 'USB audio active' : 'No USB audio card'
+      d[6] & 4 ? 'USB stream fault' : d[6] & 2 ? 'USB audio active' : 'External DAC optional'
     peak = 0
     stamp = performance.now()
   }
@@ -125,6 +209,9 @@ async function disconnect(l) {
   clearInterval(l.timer)
   ports?.dispose()
   ports = null
+  devices.clear()
+  $('usbRoutes').replaceChildren()
+  $('devices').hidden = true
   apcEvents.clear()
   $('apc').releaseAll?.()
   $('controller').hidden = $('satellites').hidden = true
@@ -135,6 +222,7 @@ async function disconnect(l) {
   muted = true
   $('sound').textContent = 'Enable sound'
   $('level').style.width = '0%'
+  $('bridge').hidden = true
   $('keys').textContent = 'MIDI input'
   $('card').textContent = 'USB audio output'
   $('format').textContent = 'Awaiting stream'
@@ -157,7 +245,8 @@ $('connect').onclick = async () => {
     return
   }
   report('')
-  if (!navigator.serial) return report('Use a desktop browser with Web Serial on HTTPS or localhost.')
+  if (!navigator.serial)
+    return report('Use a desktop browser with Web Serial on HTTPS or localhost.')
   $('connect').disabled = true
   try {
     const port = await navigator.serial.requestPort()
@@ -197,7 +286,9 @@ $('connect').onclick = async () => {
       if (link !== l) return
       heartbeat()
       if (performance.now() - l.last > 3500) {
-        report('No performance stream. Check the installed UF2 and PC port 9.')
+        report(
+          'No performance stream. Check the installed UF2 and the PC connection (PiZero J1 or WS34641 port 6).',
+        )
         disconnect(l)
       }
     }, 800)

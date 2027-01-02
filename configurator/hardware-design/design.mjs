@@ -1,6 +1,15 @@
 import { standardLibrary, readDesign, writeDesign } from '../files.mjs'
 import { portableDesign, firmwareInput } from '../model/hardware.mjs'
-import { pairType, items, coverage, missing, notes, labels, references } from './match.mjs'
+import {
+  boardLiveTarget,
+  pairType,
+  items,
+  coverage,
+  missing,
+  notes,
+  labels,
+  references,
+} from './match.mjs'
 import { addP4 } from './esp.mjs'
 import { addPanel } from './panel.mjs'
 import { addSensors } from './sensors.mjs'
@@ -354,12 +363,6 @@ let library
 export async function makeDesign(rows, wants = [], mount = 'Separate boards') {
   const reason = problem(rows)
   if (reason) throw Error(reason)
-  const profiles = structuredClone(
-    await (library ??= standardLibrary().catch((e) => {
-      library = null
-      throw e
-    })),
-  )
   const codes = rows.flatMap(({ code, qty }) =>
     Array(qty)
       .fill(code)
@@ -382,6 +385,27 @@ export async function makeDesign(rows, wants = [], mount = 'Separate boards') {
     })),
     review: notes(rows, wants),
   }
+  if (codes[0] === 'usbC' && boardLiveTarget(rows, wants)) {
+    // Reuse only the Board Live wiring. Keep the user's own goals, parts,
+    // mounting preference and rack instead of importing a preset.
+    const { builds, makeBench } = await import('./bench.mjs')
+    const fixture = builds.find(
+      (b) => b.board === 'usbC' && b.fit.includes('host') && b.fit.includes('usb'),
+    )
+    const { design } = await makeBench(fixture, false, { boardLive: true })
+    design.name = name
+    guide.review = [...new Set([...guide.review, ...design.extensions.boardGuide.review])]
+    design.extensions.boardGuide = guide
+    delete design.extensions.bench
+    const file = await writeDesign(design)
+    return { design, file, check: firmwareInput(await readDesign(file)) }
+  }
+  const profiles = structuredClone(
+    await (library ??= standardLibrary().catch((e) => {
+      library = null
+      throw e
+    })),
+  )
   const pair = pairType(rows)
   if (pair === 'r9') codes.sort()
   const d = references[codes[0]]

@@ -74,12 +74,12 @@ export async function compileProject(project, target, readAsset = fetchAsset) {
   const panel=project.pool?.panel;
   const link = wasm ?
     ['wasm-ld', '--no-entry', '--export=mm_run', ...(panel?['--export=mm_panel']:[]), '--export-memory', '--export=__heap_base',
-      '--stack-first', '-z', 'stack-size=65536', '--initial-heap=65536', project.circuit?'--max-memory=8650752':project.pool?'--max-memory=720896':'--max-memory=196608', '--Map=module.map'] :
+      '--stack-first', '-z', 'stack-size=65536', '--initial-heap=65536', project.layout?.samples?.length?'--max-memory=34603008':project.circuit?'--max-memory=8650752':project.pool?'--max-memory=720896':'--max-memory=196608', '--Map=module.map'] :
     ['ld.lld', '--emit-relocs', '--nmagic', ...(project.pool?['-Tshared.ld']:['-Ttext=0x' + base.toString(16)]), ...(panel?['--undefined=mm_panel']:[]), '--entry=mm_run'];
   if (await session.exec([...link, '--gc-sections', '--fatal-warnings', '--no-demangle', '-o', 'module', ...inputs], {stderr}))
     throw failed('Link failed.');
   const linked = await session.readFile('module');
   const image = wasm ? await wasmImage(linked, decoder.decode(await session.readFile('module.map'))) :
-    armImage(linked, base, project.pool);
+    armImage(linked, base, project.pool, target);
   return {ok: true, target, format: project.format, order, sources, dependencies, log, ...image};
 }

@@ -45,6 +45,16 @@
       <div><b id="format">Awaiting stream</b><output id="gaps">48 kHz · mono monitor</output></div>
       <div><b id="keys">MIDI input</b><output id="card">USB audio output</output></div>
     </section>
+    <p id="bridge" hidden></p>
+    <section id="devices" hidden>
+      <h2>USB instruments</h2>
+      <p>Choose the rack input for each cable. Disconnecting releases that cable’s notes.
+        Changes apply immediately and last until power off.</p>
+      <div id="usbRoutes"></div>
+      <p id="direct" hidden>MIDI port 1 on the computer carries the rack. Its return goes to the
+        first writable interface. Ports 2–8 connect directly to individual instruments.
+        Use either the rack or its direct port when monitoring the same notes.</p>
+    </section>
     <section id="satellites" hidden>
       <h2>Virtual MIDI</h2>
       <p id="linkHint"></p>
@@ -61,18 +71,29 @@
       <apc-key-25 id="apc"></apc-key-25>
     </section>
     <details open id="guide">
-      <summary>Connecting the WS34641</summary>
+      <summary>Connect a performance board</summary>
+      <h3>Waveshare RP2040-PiZero</h3>
+      <p>Load your rack over USB from the <a href="wizard.html#loader">setup wizard</a> or install a performance UF2. Keep the computer connected to J1.
+        Connect MIDI instruments to J2, directly or through a hub. The USB sound card is optional.
+        Choose <strong>Connect board</strong>, select <strong>miniMIDI RP2040-PiZero</strong>
+        and choose <strong>Enable sound</strong> for the browser monitor.
+        For stereo recording choose the board as a 48 kHz audio input in your music software.
+        Disconnect this page before using the <a href="wizard.html?items=pi2040-1&amp;goals=synth,host,pc,sd,stream,expand#piCheck">wizard hardware check</a> for the SD card, hub and keyboard.</p>
+      <h3>Raspberry Pi Pico and Waveshare RP2040-Zero</h3>
+      <p>Load a rack into the native USB profile. Connect to <strong>miniMIDI RP2040 USB</strong>.
+        Use a virtual instrument or send MIDI from the computer. These boards use one USB device port.</p>
+      <h3>Waveshare RP2350-USB-C (WS34641)</h3>
       <ol>
         <li>
-          Install a <strong>performance UF2</strong> through USB-C 6 next to BOOT. Disconnect the
+          Install the <strong>native device performance UF2</strong> through USB-C 6 next to BOOT. Disconnect the
           programming cable.
         </li>
         <li>
-          Connect the hub with the MPK mini mk3 and a compatible stereo 48 kHz UAC1 card to port 6. Use
+          Connect MIDI instruments and an optional stereo 48 kHz UAC1 card via hub to port 9. Use
           a single power path and a hub that cannot feed power back.
         </li>
         <li>
-          Connect the computer to the opposite port 9 with a data cable. Choose
+          Connect the computer to port 6 next to BOOT with a data cable. Choose
           <strong>Connect board</strong> in a desktop browser with Web Serial. Select
           <strong>miniMIDI Rack WS34641</strong>.
         </li>
@@ -83,6 +104,9 @@
       </ol>
       <p>
         Board Live uses the MMR1 serial stream. An MM2 test receiver needs the performance UF2.
+        A rack with a MIDI monitor can also expose a USB MIDI port to your music software.
+        The PC return goes to the first writable MIDI endpoint on the hub. Disable MIDI echo
+        in the receiving software to avoid a loop.
         Instruments appear according to the installed rack. Keep the tab active for smooth monitoring.
       </p>
     </details>

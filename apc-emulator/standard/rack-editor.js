@@ -24,7 +24,7 @@ function initRackEditor(){
   let mapping=0,targetId='',addMode=false,chosenType='sound.piano',ccPreview=64,lastCC='';
   const get=id=>M.byId(doc,id),current=()=>doc.pages[pageIndex];
   const planner=initBlockPlanner({
-    selected:()=>selected,select:id=>{selected=id},plan:()=>compiled,rack:()=>doc,save:download,
+    selected:()=>selected,select:id=>{selected=id},plan:()=>compiled,rack:()=>doc,save:download,revise,remove,
     inventory:firmwareUI,requirements:()=>download(projection(),'-requirements'),
     visible:()=>active&&tab==='Firmware',paint:()=>routeView.paint(true),
     open:r=>{load(r,true);switchTab('Firmware')}
@@ -198,6 +198,7 @@ function initRackEditor(){
     for(const p of r.pages) p.controls=p.controls.filter(b=>!condition(b));
   }
   function remove(r,id){
+    for(const n of r.nodes.filter(n=>n.midiSource===id||n.liveTarget===id))remove(r,n.id);
     const removed=new Set([id,...r.cables.filter(c=>c.from===id||c.to===id).map(c=>c.id)]);
     r.nodes=r.nodes.filter(n=>!removed.has(n.id));
     r.cables=r.cables.filter(c=>!removed.has(c.id));
@@ -252,7 +253,11 @@ function initRackEditor(){
     return Object.entries(n.definition.parameters).map(([pin,p])=>{
       const link=compiled.targets.get(n.id+'.'+pin),source=link&&compiled.nodes.get(link.from);
       const full=T[n.module].parameters[pin];
-      return row(num('param:'+pin,pin+(p.unit?' · '+p.unit:''),n.values[pin],p.min,p.max,p.step)+
+      const field=n.module==='sequencer'&&pin==='mode'?
+        select('param:mode','Mode',['Stop','Play','Overdub','Replace','Erase','Live']
+          .map((label,id)=>[id,label]).filter(([id])=>id>=p.min&&id<=p.max),n.values[pin]):
+        num('param:'+pin,pin+(p.unit?' · '+p.unit:''),n.values[pin],p.min,p.max,p.step);
+      return row(field+
         (link?button('pick:'+source.id,'← '+source.label)+'<output data-reading="'+n.id+':'+pin+'">'+fmt(n,pin)+'</output>':
         button('cc:'+pin,'Map CC'))+button('bind:'+pin,'Map pad / knob'))+
         '<details class="param-range"><summary>Live range · '+pin+'</summary>'+
@@ -261,7 +266,8 @@ function initRackEditor(){
     }).join('');
   }
   function ccUI(n){
-    return row(num('cc','CC',n.cc,0,119)+select('channel','MIDI channel',[[0,'All'],...range(16).map(i=>[i+1,i+1])],n.channel)+
+    const inputs=compiled.order.filter(x=>x.kind==='surface'||x.module==='midiIn');
+    return row(select('midiSource','From',[['','Any input'],...inputs.map(x=>[x.id,x.label+' · '+x.id])],n.midiSource||'')+num('cc','CC',n.cc,0,119)+select('channel','MIDI channel',[[0,'All'],...range(16).map(i=>[i+1,i+1])],n.channel)+
       button('learn',learning?'Cancel learn':'Learn CC',!!learning)+num('min','From',n.min,-16000,16000,.01)+num('max','To',n.max,-16000,16000,.01))+
       row('<label>Test CC <input id="ccPreview" type="range" min="0" max="127" value="'+ccPreview+'"></label><output id="ccReadout">'+
       esc(lastCC||'Move the slider or send a CC.')+'</output>');
@@ -340,7 +346,7 @@ function initRackEditor(){
       scale:'Root 0 = C. Set minor to 0 for major, 1 for natural minor. Out-of-scale notes move down.',
       arp:'Ascending eighth notes. An optional clock connection enables the internal clock while its source is on.',
       audioMux:'A and B form a stereo stream. Connect Audio DEMUX to recover the two channels.',
-      sequencer:'Record receives routed notes on this track. Play starts the transport. Arming affects all connected record inputs.'
+      sequencer:'Live passes notes through without recording. Overdub records every routed note and repeats it each cycle.'
     })[n.module]||'';
   }
   function designUI(){
@@ -652,6 +658,9 @@ function initRackEditor(){
         const first=ports=>Object.keys(ports).find(pin=>ports[pin]===type);
         M.wire(r,node.id,first(t.outputs),x.to,x.in);
         x.to=node.id;x.in=first(t.inputs);selected=node.id;
+      }else if(key==='midiSource'){
+        if(value)x.midiSource=value;
+        else delete x.midiSource;
       }else if(['channel','cc','min','max','bus','track'].includes(key)) x[key]=+value;
     },false,/^(name|pageName|label|param:|low:|high:|track|bus|cc|min|max)/.test(key));
   }
@@ -732,13 +741,13 @@ function initRackEditor(){
     if($('ccReadout')) $('ccReadout').textContent=lastCC;
     meter();
   }
-  function receive(channel,cc,value){
+  function receive(channel,cc,value,source){
     if(learning){
       const id=learning;learning='';
       revise(r=>Object.assign(M.byId(r,id),{channel,cc}));
       message('Learned CC '+cc+' on channel '+channel+'.');
     }
-    const hit=player.cc(channel,cc,value);
+    const hit=player.cc(channel,cc,value,source);
     if(hit){
       lastCC='Ch '+channel+' · CC '+cc+' · '+value;ccPreview=value;
       if($('ccPreview')) $('ccPreview').value=value;
@@ -772,7 +781,7 @@ function initRackEditor(){
     if(el.id==='librarySearch'||el.id==='libraryGroup') return library.search(el,projection(),planner.model.settings);
     if(el.id==='ccPreview'){
       const n=get(selected);
-      receive(n.channel||1,n.cc,+el.value);
+      receive(n.channel||1,n.cc,+el.value,n.midiSource);
     }else if(el.dataset.knob){
       const b=current().controls.find(b=>b.action==='knob'&&b.position===+el.dataset.knob);
       compiled.nodes.get(b.target).values={...get(b.target).values,[b.pin]:+el.value};

@@ -41,32 +41,106 @@ function firmwareWorkshop(host) {
  function context(){
    return {model:host.model(),graph:host.plan(),name:host.rack().name,types:RackModel.types,study:ArmStudy,header:globalThis.miniMidiHeader};
  }
+ let boardName='';
+ // Each assignment is an editable CC module, with a parameter cable or a
+ // live register/insert destination. No device ID from the browser is saved.
+ let mappingOpen=false;
+ const previews=new Map();
+ function sampleControls(){
+   const layers=[...host.plan().nodes.values()].filter(n=>n.choices.some(k=>RackModel.types[k].patch?.sample));
+   if(!layers.length)return '';
+   return '<details open><summary>microSD samples</summary><p>Each layer has its own WAV. The project saves the path. For browser playback, attach a local copy. Reserve sample memory under Memory → Other.</p>'+
+     layers.map(n=>{
+       const {path='',root=60,kib=32}=n.sample||{};
+       const file=previews.get(n.id);
+       return `<fieldset data-sample="${esc(n.id)}"><legend>${esc(n.label)}</legend>
+       <label>WAV path on card<input name="path" value="${esc(path)}" placeholder="Samples/Piano.wav"></label>
+       <label>Root MIDI note<input name="root" type="number" min="0" max="127" value="${root}"></label>
+       <label>Memory in KiB<input name="kib" type="number" min="4" max="255" value="${kib}"></label>
+       <label class="file-label">Local preview · ${file?.path===path?esc(file.wav.name):'Choose WAV'}<input type="file" name="wav" accept=".wav"></label>
+       </fieldset>`;
+     }).join('')+'</details>';
+ }
+ function controls(){
+   const graph=host.plan(),rack=host.rack();
+   const nodes=[...graph.nodes.values()];
+   const inputs=nodes.filter(n=>(n.kind==='surface'||n.module==='midiIn')&&
+     !graph.edges.some(e=>e.to===n.id&&e.toPort==='in'));
+   if(!inputs.length)return '';
+   const destinations=[];
+   for(const node of nodes){
+     const label=node.label+' · '+node.id+' · ';
+     if(node.switchable&&((node.kind==='generator'&&(node.choices.length>1||node.layerList))||
+       ['biquad','pan','room','echo','drive'].includes(node.kind)))
+       destinations.push([node.id+':@',label+(node.kind==='generator'?'program':'on / off')]);
+     for(const pin of Object.keys(node.definition.parameters))
+       if(!inputs.includes(node)&&!rack.cables.some(c=>c.to===node.id&&c.in===pin))
+         destinations.push([node.id+':'+pin,label+pin]);
+   }
+   const assignments=nodes.filter(n=>n.module==='cc');
+   const name=id=>graph.nodes.get(id)?.label||'Any input';
+   const list=assignments.map(n=>{
+     const lines=rack.cables.filter(c=>c.from===n.id).map(c=>name(c.to)+' · '+c.in);
+     if(n.liveTarget)lines.push(name(n.liveTarget)+' · '+(graph.nodes.get(n.liveTarget).kind==='generator'?'program':'on / off'));
+     return `<div class="fw-tools"><span>${esc(name(n.midiSource))} · ${n.channel?'Ch '+n.channel:'All'} · CC ${n.cc} → ${esc(lines.join(', ')||'Unpatched')}</span>${button('dropCC:'+n.id,'Remove')}</div>`;
+   }).join('');
+   const first=inputs[0];
+   return `<details id="fwMappings" ${mappingOpen?'open':''}><summary>MIDI controls · ${assignments.length}</summary>
+     <p>Map a knob, pedal or fader to a rack control. A program changes one sound layer. An on / off control switches at 64. Use Design to edit the CC module, learn a controller or change its range.</p>
+     ${list}<div class="fw-tools">
+     <label>From<select id="fwCCSource">${inputs.map(n=>menu(n.id,n.label+' · '+n.id,first.id)).join('')}</select></label>
+     <label>Channel<select id="fwCCChannel">${Array.from({length:17},(_,i)=>menu(i,i||'All',first.values.channel||0)).join('')}</select></label>
+     <label>CC number<input type="number" id="fwCCNumber" min="0" max="119" step="1" value="${first.values.cc??1}"></label>
+     <label>Destination<select id="fwCCDest">${destinations.map(([v,t])=>menu(v,t,'')).join('')}</select></label>
+     ${button('addCC','Add mapping','',!destinations.length)}</div></details>`;
+ }
+ function addControl(){
+   const id=$('fwCCSource').value,channel=+$('fwCCChannel').value;
+   const source=host.plan().nodes.get(id),cc=$('fwCCNumber').valueAsNumber;
+   if(!Number.isInteger(cc)||cc<0||cc>119)throw Error('Use CC 0–119.');
+   if(channel&&source.values.channel&&channel!==source.values.channel)
+     throw Error(source.label+' receives only channel '+source.values.channel+'.');
+   const [to,pin]=$('fwCCDest').value.split(':');
+   const dest=host.plan().nodes.get(to);
+   mappingOpen=true;
+   host.revise(r=>{
+     const n=RackModel.add(r,'cc');
+     Object.assign(n,{midiSource:id,channel,cc});
+     if(pin==='@')n.liveTarget=to;
+     else{
+       const spec=dest.definition.parameters[pin];
+       n.min=spec.min;n.max=spec.max;
+       RackModel.wire(r,n.id,'value',to,pin);
+     }
+   });
+ }
  function wave(){
-   if(!hardwareText||!hardware||host.model().settings.board!=='rp2350')return false;
-   const design=rackYaml.load(hardwareText,{schema:rackYaml.JSON_SCHEMA});
-   return design.components.some(c=>c.id===design.primary&&c.profile==='bench_usbC')&&
-     design.components.some(c=>c.profile==='usbHost'&&c.usb?.processor===design.primary&&c.usb.controller==='native'&&c.usb.connector==='USB-C 6');
+   return boardName&&host.model().settings.board===(boardName.startsWith('RP2040')?'rp2040':'rp2350');
  }
  function musicBoard(){
-   return wave()&&state.mode==='rack'&&!state.input&&host.model().steps.some(j=>j.run&&['mpkMini3','midiKeys'].includes(j.module))&&host.model().steps.some(j=>j.run&&j.module==='audioOut');
+   return wave()&&state.mode==='rack'&&!state.input&&host.model().steps.some(j=>j.run&&['mpkMini3','midiKeys','circuitTracks','microFreak','pads8','apcMk2','apc'].includes(j.module))&&host.model().steps.some(j=>j.run&&j.module==='audioOut');
  }
  function boardPanel(){
    if(!musicBoard())return '';
    const music=firmware?.music;
+   const zero=boardName==='RP2040-PiZero',native=boardName==='RP2040 USB';
+   const nativePC=hardware.processors[0].usb.modes[0].paths.some(p=>p.controller==='pio'&&hardware.processors[0].usb.ports.some(q=>q.id===p.id&&q.role==='host'));
+   const pc=native?'native USB':zero?'J1':nativePC?'port 6':'port 9';
    const live=location.port==='8103'?location.origin.replace(/:8103$/,':8115')+'/hardware-design/board.html':'../../configurator/hardware-design/board.html';
-   return `<section class="fw-card"><h4>WS34641 · Play on the board</h4>
-   <p>Native USB-C 6 hosts one MIDI keyboard and a UAC1 48 kHz stereo output via hub. PIO USB-C 9 connects to the PC on GP12/13. Use one power source. Install through port 6 before moving the cable. The board keeps running without the browser.</p>
+   return `<section class="fw-card"><h4>${boardName} · Play on the board</h4>
+   ${native?'<p>Native USB for MIDI input, Board Live and audio capture. No host socket on this profile.</p>':`<p>${zero?'PIO USB J2':nativePC?'PIO USB-C 9':'Native USB-C 6'} supports a hub with up to seven devices including an optional UAC1 48 kHz stereo output. Assign MIDI ports in Board Live. Connect the PC to ${pc} for Board Live. Install through ${zero?'J1':'port 6'}. Use one power source. The board keeps running without the browser.</p>`}
    <p>Memory sets the module and buffer budgets. Build links the selected controller and rack together.</p>
    <div class="fw-tools">
    <a class="nativeLink" href="${live}" target="_blank" rel="noopener">Board Live ↗</a></div>
-   ${music?`<p>Ready · ${bytes(music.uf2.length)} UF2 · ${music.mpk?'MPK mini mk3':'USB MIDI keys'}${music.apc?' · virtual APC':''}${music.tracks?' · Circuit Tracks':''}. Other inputs remain in the design. ${music.knobs?'Register and insert control starts at CC '+music.first+'.':''}</p>
-   <div class="fw-tools">${button('host','Download performance UF2','hot')}${navigator.serial?button('boot','Restart MM2 in BOOTSEL'):''}${window.showDirectoryPicker?button('drive','Write to BOOTSEL drive'):''}</div>
-   <p>Installing replaces the serial receiver. After installation, hold BOOT while connecting port 6 for later updates. If drive access fails, copy the performance UF2 manually.</p>`: '<p>Choose Build below to prepare a performance UF2.</p>'}
+   ${music?`<p>Ready · ${bytes(music.uf2.length)} UF2 · ${esc(music.inputs.join(' · '))}.</p>
+   <p>${music.bridge?'USB MIDI on '+pc+' · '+(music.bridge===1?'Direct rack events with channel selection.':'Processed notes on channel 1 only.')+' The first MIDI port carries the rack. Other ports reach individual USB instruments. Board Live uses a separate serial interface.':'USB MIDI off. Connect a MIDI monitor as the first MIDI or display output to enable the bridge.'}</p>
+   <div class="fw-tools">${music.profile&&navigator.serial?button('resident','Load rack over USB','hot'):''}${button('host','Download performance UF2','hot')}${navigator.serial?button('boot',music.profile?'Restart in BOOTSEL':'Restart MM2 in BOOTSEL'):''}${window.showDirectoryPicker?button('drive','Write to BOOTSEL drive'):''}</div>
+   ${music.profile?'<p>Load into RAM with the resident loader or copy a performance UF2 to set the startup rack.</p>':`<p>Installing replaces the serial receiver. After installation, hold BOOT while connecting ${zero?'J1':'port 6'} for later updates. If drive access fails, copy the performance UF2 manually.</p>`}`: '<p>Choose Build below to prepare a performance UF2.</p>'}
    </section>`;
  }
  function boards(){
    const chip=host.model().settings.board;
-   const opts=[['rp2040','Pico · RP2040'],['rp2350',wave()?'WS34641 · RP2350':'Pico 2 · RP2350']];
+   const opts=[['rp2040',wave()&&chip==='rp2040'?'RP2040-PiZero':'Pico · RP2040'],['rp2350',wave()&&chip==='rp2350'?'WS34641 · RP2350':'Pico 2 · RP2350']];
    return `<div class="fw-top"><div><h3>Firmware Designer</h3><span>${esc(hardware?.name||'Stock board')} · ${musicBoard()?'USB host + PC':'USB serial'}</span></div>
      <label>Build target<select id="fwTarget" aria-label="Build target">${opts.map(([id,n])=>menu(id,n,chip)).join('')}</select></label></div>
      <div class="fw-tools">${pick('fwHardware','Hardware YAML','.yaml,.yml')+pick('fwOpen','Open project','.yaml,.yml,.json')+button('save','Save project')}</div>
@@ -169,6 +243,8 @@ function firmwareWorkshop(host) {
       <div class="fw-chips">${active.map(j=>`<button data-plan="job:${j.id}" title="${esc(j.module)}">${esc(j.name)}</button>`).join('')}</div>
       ${state.project?.circuit?`<label>Circuit source · ${esc(state.project.name)}<select id="fwInput">${menu('','Disconnected',state.input)}${active.filter(j=>j.module==='audioIn').map(j=>menu(j.id,j.name+' · '+j.id,state.input)).join('')}</select></label>`:''}
       ${state.input?sceneDetail():''}
+      ${sampleControls()}
+      ${controls()}
       ${details('Test notes and MIDI CC',`<p>One pair per line. Use 0–127 for a note, 128 + controller number for a connected CC. Follow it with a value from 0 to 127. Use 0 to release a key. The test plays all commands before block one.</p>
          <label>Commands<textarea id="fwEvents" rows="3" maxlength="1600">${esc(state.events??'48 104\n67 98')}</textarea></label>`)}
       ${active.some(j=>j.bus)&&active.every(j=>j.cpu===0)?`<label><input id="fwLoopback" type="checkbox" ${state.loopback?'checked':''}> Loop back TDM channels in memory for this test</label>`:''}
@@ -207,7 +283,7 @@ function firmwareWorkshop(host) {
      const f=firmware,a=f.arm.footprint,h=f.music,r=h.memory;
      detail=`<h4>Linked group · ${bytes(f.payload.length)}</h4>
        ${bars([['Code',a.code],['Constants',a.rodata],['Initial data',a.data],['Layout and relocations',r.length-a.code-a.rodata-a.data]])}
-       ${rows([['Placement records',f.arm.fixups.length],['Allocated slots',bytes(slots*unit)],['Private state including controller',bytes(r.privateBytes)],['Active rings',bytes(r.ringBytes)],['USB and runtime',bytes(r.system)],['Other',bytes(f.arm.pool.other)],['Total reserved',bytes(r.reserved)+' / 520 KiB'],['Free SRAM',bytes(r.sram-r.reserved)]])}
+       ${rows([['Placement records',f.arm.fixups.length],['Allocated slots',bytes(slots*unit)],['Private state including controller',bytes(r.privateBytes)],['Active rings',bytes(r.ringBytes)],['USB and runtime',bytes(r.system)],['Other',bytes(f.arm.pool.other)],['Total reserved',bytes(r.reserved)+' / '+r.sram/1024+' KiB'],['Free SRAM',bytes(r.sram-r.reserved)]])}
        <h4>Performance flash · ${bytes(h.end)} / ${bytes(f.flashBytes)}</h4>
        ${bars([['USB runtime',h.core],['Gap',131072-h.core],['Boot record',h.end-131072],['Free',f.flashBytes-h.end]])}`;
    }else if(firmware){
@@ -254,7 +330,7 @@ function firmwareWorkshop(host) {
           ${testing?button('cancelCapture','Cancel capture'):''}
           ${take?button('hearDevice','▶ Pico output')+button('wav','Download WAV'):''}</div>
           <p>Use a trusted, idle MM2 board. ${project.circuit?'Install the scene UF2 before testing.':'A RAM test replaces the temporary group.'} Checking flash runs the installed preset. Capture reads the first audio output of the installed preset, one block at a time. This can take longer than playback. These tests leave flash unchanged.</p>`:'<p>Open in a browser with Web Serial to compare against your board.</p>'}
-         ${wave()?'<p>Serial tests use the separate WS34641 receiver on port 6. The performance image uses Board Live instead.</p>':details('Installation and recovery','<p>For a stock Pico or Pico 2 only. Installing a UF2 replaces the firmware in flash. Use a matching board and trusted code. Hold BOOTSEL while connecting it and copy the UF2. The receiver accepts id, preview and bootsel over USB serial. Preview reports the checksum, total and peak microseconds and late blocks. It does not drive an audio jack.</p>')}`:''}
+         ${wave()?'<p>Serial tests use a separate receiver. The performance image uses Board Live instead.</p>':details('Installation and recovery','<p>For a stock Pico or Pico 2 only. Installing a UF2 replaces the firmware in flash. Use a matching board and trusted code. Hold BOOTSEL while connecting it and copy the UF2. The receiver accepts id, preview and bootsel over USB serial. Preview reports the checksum, total and peak microseconds and late blocks. It does not drive an audio jack.</p>')}`:''}
      ${project?`<div class="fw-tools">${button('source','C++ project')+(ready&&!project.circuit?button('wasm','WebAssembly'):'')}</div>`:''}
      </section>`;
  }
@@ -290,6 +366,15 @@ function firmwareWorkshop(host) {
    try{
      const build=await api();
      const src=await build.source(ctx,selection);
+     if(src.layout?.samples?.length){
+       const {mediaImage}=await import('./sample-media.js');
+       const files={};
+       for(const entry of src.layout.samples){
+         const file=previews.get(entry.id);
+         if(file?.path===entry.path)files[entry.id]=file.wav;
+       }
+       src.previewMedia=await mediaImage(src.layout.samples,files);
+     }
      if(token!==revision)return;
      project=src;status='Compiling and running WebAssembly…';paint();
      const result=await build.run(src);
@@ -356,7 +441,7 @@ function firmwareWorkshop(host) {
    const target=lib.processor(info);
    if(!target)throw Error('Choose a hardware design with an RP2040 or RP2350 as its main processor.');
    const text=await file.text();
-   invalidate();comparison=[];checking++;hardware=info;hardwareText=text;
+   invalidate();comparison=[];checking++;hardware=info;hardwareText=text;boardName=lib.performanceBoard(info);
    host.target(target);
    status=info.processors.length+' processor'+(info.processors.length===1?'':'s')+' in '+info.name+'. Review the target and memory before building.';
    paint();
@@ -409,7 +494,16 @@ function firmwareWorkshop(host) {
      const {check}=await import('../native/projects.js');
      check(input.project,plan.settings.board);
    }
-   host.open(plan);invalidate();state=input;query='';comparison=[];checking++;hardware=info;hardwareText=data.hardware||'';paint();
+   const lib=await api(),name=lib.performanceBoard(info);
+   // Older wizard tabs exported the stock Pico budget. Keep custom allocations.
+   const cpu=plan.settings.cpus?.[0];
+   const legacy=name==='RP2040-PiZero'&&input.mode==='rack'&&cpu?.kib===128&&
+     cpu.moduleKiB===64&&cpu.mhz===125&&!cpu.otherKiB&&cpu.unitKiB===2&&
+     plan.rack.nodes.some(n=>n.on&&['mpkMini3','midiKeys','circuitTracks','microFreak','pads8','apcMk2','apc'].includes(n.module));
+   if(legacy)Object.assign(cpu,lib.performanceCPU(name));
+   host.open(plan);invalidate();boardName=name;state=input;query='';comparison=[];checking++;hardware=info;hardwareText=data.hardware||'';
+   if(legacy)status='Applied PiZero defaults to the stock Pico plan. Review the 28 KiB buffer and 44 KiB module budgets in Memory.';
+   paint();
  }
  function save(){
    const data={format:'miniMIDI.firmware-project',version:1,
@@ -493,20 +587,38 @@ function firmwareWorkshop(host) {
        host.open({format:'miniMIDI.block-plan',version:1,rack:r,frames:32,rate:48000,settings});
        delete state.events;state.loopback=false;state.input=src.id;select('rack');return;
      }
-     case 'host':if(firmware?.music)download('WS34641-Performance.uf2',firmware.music.uf2);return;
+     case 'resident':{
+       const image=firmware;
+       if(!image?.music?.profile)return;
+       const port=await navigator.serial.requestPort();
+       if(image!==firmware)return;
+       const {sendRack}=await import('../native/resident.js');
+       notice='';
+       const ok=await sendRack(port,image.music.profile,image.record,(n,total)=>{
+         if(image!==firmware)return;
+         status='Loading · '+Math.floor(n*100/total)+'%';
+         if($('fwProgress'))$('fwProgress').textContent=status;
+       });
+       if(ok&&image===firmware){status='Rack loaded into RAM. Use Board Live to play.';paint()}
+       return;
+     }
+     case 'host':if(firmware?.music)download(boardName+'-Performance.uf2',firmware.music.uf2);return;
      case 'boot':case 'drive':{
        const music=firmware?.music;
+       const target=firmware?.arm.target;
        if(!music)return;
        const device=await (key==='boot'?navigator.serial.requestPort():window.showDirectoryPicker({mode:'readwrite'}));
        const tools=await import('./ws34641.js');
        if(music!==firmware?.music)return;
-       const ok=key==='boot'?await tools.requestBoot(device):await tools.writeDrive(device,music.uf2);
-       if(ok)status=key==='boot'?'Wait for the RP2350 drive, then copy or write the performance UF2.':'File sent. Check the drive disappears and the board restarts.';
+       const ok=key==='boot'?await tools.requestBoot(device,target,boardName):await tools.writeDrive(device,music.uf2,target,boardName);
+       if(ok)status=key==='boot'?'Wait for the BOOTSEL drive, then copy or write the performance UF2.':'File sent. Check the drive disappears and the board restarts.';
        paint();return;
      }
+     case 'addCC':return addControl();
+     case 'dropCC':mappingOpen=true;return host.revise(r=>host.remove(r,arg));
      case 'save':return save();
      case 'mode':return select(arg);
-     case 'detach':comparison=[];checking++;hardware=null;hardwareText='';invalidate();return paint();
+     case 'detach':comparison=[];checking++;hardware=null;hardwareText='';boardName='';invalidate();return paint();
      case 'module':host.show();return select('module',arg);
      case 'apcPlay':return playApcBuild(trial.wasm,'usb/');
      case 'apc':return accept(await (await import('../native/projects.js')).example('instrument'),'project');
@@ -520,7 +632,7 @@ function firmwareWorkshop(host) {
      case 'play':case 'build':return prepare(key==='play');
      case 'listen':audio??=new AudioContext();await audio.resume();return play();
      case 'stop':return stop();
-     case 'source':return download('module.json',JSON.stringify(project,null,2),'application/json');
+     case 'source':return download('module.json',JSON.stringify({...project,previewMedia:undefined},null,2),'application/json');
      case 'wasm':return download('module.wasm',trial.wasm);
      case 'uf2':case 'group':case 'elf':{
        const f=firmware;
@@ -540,6 +652,25 @@ function firmwareWorkshop(host) {
  root.addEventListener('change',async e=>{
    const el=e.target;
    try{
+     const box=el.closest('[data-sample]');
+     if(box){
+       const id=box.dataset.sample;
+       const {path,root,kib,wav}=box.elements;
+       const file=wav.files[0];
+       const sample={path:path.value||file?.name||'',root:root.valueAsNumber,kib:kib.valueAsNumber};
+       const previous=previews.get(id);
+       if(file)previews.set(id,{path:sample.path,wav:file});
+       else if(previous?.path!==sample.path)previews.delete(id);
+       try{host.revise(r=>{r.nodes.find(n=>n.id===id).sample=sample})}
+       catch(error){if(previous)previews.set(id,previous);else previews.delete(id);throw error}
+       return;
+     }
+     if(el.id==='fwCCSource'){
+       const n=host.plan().nodes.get(el.value);
+       $('fwCCNumber').value=n.values.cc??1;
+       $('fwCCChannel').value=n.values.channel||0;
+       return;
+     }
      if(el.id==='fwTarget'){host.target(el.value);return}
      if(el.dataset.fwParam&&!el.checkValidity())el.reportValidity();
      if(el.dataset.mute){

@@ -65,7 +65,7 @@ export const reviewed = {
   alpha: 'Bench · Alpha',
   charlie: 'Bench · Charlie',
   wired: 'Bench · R9 wiring',
-  usbC: 'APC build · native host only',
+  usbC: 'WS34641 · dual USB firmware',
   pi2040: 'Header conflict audit',
 }
 export const kit = (code) => ({ code, qty: 1 })
@@ -115,6 +115,20 @@ export const missing = (rows, wants) => {
   const available = coverage(rows).features
   return wants.filter((key) => !available.has(key))
 }
+// The performance runtime owns both ports. Keep the candidate PIO-host
+// topology for other designs, including banks and MIDI-only bridges.
+export function boardLiveTarget(rows, wants) {
+  if(rows.length===1 && rows[0].qty===1 && ['pico','zero','zeroM'].includes(rows[0].code))
+    return wants.includes('synth') && wants.includes('pc') && !missing(rows,wants).length
+  return (
+    rows.length === 1 &&
+    ['usbC', 'pi2040'].includes(rows[0].code) &&
+    rows[0].qty === 1 &&
+    wants.includes('synth') &&
+    (wants.includes('usb') || wants.includes('host')) &&
+    !missing(rows, wants).length
+  )
+}
 export function notes(rows, wants) {
   const { features: f, cpus } = coverage(rows)
   const notes = []
@@ -122,7 +136,9 @@ export function notes(rows, wants) {
     const caveat = {
       hat: 'Check J2 cable, power and role signalling. The SDIO pins require a suitable PIO driver.',
       pi2350: 'Check J2 cable, power and role signalling. The SDIO pins require a suitable PIO driver.',
-      usbC: 'This map uses the candidate PIO host. The standalone APC example uses the native host instead.',
+      usbC: boardLiveTarget(rows, wants)
+        ? 'USB-C 9 hosts one MIDI keyboard and a UAC1 stereo 48 kHz sound card via hub. USB-C 6 connects to Board Live on the computer.'
+        : 'This map uses the candidate PIO host. The standalone APC example uses the native host instead.',
       teensy:
         'The SD socket and device are mapped. The independent second native USB controller needs a separate host driver and route.',
       tab: 'GPIO covers GT911 control, backlight, BMI270, audio and SD. Verify MIPI, wireless and the second USB controller separately.',
@@ -144,7 +160,7 @@ export function notes(rows, wants) {
     )
   if (wants.includes('stream'))
     notes.push('A computer audio stream needs USB Audio device firmware and a bandwidth check.')
-  if (wants.includes('synth') && !f.has('dac') && !f.has('audio'))
+  if (wants.includes('synth') && !wants.includes('usb') && !f.has('dac') && !f.has('audio'))
     notes.push('Choose an external audio destination and budget the synth and USB workload together.')
   if (wants.includes('duo') || f.has('duo'))
     notes.push(

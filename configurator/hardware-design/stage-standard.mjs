@@ -7,7 +7,8 @@ var commands = {
   pad: 1510146048,
   read: 1510211584,
   restore: 1510277120,
-  chain: 1510342656
+  chain: 1510342656,
+  focus: 1510408192
 };
 
 // usb/labels.js
@@ -164,12 +165,16 @@ function registerPanel(rack, layout) {
   const names = ["", ...sounds.map((key) => RackModel.types[key].name)];
   for (const [i, key] of inserts.entries()) names[65 + i] = RackModel.types[key].name;
   Object.assign(names, { 81: "Solo", 82: "Layer", 83: "Prev bank", 84: "Next bank", 85: "Chain" });
+  programs2.forEach((i) => {
+    names[86 + i] = "Layer " + (i + 1);
+  });
   let state, view, lamps2, labels;
   function read() {
     const flags = rack.command(commands.read + 16, 0);
     const active = programs2.map((i) => rack.command(commands.read + i, 0));
     state = {
       active,
+      focus: (flags >> 13) - 1,
       flags,
       fx: flags & 255,
       layer: !!(flags & 256),
@@ -186,6 +191,7 @@ function registerPanel(rack, layout) {
     rack.command(commands.restore + 16, state.fx & 127);
     rack.command(commands.restore + 19, state.fx >> 7);
     rack.command(commands.restore + 17, +state.layer);
+    if (state.focus >= 0) rack.command(commands.focus, state.focus);
     rack.command(commands.restore + 18, state.page);
     rack.command(commands.chain, +state.chain);
     read();
@@ -228,21 +234,131 @@ function registerPanel(rack, layout) {
     if (context2(m) < 0 || !lamps2?.size) return;
     Object.assign(model.labels, labels);
     if (count) model.active = state.active.filter(Boolean).map((id) => names[id]);
-    model.hint = state.full ? "All registers are in use. Turn one off or choose Solo." : (count ? "Solo replaces the sound. Layer toggles up to " + count + " registers. " : "") + (inserts.length ? inserts.length > 1 ? "Use Chain for multiple inserts. Tap a lit insert to bypass it." : "Tap an insert to switch it on or off." : "");
+    model.hint = state.full ? "All registers are in use. Turn one off or choose Solo." : state.focus >= 0 ? "Choose a layer, then a sound. Solo mutes the other layers. Layer keeps them playing." : (count ? "Solo replaces the sound. Layer toggles up to " + count + " registers. " : "") + (inserts.length ? inserts.length > 1 ? "Use Chain for multiple inserts. Tap a lit insert to bypass it." : "Tap an insert to switch it on or off." : "");
   }
   return { layout, handle, change, reset, paint, describe: describe2, state: () => state };
 }
 
 // native/shared.js
-var sram = 520 * 1024;
-var system = 88 * 1024;
+var sharedMagic = 1395805517;
+var sharedHeader = 56;
+function sramBytes(target) {
+  if (target === "rp2040") return 264 * 1024;
+  if (target === "rp2350") return 520 * 1024;
+  throw Error("Unknown processor for shared SRAM.");
+}
+var runtimeBytes = (target) => (target === "rp2040" ? 108 : 104) * 1024;
+var origin = 536936448;
+function validatePool(pool, destination, target) {
+  const sram = sramBytes(target), system = runtimeBytes(target);
+  const { modules, buffers, other, unit } = pool;
+  if (![modules, buffers, other].every((n) => Number.isInteger(n) && n >= 0 && n % 1024 === 0) || ![1024, 2048].includes(unit) || !Number.isInteger(destination) || destination < origin || destination % unit || destination - origin >= modules)
+    throw Error("Choose a first slot in the module pool configured in Memory.");
+  if (modules + buffers + other > sram - system)
+    throw Error("The board needs " + system / 1024 + " KiB for USB and runtime services. Review reservations in Memory.");
+}
+function placement(image, destination) {
+  const { pool, split, fixups, entry, base } = image;
+  const sram = sramBytes(image.target), system = runtimeBytes(image.target);
+  validatePool(pool, destination, image.target);
+  if (image.format !== "q15" || base !== origin || pool.panel && (!(image.symbols?.mm_panel & 1) || image.symbols.mm_panel <= base || image.symbols.mm_panel >= base + split.state))
+    throw Error("Invalid shared rack target or controller entry.");
+  const { modules, buffers, other, unit } = pool;
+  const { state, rings, end } = split;
+  if (![state, rings, end].every((n) => Number.isInteger(n) && n >= 0 && n <= sram && !(n % 8)) || state > rings || rings > end || end !== image.bin.length || entry - base >= state)
+    throw Error("Invalid shared SRAM sections.");
+  const length = state + fixups.length * 4 + sharedHeader;
+  const slots = Math.ceil(length / unit);
+  const privateBytes = rings - state;
+  const ringBytes = end - rings;
+  const reserved = modules + buffers + other + privateBytes + system;
+  if (ringBytes > buffers) throw Error("Linked rings exceed the buffer budget.");
+  if (reserved > sram) throw Error("P0 needs " + (reserved - sram) + " more bytes. Review Memory.");
+  if (destination - origin + slots * unit > modules)
+    throw Error(
+      "Linked code and relocation records need " + slots + " consecutive slots. Review Modules KiB and the first slot."
+    );
+  return { length, slots, privateBytes, ringBytes, reserved, system, sram };
+}
+function relocate(image, destination, pointer) {
+  const offset = pointer - image.base;
+  const { state } = image.split;
+  if (offset < state) return destination + offset;
+  return origin + image.pool.modules + offset - state;
+}
+
+// native/link-project.js
+var slotStart = 536936448;
+var slotEnd = 537001984;
+var formats = { q15: 1, f32: 2, f16: 3 };
 
 // native/group.js
+var magic = 1194478925;
+var header = 24;
 var ABI = 1296892417;
+var chips = { rp2040: 1, rp2350: 2 };
+var address2 = (n) => Number.isInteger(n) && n >= slotStart && n < slotEnd && n % 2048 === 0;
+function packGroup(image) {
+  const { target, format, base, entry, bin, fixups, pool, split, symbols } = image;
+  if (!Object.hasOwn(chips, target) || !Object.hasOwn(formats, format) || !address2(base) || !(bin instanceof Uint8Array) || !Number.isInteger(entry) || entry <= base || entry >= base + bin.length || !(entry & 1) || !Array.isArray(fixups)) throw Error("Missing Arm group metadata.");
+  if (fixups.length > 65535) throw Error("Too many relocation records.");
+  const size = pool ? split.state : bin.length;
+  const result = new Uint8Array(pool ? placement(image, base).length : size + fixups.length * 2 + header);
+  if (!pool && result.length > slotEnd - base) throw Error("The image fits but the group and its placement table exceed this pool.");
+  result.set(bin.subarray(0, size));
+  const bytes = new DataView(result.buffer);
+  let next = 0;
+  for (const [index, at] of fixups.entries()) {
+    if (!Number.isInteger(at) || at < next || at % 4 || at + 4 > size) throw Error("Invalid relocation offset.");
+    const pointer = bytes.getUint32(at, true);
+    if (pointer < base || pointer > base + bin.length) throw Error("Address outside the group.");
+    if (pool) bytes.setUint32(size + 4 * index, at, true);
+    else bytes.setUint16(size + 2 * index, at, true);
+    next = at + 4;
+  }
+  const last = result.length - header;
+  if (pool) {
+    [
+      pool.modules,
+      pool.unit,
+      pool.buffers,
+      pool.other,
+      split.rings - size,
+      split.end - split.rings,
+      pool.panel ? symbols.mm_panel - base : 0,
+      0
+    ].forEach((v, i) => bytes.setUint32(last - 32 + i * 4, v, true));
+  }
+  bytes.setUint32(last, pool ? sharedMagic : magic, true);
+  bytes.setUint32(last + 4, ABI, true);
+  bytes.setUint8(last + 8, chips[target]);
+  bytes.setUint8(last + 9, formats[format]);
+  bytes.setUint16(last + 10, fixups.length, true);
+  bytes.setUint32(last + 12, base, true);
+  bytes.setUint32(last + 16, entry - base, true);
+  bytes.setUint32(last + 20, size, true);
+  return result;
+}
+function previewPlacement(image, destination) {
+  const payload = packGroup(image);
+  if (image.pool) placement(image, destination);
+  else if (!address2(destination) || payload.length > slotEnd - destination) throw Error("Choose a free run of consecutive module slots.");
+  const bin = image.bin.slice();
+  const view = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
+  const delta = destination - image.base;
+  for (const at of image.fixups) view.setUint32(at, image.pool ? relocate(image, destination, view.getUint32(at, true)) : view.getUint32(at, true) + delta, true);
+  return { payload, bin, entry: image.entry + delta };
+}
 
 // native/protocol.js
 var FORMAT = { q15: 1, f32: 2, f16: 3 };
 var OP = { init: 1, service: 2, command: 3, process: 4, stop: 5 };
+var hx = (n) => (n >>> 0).toString(16);
+var hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+function fromHex(text) {
+  if (typeof text !== "string" || text.length % 2 || /[^a-f0-9]/.test(text)) throw Error("Invalid byte string.");
+  return Uint8Array.from(text.match(/../g) || [], (s) => parseInt(s, 16));
+}
 function crc32(bytes, prev = 0) {
   let x = ~prev;
   for (const byte of bytes) {
@@ -267,6 +383,130 @@ function ramp(format) {
 function ensure(ok, message) {
   if (!ok) throw Error(message);
 }
+var Connection = class {
+  constructor(port) {
+    this.port = port;
+    this.pending = "";
+    this.busy = false;
+  }
+  async open() {
+    await this.port.open({ baudRate: 115200, bufferSize: 8192 });
+    try {
+      this.reader = this.port.readable.getReader();
+      this.writer = this.port.writable.getWriter();
+      return await this.identify();
+    } catch (error) {
+      await this.close();
+      throw error;
+    }
+  }
+  async close() {
+    try {
+      await this.reader?.cancel();
+    } catch {
+    }
+    this.reader?.releaseLock();
+    this.writer?.releaseLock();
+    this.reader = this.writer = null;
+    await this.port.close();
+  }
+  async ask(cmd, timeoutMs = 6500) {
+    ensure(this.writer && !this.busy, "Check the connection and wait for the current command.");
+    ensure(/^[ -~]{1,575}$/.test(cmd), "Invalid serial command.");
+    this.busy = true;
+    const timeout = setTimeout(() => {
+      this.reader?.cancel().catch(() => {
+      });
+    }, timeoutMs);
+    try {
+      await this.writer.write(new TextEncoder().encode(cmd + "\n"));
+      while (!this.pending.includes("\n")) {
+        const { value, done } = await this.reader.read();
+        ensure(!done, "Serial read stopped. Reconnect the receiver.");
+        this.pending += new TextDecoder().decode(value);
+        ensure(this.pending.length <= 1100, "Unexpected serial frame.");
+      }
+      const pos = this.pending.indexOf("\n"), line = this.pending.slice(0, pos).trim();
+      this.pending = this.pending.slice(pos + 1);
+      if (line.startsWith("ERR")) throw Error("Receiver \xB7 " + line);
+      return line;
+    } finally {
+      clearTimeout(timeout);
+      this.busy = false;
+    }
+  }
+  async ok(cmd) {
+    ensure(await this.ask(cmd) === "OK", "Expected an acknowledgement.");
+  }
+  async identify(reply) {
+    reply ??= await this.ask("id");
+    const m = /^MM2 (rp2040|rp2350) ([0-9a-f]{16}) ([0-9a-f]{8}) ([01]) ([01])$/i.exec(reply);
+    ensure(m && parseInt(m[3], 16) === ABI, "This port needs the miniMIDI MM2 receiver.");
+    return this.board = { target: m[1], uid: m[2], installed: m[4] === "1", live: m[5] === "1" };
+  }
+  async upload(command, bytes, progress = () => {
+  }) {
+    await this.ok(command);
+    try {
+      for (let offset = 0; offset < bytes.length; offset += 256) {
+        await this.ok("data " + hx(offset) + " " + hex(bytes.subarray(offset, offset + 256)));
+        progress(Math.min(offset + 256, bytes.length), bytes.length);
+      }
+      await this.ok("commit " + hx(crc32(bytes)));
+    } catch (error) {
+      await this.ok("cancel").catch(() => {
+      });
+      throw error;
+    }
+  }
+  async load(image, format, files = [], progress) {
+    const { target, base } = image;
+    const who = await this.identify();
+    ensure(!who.live, "Stop the running group first.");
+    ensure(target === who.target, "Rebuild for " + who.target.toUpperCase() + ".");
+    ensure(FORMAT[format] && files.length <= 2 && files.every((b) => b.length <= 2048), "Check format or file sizes.");
+    const dest = image.destination ?? base;
+    ensure(format === image.format, "Image and buffer formats differ.");
+    ensure(!image.pool, "Shared racks need the matching performance runtime.");
+    const expected = previewPlacement(image, dest);
+    this.placement = null;
+    await this.ok("cancel");
+    await this.upload("group " + target + " " + [ABI, dest, expected.payload.length].map(hx).join(" "), expected.payload, progress);
+    const pos = /^P ([0-9a-f]{8}) ([0-9a-f]{8}) (\d+) (\d+) ([0-9a-f]{8})$/.exec(await this.ask("position"));
+    ensure(pos && parseInt(pos[1], 16) === dest && parseInt(pos[2], 16) === expected.entry && +pos[3] === image.fixups.length && parseInt(pos[5], 16) === crc32(expected.bin), "Unexpected placement. Group left stopped.");
+    this.placement = {
+      base: dest,
+      entry: expected.entry,
+      patches: +pos[3],
+      us: +pos[4],
+      crc: pos[5],
+      payloadBytes: expected.payload.length,
+      payloadCrc: hx(crc32(expected.payload))
+    };
+    for (const [i, b] of files.entries()) await this.upload("file " + hx(i) + " " + hx(b.length), b);
+    await this.ok("input 0 " + hex(ramp(format)));
+    await this.ok("input 2 " + hex(new Uint8Array(new Int32Array([50, 0, 0, 0]).buffer)));
+    return this.identify();
+  }
+  async call(op, code = 0, value = 0) {
+    const parts = (await this.ask("call " + [op, code, value].map(hx).join(" "))).split(" ");
+    ensure(parts.length === 8 && parts[0] === "R" && parts[7].length === 512 && parts.slice(1, 7).every((n) => /^-?\d+$/.test(n)), "Bad call response.");
+    const [rc, status, result, leds, block, us] = parts.slice(1, 7).map(Number);
+    if (rc === 0 && (op === OP.init || op === OP.stop)) this.board.live = op === OP.init;
+    return { rc, status, result, leds, block, us, bytes: fromHex(parts[7]) };
+  }
+  async blocks(n) {
+    return this.readBurst(await this.ask("blocks " + hx(n)));
+  }
+  async preview() {
+    return this.readBurst(await this.ask("preview", 9e4));
+  }
+  readBurst(reply) {
+    const m = /^B (\d+) ([0-9a-f]{8}) (\d+) (\d+) (\d+)$/.exec(reply);
+    ensure(m, "Bad block report.");
+    return { block: +m[1], crc: parseInt(m[2], 16), total: +m[3], peak: +m[4], late: +m[5] };
+  }
+};
 async function makeReference(wasm, format, files = [], media = null) {
   const { instance } = await WebAssembly.instantiate(wasm, {});
   const { memory, __heap_base, mm_run } = instance.exports;
@@ -459,7 +699,7 @@ function mountPanel(apc, checkbox, nav, send, report, decorate) {
 }
 
 // usb/session.js
-var address2 = (i) => (4 - (i >> 3)) * 8 + i % 8;
+var address3 = (i) => (4 - (i >> 3)) * 8 + i % 8;
 async function makeInstrument(bin) {
   const player = await simulator(bin);
   let packet = player.tick([]), events = [], binding;
@@ -478,7 +718,7 @@ async function makeInstrument(bin) {
     send(1, 128, n, 0);
   }
   function pad(i) {
-    tap(address2(i));
+    tap(address3(i));
   }
   function select(index) {
     tap(64);
@@ -520,7 +760,7 @@ async function makeInstrument(bin) {
     ]) {
       pad(input2);
       tick();
-      if (!(frame()[address2(8 + index)] & 128)) pad(8 + index);
+      if (!(frame()[address3(8 + index)] & 128)) pad(8 + index);
     }
     select(0);
     tick();
@@ -582,10 +822,10 @@ async function surfaceProgram(bin, external, tempo, bank = null) {
   const state = player.block();
   if (external) {
     tap(65);
-    tap(address2(8));
-    tap(address2(32));
+    tap(address3(8));
+    tap(address3(32));
     tap(64);
-    tap(address2(9));
+    tap(address3(9));
     tap(66);
     let delta = tempo - (state.panel[53] + 256 * state.panel[54]);
     while (delta) {
@@ -630,7 +870,7 @@ async function makeController(bin) {
     panel(n, true);
     panel(n, false);
   };
-  const pad = (i) => tap(address2(i));
+  const pad = (i) => tap(address3(i));
   const parts = [0, 1, 9];
   const previous = parts.map(() => Array(32).fill(""));
   let state;
@@ -652,7 +892,7 @@ async function makeController(bin) {
     pad(8);
     tap(66);
     const { panel: led } = block();
-    for (let i = 0; i < 32; i++) if (led[address2(i + 8)] & 128) pad(i + 8);
+    for (let i = 0; i < 32; i++) if (led[address3(i + 8)] & 128) pad(i + 8);
   }
   block();
   let requested = state.panel[53] + 256 * state.panel[54];
@@ -677,9 +917,9 @@ async function makeController(bin) {
         }
         if (previous[channel][i]) pad(i + 8);
         if (hits.length) {
-          panel(address2(i + 8), true);
+          panel(address3(i + 8), true);
           for (const { n, v } of hits) events.push(0, 144, n, v, 0, 128, n, 0);
-          panel(address2(i + 8), false);
+          panel(address3(i + 8), false);
         }
         previous[channel][i] = value;
       }
@@ -699,10 +939,11 @@ async function makeController(bin) {
 
 // designer/performance.js
 async function openRack(binary) {
-  const ref = await makeReference(binary.bin, binary.format);
+  const ref = await makeReference(binary.bin, binary.format, [], binary.media);
   const call = (op, code = 0, value = 0) => {
     const result = ref.call(op, code, value);
-    if (result.rc) throw Error("Firmware Designer returned " + result.rc + " for MM2 operation " + op);
+    if (result.rc)
+      throw Error("Firmware Designer returned " + result.rc + " for MM2 operation " + op);
     return op === OP.command ? result.result : result.bytes;
   };
   const reset = () => {
@@ -756,13 +997,7 @@ function performanceRack(selection, controls, player, report) {
     webMidi?.output([status, packet >>> 8 & 127, packet & 127].slice(0, length), code >>> 16);
   }
   const blank = new Uint8Array(128), notesOut = new Uint8Array(128);
-  const pressed = /* @__PURE__ */ new Map(), values = /* @__PURE__ */ new Map();
-  function resetRack() {
-    if (player.bank) player.bank.reset();
-    else rack.reset();
-    for (const [command2, v] of values) rack.command(command2, v);
-    for (const [command2, v] of pressed) rack.command(command2, v);
-  }
+  const pressed = /* @__PURE__ */ new Map();
   const singleInput = /* @__PURE__ */ new Map();
   function midi(port, status, n, v) {
     if (!controls.strict) return;
@@ -791,11 +1026,9 @@ function performanceRack(selection, controls, player, report) {
     else if ((status & 240) === 128 || (status & 240) === 144) pressed.delete(key);
     else if (n === 120 || n === 123) {
       for (const k of pressed.keys()) if ((k & 16715520) === (key & 16715520)) pressed.delete(k);
-    } else if (n < 120) values.set(code, v);
-    if (selection.sequence && !running && !previousPlay && !held.size && !applied.size && !pressed.size)
-      resetRack();
+    }
   }
-  let analyser, gain, timer, next = 0, running = false, head = -1, previousPlay = false, wasHeld = false;
+  let analyser, gain, timer, next = 0, running = false, head = -1;
   const held = /* @__PURE__ */ new Map(), outputs = /* @__PURE__ */ new Map(), applied = /* @__PURE__ */ new Map(), loop = /* @__PURE__ */ new Map();
   const programs2 = () => controls.tone.value === "rack" ? selection.sounds : [controls.tone.value];
   function graph() {
@@ -822,18 +1055,11 @@ function performanceRack(selection, controls, player, report) {
         else rack.command(n, v);
         applied.set(n, v);
       }
-    if (!running && !wanted.size && !pressed.size && selection.sequence) resetRack();
   }
   function surface() {
     return controls.custom ? player.custom : controls.strict ? player.surface : player.instrument;
   }
   function fromSurface(data) {
-    const playing = !!data.panel[91];
-    if (selection.sequence && playing !== previousPlay) {
-      resetRack();
-      applied.clear();
-    }
-    previousPlay = playing;
     for (let n = 0; n < 40; n++) {
       const v = data.destinations[n + 36] & 1 ? data.velocity[n + 36] : 0;
       if ((applied.get(n) || 0) === v) continue;
@@ -841,8 +1067,6 @@ function performanceRack(selection, controls, player, report) {
       if (v) applied.set(n, v);
       else applied.delete(n);
     }
-    if (selection.sequence && !playing && !pressed.size && !applied.size && wasHeld) resetRack();
-    wasHeld = applied.size > 0;
   }
   function loopBlock() {
     const { destinations, velocity, panel: m } = controller.block();
@@ -959,14 +1183,12 @@ function performanceRack(selection, controls, player, report) {
     gain = analyser = null;
     next = 0;
     surface()?.panic();
-    previousPlay = wasHeld = false;
     resetTransport(false);
     panel.quiet();
     if (player.bank) player.bank.reset();
     else rack.reset();
     webMidi?.reset();
     webMidi?.feedback(blank, blank, blank);
-    values.clear();
     pressed.clear();
     singleInput.clear();
     held.clear();
@@ -989,11 +1211,6 @@ function performanceRack(selection, controls, player, report) {
     if (controller) {
       if (on) controller.start();
       else controller.stop();
-    }
-    if (controls.strict && selection.sequence) {
-      resetRack();
-      applied.clear();
-      sync();
     }
   }
   return {
@@ -1039,6 +1256,73 @@ function playPCM(pcm, rate2, context2, gain, next, now, lead, pump) {
     src.start(next);
   }
   return { peak, late, start: next, next: next + pcm.length / rate2 };
+}
+
+// native/resident.js
+var Resident = class extends Connection {
+  async identify() {
+    const reply = await this.ask("id", 3e3);
+    const board = /^MMHW2 (rp2040-pizero|rp2040-usb) (idle|rack)$/.exec(reply);
+    if (board) return { profile: board[1], mode: board[2] };
+    if (/^MMHW1 /.test(reply)) return { mode: "previous" };
+    return super.identify(reply);
+  }
+  async ok(cmd) {
+    await super.ok(cmd);
+    if (cmd.startsWith("rack ")) {
+      for (let i = 0; i < 80; i++) {
+        if (await this.ask("ready") === "OK") return;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      throw Error("The previous rack did not stop.");
+    }
+  }
+};
+function missingSamples(record, status) {
+  if (!/^MEDIA [0-9a-f]$/.test(status) || record.length < 32) return status;
+  const mask = parseInt(status.slice(-1), 16);
+  const view = new DataView(record.buffer, record.byteOffset, record.byteLength);
+  let pos = 32 + view.getUint32(8, true) + view.getUint32(12, true);
+  const decoder = new TextDecoder();
+  if (decoder.decode(record.slice(pos, pos + 4)) !== "MMS1") return status;
+  const count = record[pos + 4], missing = [];
+  pos += 5;
+  for (let i = 0; i < count; i++) {
+    const len = record[pos + 3];
+    if (mask & 1 << i) missing.push(decoder.decode(record.slice(pos + 4, pos + 4 + len)));
+    pos += 4 + len;
+  }
+  return missing.join(", ") || status;
+}
+async function sendRack(port, profile, record, progress) {
+  if (!(record instanceof Uint8Array) || !record.length)
+    throw Error("Build the performance rack first.");
+  const link = new Resident(port);
+  const who = await link.open();
+  try {
+    if (!who.profile) throw Error("Install the resident loader from Goals first.");
+    if (who.profile !== profile)
+      throw Error("This rack targets " + profile + ". Connected to " + who.profile + ".");
+    if (!confirm(
+      "Stop the current rack and run this trusted build in RAM on " + profile + "? Power cycling restores the startup image."
+    ))
+      return false;
+    await link.upload("rack " + record.length.toString(16), record, progress);
+    const after = await link.identify();
+    if (after.profile !== profile || after.mode !== "rack")
+      throw Error("The board did not accept the rack.");
+    if (profile === "rp2040-pizero") {
+      const status = await link.ask("media");
+      if (status !== "MEDIA 0")
+        throw Error(
+          "Rack loaded. Some samples are unavailable (" + missingSamples(record, status) + "). Check SD paths, PCM format and sample memory."
+        );
+    }
+    return true;
+  } finally {
+    await link.close().catch(() => {
+    });
+  }
 }
 
 // usb/ports.js
@@ -1186,6 +1470,8 @@ function ports($, send, report, options = {}) {
   } };
 }
 export {
+  Connection,
+  Resident,
   lamp,
   lamps,
   mountPanel,
@@ -1194,5 +1480,6 @@ export {
   playPCM,
   ports,
   preparePlayer,
+  sendRack,
   surfaceProgram
 };

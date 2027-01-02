@@ -13,9 +13,9 @@ export function validateProject(project, target) {
   if (typeof format !== 'string' || !Object.hasOwn(formats, format))
     throw Error('Choose an audio format of q15, f32 or f16.');
   if (project.pool) {
-    if (!['rp2350','wasm32'].includes(target) || root !== 'rack' || base !== slotStart)
-      throw Error('Expected a local RP2350 rack.');
-    validatePool(project.pool, project.destination ?? base);
+    if (!['rp2040','rp2350','wasm32'].includes(target) || root !== 'rack' || base !== slotStart)
+      throw Error('Expected a local RP rack.');
+    validatePool(project.pool, project.destination ?? base, target==='wasm32'?project.pool.target||'rp2350':target);
   } else if (!Number.isInteger(base) || base < slotStart || base >= slotEnd || base % 2048)
     throw Error('Use a 2 KiB aligned base in [0x20010000, 0x20020000).');
   if (!files || typeof files !== 'object' || Array.isArray(files)) throw Error('Missing project files.');
